@@ -18,6 +18,8 @@ export interface CatalogBrowserProps {
   searchable?: boolean;
   /** Hide collections that can't be drawn (tables, non-Mercator COGs). Default false. */
   hideUndrawable?: boolean;
+  /** Show a short line under each title with the kind and size ("Vector · 3,235 features"). Default false. */
+  showKind?: boolean;
   /** Called for "Details"; by default the browser drills in to the collection's metadata itself. */
   onShowDetails?: (collection: PortolanCollection) => void;
   className?: string;
@@ -43,7 +45,7 @@ export function collectionKind(c: PortolanCollection): string {
   return "Download only";
 }
 
-function CollectionRow({ collection, onDetails }: { collection: PortolanCollection; onDetails: (c: PortolanCollection) => void }) {
+function CollectionRow({ collection, onDetails, showKind }: { collection: PortolanCollection; onDetails: (c: PortolanCollection) => void; showKind: boolean }) {
   const { visible, setVisible, styleKeys, setStyleKey, map, problems } = usePortolan();
   const id = useId();
   const on = visible.includes(collection.id);
@@ -71,9 +73,15 @@ function CollectionRow({ collection, onDetails }: { collection: PortolanCollecti
         <span className="rgl-row__title" id={`${id}-title`}>
           {collection.title}
         </span>
-        <span className="rgl-row__meta" id={`${id}-meta`}>
-          {collectionKind(collection)}
-        </span>
+        {showKind ? (
+          <span className="rgl-row__meta" id={`${id}-meta`}>
+            {collectionKind(collection)}
+          </span>
+        ) : !drawable ? (
+          <span className="rgl-visually-hidden" id={`${id}-meta`}>
+            Download only; it can't be drawn on the map.
+          </span>
+        ) : null}
         {on && drawable && collection.styles.length > 1 ? (
           <select
             className="rgl-row__style"
@@ -104,7 +112,7 @@ function CollectionRow({ collection, onDetails }: { collection: PortolanCollecti
           disabled={!drawable}
           onChange={(v) => setVisible(collection.id, v)}
           aria-label={`Show ${collection.title} on the map`}
-          aria-describedby={`${id}-meta`}
+          aria-describedby={showKind || !drawable ? `${id}-meta` : undefined}
         />
       </div>
     </li>
@@ -119,30 +127,30 @@ function count(catalog: PortolanCatalog, filter: (c: PortolanCollection) => bool
   return catalog.collections.filter(filter).length + catalog.catalogs.reduce((n, g) => n + count(g, filter), 0);
 }
 
-function List({ collections, onDetails }: { collections: PortolanCollection[]; onDetails: (c: PortolanCollection) => void }) {
+function List({ collections, onDetails, showKind }: { collections: PortolanCollection[]; onDetails: (c: PortolanCollection) => void; showKind: boolean }) {
   if (collections.length === 0) return null;
   return (
     <ul className="rgl-rows">
       {collections.map((c) => (
-        <CollectionRow key={c.id} collection={c} onDetails={onDetails} />
+        <CollectionRow key={c.id} collection={c} onDetails={onDetails} showKind={showKind} />
       ))}
     </ul>
   );
 }
 
-function Groups({ catalog, level, filter, onDetails }: { catalog: PortolanCatalog; level: number; filter: (c: PortolanCollection) => boolean; onDetails: (c: PortolanCollection) => void }): ReactNode {
+function Groups({ catalog, level, filter, onDetails, showKind }: { catalog: PortolanCatalog; level: number; filter: (c: PortolanCollection) => boolean; onDetails: (c: PortolanCollection) => void; showKind: boolean }): ReactNode {
   return catalog.catalogs
     .filter((g) => hasMatch(g, filter))
     .map((g) => (
       <AccordionItem key={g.url} heading={g.title} meta={count(g, filter)} headingLevel={Math.min(level, 6) as 3}>
-        <List collections={g.collections.filter(filter)} onDetails={onDetails} />
-        {g.catalogs.length ? <Groups catalog={g} level={level + 1} filter={filter} onDetails={onDetails} /> : null}
+        <List collections={g.collections.filter(filter)} onDetails={onDetails} showKind={showKind} />
+        {g.catalogs.length ? <Groups catalog={g} level={level + 1} filter={filter} onDetails={onDetails} showKind={showKind} /> : null}
       </AccordionItem>
     ));
 }
 
 /** Lists a catalog's collections in collapsible groups: switch one on to map it; details, zoom and style are a click away. */
-export function CatalogBrowser({ showTitle = true, headingLevel = 2, searchable, hideUndrawable = false, onShowDetails, className }: CatalogBrowserProps) {
+export function CatalogBrowser({ showTitle = true, headingLevel = 2, searchable, hideUndrawable = false, showKind = false, onShowDetails, className }: CatalogBrowserProps) {
   const { catalog, collections, status, error } = usePortolan();
   const [query, setQuery] = useState("");
   const [details, setDetails] = useState<PortolanCollection | null>(null);
@@ -192,9 +200,9 @@ export function CatalogBrowser({ showTitle = true, headingLevel = 2, searchable,
             <input id={searchId} type="search" placeholder={`Search ${collections.length} collections`} value={query} onChange={(e) => setQuery(e.target.value)} />
           </div>
         ) : null}
-        <List collections={catalog.collections.filter(filter)} onDetails={openDetails} />
+        <List collections={catalog.collections.filter(filter)} onDetails={openDetails} showKind={showKind} />
         <Accordion>
-          <Groups catalog={catalog} level={headingLevel + 1} filter={filter} onDetails={openDetails} />
+          <Groups catalog={catalog} level={headingLevel + 1} filter={filter} onDetails={openDetails} showKind={showKind} />
         </Accordion>
         {!hasMatch(catalog, filter) ? <p className="rgl-muted">No collections match &ldquo;{query}&rdquo;.</p> : null}
       </Flow>

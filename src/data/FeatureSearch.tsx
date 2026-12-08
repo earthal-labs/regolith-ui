@@ -73,12 +73,12 @@ export function FeatureSearch({
   const listId = `${id}-list`;
   const ready = data.status === "ready";
   return (
-    <div className={["rgl-search", className].filter(Boolean).join(" ")}>
-      <label htmlFor={`${id}-input`} className="rgl-search__label">
+    <div className={["rgl-fsearch", className].filter(Boolean).join(" ")}>
+      <label htmlFor={`${id}-input`} className="rgl-fsearch__label">
         {label}
       </label>
-      <div className="rgl-search__box">
-        <Search size={16} aria-hidden="true" className="rgl-search__icon" />
+      <div className="rgl-fsearch__box">
+        <Search size={16} aria-hidden="true" className="rgl-fsearch__icon" />
         <input
           id={`${id}-input`}
           type="text"
@@ -119,24 +119,24 @@ export function FeatureSearch({
           }}
         />
       </div>
-      <ul id={listId} role="listbox" aria-label={label} className="rgl-search__list" hidden={!expanded}>
+      <ul id={listId} role="listbox" aria-label={label} className="rgl-fsearch__list" hidden={!expanded}>
         {results.map((r, i) => (
           <li
             key={r.id}
             id={`${id}-opt-${i}`}
             role="option"
             aria-selected={i === active}
-            className="rgl-search__option"
+            className="rgl-fsearch__option"
             onMouseDown={(e) => e.preventDefault()}
             onClick={() => choose(r)}
             onMouseMove={() => setActive(i)}
           >
-            <span className="rgl-search__title">{String(r.props[title ?? ""] ?? `Feature ${r.id + 1}`)}</span>
-            {detailColumn && r.props[detailColumn] != null ? <span className="rgl-search__detail">{String(r.props[detailColumn])}</span> : null}
+            <span className="rgl-fsearch__title">{String(r.props[title ?? ""] ?? `Feature ${r.id + 1}`)}</span>
+            {detailColumn && r.props[detailColumn] != null ? <span className="rgl-fsearch__detail">{String(r.props[detailColumn])}</span> : null}
           </li>
         ))}
         {expanded && results.length === 0 ? (
-          <li role="option" aria-selected={false} aria-disabled="true" className="rgl-search__empty">
+          <li role="option" aria-selected={false} aria-disabled="true" className="rgl-fsearch__empty">
             {ready ? "No matches" : "Loading…"}
           </li>
         ) : null}
