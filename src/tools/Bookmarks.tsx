@@ -1,6 +1,7 @@
 import { Bookmark as BookmarkIcon, Trash2 } from "lucide-react";
 import { useEffect, useId, useState } from "react";
 import type { BBox } from "../catalog/types";
+import { zoomToBBox } from "../catalog/geo";
 import { usePortolan } from "../context/PortolanContext";
 
 export interface Bookmark {
@@ -38,14 +39,7 @@ export function Bookmarks({ bookmarks = [], allowAdd = true, storageKey, classNa
     if (storageKey && typeof localStorage !== "undefined") localStorage.setItem(storageKey, JSON.stringify(saved));
   }, [saved, storageKey]);
 
-  const go = (b: Bookmark) =>
-    map?.fitBounds(
-      [
-        [b.bbox[0], b.bbox[1]],
-        [b.bbox[2], b.bbox[3]],
-      ],
-      { padding: 16 },
-    );
+  const go = (b: Bookmark) => zoomToBBox(map, b.bbox, { padding: 16, maxZoom: 22 });
 
   const all = [...bookmarks.map((b) => ({ ...b, fixed: true })), ...saved.map((b) => ({ ...b, fixed: false }))];
   return (

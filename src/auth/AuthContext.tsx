@@ -69,21 +69,42 @@ export function canAccess(c: Pick<PortolanCollection, "raw">, user: AuthUser | n
   return !!user && (a.roles.length === 0 || hasRole(user, a.roles));
 }
 
+export interface AuthFetchOptions {
+  /**
+   * Cookie policy. Default "same-origin": cookies go to the app's own domain, the usual setup when the app and its
+   * data are served from one CloudFront distribution. Use "include" only when a data host on another domain sets
+   * `Access-Control-Allow-Credentials` and names your origin (browsers refuse credentials with a `*` CORS origin).
+   */
+  credentials?: RequestCredentials;
+  /**
+   * Origins that get the bearer token, besides the app's own (e.g. ["https://data.example.org"]).
+   * The token never goes to other hosts, so a public catalog elsewhere keeps working when someone is signed in.
+   */
+  tokenOrigins?: string[];
+}
+
+function sendsToken(url: string, extra: string[]): boolean {
+  if (typeof location === "undefined") return extra.length > 0;
+  const origin = new URL(url, location.href).origin;
+  return origin === location.origin || extra.includes(origin);
+}
+
 /**
  * A fetch for <PortolanProvider fetch={...}> that sends the user's session with catalog requests:
  * cookies (for signed-cookie backends such as CloudFront) and, if the adapter has getToken, a bearer token.
  */
-export function useAuthFetch(): FetchLike {
+export function useAuthFetch({ credentials = "same-origin", tokenOrigins = [] }: AuthFetchOptions = {}): FetchLike {
   const auth = useAuth();
   const getToken = auth?.getToken;
   return useCallback<FetchLike>(
     async (url, init) => {
       const headers = new Headers(init?.headers);
-      const token = getToken ? await getToken() : null;
+      const token = getToken && sendsToken(url, tokenOrigins) ? await getToken() : null;
       if (token) headers.set("Authorization", `Bearer ${token}`);
-      return fetch(url, { ...init, headers, credentials: "include" });
+      return fetch(url, { ...init, headers, credentials });
     },
-    [getToken],
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- origins compared by value
+    [getToken, credentials, tokenOrigins.join(" ")],
   );
 }
 

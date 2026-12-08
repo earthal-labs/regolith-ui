@@ -60,7 +60,8 @@ export function AttributeTable({ collectionId, pageSize = 25, columns: only, def
     return out;
   }, [data.rows, query, columns, sort]);
 
-  useEffect(() => setPage(0), [query, filters[collectionId], inView, sort]);
+  const filter = filters[collectionId];
+  useEffect(() => setPage(0), [query, filter, inView, sort]);
   const pages = Math.max(1, Math.ceil(shown.length / pageSize));
   const current = shown.slice(page * pageSize, page * pageSize + pageSize);
   const classes = ["rgl-panel rgl-attrtable", className].filter(Boolean).join(" ");

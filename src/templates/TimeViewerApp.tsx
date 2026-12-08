@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import type { FetchLike } from "../catalog/load";
 import type { BBox } from "../catalog/types";
 import { DownloadPanel } from "../components/DownloadPanel";
 import { FeatureInfo } from "../components/FeatureInfo";
@@ -7,39 +6,36 @@ import { CollectionLayer } from "../components/layers";
 import { Legend } from "../components/Legend";
 import { Map } from "../components/Map";
 import { TimeSlider } from "../components/TimeSlider";
-import { PortolanProvider, useCollection } from "../context/PortolanContext";
+import { useCollection } from "../context/PortolanContext";
 import { MapOverlay } from "../layout/MapOverlay";
 import { Panel } from "../layout/Panel";
-import { HeaderBar, Shell } from "../layout/Shell";
+import { Shell } from "../layout/Shell";
+import { AppHeader, AppProviders, type AppBaseProps } from "./AppFrame";
 
-export interface TimeViewerAppProps {
-  catalogUrl: string;
+export interface TimeViewerAppProps extends AppBaseProps {
   collectionId: string;
   /** Time steps; default the collection's item times. */
   times?: string[];
   timeLabel?: string;
-  title?: ReactNode;
-  subtitle?: ReactNode;
   bounds?: BBox;
-  fetch?: FetchLike;
   /** Draw something per time step yourself (e.g. one layer per hour); defaults to the collection's layer. */
   children?: ReactNode;
 }
 
-function Title({ collectionId, title }: { collectionId: string; title?: ReactNode }) {
+function Header({ collectionId, title, subtitle, logo }: Pick<TimeViewerAppProps, "collectionId" | "title" | "subtitle" | "logo">) {
   const c = useCollection(collectionId);
-  return <>{title ?? c?.title ?? ""}</>;
+  return <AppHeader title={title} fallbackTitle={c?.title} subtitle={subtitle} logo={logo} />;
 }
 
 /** A map driven by a time slider, with legend and downloads for the current time: the pattern for forecasts and time series. */
-export function TimeViewerApp({ catalogUrl, collectionId, times, timeLabel = "Time", title, subtitle, bounds, fetch, children }: TimeViewerAppProps) {
+export function TimeViewerApp({ collectionId, times, timeLabel = "Time", title, subtitle, logo, bounds, children, ...data }: TimeViewerAppProps) {
   return (
-    <PortolanProvider catalogUrl={catalogUrl} initialVisible={[collectionId]} fetch={fetch}>
+    <AppProviders {...data} initialVisible={[collectionId]}>
       <Shell
-        header={<HeaderBar title={<Title collectionId={collectionId} title={title} />} subtitle={subtitle} />}
+        header={<Header collectionId={collectionId} title={title} subtitle={subtitle} logo={logo} />}
         end={
           <Panel heading="Files at this time" headingLevel={2}>
-            <DownloadPanel collections={[collectionId]} headingLevel={3} />
+            <DownloadPanel collectionIds={[collectionId]} headingLevel={3} />
           </Panel>
         }
         bottom={<TimeSlider collectionId={collectionId} times={times} label={timeLabel} />}
@@ -52,6 +48,6 @@ export function TimeViewerApp({ catalogUrl, collectionId, times, timeLabel = "Ti
           </MapOverlay>
         </Map>
       </Shell>
-    </PortolanProvider>
+    </AppProviders>
   );
 }

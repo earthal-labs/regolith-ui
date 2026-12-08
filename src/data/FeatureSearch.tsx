@@ -44,7 +44,7 @@ export function FeatureSearch({
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
-  const columns = searchColumns ?? (data.labelColumn ? [data.labelColumn] : []);
+  const columns = useMemo(() => searchColumns ?? (data.labelColumn ? [data.labelColumn] : []), [searchColumns, data.labelColumn]);
   const title = labelColumn ?? columns[0];
 
   const results = useMemo(() => {

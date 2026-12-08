@@ -46,12 +46,13 @@ export interface HeaderBarProps {
   logo?: ReactNode;
   /** Controls at the right end. */
   actions?: ReactNode;
+  className?: string;
 }
 
 /** A simple app header for a Shell. The title is the page's h1. */
-export function HeaderBar({ title, subtitle, logo, actions }: HeaderBarProps) {
+export function HeaderBar({ title, subtitle, logo, actions, className }: HeaderBarProps) {
   return (
-    <div className="rgl-headerbar">
+    <div className={["rgl-headerbar", className].filter(Boolean).join(" ")}>
       {logo}
       <div className="rgl-headerbar__text">
         <h1 className="rgl-headerbar__title">{title}</h1>

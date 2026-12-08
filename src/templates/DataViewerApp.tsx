@@ -1,42 +1,38 @@
-import type { ReactNode } from "react";
-import type { FetchLike } from "../catalog/load";
+import type { BBox } from "../catalog/types";
 import { DownloadPanel } from "../components/DownloadPanel";
 import { FeatureInfo } from "../components/FeatureInfo";
 import { CollectionLayer } from "../components/layers";
 import { Legend } from "../components/Legend";
 import { Map } from "../components/Map";
-import { PortolanProvider, useCollection } from "../context/PortolanContext";
+import { useCollection } from "../context/PortolanContext";
 import { AttributeTable } from "../data/AttributeTable";
 import { CollectionInfo } from "../data/CollectionInfo";
 import { FeatureFilter } from "../data/FeatureFilter";
-import { Loader } from "../layout/feedback";
 import { MapOverlay } from "../layout/MapOverlay";
 import { Panel } from "../layout/Panel";
-import { HeaderBar, Shell } from "../layout/Shell";
+import { Shell } from "../layout/Shell";
+import { AppHeader, AppProviders, type AppBaseProps } from "./AppFrame";
 import { Tabs } from "../layout/Tabs";
 
-export interface DataViewerAppProps {
-  catalogUrl: string;
+export interface DataViewerAppProps extends AppBaseProps {
   /** The one collection this app is about. */
   collectionId: string;
-  title?: ReactNode;
-  subtitle?: ReactNode;
-  logo?: ReactNode;
-  fetch?: FetchLike;
+  /** Start the map on this box; default the whole world view. */
+  bounds?: BBox;
 }
 
 function Header({ collectionId, title, subtitle, logo }: Pick<DataViewerAppProps, "collectionId" | "title" | "subtitle" | "logo">) {
   const c = useCollection(collectionId);
-  return <HeaderBar title={title ?? c?.title ?? <Loader variant="inline" label="Loading" />} subtitle={subtitle ?? c?.license} logo={logo} />;
+  return <AppHeader title={title} fallbackTitle={c?.title} subtitle={subtitle ?? c?.license} logo={logo} />;
 }
 
 /**
  * A single-dataset app: map with legend, a filter panel, and tabs for the attribute table, details and downloads.
  * The pattern for publishing one dataset to a client or the public.
  */
-export function DataViewerApp({ catalogUrl, collectionId, title, subtitle, logo, fetch }: DataViewerAppProps) {
+export function DataViewerApp({ collectionId, title, subtitle, logo, bounds, ...data }: DataViewerAppProps) {
   return (
-    <PortolanProvider catalogUrl={catalogUrl} initialVisible={[collectionId]} fetch={fetch}>
+    <AppProviders {...data} initialVisible={[collectionId]}>
       <Shell
         header={<Header collectionId={collectionId} title={title} subtitle={subtitle} logo={logo} />}
         start={
@@ -50,12 +46,12 @@ export function DataViewerApp({ catalogUrl, collectionId, title, subtitle, logo,
             tabs={[
               { id: "table", label: "Table", content: <AttributeTable collectionId={collectionId} defaultInView /> },
               { id: "details", label: "Details", content: <CollectionInfo collectionId={collectionId} headingLevel={2} /> },
-              { id: "downloads", label: "Downloads", content: <DownloadPanel collections={[collectionId]} inView={false} headingLevel={2} /> },
+              { id: "downloads", label: "Downloads", content: <DownloadPanel collectionIds={[collectionId]} inView={false} headingLevel={2} /> },
             ]}
           />
         }
       >
-        <Map label="Data map">
+        <Map label="Data map" bounds={bounds}>
           <CollectionLayer collectionId={collectionId} />
           <FeatureInfo />
           <MapOverlay position="top-left">
@@ -63,6 +59,6 @@ export function DataViewerApp({ catalogUrl, collectionId, title, subtitle, logo,
           </MapOverlay>
         </Map>
       </Shell>
-    </PortolanProvider>
+    </AppProviders>
   );
 }

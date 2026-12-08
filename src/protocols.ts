@@ -1,4 +1,3 @@
-import { cogProtocol } from "@geomatico/maplibre-cog-protocol";
 import { addProtocol } from "maplibre-gl";
 import { Protocol, PMTiles } from "pmtiles";
 
@@ -10,7 +9,11 @@ export function registerProtocols(): Protocol {
   if (!pmtilesProtocol) pmtilesProtocol = new Protocol({ metadata: true });
   if (!registered) {
     addProtocol("pmtiles", pmtilesProtocol.tile);
-    addProtocol("cog", cogProtocol);
+    // The COG reader (geotiff and its codecs) loads on the first cog:// request.
+    addProtocol("cog", async (params) => {
+      const { cogProtocol } = await import("@geomatico/maplibre-cog-protocol");
+      return cogProtocol(params);
+    });
     registered = true;
   }
   return pmtilesProtocol;
