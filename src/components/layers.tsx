@@ -1,19 +1,21 @@
-import type { LayerSpecification, SourceSpecification, StyleSpecification } from "maplibre-gl";
+import type { FilterSpecification, LayerSpecification, SourceSpecification, StyleSpecification } from "maplibre-gl";
 import { useEffect, useMemo, useState } from "react";
-import { readGeoParquet } from "../catalog/geoparquet";
+import { readGeoParquetCached } from "../catalog/geoparquet";
 import { renderPath } from "../catalog/render";
 import { fallbackVectorLayers, LAYER_META_KEY, namespaceFor, prepareStyle } from "../catalog/style";
 import type { PortolanCollection } from "../catalog/types";
 import { useCollection, usePortolan } from "../context/PortolanContext";
 import { getPMTiles } from "../protocols";
 import { useJson } from "./useJson";
-import { useMapLayers, type LayerSet } from "./useMapLayers";
+import { firstBasemapSymbol, useMapLayers, type LayerSet } from "./useMapLayers";
 
 interface CommonLayerProps {
   /** Collection this layer belongs to; used for ids, legend and feature info. Defaults to the URL. */
   collectionId?: string;
   /** 0 to 1. */
   opacity?: number;
+  /** MapLibre filter expression, combined with the style's own filters. */
+  filter?: FilterSpecification;
 }
 
 function useReportProblem(id: string, problem: string | null) {
@@ -32,7 +34,7 @@ export interface PMTilesLayerProps extends CommonLayerProps {
 }
 
 /** Vector tiles from a PMTiles archive, drawn with the collection's MapLibre style or a plain fallback. */
-export function PMTilesLayer({ url, styleUrl, collectionId = url, opacity }: PMTilesLayerProps) {
+export function PMTilesLayer({ url, styleUrl, collectionId = url, opacity, filter }: PMTilesLayerProps) {
   const style = useJson<StyleSpecification>(styleUrl);
   const [vectorLayers, setVectorLayers] = useState<string[] | null>(null);
   const [problem, setLocalProblem] = useState<string | null>(null);
@@ -65,7 +67,7 @@ export function PMTilesLayer({ url, styleUrl, collectionId = url, opacity }: PMT
   }, [styleUrl, style.data, vectorLayers, url, collectionId]);
 
   useReportProblem(collectionId, style.error ? style.error.message : problem);
-  useMapLayers(collectionId, set, opacity);
+  useMapLayers(collectionId, set, opacity, filter);
   return null;
 }
 
@@ -97,7 +99,7 @@ export interface GeoParquetLayerProps extends CommonLayerProps {
 }
 
 /** A small GeoParquet file read in the browser and drawn as GeoJSON. */
-export function GeoParquetLayer({ url, styleUrl, collectionId = url, opacity }: GeoParquetLayerProps) {
+export function GeoParquetLayer({ url, styleUrl, collectionId = url, opacity, filter }: GeoParquetLayerProps) {
   const style = useJson<StyleSpecification>(styleUrl);
   const [data, setData] = useState<GeoJSON.FeatureCollection | null>(null);
   const [problem, setLocalProblem] = useState<string | null>(null);
@@ -105,7 +107,7 @@ export function GeoParquetLayer({ url, styleUrl, collectionId = url, opacity }: 
   useEffect(() => {
     let live = true;
     setData(null);
-    readGeoParquet(url)
+    readGeoParquetCached(url)
       .then((fc) => live && setData(fc))
       .catch((e: unknown) => live && setLocalProblem(`Could not read ${url}: ${e instanceof Error ? e.message : String(e)}`));
     return () => {
@@ -129,7 +131,7 @@ export function GeoParquetLayer({ url, styleUrl, collectionId = url, opacity }: 
   }, [data, styleUrl, style.data, collectionId]);
 
   useReportProblem(collectionId, style.error ? style.error.message : problem);
-  useMapLayers(collectionId, set, opacity);
+  useMapLayers(collectionId, set, opacity, filter);
   return null;
 }
 
@@ -138,7 +140,10 @@ export interface CollectionLayerProps {
   collectionId: string;
   /** Style asset key to use; defaults to the one chosen in the provider, then the collection's default. */
   styleKey?: string;
+  /** Defaults to the opacity set in the provider (LayerList). */
   opacity?: number;
+  /** Defaults to the filter set in the provider (FeatureFilter). */
+  filter?: FilterSpecification;
 }
 
 /** The chosen style, else the default (styles are sorted default first). */
@@ -150,9 +155,11 @@ function chooseStyle(collection: PortolanCollection, key: string | undefined) {
  * Draws one collection the way the Portolan spec says: its `visual` asset if it has one, otherwise its source data,
  * with its default (or chosen) style.
  */
-export function CollectionLayer({ collectionId, styleKey, opacity }: CollectionLayerProps) {
+export function CollectionLayer({ collectionId, styleKey, opacity: opacityProp, filter: filterProp }: CollectionLayerProps) {
   const collection = useCollection(collectionId);
-  const { styleKeys } = usePortolan();
+  const { styleKeys, opacity: opacities, filters } = usePortolan();
+  const opacity = opacityProp ?? opacities[collectionId];
+  const filter = filterProp ?? filters[collectionId];
   const path = useMemo(() => (collection ? renderPath(collection) : null), [collection]);
   useReportProblem(collectionId, path?.kind === "none" ? path.reason : null);
 
@@ -162,9 +169,9 @@ export function CollectionLayer({ collectionId, styleKey, opacity }: CollectionL
 
   switch (path.kind) {
     case "pmtiles":
-      return <PMTilesLayer key={style?.href} url={path.asset.href} styleUrl={style?.href} collectionId={collectionId} opacity={opacity} />;
+      return <PMTilesLayer key={style?.href} url={path.asset.href} styleUrl={style?.href} collectionId={collectionId} opacity={opacity} filter={filter} />;
     case "geoparquet":
-      return <GeoParquetLayer key={style?.href} url={path.asset.href} styleUrl={style?.href} collectionId={collectionId} opacity={opacity} />;
+      return <GeoParquetLayer key={style?.href} url={path.asset.href} styleUrl={style?.href} collectionId={collectionId} opacity={opacity} filter={filter} />;
     case "cog":
       return <COGLayer url={path.asset.href} collectionId={collectionId} opacity={opacity} />;
   }
@@ -177,8 +184,20 @@ export interface CatalogLayersProps {
 
 /** Draws every visible collection in the provider. */
 export function CatalogLayers({ collectionIds }: CatalogLayersProps) {
-  const { visible } = usePortolan();
+  const { visible, map, renderedLayers } = usePortolan();
   const ids = collectionIds ?? visible;
+
+  // Keep the map's draw order in step with the list: later ids draw on top, all under the basemap's labels.
+  useEffect(() => {
+    if (!map) return;
+    const before = firstBasemapSymbol(map);
+    for (const id of ids) {
+      for (const layer of renderedLayers[id] ?? []) {
+        if (map.getLayer(layer.id)) map.moveLayer(layer.id, before);
+      }
+    }
+  }, [map, ids, renderedLayers]);
+
   return (
     <>
       {ids.map((id) => (

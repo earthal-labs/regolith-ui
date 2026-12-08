@@ -57,7 +57,7 @@ export function Map({
   children,
 }: MapProps) {
   const container = useRef<HTMLDivElement>(null);
-  const { setMap, setViewBBox, transformRequest } = usePortolan();
+  const { setMap, setViewBBox, transformRequest, basemap: chosenBasemap, map: liveMap } = usePortolan();
   const [loaded, setLoaded] = useState(false);
   const onLoadRef = useRef(onLoad);
   onLoadRef.current = onLoad;
@@ -102,6 +102,23 @@ export function Map({
     // The map is created once; later prop changes are applied by the effects below.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Swap the basemap when one is chosen at run time, carrying over every regolith layer and source.
+  useEffect(() => {
+    if (!liveMap || chosenBasemap === undefined) return;
+    liveMap.setStyle(chosenBasemap ?? BLANK_STYLE, {
+      diff: false,
+      transformStyle: (previous, next) => {
+        if (!previous) return next;
+        const ourSources = Object.fromEntries(Object.entries(previous.sources).filter(([id]) => id.startsWith("regolith:")));
+        const ourLayers = previous.layers.filter((l) => l.id.startsWith("regolith:"));
+        const firstLabel = next.layers.findIndex((l) => l.type === "symbol");
+        const layers = [...next.layers];
+        layers.splice(firstLabel < 0 ? layers.length : firstLabel, 0, ...ourLayers);
+        return { ...next, sources: { ...next.sources, ...ourSources }, layers };
+      },
+    });
+  }, [liveMap, chosenBasemap]);
 
   return (
     <div className={["rgl-map", className].filter(Boolean).join(" ")} style={style}>

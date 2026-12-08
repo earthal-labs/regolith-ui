@@ -16,8 +16,54 @@ export type { FeatureInfoProps } from "./components/FeatureInfo";
 export { DownloadPanel } from "./components/DownloadPanel";
 export type { DownloadPanelProps } from "./components/DownloadPanel";
 
+// Layout
+export { Shell, HeaderBar } from "./layout/Shell";
+export type { ShellProps, HeaderBarProps } from "./layout/Shell";
+export { Panel } from "./layout/Panel";
+export type { PanelProps } from "./layout/Panel";
+export { ActionBar, ActionPanels } from "./layout/ActionBar";
+export type { ActionBarProps, ActionPanelsProps, ActionItem } from "./layout/ActionBar";
+export { Tabs } from "./layout/Tabs";
+export type { TabsProps, TabItem } from "./layout/Tabs";
+export { MapOverlay } from "./layout/MapOverlay";
+export type { MapOverlayProps, OverlayPosition } from "./layout/MapOverlay";
+export { Notice, Loader } from "./layout/feedback";
+export type { NoticeProps, LoaderProps } from "./layout/feedback";
+
+// Map tools
+export { LayerList } from "./tools/LayerList";
+export type { LayerListProps } from "./tools/LayerList";
+export { BasemapGallery, DEFAULT_BASEMAPS } from "./tools/BasemapGallery";
+export type { BasemapGalleryProps, BasemapOption } from "./tools/BasemapGallery";
+export { Bookmarks } from "./tools/Bookmarks";
+export type { BookmarksProps, Bookmark } from "./tools/Bookmarks";
+export { Coordinates } from "./tools/Coordinates";
+export type { CoordinatesProps } from "./tools/Coordinates";
+export { Measure } from "./tools/Measure";
+export type { MeasureProps } from "./tools/Measure";
+export { ExportImage } from "./tools/ExportImage";
+export type { ExportImageProps } from "./tools/ExportImage";
+export { ShareButton, UrlStateSync, parseHash, formatHash } from "./tools/ShareLink";
+export type { ShareButtonProps } from "./tools/ShareLink";
+
+// Data
+export { CollectionInfo } from "./data/CollectionInfo";
+export type { CollectionInfoProps } from "./data/CollectionInfo";
+export { AttributeTable } from "./data/AttributeTable";
+export type { AttributeTableProps } from "./data/AttributeTable";
+export { FeatureFilter } from "./data/FeatureFilter";
+export type { FeatureFilterProps } from "./data/FeatureFilter";
+
+// Templates: whole apps from a catalog URL
+export { CatalogExplorerApp } from "./templates/CatalogExplorerApp";
+export type { CatalogExplorerAppProps } from "./templates/CatalogExplorerApp";
+export { DataViewerApp } from "./templates/DataViewerApp";
+export type { DataViewerAppProps } from "./templates/DataViewerApp";
+export { TimeViewerApp } from "./templates/TimeViewerApp";
+export type { TimeViewerAppProps } from "./templates/TimeViewerApp";
+
 // Headless core (also available alone from "@earthal-labs/regolith-ui/core")
 export * from "./core";
-export { readGeoParquet } from "./catalog/geoparquet";
+export { readGeoParquet, readGeoParquetCached } from "./catalog/geoparquet";
 export type { ReadGeoParquetOptions } from "./catalog/geoparquet";
 export { registerProtocols, getPMTiles } from "./protocols";
