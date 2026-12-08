@@ -119,9 +119,21 @@ describe("TimeSlider", () => {
     expect((screen.getByRole("button", { name: "Next" }) as HTMLButtonElement).disabled).toBe(true);
   });
 
-  it("reads steps from a collection's items", async () => {
+  it("reads steps from a collection's items, and shows a single date plainly", async () => {
     render(wrap(<TimeSlider collectionId="raster/sample-scenes" />));
-    expect(await screen.findByText("1 of 1")).toBeTruthy();
+    // The sample scenes share one date: no slider or buttons, just the date.
+    expect(await screen.findByText(/1999/)).toBeTruthy();
+    expect(screen.queryByRole("slider")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Play" })).toBeNull();
+  });
+
+  it("steps through a list of times and shares the current one", async () => {
+    let time: string | null = null;
+    render(wrap(<><TimeSlider times={["2026-01-01T00:00:00Z", "2026-01-02T00:00:00Z", "2026-01-03T00:00:00Z"]} /><Probe onValue={(v) => (time = v.time)} /></>));
+    expect(await screen.findByText("1 of 3")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Next" }));
+    expect(screen.getByText("2 of 3")).toBeTruthy();
+    expect(time).toBe("2026-01-02T00:00:00Z");
   });
 });
 
@@ -139,5 +151,22 @@ describe("DownloadPanel", () => {
   it("prompts when nothing is visible", async () => {
     render(wrap(<DownloadPanel />));
     expect(await screen.findByText(/Turn on a layer/)).toBeTruthy();
+  });
+});
+
+describe("CatalogBrowser details flow", () => {
+  it("keeps the search and returns focus to the row's menu button after Back", async () => {
+    render(wrap(<CatalogBrowser searchable />));
+    const search = await screen.findByRole("searchbox", { name: "Search collections" });
+    fireEvent.change(search, { target: { value: "counties" } });
+    const more = screen.getByRole("button", { name: "More for United States Counties (2023, 1:500k)" });
+    more.focus();
+    fireEvent.click(more);
+    fireEvent.click(screen.getByRole("menuitem", { name: "Details" }));
+    const back = screen.getByRole("button", { name: "All collections" });
+    expect(document.activeElement).toBe(back);
+    fireEvent.click(back);
+    expect((screen.getByRole("searchbox", { name: "Search collections" }) as HTMLInputElement).value).toBe("counties");
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "More for United States Counties (2023, 1:500k)" }));
   });
 });

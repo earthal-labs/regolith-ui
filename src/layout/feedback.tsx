@@ -8,16 +8,17 @@ export interface NoticeProps {
   announce?: boolean;
   onDismiss?: () => void;
   children?: ReactNode;
+  className?: string;
 }
 
 const ICONS = { info: Info, success: CheckCircle2, warning: AlertTriangle, error: XCircle };
 
 /** An inline message: information, success, a warning or an error. */
-export function Notice({ kind = "info", title, announce = true, onDismiss, children }: NoticeProps) {
+export function Notice({ kind = "info", title, announce = true, onDismiss, children, className }: NoticeProps) {
   const Icon = ICONS[kind];
   const role = !announce ? undefined : kind === "error" ? "alert" : "status";
   return (
-    <div className={`rgl-notice rgl-notice--${kind}`} role={role}>
+    <div className={[`rgl-notice rgl-notice--${kind}`, className].filter(Boolean).join(" ")} role={role}>
       <Icon size={18} aria-hidden="true" className="rgl-notice__icon" />
       <div className="rgl-notice__body">
         {title ? <p className="rgl-notice__title">{title}</p> : null}
@@ -36,12 +37,13 @@ export interface LoaderProps {
   label?: string;
   /** Inline (small, next to text) or block (centred). */
   variant?: "inline" | "block";
+  className?: string;
 }
 
 /** A spinner with a text label that screen readers announce. */
-export function Loader({ label = "Loading", variant = "block" }: LoaderProps) {
+export function Loader({ label = "Loading", variant = "block", className }: LoaderProps) {
   return (
-    <div className={`rgl-loader rgl-loader--${variant}`} role="status">
+    <div className={[`rgl-loader rgl-loader--${variant}`, className].filter(Boolean).join(" ")} role="status">
       <span className="rgl-loader__spinner" aria-hidden="true" />
       <span className="rgl-loader__label">{label}&hellip;</span>
     </div>

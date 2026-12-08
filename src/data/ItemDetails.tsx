@@ -1,24 +1,24 @@
 import { ExternalLink, Map as MapIcon } from "lucide-react";
 import type { ElementType, ReactNode } from "react";
-import { downloadableAssets, formatBytes, formatLabel, isGeoParquet } from "../catalog/render";
+import { downloadableAssets, formatBytes, formatLabel, isGeoParquet, renderPath } from "../catalog/render";
 import { formatTime } from "../catalog/time";
 import type { StacLink } from "../catalog/types";
 import { resolveHref } from "../catalog/url";
 import { collectionKind } from "../components/CatalogBrowser";
 import { DownloadPanel } from "../components/DownloadPanel";
+import { FieldsTable } from "./FieldsTable";
 import { useCollection } from "../context/PortolanContext";
 import { Tabs } from "../layout/Tabs";
 import { AttributeTable } from "./AttributeTable";
 import { canAccess, useAuth } from "../auth/AuthContext";
 import { AccessBadge } from "../auth/components";
-import { Notice } from "../layout/feedback";
 import { DataUrls } from "./DataUrls";
 
 export interface ItemDetailsProps {
   collectionId: string;
   /** Heading level of the title. Use 1 when this is the page. Default 2. */
   headingLevel?: 1 | 2 | 3;
-  /** Shows an "Open in map" button. */
+  /** Shows an "Open in map" button (only for collections that can be drawn). */
   onOpenInMap?: () => void;
   /** More buttons beside "Open in map" (share, edit, request access…). */
   actions?: ReactNode;
@@ -31,6 +31,11 @@ interface Provider {
   name: string;
   url?: string;
   roles?: string[];
+}
+
+function formatYear(iso: string): string {
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString(undefined, { year: "numeric", month: "short" });
 }
 
 const LINK_LABELS: Record<string, string> = {
@@ -49,6 +54,7 @@ export function ItemDetails({ collectionId, headingLevel = 2, onOpenInMap, actio
   const auth = useAuth();
   if (!c) return null;
   const allowed = canAccess(c, auth?.user);
+  const mappable = renderPath(c).kind !== "none";
   const Heading = `h${headingLevel}` as ElementType;
   const Sub = `h${headingLevel + 1}` as ElementType;
   const providers = (Array.isArray(c.raw.providers) ? c.raw.providers : []) as Provider[];
@@ -60,6 +66,13 @@ export function ItemDetails({ collectionId, headingLevel = 2, onOpenInMap, actio
   const updated = typeof c.raw.updated === "string" ? c.raw.updated : undefined;
   const [start, end] = c.temporal ?? [null, null];
   const producer = providers.find((p) => p.roles?.includes("producer") || p.roles?.includes("licensor")) ?? providers[0];
+  const facts: [string, string][] = [
+    ["Formats", formats.join(", ") || "None"],
+    ...(totalSize ? [["Size", formatBytes(totalSize)!] as [string, string]] : []),
+    ...(rows !== undefined ? [["Records", rows.toLocaleString()] as [string, string]] : []),
+    ...(c.license ? [["Licence", c.license] as [string, string]] : []),
+    ...(start || end ? [["Time", `${start ? formatYear(start) : "Open"} to ${end ? formatYear(end) : "now"}`] as [string, string]] : []),
+  ];
   const hasTable = allowed && showData && c.assets.some((a) => a.roles.includes("data") && isGeoParquet(a));
 
   const tabs = [
@@ -91,33 +104,14 @@ export function ItemDetails({ collectionId, headingLevel = 2, onOpenInMap, actio
             label: `Fields (${c.columns.length})`,
             content: (
               <div className="rgl-attrtable__scroll" tabIndex={0} role="region" aria-label="Fields">
-                <table className="rgl-table rgl-table--compact">
-                  <thead>
-                    <tr>
-                      <th scope="col">Name</th>
-                      <th scope="col">Type</th>
-                      <th scope="col">Description</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {c.columns.map((col) => (
-                      <tr key={col.name}>
-                        <th scope="row">
-                          <code>{col.name}</code>
-                        </th>
-                        <td>{col.type}</td>
-                        <td>{col.description}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+                <FieldsTable columns={c.columns} />
               </div>
             ),
           },
         ]
       : []),
     ...(hasTable ? [{ id: "data", label: "Data", content: <AttributeTable collectionId={c.id} pageSize={15} /> }] : []),
-    ...(allowed ? [{ id: "files", label: "Files", content: <DownloadPanel collections={[c.id]} inView={false} headingLevel={(headingLevel + 1) as 2} /> }] : []),
+    ...(allowed ? [{ id: "files", label: "Files", content: <DownloadPanel collectionIds={[c.id]} inView={false} headingLevel={(headingLevel + 1) as 2} /> }] : []),
   ];
 
   return (
@@ -129,24 +123,23 @@ export function ItemDetails({ collectionId, headingLevel = 2, onOpenInMap, actio
             {collectionKind(c).split(" · ")[0]} <AccessBadge collection={c} />
           </p>
           <Heading className="rgl-item__title">{c.title}</Heading>
-          <p className="rgl-item__byline">
-            {producer ? <span>{producer.name}</span> : null}
-            {updated ? <span>Updated {formatTime(updated)}</span> : null}
-          </p>
-          {!allowed ? (
-            <Notice kind="info" title={auth?.user ? "You don't have access to this data" : "Sign in to use this data"}>
-              {auth?.user ? (
-                "Ask the owner to give your account access."
-              ) : auth ? (
-                <button type="button" className="rgl-button" onClick={auth.signIn}>
-                  Sign in
-                </button>
-              ) : null}
-            </Notice>
+          {producer || updated ? (
+            <p className="rgl-item__byline">{[producer?.name, updated ? `Updated ${formatTime(updated)}` : null].filter(Boolean).join(" · ")}</p>
           ) : null}
-          {(onOpenInMap && allowed) || actions ? (
+          {!allowed || (onOpenInMap && allowed && mappable) || actions ? (
             <div className="rgl-item__actions">
-              {onOpenInMap && allowed ? (
+              {!allowed ? (
+                <>
+                  {auth && !auth.user ? (
+                    <button type="button" className="rgl-button rgl-button--primary" onClick={auth.signIn}>
+                      Sign in to use this data
+                    </button>
+                  ) : (
+                    <p className="rgl-item__locked">{auth?.user ? "Your account doesn't have access to this data." : "This data needs sign-in."}</p>
+                  )}
+                </>
+              ) : null}
+              {onOpenInMap && allowed && mappable ? (
                 <button type="button" className="rgl-button rgl-button--primary" onClick={onOpenInMap}>
                   <MapIcon size={16} aria-hidden="true" /> Open in map
                 </button>
@@ -161,43 +154,15 @@ export function ItemDetails({ collectionId, headingLevel = 2, onOpenInMap, actio
           <Tabs label="Item" tabs={tabs} />
         </div>
         <aside className="rgl-item__side" aria-label="About this item">
-          <section className="rgl-item__card">
+          <section>
             <Sub className="rgl-item__subtitle">Details</Sub>
             <dl className="rgl-item__facts">
-              <dt>Formats</dt>
-              <dd>{formats.join(", ") || "None"}</dd>
-              {totalSize ? (
-                <>
-                  <dt>Size</dt>
-                  <dd>{formatBytes(totalSize)}</dd>
-                </>
-              ) : null}
-              {rows !== undefined ? (
-                <>
-                  <dt>Records</dt>
-                  <dd>{rows.toLocaleString()}</dd>
-                </>
-              ) : null}
-              {c.license ? (
-                <>
-                  <dt>Licence</dt>
-                  <dd>{c.license}</dd>
-                </>
-              ) : null}
-              {start || end ? (
-                <>
-                  <dt>Time</dt>
-                  <dd>
-                    {start ? formatTime(start) : "Open"} to {end ? formatTime(end) : "present"}
-                  </dd>
-                </>
-              ) : null}
-              {c.bbox ? (
-                <>
-                  <dt>Extent</dt>
-                  <dd>{c.bbox.map((n) => n.toFixed(2)).join(", ")}</dd>
-                </>
-              ) : null}
+              {facts.map(([k, v]) => (
+                <div key={k}>
+                  <dt>{k}</dt>
+                  <dd>{v}</dd>
+                </div>
+              ))}
             </dl>
             {c.keywords.length ? (
               <ul className="rgl-chips rgl-chips--static" aria-label="Keywords">
@@ -209,11 +174,7 @@ export function ItemDetails({ collectionId, headingLevel = 2, onOpenInMap, actio
               </ul>
             ) : null}
           </section>
-          {allowed ? (
-            <section className="rgl-item__card">
-              <DataUrls collectionId={c.id} headingLevel={(headingLevel + 1) as 2} />
-            </section>
-          ) : null}
+          {allowed ? <DataUrls collectionId={c.id} headingLevel={(headingLevel + 1) as 2} /> : null}
         </aside>
       </div>
     </article>

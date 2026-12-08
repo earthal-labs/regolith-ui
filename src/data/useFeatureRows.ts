@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { evaluateFilter } from "../catalog/filter";
-import { geometryBBox } from "../catalog/geo";
+import { geometryBBox, zoomToBBox, type FitsBounds } from "../catalog/geo";
 import { readGeoParquetCached } from "../catalog/geoparquet";
 import { bboxIntersects, isGeoParquet } from "../catalog/render";
 import type { BBox, PortolanCollection } from "../catalog/types";
@@ -37,8 +37,8 @@ export interface FeatureRowsState {
 /** Find the column that best names a feature. */
 export function guessLabelColumn(columns: string[]): string | undefined {
   return (
-    columns.find((c) => /^(name|title|namelsad|label|site_name)$/i.test(c)) ??
-    columns.find((c) => /name/i.test(c)) ??
+    columns.find((c) => /^(name|title|namelsad|label|site_name|naam|nom|nombre)$/i.test(c)) ??
+    columns.find((c) => /name|naam/i.test(c)) ??
     columns.find((c) => !/^(fid|id|objectid)$/i.test(c)) ??
     columns[0]
   );
@@ -98,13 +98,6 @@ export function numericValues(rows: FeatureRow[], column: string): number[] {
 }
 
 /** Fit the map to a row's bounds. */
-export function zoomToRow(map: { fitBounds: (b: [[number, number], [number, number]], o?: object) => unknown } | null, row: FeatureRow, maxZoom = 14) {
-  if (!map || !row.bbox) return;
-  map.fitBounds(
-    [
-      [row.bbox[0], row.bbox[1]],
-      [row.bbox[2], row.bbox[3]],
-    ],
-    { padding: 48, maxZoom },
-  );
+export function zoomToRow(map: FitsBounds | null, row: FeatureRow, maxZoom = 14) {
+  zoomToBBox(map, row.bbox, { padding: 48, maxZoom });
 }
