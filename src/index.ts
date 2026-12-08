@@ -71,6 +71,8 @@ export { useFeatureRows, guessLabelColumn, numericValues, zoomToRow } from "./da
 export type { FeatureRow, FeatureRowsState, UseFeatureRowsOptions } from "./data/useFeatureRows";
 
 // UI building blocks (no catalog needed)
+export { Thumbnail } from "./ui/Thumbnail";
+export type { ThumbnailProps } from "./ui/Thumbnail";
 export { SearchBox } from "./ui/SearchBox";
 export type { SearchBoxProps } from "./ui/SearchBox";
 export { useCopy } from "./ui/useCopy";

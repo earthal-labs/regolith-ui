@@ -4,6 +4,7 @@ import { usePortolan } from "../context/PortolanContext";
 import { Loader, Notice } from "../layout/feedback";
 import { AccessBadge } from "../auth/components";
 import { SearchBox } from "../ui/SearchBox";
+import { Thumbnail } from "../ui/Thumbnail";
 
 export interface CollectionGalleryProps {
   /** Called when a card is opened (go to its item page, add it to a map…). */
@@ -44,7 +45,7 @@ export function CollectionGallery({ onOpen, headingLevel = 3, searchable = true,
       <ul className="rgl-gallery__grid">
         {list.map((c) => (
           <li key={c.id} className="rgl-card">
-            {c.thumbnail ? <img className="rgl-card__thumb" src={c.thumbnail} alt="" loading="lazy" /> : <span className="rgl-card__thumb" aria-hidden="true" />}
+            <Thumbnail className="rgl-card__thumb" src={c.thumbnail} loading="lazy" />
             <div className="rgl-card__body">
               <Title className="rgl-card__title">
                 <button type="button" className="rgl-card__link" onClick={() => onOpen(c)}>
