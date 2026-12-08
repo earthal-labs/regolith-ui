@@ -1,54 +1,73 @@
+import { Check, Copy } from "lucide-react";
 import type { ElementType } from "react";
-import { downloadableAssets, formatLabel, isCOG, isGeoParquet, isPMTiles } from "../catalog/render";
+import { downloadableAssets, formatLabel } from "../catalog/render";
 import type { PortolanAsset } from "../catalog/types";
 import { useCollection } from "../context/PortolanContext";
-import { CopyField } from "../ui/CopyField";
+import { useCopy } from "../ui/useCopy";
 
 export interface DataUrlsProps {
   collectionId: string;
   headingLevel?: 2 | 3 | 4 | 5;
-  /** Show the "how to add it" notes for desktop GIS. Default true. */
+  /** Heading text. Default "Use in your GIS". */
+  heading?: string;
+  /** Show the short "how to add it" notes for desktop GIS. Default true. */
   showHowTo?: boolean;
   className?: string;
 }
 
-function howTo(a: PortolanAsset): string | undefined {
-  if (isGeoParquet(a)) return "QGIS: Layer › Add Layer › Add Vector Layer, choose Protocol: HTTP(S), and paste the URL.";
-  if (isCOG(a)) return "QGIS: Layer › Add Layer › Add Raster Layer, choose Protocol: HTTP(S), and paste the URL.";
-  if (isPMTiles(a)) return "QGIS: add a new Vector Tiles connection and paste the URL.";
-  return undefined;
+/** "GeoParquet", or the asset's own title when two files share a format. */
+function fileName(a: PortolanAsset, all: PortolanAsset[]): string {
+  const format = formatLabel(a);
+  return all.filter((b) => formatLabel(b) === format).length > 1 ? `${a.title ?? a.key} (${format})` : format;
 }
 
-/** "GeoParquet URL", or the asset's own title when two files share a format. */
-function urlLabel(a: PortolanAsset, all: PortolanAsset[]): string {
-  const format = formatLabel(a);
-  const shared = all.filter((b) => formatLabel(b) === format).length > 1;
-  return shared ? `${a.title ?? a.key} (${format})` : `${format} URL`;
+function CopyRow({ name, url }: { name: string; url: string }) {
+  const { copy: copyText, copied } = useCopy();
+  const copy = () => copyText(url, `${name} URL`);
+  return (
+    <li className="rgl-urls__row">
+      <span className="rgl-urls__name" title={url}>
+        {name}
+      </span>
+      <button type="button" className="rgl-button" onClick={copy} aria-label={`Copy URL for ${name}`}>
+        {copied ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
+        <span>Copy URL</span>
+      </button>
+      <span role="status" className="rgl-visually-hidden">
+        {copied ? `${name} URL copied` : ""}
+      </span>
+    </li>
+  );
 }
 
 /**
- * The URLs to plug a collection into desktop GIS and code: the STAC collection (for STAC-aware tools such as
- * QGIS and ArcGIS Pro STAC connections) and the direct URL of each data file. No server needed: they are the
- * catalog's own files.
+ * The URLs to plug a collection into desktop GIS and code: the STAC collection (for STAC connections in
+ * QGIS and ArcGIS Pro) and each data file. No server needed: they are the catalog's own files.
  */
-export function DataUrls({ collectionId, headingLevel = 3, showHowTo = true, className }: DataUrlsProps) {
+export function DataUrls({ collectionId, headingLevel = 3, heading = "Use in your GIS", showHowTo = true, className }: DataUrlsProps) {
   const c = useCollection(collectionId);
   const Heading = `h${headingLevel}` as ElementType;
   if (!c) return null;
   const files = downloadableAssets(c).filter((a) => a.roles.includes("data") || a.roles.includes("visual"));
   return (
-    <section className={["rgl-urls", className].filter(Boolean).join(" ")} aria-labelledby={`${c.id}-urls`}>
-      <Heading id={`${c.id}-urls`} className="rgl-urls__title">
-        Use in your GIS
-      </Heading>
-      <CopyField label="STAC collection URL" value={c.url} />
-      {showHowTo ? <p className="rgl-urls__hint">Add it as a STAC connection in QGIS or ArcGIS Pro, or open it with any STAC client.</p> : null}
-      {files.map((a) => (
-        <div key={a.key}>
-          <CopyField label={urlLabel(a, files)} value={a.href} />
-          {showHowTo && howTo(a) ? <p className="rgl-urls__hint">{howTo(a)}</p> : null}
-        </div>
-      ))}
+    <section className={["rgl-urls", className].filter(Boolean).join(" ")}>
+      <Heading className="rgl-item__subtitle">{heading}</Heading>
+      <ul className="rgl-urls__list">
+        <CopyRow name="STAC collection" url={c.url} />
+        {files.map((a) => (
+          <CopyRow key={a.key} name={fileName(a, files)} url={a.href} />
+        ))}
+      </ul>
+      {showHowTo ? (
+        <details className="rgl-urls__help">
+          <summary>How to add it</summary>
+          <ul>
+            <li>STAC: add a STAC connection in QGIS or ArcGIS Pro and paste the STAC URL.</li>
+            <li>GeoParquet or COG in QGIS: Add Vector (or Raster) Layer, choose HTTP(S), paste the URL.</li>
+            <li>PMTiles in QGIS: add a Vector Tiles connection with the URL.</li>
+          </ul>
+        </details>
+      ) : null}
     </section>
   );
 }

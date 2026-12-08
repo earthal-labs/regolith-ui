@@ -1,6 +1,4 @@
 import type { FeatureCollection, Feature, Geometry } from "geojson";
-import { asyncBufferFromUrl, parquetMetadataAsync, parquetReadObjects } from "hyparquet";
-import { compressors } from "hyparquet-compressors";
 
 export interface ReadGeoParquetOptions {
   /** Extra request options, e.g. headers for a private catalog. */
@@ -20,6 +18,11 @@ function plain(value: unknown): unknown {
  * The whole file is read, so keep this for files of a few MB; large data should ship PMTiles.
  */
 export async function readGeoParquet(url: string, options: ReadGeoParquetOptions = {}): Promise<FeatureCollection> {
+  // Loaded on first use, so apps that never read GeoParquet don't ship the decoders.
+  const [{ asyncBufferFromUrl, parquetMetadataAsync, parquetReadObjects }, { compressors }] = await Promise.all([
+    import("hyparquet"),
+    import("hyparquet-compressors"),
+  ]);
   const file = await asyncBufferFromUrl({ url, requestInit: options.requestInit });
   const metadata = await parquetMetadataAsync(file);
   const geoKv = metadata.key_value_metadata?.find((kv) => kv.key === "geo")?.value;

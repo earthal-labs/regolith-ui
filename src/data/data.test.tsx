@@ -96,10 +96,9 @@ describe("ItemDetails and DataUrls", () => {
     expect(await screen.findByRole("heading", { level: 1, name: "Boston Open Space" })).toBeTruthy();
     expect(screen.getAllByRole("tab").map((t) => t.textContent)).toEqual(["Overview", expect.stringMatching(/^Fields \(\d+\)$/), "Data", "Files"]);
     expect(screen.getByText("Records").nextElementSibling!.textContent).toBe("1,012");
-    const stac = screen.getByRole("textbox", { name: "STAC collection URL" }) as HTMLInputElement;
-    expect(stac.value).toBe(`${BASE}boundaries/boston-open-space/collection.json`);
-    expect(screen.getByRole("textbox", { name: "GeoParquet URL" })).toBeTruthy();
-    expect(screen.getByRole("textbox", { name: "PMTiles URL" })).toBeTruthy();
+    expect(screen.getByText("STAC collection").getAttribute("title")).toBe(`${BASE}boundaries/boston-open-space/collection.json`);
+    expect(screen.getByRole("button", { name: "Copy URL for GeoParquet" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Copy URL for PMTiles" })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: /Open in map/ }));
     expect(open).toHaveBeenCalled();
   });

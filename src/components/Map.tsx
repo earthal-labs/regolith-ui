@@ -89,7 +89,7 @@ export function Map({
       if (!fellBack && !map.loaded() && !map.isStyleLoaded()) {
         fellBack = true;
         console.warn("[regolith-ui] basemap failed to load; using a blank background.", e.error);
-        map.setStyle(BLANK_STYLE);
+        map.setStyle(BLANK_STYLE, { diff: false });
       }
     });
     const onMove = () => setViewBBox(readBounds(map));

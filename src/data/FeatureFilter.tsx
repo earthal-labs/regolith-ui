@@ -1,5 +1,6 @@
 import { X } from "lucide-react";
 import { useEffect, useId, useMemo, useState } from "react";
+import { guessLabelColumn } from "./useFeatureRows";
 import { conditionsToFilter, filterableColumns, isNumericColumn, type FilterCondition } from "../catalog/filter";
 import { renderPath } from "../catalog/render";
 import { usePortolan } from "../context/PortolanContext";
@@ -39,7 +40,8 @@ export function FeatureFilter({ collectionId, className }: FeatureFilterProps) {
   const [column, setColumn] = useState("");
   const [op, setOp] = useState<FilterCondition["op"]>("==");
   const [value, setValue] = useState("");
-  const defaultColumn = columns.find((c) => /^(name|title|namelsad)$/i.test(c.name)) ?? columns.find((c) => /name/i.test(c.name)) ?? columns[0];
+  const defaultName = guessLabelColumn(columns.map((c) => c.name));
+  const defaultColumn = columns.find((c) => c.name === defaultName) ?? columns[0];
   const col = columns.find((c) => c.name === column) ?? defaultColumn;
   const numeric = isNumericColumn(col);
   const ops: FilterCondition["op"][] = numeric ? ["==", "!=", ">", ">=", "<", "<="] : ["==", "!=", "contains"];

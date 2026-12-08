@@ -71,16 +71,17 @@ export function UrlStateSync() {
 
 export interface ShareButtonProps {
   label?: string;
+  className?: string;
 }
 
 /** Copy a link to the current view. Pair it with <UrlStateSync /> so the link restores the view. */
-export function ShareButton({ label = "Copy link to this view" }: ShareButtonProps) {
+export function ShareButton({ label = "Copy link to this view", className }: ShareButtonProps) {
   const [status, setStatus] = useState<string | null>(null);
   return (
     <>
       <button
         type="button"
-        className="rgl-button rgl-button--icon"
+        className={["rgl-button", className].filter(Boolean).join(" ")}
         onClick={async () => {
           try {
             await navigator.clipboard.writeText(window.location.href);

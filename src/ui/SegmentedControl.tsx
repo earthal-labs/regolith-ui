@@ -7,13 +7,14 @@ export interface SegmentedControlProps<T extends string> {
   onChange: (value: T) => void;
   /** Hide the visible label (it stays for screen readers). */
   hideLabel?: boolean;
+  className?: string;
 }
 
 /** A small set of mutually exclusive options shown side by side (radio buttons underneath). */
-export function SegmentedControl<T extends string>({ label, options, value, onChange, hideLabel }: SegmentedControlProps<T>) {
+export function SegmentedControl<T extends string>({ label, options, value, onChange, hideLabel, className }: SegmentedControlProps<T>) {
   const name = useId();
   return (
-    <fieldset className="rgl-segmented">
+    <fieldset className={["rgl-segmented", className].filter(Boolean).join(" ")}>
       <legend className={hideLabel ? "rgl-visually-hidden" : "rgl-segmented__legend"}>{label}</legend>
       <div className="rgl-segmented__options">
         {options.map((o) => (

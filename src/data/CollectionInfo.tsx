@@ -2,6 +2,7 @@ import { ExternalLink } from "lucide-react";
 import type { ElementType } from "react";
 import type { StacLink } from "../catalog/types";
 import { formatTime } from "../catalog/time";
+import { FieldsTable } from "./FieldsTable";
 import { useCollection } from "../context/PortolanContext";
 import { resolveHref } from "../catalog/url";
 
@@ -100,26 +101,7 @@ export function CollectionInfo({ collectionId, headingLevel = 3, showColumns = t
           <summary>
             <Sub className="rgl-info__subtitle">Columns ({c.columns.length})</Sub>
           </summary>
-          <table className="rgl-table rgl-table--compact">
-            <thead>
-              <tr>
-                <th scope="col">Name</th>
-                <th scope="col">Type</th>
-                <th scope="col">Description</th>
-              </tr>
-            </thead>
-            <tbody>
-              {c.columns.map((col) => (
-                <tr key={col.name}>
-                  <th scope="row">
-                    <code>{col.name}</code>
-                  </th>
-                  <td>{col.type}</td>
-                  <td>{col.description}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <FieldsTable columns={c.columns} />
         </details>
       ) : null}
       <ul className="rgl-plain-list rgl-info__links">

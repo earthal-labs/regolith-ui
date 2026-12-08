@@ -55,7 +55,9 @@ setWorkerUrl(workerUrl);
 Inspired by the widget sets of GIS app builders: structural pieces to lay out an app, map tools, data tools, and
 whole template apps, all driven by the catalog.
 
-**Templates** (a whole app from a catalog URL):
+**Templates** (a whole app from a catalog URL). They all take the same base options (`AppBaseProps`): `catalogUrl`,
+`title`, `subtitle`, `logo`, `fetch`, `transformRequest` and `auth`. Pass `auth` to any of them for a user menu,
+lock badges and signed catalog requests.
 
 | Template | For |
 | --- | --- |
@@ -96,6 +98,7 @@ whole template apps, all driven by the catalog.
 
 | Piece | What it does | Reads from the catalog |
 | --- | --- | --- |
+| `FieldsTable` | A collection's columns (name, type, description) as a compact table | `table:columns` |
 | `CollectionInfo` | Description, keywords, licence, providers, time and extent, columns, README and source links | the collection's STAC metadata |
 | `FeatureFilter` | Build attribute conditions (is, contains, greater than...) that filter the map and the table | `table:columns` names, types, descriptions |
 | `AttributeTable` | Sortable, searchable, paged rows of the GeoParquet data; only-in-view; zoom to a row; follows the filter | the `data` GeoParquet asset |
@@ -118,7 +121,7 @@ whole template apps, all driven by the catalog.
 | `MapOverlay` | Put any component in a map corner, stacked with MapLibre's controls |
 | `Notice`, `Loader` | Status messages and a labelled spinner |
 
-**UI building blocks** (no catalog needed): `CopyField`, `Switch`, `Dropdown` (menu button), `Accordion`, `Flow` (drill in and back),
+**UI building blocks** (no catalog needed): `SearchBox`, `CopyField` (and the `useCopy` hook), `Switch`, `Dropdown` (menu button), `Accordion`, `Flow` (drill in and back),
 `SegmentedControl`, `Dialog` (native `<dialog>`), `Tooltip`. All keyboard-operable, following the WAI-ARIA patterns.
 
 Hooks: `usePortolan`, `useCollection`, `useItems`, `useMap`.
@@ -129,7 +132,8 @@ legend builder, filter builder and evaluator, geodesy and time helpers as plain 
 **Sign-in and access.** The library works with any auth provider through a small `AuthAdapter`
 (status, user with roles, sign in/out, optional `getToken`). Wrap your app in `<AuthProvider adapter={...}>`, then use
 `UserMenu`, `SignedIn`, `SignedOut`, `<Can role="editor">`, and `AccessBadge`. `useAuthFetch()` sends the session with
-catalog requests (cookies, plus a bearer token if the adapter has one). A collection opts in to restriction with a
+catalog requests: same-origin cookies, and a bearer token (if the adapter has one) only to the app's own origin and any
+`tokenOrigins` you list, so a public catalog on another domain keeps working when someone is signed in. A collection opts in to restriction with a
 `regolith:access` field: `"restricted"` (any signed-in user) or `{ "level": "restricted", "roles": ["staff"] }`.
 
 For Clerk, `@earthal-labs/regolith-ui/clerk` has `useClerkAdapter()` (needs `@clerk/react` 6+). Roles come from the
@@ -139,11 +143,26 @@ These components only decide what to show. **They do not protect data**: files i
 anyone with the URL. Keep restricted data private and have the server that serves it check the user (for example,
 CloudFront signed cookies issued after sign-in). The Regolith deploy is where that enforcement lives.
 
-**Theming.** Classes are prefixed `rgl-`. Override the `--rgl-*` custom properties (font, colours, radius) to match your
-site. See `src/styles.css`.
+**Theming.** Classes are prefixed `rgl-`, and every component takes `className`. All colours, shadows, text sizes,
+the radius and spacing are `--rgl-*` custom properties: override them on `:root` or any wrapper to match your site.
+The main ones:
+
+| Token | Default | Used for |
+| --- | --- | --- |
+| `--rgl-font` | system UI stack | all text |
+| `--rgl-text`, `--rgl-muted` | `#1c2430`, `#5a6573` | body and secondary text |
+| `--rgl-bg`, `--rgl-surface`, `--rgl-border` | `#fff`, `#f5f7fa`, `#d5dbe3` | panels, quiet fills, lines |
+| `--rgl-accent`, `--rgl-accent-hover`, `--rgl-accent-soft` | `#1d5fb8`, `#174d96`, `#e8eff8` | links, primary buttons, the active-item fill |
+| `--rgl-font-xs` … `--rgl-font-lg` | `0.75rem` … `1.05rem` | the type scale |
+| `--rgl-radius`, `--rgl-gap` | `6px`, `0.75rem` | corners and spacing |
+
+The rest (notice colours, switch track, tooltip, shadows) are at the top of `src/styles.css`.
+
+**Bundle size.** The GeoParquet reader and the COG decoder load on first use, so an app that only shows PMTiles
+doesn't download them.
 
 **Private catalogs.** Pass `fetch` (for catalog JSON) and `transformRequest` (for MapLibre tile requests) to
-`PortolanProvider` to sign URLs or add tokens.
+`PortolanProvider`, or to any template, to sign URLs or add tokens.
 
 ## Limits in v0
 
@@ -163,7 +182,7 @@ site. See `src/styles.css`.
 ```bash
 pnpm install
 pnpm dev                 # Storybook at http://localhost:6006, against the public reference catalog
-pnpm check               # typecheck + unit tests + library build
+pnpm check               # typecheck + lint + unit tests + library build
 pnpm build-storybook
 ```
 

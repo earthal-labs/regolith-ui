@@ -1,45 +1,63 @@
 import { ArrowLeft } from "lucide-react";
-import { useState, type ReactNode } from "react";
-import type { FetchLike } from "../catalog/load";
+import { useEffect, useState } from "react";
 import { CollectionGallery } from "../components/CollectionGallery";
 import { FeatureInfo } from "../components/FeatureInfo";
 import { CollectionLayer } from "../components/layers";
 import { Legend } from "../components/Legend";
 import { Map } from "../components/Map";
-import { PortolanProvider, usePortolan } from "../context/PortolanContext";
+import { usePortolan } from "../context/PortolanContext";
 import { ItemDetails } from "../data/ItemDetails";
 import { MapOverlay } from "../layout/MapOverlay";
-import { HeaderBar, Shell } from "../layout/Shell";
-import { AuthProvider, useAuthFetch, type AuthAdapter } from "../auth/AuthContext";
-import { UserMenu } from "../auth/components";
+import { Shell } from "../layout/Shell";
+import { AppHeader, AppProviders, type AppBaseProps } from "./AppFrame";
 
-export interface CatalogPortalAppProps {
-  catalogUrl: string;
-  title?: ReactNode;
-  subtitle?: ReactNode;
-  logo?: ReactNode;
+export interface CatalogPortalAppProps extends AppBaseProps {
   /** Open on this collection's item page instead of the gallery. */
   initialItem?: string;
-  fetch?: FetchLike;
   /**
-   * Sign-in for restricted datasets (see AuthAdapter). Adds a user menu, lock badges, and sends the
-   * session with catalog requests. The server must still enforce access.
+   * Keep the page in the URL hash (#item=<id>, #map=<id>) so links work and the browser's Back button
+   * moves between pages. Default true.
    */
-  auth?: AuthAdapter;
+  syncUrl?: boolean;
+}
+
+function viewFromHash(hash: string): View | null {
+  const m = /^#(item|map)=(.+)$/.exec(hash);
+  if (!m) return null;
+  return { page: m[1] as "item" | "map", id: decodeURIComponent(m[2]!) };
+}
+
+function urlFor(view: View): string {
+  return view.page === "gallery" ? location.pathname + location.search : `#${view.page}=${encodeURIComponent(view.id)}`;
 }
 
 type View = { page: "gallery" } | { page: "item"; id: string } | { page: "map"; id: string };
 
-function Portal({ title, subtitle, logo, initialItem, auth }: Omit<CatalogPortalAppProps, "catalogUrl" | "fetch">) {
-  const { catalog, setVisible, visible, getCollection } = usePortolan();
-  const [view, setView] = useState<View>(initialItem ? { page: "item", id: initialItem } : { page: "gallery" });
+function Portal({ title, subtitle, logo, initialItem, syncUrl = true }: Pick<CatalogPortalAppProps, "title" | "subtitle" | "logo" | "initialItem" | "syncUrl">) {
+  const { setVisible, visible, getCollection } = usePortolan();
+  const [view, setView] = useState<View>(
+    () => (syncUrl && typeof location !== "undefined" ? viewFromHash(location.hash) : null) ?? (initialItem ? { page: "item", id: initialItem } : { page: "gallery" }),
+  );
+
+  // Show only the chosen collection on the map page.
+  const mapId = view.page === "map" ? view.id : null;
+  useEffect(() => {
+    if (!mapId) return;
+    visible.filter((v) => v !== mapId).forEach((v) => setVisible(v, false));
+    if (!visible.includes(mapId)) setVisible(mapId, true);
+  }, [mapId, visible, setVisible]);
+
+  useEffect(() => {
+    if (!syncUrl) return;
+    const onPop = () => setView(viewFromHash(location.hash) ?? { page: "gallery" });
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, [syncUrl]);
+
   const go = (next: View) => {
-    if (next.page === "map") {
-      visible.filter((v) => v !== next.id).forEach((v) => setVisible(v, false));
-      setVisible(next.id, true);
-    }
     setView(next);
-    if (typeof window !== "undefined") window.scrollTo?.(0, 0);
+    if (syncUrl) history.pushState(null, "", urlFor(next));
+    window.scrollTo?.(0, 0);
   };
   const back =
     view.page === "gallery" ? null : (
@@ -47,21 +65,7 @@ function Portal({ title, subtitle, logo, initialItem, auth }: Omit<CatalogPortal
         <ArrowLeft size={16} aria-hidden="true" /> {view.page === "map" ? "Item details" : "All datasets"}
       </button>
     );
-  const header = (
-    <HeaderBar
-      title={title ?? catalog?.title ?? "Data"}
-      subtitle={subtitle}
-      logo={logo}
-      actions={
-        back || auth ? (
-          <>
-            {back}
-            {auth ? <UserMenu /> : null}
-          </>
-        ) : null
-      }
-    />
-  );
+  const header = <AppHeader title={title} subtitle={subtitle} logo={logo} actions={back} />;
 
   if (view.page === "map") {
     return (
@@ -94,20 +98,10 @@ function Portal({ title, subtitle, logo, initialItem, auth }: Omit<CatalogPortal
  * A data portal: a gallery of the catalog's datasets, an item page for each (overview, fields, data, files,
  * and URLs for desktop GIS), and a map view. The pattern for publishing a catalog to the public.
  */
-export function CatalogPortalApp({ auth, ...rest }: CatalogPortalAppProps) {
-  if (!auth) return <PortalData {...rest} />;
+export function CatalogPortalApp({ title, subtitle, logo, initialItem, syncUrl, ...data }: CatalogPortalAppProps) {
   return (
-    <AuthProvider adapter={auth}>
-      <PortalData {...rest} auth={auth} />
-    </AuthProvider>
-  );
-}
-
-function PortalData({ catalogUrl, fetch, ...rest }: CatalogPortalAppProps) {
-  const authFetch = useAuthFetch();
-  return (
-    <PortolanProvider catalogUrl={catalogUrl} fetch={fetch ?? (rest.auth ? authFetch : undefined)}>
-      <Portal {...rest} />
-    </PortolanProvider>
+    <AppProviders {...data}>
+      <Portal title={title} subtitle={subtitle} logo={logo} initialItem={initialItem} syncUrl={syncUrl} />
+    </AppProviders>
   );
 }

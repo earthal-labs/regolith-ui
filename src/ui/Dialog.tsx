@@ -9,10 +9,11 @@ export interface DialogProps {
   /** "sm" 24rem, "md" 36rem (default), "lg" 56rem. */
   size?: "sm" | "md" | "lg";
   children?: ReactNode;
+  className?: string;
 }
 
 /** A modal dialog on the native <dialog> element: focus is trapped, Escape closes, focus returns afterwards. */
-export function Dialog({ open, onClose, heading, footer, size = "md", children }: DialogProps) {
+export function Dialog({ open, onClose, heading, footer, size = "md", children, className }: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const headingId = useId();
   useEffect(() => {
@@ -24,7 +25,7 @@ export function Dialog({ open, onClose, heading, footer, size = "md", children }
   return (
     <dialog
       ref={ref}
-      className={`rgl-dialog rgl-dialog--${size}`}
+      className={[`rgl-dialog rgl-dialog--${size}`, className].filter(Boolean).join(" ")}
       aria-labelledby={headingId}
       onClose={onClose}
       onClick={(e) => {
