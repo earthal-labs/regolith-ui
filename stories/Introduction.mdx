@@ -1,0 +1,26 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+
+<Meta title="Introduction" />
+
+# regolith-ui
+
+React components that turn a [Portolan](https://github.com/portolan-sdi/portolan-spec) catalog URL into a working map.
+Everything shown comes from the catalog's own STAC metadata: layers, styles, legends, column descriptions and download links.
+
+```tsx
+import { PortolanProvider, CatalogBrowser, Map, CatalogLayers, FeatureInfo, Legend, DownloadPanel } from "@earthal-labs/regolith-ui";
+import "@earthal-labs/regolith-ui/style.css";
+
+<PortolanProvider catalogUrl="https://example.org/catalog.json">
+  <CatalogBrowser />
+  <Map>
+    <CatalogLayers />
+    <FeatureInfo />
+  </Map>
+  <Legend />
+  <DownloadPanel />
+</PortolanProvider>;
+```
+
+The stories load the public [Portolan reference catalog](https://browser.portolan-sdi.org/#/external/data.source.coop/portolan-mirrors/portolan-spec-examples/portolan-reference/main/catalog.json).
+Set `STORYBOOK_CATALOG_URL` to try your own.

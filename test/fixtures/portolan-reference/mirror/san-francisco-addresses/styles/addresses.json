@@ -1,0 +1,26 @@
+{
+  "version": 8,
+  "name": "Address points",
+  "sources": {
+    "data": {
+      "type": "vector",
+      "url": "pmtiles://../san-francisco-addresses.pmtiles"
+    }
+  },
+  "layers": [
+    {
+      "id": "san-francisco-addresses",
+      "type": "circle",
+      "source": "data",
+      "paint": {
+        "circle-radius": 3,
+        "circle-color": "#6a1b9a",
+        "circle-opacity": 0.85
+      },
+      "source-layer": "san-francisco-addresses"
+    }
+  ],
+  "metadata": {
+    "description": "All 5,000 sampled address records as uniform points."
+  }
+}

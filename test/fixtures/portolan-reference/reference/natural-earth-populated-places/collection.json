@@ -1,0 +1,856 @@
+{
+  "type": "Collection",
+  "stac_version": "1.1.0",
+  "stac_extensions": [
+    "https://schemas.portolan-sdi.org/portolan/v0.4.0/schema.json",
+    "https://stac-extensions.github.io/file/v2.1.0/schema.json",
+    "https://stac-extensions.github.io/table/v1.2.0/schema.json",
+    "https://stac-extensions.github.io/projection/v2.0.0/schema.json",
+    "https://stac-extensions.github.io/language/v1.0.0/schema.json"
+  ],
+  "id": "reference/natural-earth-populated-places",
+  "title": "Natural Earth Populated Places (1:50m)",
+  "description": "Point locations of populated places, cities and towns, at 1:50m scale from Natural Earth. Public domain reference points, republished as cloud-native GeoParquet alongside the original zipped Shapefile.",
+  "license": "CC0-1.0",
+  "keywords": [
+    "places",
+    "cities",
+    "points",
+    "natural-earth",
+    "reference"
+  ],
+  "providers": [
+    {
+      "name": "Natural Earth",
+      "url": "https://www.naturalearthdata.com",
+      "roles": [
+        "producer",
+        "licensor"
+      ]
+    },
+    {
+      "name": "Portolan SDI",
+      "url": "https://github.com/portolan-sdi",
+      "email": "portolan@googlegroups.com",
+      "roles": [
+        "host"
+      ]
+    }
+  ],
+  "extent": {
+    "spatial": {
+      "bbox": [
+        [
+          -175.220564,
+          -90.0,
+          179.216647,
+          78.220971
+        ]
+      ]
+    },
+    "temporal": {
+      "interval": [
+        [
+          "2022-05-13T00:00:00Z",
+          null
+        ]
+      ]
+    }
+  },
+  "table:columns": [
+    {
+      "name": "fid",
+      "type": "bigint",
+      "description": "Feature id that GDAL assigned when the generator read the source layer. Unique in this file. It is not an upstream key."
+    },
+    {
+      "name": "SCALERANK",
+      "type": "integer",
+      "description": "Importance rank 0 to 10, 0 most important. Filter on it to thin labels by zoom."
+    },
+    {
+      "name": "NATSCALE",
+      "type": "integer"
+    },
+    {
+      "name": "LABELRANK",
+      "type": "integer"
+    },
+    {
+      "name": "FEATURECLA",
+      "type": "varchar",
+      "description": "What kind of place this is. Admin-0 capital, Admin-1 capital, Populated place, Scientific station, and four rarer classes."
+    },
+    {
+      "name": "NAME",
+      "type": "varchar",
+      "description": "Display name with diacritics, for example Neuquén. Not unique, several city names repeat across countries."
+    },
+    {
+      "name": "NAMEPAR",
+      "type": "varchar",
+      "description": "Another name for the place. For a scientific station, it holds the country or territory that runs the station. Null for most rows."
+    },
+    {
+      "name": "NAMEALT",
+      "type": "varchar",
+      "description": "Alternate names, where Natural Earth finds them appropriate. Most values contain one name. A value with more than one name separates them with a pipe character (|)."
+    },
+    {
+      "name": "NAMEASCII",
+      "type": "varchar",
+      "description": "ASCII fallback spelling of the name."
+    },
+    {
+      "name": "ADM0CAP",
+      "type": "integer",
+      "description": "1 marks a national capital, 200 rows in this file."
+    },
+    {
+      "name": "CAPIN",
+      "type": "varchar",
+      "description": "Kind of capital, such as Administrative or De facto capita. It is set mostly for country capitals, and a few other rows also have it, such as UN Headquarters. The values are cut at 15 characters."
+    },
+    {
+      "name": "WORLDCITY",
+      "type": "integer",
+      "description": "1 flags 70 globally prominent cities."
+    },
+    {
+      "name": "MEGACITY",
+      "type": "integer",
+      "description": "1 flags the 462 places Natural Earth treats as megacities."
+    },
+    {
+      "name": "SOV0NAME",
+      "type": "varchar",
+      "description": "Name of the Natural Earth sovereign state that the point falls in."
+    },
+    {
+      "name": "SOV_A3",
+      "type": "varchar",
+      "description": "Code of the Natural Earth sovereign state that the point falls in."
+    },
+    {
+      "name": "ADM0NAME",
+      "type": "varchar",
+      "description": "Country name the point belongs to."
+    },
+    {
+      "name": "ADM0_A3",
+      "type": "varchar",
+      "description": "Natural Earth country code, the join key to the countries Collection."
+    },
+    {
+      "name": "ADM1NAME",
+      "type": "varchar",
+      "description": "First-level admin region the point belongs to."
+    },
+    {
+      "name": "ISO_A2",
+      "type": "varchar",
+      "description": "ISO alpha-2 code of the Natural Earth country that the point falls in."
+    },
+    {
+      "name": "NOTE",
+      "type": "varchar"
+    },
+    {
+      "name": "LATITUDE",
+      "type": "double"
+    },
+    {
+      "name": "LONGITUDE",
+      "type": "double"
+    },
+    {
+      "name": "POP_MAX",
+      "type": "bigint",
+      "description": "Population of the metro area, LandScan derived. Tokyo carries 35,676,000."
+    },
+    {
+      "name": "POP_MIN",
+      "type": "bigint",
+      "description": "Population of the city proper. Tokyo carries 8,336,599."
+    },
+    {
+      "name": "POP_OTHER",
+      "type": "bigint"
+    },
+    {
+      "name": "RANK_MAX",
+      "type": "integer",
+      "description": "Population rank from 0 to 14, where 14 is more than 10 million people. Natural Earth calculates it from POP_MAX with a formula that it publishes."
+    },
+    {
+      "name": "RANK_MIN",
+      "type": "integer",
+      "description": "Population rank from 0 to 14, where 14 is more than 10 million people. Natural Earth calculates it from POP_MIN with a formula that it publishes."
+    },
+    {
+      "name": "MEGANAME",
+      "type": "varchar"
+    },
+    {
+      "name": "LS_NAME",
+      "type": "varchar"
+    },
+    {
+      "name": "MAX_POP10",
+      "type": "bigint"
+    },
+    {
+      "name": "MAX_POP20",
+      "type": "bigint"
+    },
+    {
+      "name": "MAX_POP50",
+      "type": "bigint"
+    },
+    {
+      "name": "MAX_POP300",
+      "type": "bigint"
+    },
+    {
+      "name": "MAX_POP310",
+      "type": "bigint"
+    },
+    {
+      "name": "MAX_NATSCA",
+      "type": "bigint"
+    },
+    {
+      "name": "MIN_AREAKM",
+      "type": "bigint"
+    },
+    {
+      "name": "MAX_AREAKM",
+      "type": "bigint"
+    },
+    {
+      "name": "MIN_AREAMI",
+      "type": "bigint"
+    },
+    {
+      "name": "MAX_AREAMI",
+      "type": "bigint"
+    },
+    {
+      "name": "MIN_PERKM",
+      "type": "bigint"
+    },
+    {
+      "name": "MAX_PERKM",
+      "type": "bigint"
+    },
+    {
+      "name": "MIN_PERMI",
+      "type": "bigint"
+    },
+    {
+      "name": "MAX_PERMI",
+      "type": "bigint"
+    },
+    {
+      "name": "MIN_BBXMIN",
+      "type": "double"
+    },
+    {
+      "name": "MAX_BBXMIN",
+      "type": "double"
+    },
+    {
+      "name": "MIN_BBXMAX",
+      "type": "double"
+    },
+    {
+      "name": "MAX_BBXMAX",
+      "type": "double"
+    },
+    {
+      "name": "MIN_BBYMIN",
+      "type": "double"
+    },
+    {
+      "name": "MAX_BBYMIN",
+      "type": "double"
+    },
+    {
+      "name": "MIN_BBYMAX",
+      "type": "double"
+    },
+    {
+      "name": "MAX_BBYMAX",
+      "type": "double"
+    },
+    {
+      "name": "MEAN_BBXC",
+      "type": "double"
+    },
+    {
+      "name": "MEAN_BBYC",
+      "type": "double"
+    },
+    {
+      "name": "TIMEZONE",
+      "type": "varchar",
+      "description": "IANA time zone name, empty for 114 rows."
+    },
+    {
+      "name": "UN_FID",
+      "type": "integer"
+    },
+    {
+      "name": "POP1950",
+      "type": "bigint"
+    },
+    {
+      "name": "POP1955",
+      "type": "bigint"
+    },
+    {
+      "name": "POP1960",
+      "type": "bigint"
+    },
+    {
+      "name": "POP1965",
+      "type": "bigint"
+    },
+    {
+      "name": "POP1970",
+      "type": "bigint"
+    },
+    {
+      "name": "POP1975",
+      "type": "bigint"
+    },
+    {
+      "name": "POP1980",
+      "type": "bigint"
+    },
+    {
+      "name": "POP1985",
+      "type": "bigint"
+    },
+    {
+      "name": "POP1990",
+      "type": "bigint"
+    },
+    {
+      "name": "POP1995",
+      "type": "bigint"
+    },
+    {
+      "name": "POP2000",
+      "type": "bigint"
+    },
+    {
+      "name": "POP2005",
+      "type": "bigint"
+    },
+    {
+      "name": "POP2010",
+      "type": "bigint"
+    },
+    {
+      "name": "POP2015",
+      "type": "bigint"
+    },
+    {
+      "name": "POP2020",
+      "type": "bigint"
+    },
+    {
+      "name": "POP2025",
+      "type": "bigint"
+    },
+    {
+      "name": "POP2050",
+      "type": "bigint"
+    },
+    {
+      "name": "MIN_ZOOM",
+      "type": "double",
+      "description": "Suggested minimum web-map zoom for showing the place."
+    },
+    {
+      "name": "WIKIDATAID",
+      "type": "varchar",
+      "description": "Wikidata QID, missing for 7 rows."
+    },
+    {
+      "name": "WOF_ID",
+      "type": "bigint",
+      "description": "Who's On First id of the place, where one is available."
+    },
+    {
+      "name": "CAPALT",
+      "type": "integer"
+    },
+    {
+      "name": "NAME_EN",
+      "type": "varchar",
+      "description": "Name in English. Natural Earth takes its localized names from Wikidata."
+    },
+    {
+      "name": "NAME_DE",
+      "type": "varchar",
+      "description": "Name in German. Natural Earth takes its localized names from Wikidata."
+    },
+    {
+      "name": "NAME_ES",
+      "type": "varchar",
+      "description": "Name in Spanish. Natural Earth takes its localized names from Wikidata."
+    },
+    {
+      "name": "NAME_FR",
+      "type": "varchar",
+      "description": "Name in French. Natural Earth takes its localized names from Wikidata."
+    },
+    {
+      "name": "NAME_PT",
+      "type": "varchar",
+      "description": "Name in Portuguese. Natural Earth takes its localized names from Wikidata."
+    },
+    {
+      "name": "NAME_RU",
+      "type": "varchar",
+      "description": "Name in Russian. Natural Earth takes its localized names from Wikidata."
+    },
+    {
+      "name": "NAME_ZH",
+      "type": "varchar",
+      "description": "Name in Simplified Chinese. Natural Earth takes its localized names from Wikidata."
+    },
+    {
+      "name": "LABEL",
+      "type": "varchar"
+    },
+    {
+      "name": "NAME_AR",
+      "type": "varchar",
+      "description": "Name in Arabic. Natural Earth takes its localized names from Wikidata."
+    },
+    {
+      "name": "NAME_BN",
+      "type": "varchar",
+      "description": "Name in Bengali. Natural Earth takes its localized names from Wikidata."
+    },
+    {
+      "name": "NAME_EL",
+      "type": "varchar",
+      "description": "Name in Greek. Natural Earth takes its localized names from Wikidata."
+    },
+    {
+      "name": "NAME_HI",
+      "type": "varchar",
+      "description": "Name in Hindi. Natural Earth takes its localized names from Wikidata."
+    },
+    {
+      "name": "NAME_HU",
+      "type": "varchar",
+      "description": "Name in Hungarian. Natural Earth takes its localized names from Wikidata."
+    },
+    {
+      "name": "NAME_ID",
+      "type": "varchar",
+      "description": "Name in Indonesian. Natural Earth takes its localized names from Wikidata."
+    },
+    {
+      "name": "NAME_IT",
+      "type": "varchar",
+      "description": "Name in Italian. Natural Earth takes its localized names from Wikidata."
+    },
+    {
+      "name": "NAME_JA",
+      "type": "varchar",
+      "description": "Name in Japanese. Natural Earth takes its localized names from Wikidata."
+    },
+    {
+      "name": "NAME_KO",
+      "type": "varchar",
+      "description": "Name in Korean. Natural Earth takes its localized names from Wikidata."
+    },
+    {
+      "name": "NAME_NL",
+      "type": "varchar",
+      "description": "Name in Dutch. Natural Earth takes its localized names from Wikidata."
+    },
+    {
+      "name": "NAME_PL",
+      "type": "varchar",
+      "description": "Name in Polish. Natural Earth takes its localized names from Wikidata."
+    },
+    {
+      "name": "NAME_SV",
+      "type": "varchar",
+      "description": "Name in Swedish. Natural Earth takes its localized names from Wikidata."
+    },
+    {
+      "name": "NAME_TR",
+      "type": "varchar",
+      "description": "Name in Turkish. Natural Earth takes its localized names from Wikidata."
+    },
+    {
+      "name": "NAME_VI",
+      "type": "varchar",
+      "description": "Name in Vietnamese. Natural Earth takes its localized names from Wikidata."
+    },
+    {
+      "name": "NE_ID",
+      "type": "bigint",
+      "description": "Stable Natural Earth feature id, unique in this file."
+    },
+    {
+      "name": "NAME_FA",
+      "type": "varchar",
+      "description": "Name in Farsi. Natural Earth takes its localized names from Wikidata."
+    },
+    {
+      "name": "NAME_HE",
+      "type": "varchar",
+      "description": "Name in Hebrew. Natural Earth takes its localized names from Wikidata."
+    },
+    {
+      "name": "NAME_UK",
+      "type": "varchar",
+      "description": "Name in Ukrainian. Natural Earth takes its localized names from Wikidata."
+    },
+    {
+      "name": "NAME_UR",
+      "type": "varchar",
+      "description": "Name in Urdu. Natural Earth takes its localized names from Wikidata."
+    },
+    {
+      "name": "NAME_ZHT",
+      "type": "varchar",
+      "description": "Name in Traditional Chinese. Natural Earth takes its localized names from Wikidata."
+    },
+    {
+      "name": "GEONAMESID",
+      "type": "bigint",
+      "description": "GeoNames id, missing for 43 rows."
+    },
+    {
+      "name": "FCLASS_ISO",
+      "type": "varchar",
+      "description": "Feature class from the ISO point of view. Null where that point of view sets no class."
+    },
+    {
+      "name": "FCLASS_US",
+      "type": "varchar",
+      "description": "Feature class from the point of view of the United States. One of the Natural Earth FCLASS columns for alternate points of view. Null where that point of view sets no class."
+    },
+    {
+      "name": "FCLASS_FR",
+      "type": "varchar",
+      "description": "Feature class from the point of view of France. One of the Natural Earth FCLASS columns for alternate points of view. Null where that point of view sets no class."
+    },
+    {
+      "name": "FCLASS_RU",
+      "type": "varchar",
+      "description": "Feature class from the point of view of Russia. One of the Natural Earth FCLASS columns for alternate points of view. Null where that point of view sets no class."
+    },
+    {
+      "name": "FCLASS_ES",
+      "type": "varchar",
+      "description": "Feature class from the point of view of Spain. One of the Natural Earth FCLASS columns for alternate points of view. Null where that point of view sets no class."
+    },
+    {
+      "name": "FCLASS_CN",
+      "type": "varchar",
+      "description": "Feature class from the point of view of China. One of the Natural Earth FCLASS columns for alternate points of view. Null where that point of view sets no class."
+    },
+    {
+      "name": "FCLASS_TW",
+      "type": "varchar",
+      "description": "Feature class from the point of view of Taiwan. One of the Natural Earth FCLASS columns for alternate points of view. Null where that point of view sets no class."
+    },
+    {
+      "name": "FCLASS_IN",
+      "type": "varchar",
+      "description": "Feature class from the point of view of India. One of the Natural Earth FCLASS columns for alternate points of view. Null where that point of view sets no class."
+    },
+    {
+      "name": "FCLASS_NP",
+      "type": "varchar",
+      "description": "Feature class from the point of view of Nepal. One of the Natural Earth FCLASS columns for alternate points of view. Null where that point of view sets no class."
+    },
+    {
+      "name": "FCLASS_PK",
+      "type": "varchar",
+      "description": "Feature class from the point of view of Pakistan. One of the Natural Earth FCLASS columns for alternate points of view. Null where that point of view sets no class."
+    },
+    {
+      "name": "FCLASS_DE",
+      "type": "varchar",
+      "description": "Feature class from the point of view of Germany. One of the Natural Earth FCLASS columns for alternate points of view. Null where that point of view sets no class."
+    },
+    {
+      "name": "FCLASS_GB",
+      "type": "varchar",
+      "description": "Feature class from the point of view of the United Kingdom. One of the Natural Earth FCLASS columns for alternate points of view. Null where that point of view sets no class."
+    },
+    {
+      "name": "FCLASS_BR",
+      "type": "varchar",
+      "description": "Feature class from the point of view of Brazil. One of the Natural Earth FCLASS columns for alternate points of view. Null where that point of view sets no class."
+    },
+    {
+      "name": "FCLASS_IL",
+      "type": "varchar",
+      "description": "Feature class from the point of view of Israel. One of the Natural Earth FCLASS columns for alternate points of view. Null where that point of view sets no class."
+    },
+    {
+      "name": "FCLASS_PS",
+      "type": "varchar",
+      "description": "Feature class from the point of view of Palestine. One of the Natural Earth FCLASS columns for alternate points of view. Null where that point of view sets no class."
+    },
+    {
+      "name": "FCLASS_SA",
+      "type": "varchar",
+      "description": "Feature class from the point of view of Saudi Arabia. One of the Natural Earth FCLASS columns for alternate points of view. Null where that point of view sets no class."
+    },
+    {
+      "name": "FCLASS_EG",
+      "type": "varchar",
+      "description": "Feature class from the point of view of Egypt. One of the Natural Earth FCLASS columns for alternate points of view. Null where that point of view sets no class."
+    },
+    {
+      "name": "FCLASS_MA",
+      "type": "varchar",
+      "description": "Feature class from the point of view of Morocco. One of the Natural Earth FCLASS columns for alternate points of view. Null where that point of view sets no class."
+    },
+    {
+      "name": "FCLASS_PT",
+      "type": "varchar",
+      "description": "Feature class from the point of view of Portugal. One of the Natural Earth FCLASS columns for alternate points of view. Null where that point of view sets no class."
+    },
+    {
+      "name": "FCLASS_AR",
+      "type": "varchar",
+      "description": "Feature class from the point of view of Argentina. One of the Natural Earth FCLASS columns for alternate points of view. Null where that point of view sets no class."
+    },
+    {
+      "name": "FCLASS_JP",
+      "type": "varchar",
+      "description": "Feature class from the point of view of Japan. One of the Natural Earth FCLASS columns for alternate points of view. Null where that point of view sets no class."
+    },
+    {
+      "name": "FCLASS_KO",
+      "type": "varchar",
+      "description": "Feature class from the point of view of South Korea. One of the Natural Earth FCLASS columns for alternate points of view. Null where that point of view sets no class."
+    },
+    {
+      "name": "FCLASS_VN",
+      "type": "varchar",
+      "description": "Feature class from the point of view of Vietnam. One of the Natural Earth FCLASS columns for alternate points of view. Null where that point of view sets no class."
+    },
+    {
+      "name": "FCLASS_TR",
+      "type": "varchar",
+      "description": "Feature class from the point of view of Turkey. One of the Natural Earth FCLASS columns for alternate points of view. Null where that point of view sets no class."
+    },
+    {
+      "name": "FCLASS_ID",
+      "type": "varchar",
+      "description": "Feature class from the point of view of Indonesia. One of the Natural Earth FCLASS columns for alternate points of view. Null where that point of view sets no class."
+    },
+    {
+      "name": "FCLASS_PL",
+      "type": "varchar",
+      "description": "Feature class from the point of view of Poland. One of the Natural Earth FCLASS columns for alternate points of view. Null where that point of view sets no class."
+    },
+    {
+      "name": "FCLASS_GR",
+      "type": "varchar",
+      "description": "Feature class from the point of view of Greece. One of the Natural Earth FCLASS columns for alternate points of view. Null where that point of view sets no class."
+    },
+    {
+      "name": "FCLASS_IT",
+      "type": "varchar",
+      "description": "Feature class from the point of view of Italy. One of the Natural Earth FCLASS columns for alternate points of view. Null where that point of view sets no class."
+    },
+    {
+      "name": "FCLASS_NL",
+      "type": "varchar",
+      "description": "Feature class from the point of view of the Netherlands. One of the Natural Earth FCLASS columns for alternate points of view. Null where that point of view sets no class."
+    },
+    {
+      "name": "FCLASS_SE",
+      "type": "varchar",
+      "description": "Feature class from the point of view of Sweden. One of the Natural Earth FCLASS columns for alternate points of view. Null where that point of view sets no class."
+    },
+    {
+      "name": "FCLASS_BD",
+      "type": "varchar",
+      "description": "Feature class from the point of view of Bangladesh. One of the Natural Earth FCLASS columns for alternate points of view. Null where that point of view sets no class."
+    },
+    {
+      "name": "FCLASS_UA",
+      "type": "varchar",
+      "description": "Feature class from the point of view of Ukraine. One of the Natural Earth FCLASS columns for alternate points of view. Null where that point of view sets no class."
+    },
+    {
+      "name": "FCLASS_TLC",
+      "type": "varchar",
+      "description": "Feature class from the top-level-country (TLC) point of view. Null where that point of view sets no class."
+    },
+    {
+      "name": "geom",
+      "type": "geometry",
+      "description": "Point geometry, WGS84 longitude and latitude. Use it instead of the legacy LATITUDE and LONGITUDE columns."
+    },
+    {
+      "name": "bbox",
+      "type": "struct(xmin double, ymin double, xmax double, ymax double)",
+      "description": "Per-feature bounding box struct, the GeoParquet covering."
+    }
+  ],
+  "table:primary_geometry": "geom",
+  "table:row_count": 1251,
+  "assets": {
+    "data": {
+      "href": "./natural-earth-populated-places.parquet",
+      "type": "application/vnd.apache.parquet",
+      "title": "Natural Earth Populated Places (1:50m) (GeoParquet)",
+      "roles": [
+        "data"
+      ],
+      "file:size": 618506,
+      "file:checksum": "1220acfc4c9abd3e9302626b384b41d7c74c62cc5026289d3aee3bca35a0c13ee5f0",
+      "proj:code": "EPSG:4326",
+      "description": "The 1,251 place points with their attribute columns, in WGS84 longitude and latitude."
+    },
+    "source": {
+      "href": "https://naciscdn.org/naturalearth/50m/cultural/ne_50m_populated_places.zip",
+      "type": "application/zip",
+      "title": "Natural Earth 50m Populated Places (zipped Shapefile)",
+      "roles": [
+        "source"
+      ],
+      "file:size": 553649,
+      "file:checksum": "12209022c3be867be79c44bd6fc6ff4dcc210e85ffee13b033bf4d1d87d83c9ee6b4",
+      "description": "The Natural Earth 1:50m populated places Shapefile, zipped, as Natural Earth publishes it."
+    },
+    "style-places": {
+      "href": "./styles/places.json",
+      "type": "application/vnd.mapbox.style+json",
+      "title": "Populated places",
+      "roles": [
+        "style",
+        "default"
+      ],
+      "file:size": 501,
+      "file:checksum": "1220a3a7d3a84990a23e6879ea0f878178021c38fa293849de4f1e5bda03b42e8cea",
+      "description": "All 1,251 places as uniform warm-red points."
+    },
+    "style-population": {
+      "href": "./styles/population.json",
+      "type": "application/vnd.mapbox.style+json",
+      "title": "Metro population, size and colour",
+      "roles": [
+        "style"
+      ],
+      "file:size": 1073,
+      "file:checksum": "1220a5e345a4d1c3b882d07ee945f7fe6ebb979e49d645e8d0752fe46cf93ca538dd",
+      "description": "POP_MAX binned at one hundred thousand, one million, and ten million drives both the colour ramp and the circle radius, Tokyo reads as the largest, darkest point."
+    },
+    "style-feature-class": {
+      "href": "./styles/feature-class.json",
+      "type": "application/vnd.mapbox.style+json",
+      "title": "Places by feature class",
+      "roles": [
+        "style"
+      ],
+      "file:size": 1112,
+      "file:checksum": "1220e8a421fc0d086974f520f3e18de62cadc63c5d72f969a3971b7dfd8d1c11b696",
+      "description": "FEATURECLA separates national and regional capitals, plain populated places, and the 40 Antarctic scientific stations."
+    },
+    "style-capitals": {
+      "href": "./styles/capitals.json",
+      "type": "application/vnd.mapbox.style+json",
+      "title": "National capitals highlighted",
+      "roles": [
+        "style"
+      ],
+      "file:size": 926,
+      "file:checksum": "1220f22a199fcd8ae0a26f0001dad9b9474013aab3f03fdc3a90b29084d5af128561",
+      "description": "The 200 rows flagged ADM0CAP render large and red over the rest in muted gray."
+    },
+    "style-density": {
+      "href": "./styles/density.json",
+      "type": "application/vnd.mapbox.style+json",
+      "title": "Place density heatmap",
+      "roles": [
+        "style"
+      ],
+      "file:size": 521,
+      "file:checksum": "1220752fd5d3ce4c356ed3f348c8f260a6589a658c75a7e0b3aa3090fa0228031038",
+      "description": "A MapLibre heatmap layer over the points, showing where the curated selection concentrates."
+    },
+    "thumbnail": {
+      "href": "./thumbnail.png",
+      "type": "image/png",
+      "title": "Preview thumbnail over a light basemap. © OpenStreetMap contributors © CARTO.",
+      "roles": [
+        "thumbnail"
+      ],
+      "file:size": 134432,
+      "file:checksum": "12200c8eae74720f9c14bb0899345884fe1be9dac78a437bd096fc4f30736e35d19a",
+      "description": "A PNG map of the place points over a light basemap."
+    }
+  },
+  "links": [
+    {
+      "rel": "root",
+      "href": "../../catalog.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "parent",
+      "href": "../catalog.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "via",
+      "href": "https://www.naturalearthdata.com/downloads/50m-cultural-vectors/",
+      "type": "text/html",
+      "title": "Original source"
+    },
+    {
+      "rel": "agents",
+      "href": "./AGENTS.md",
+      "type": "text/markdown",
+      "title": "Guidance for AI agents",
+      "hreflang": "en"
+    },
+    {
+      "rel": "describedby",
+      "href": "./README.md",
+      "type": "text/markdown",
+      "title": "Human-readable documentation",
+      "hreflang": "en"
+    },
+    {
+      "rel": "alternate",
+      "href": "../../ar/reference/natural-earth-populated-places/collection.json",
+      "type": "application/json",
+      "title": "Arabic",
+      "hreflang": "ar"
+    }
+  ],
+  "updated": "2026-07-16T00:00:00Z",
+  "language": {
+    "code": "en",
+    "name": "English"
+  },
+  "languages": [
+    {
+      "code": "ar",
+      "name": "العربية",
+      "alternate": "Arabic",
+      "dir": "rtl"
+    }
+  ]
+}

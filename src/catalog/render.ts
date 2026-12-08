@@ -1,0 +1,80 @@
+import type { BBox, PortolanAsset, PortolanCollection, RenderPath } from "./types";
+
+export const isPMTiles = (a: PortolanAsset) =>
+  a.type === "application/vnd.pmtiles" || /\.pmtiles(\?|#|$)/i.test(a.href);
+
+export const isCOG = (a: PortolanAsset) =>
+  (a.type?.includes("image/tiff") ?? false) || /\.tiff?(\?|#|$)/i.test(a.href);
+
+export const isGeoParquet = (a: PortolanAsset) =>
+  a.type === "application/vnd.apache.parquet" ||
+  a.type === "application/x-parquet" ||
+  /\.(geo)?parquet(\?|#|$)/i.test(a.href);
+
+/** COGs can only be drawn in the browser when they are already Web Mercator. */
+export const isWebMercator = (a: PortolanAsset) => !a.projCode || /^EPSG:(3857|900913|3785)$/i.test(a.projCode);
+
+/**
+ * Decide how to draw a collection, by inspection as the Portolan spec describes:
+ * use a `visual` asset if present, otherwise render from source.
+ */
+export function renderPath(collection: PortolanCollection): RenderPath {
+  const visual = collection.assets.filter((a) => a.roles.includes("visual"));
+  const data = collection.assets.filter((a) => a.roles.includes("data"));
+
+  const pmtiles = visual.find(isPMTiles) ?? data.find(isPMTiles);
+  if (pmtiles) return { kind: "pmtiles", asset: pmtiles };
+
+  const cogs = [...visual, ...data].filter(isCOG);
+  const drawable = cogs.find(isWebMercator);
+  if (drawable) return { kind: "cog", asset: drawable };
+
+  const hasGeometry = collection.columns.some((c) => c.type?.startsWith("geometry")) || "table:primary_geometry" in collection.raw;
+  const parquet = data.find(isGeoParquet);
+  if (parquet && hasGeometry) return { kind: "geoparquet", asset: parquet };
+
+  if (cogs.length > 0) {
+    return {
+      kind: "none",
+      reason: `Its COG is in ${cogs[0]!.projCode}; browsers can only draw COGs in Web Mercator (EPSG:3857).`,
+    };
+  }
+  if (parquet && !hasGeometry) return { kind: "none", reason: "It is a table without geometry." };
+  return { kind: "none", reason: "It has no PMTiles, COG or GeoParquet asset to draw." };
+}
+
+/** Assets someone would download: everything except thumbnails, styles and metadata. */
+export function downloadableAssets(collection: { assets: PortolanAsset[] }): PortolanAsset[] {
+  return collection.assets.filter(
+    (a) => !a.roles.some((r) => r === "thumbnail" || r === "style" || r === "metadata"),
+  );
+}
+
+export function bboxIntersects(a: BBox, b: BBox): boolean {
+  // Treat antimeridian-crossing boxes (west > east) as covering everything in longitude.
+  const lonOverlap = a[0] > a[2] || b[0] > b[2] || (a[0] <= b[2] && b[0] <= a[2]);
+  return lonOverlap && a[1] <= b[3] && b[1] <= a[3];
+}
+
+export function formatBytes(bytes: number | undefined): string | undefined {
+  if (bytes === undefined) return undefined;
+  const units = ["B", "KB", "MB", "GB", "TB"];
+  let value = bytes;
+  let unit = 0;
+  while (value >= 1000 && unit < units.length - 1) {
+    value /= 1000;
+    unit++;
+  }
+  return `${value >= 10 || unit === 0 ? Math.round(value) : value.toFixed(1)} ${units[unit]}`;
+}
+
+/** A short format label for an asset: GeoParquet, PMTiles, COG, Shapefile (zip), and so on. */
+export function formatLabel(a: PortolanAsset): string {
+  if (isPMTiles(a)) return "PMTiles";
+  if (isCOG(a)) return a.type?.includes("cloud-optimized") ? "COG" : "GeoTIFF";
+  if (isGeoParquet(a)) return a.roles.includes("collection-mirror") ? "STAC GeoParquet" : "GeoParquet";
+  if (a.type === "application/zip" || /\.zip$/i.test(a.href)) return "ZIP";
+  if (a.type?.includes("json")) return "JSON";
+  if (a.type?.includes("csv")) return "CSV";
+  return a.type?.split(";")[0] ?? "File";
+}

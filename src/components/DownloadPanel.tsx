@@ -1,0 +1,99 @@
+import { useMemo, type ElementType } from "react";
+import { bboxIntersects, downloadableAssets, formatBytes, formatLabel } from "../catalog/render";
+import { itemsAt } from "../catalog/time";
+import type { PortolanAsset, PortolanCollection } from "../catalog/types";
+import { useItems, usePortolan } from "../context/PortolanContext";
+
+export interface DownloadPanelProps {
+  /** Which collections: the visible ones (default), every one, or a list of ids. */
+  collections?: "visible" | "all" | string[];
+  /** Only list collections (and items) that overlap the map view. Default true. */
+  inView?: boolean;
+  /** Also list the files of a collection's items that are in view (and at the current time). Default true. */
+  includeItems?: boolean;
+  /** Most items listed per collection. Default 25. */
+  maxItems?: number;
+  headingLevel?: 2 | 3 | 4 | 5;
+  className?: string;
+}
+
+function AssetList({ assets }: { assets: PortolanAsset[] }) {
+  return (
+    <ul className="rgl-downloads__assets">
+      {assets.map((a) => (
+        <li key={a.href}>
+          <a href={a.href} download className="rgl-downloads__link">
+            {a.title ?? a.key}
+          </a>
+          <span className="rgl-downloads__meta">
+            {[formatLabel(a), formatBytes(a.size)].filter(Boolean).join(" · ")}
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function ItemFiles({ collection, inView, maxItems }: { collection: PortolanCollection; inView: boolean; maxItems: number }) {
+  const { viewBBox, time } = usePortolan();
+  const { items, loading } = useItems(collection.itemLinks.length ? collection.id : undefined);
+  const shown = useMemo(
+    () => itemsAt(items, time).filter((item) => !inView || !viewBBox || !item.bbox || bboxIntersects(item.bbox, viewBBox)),
+    [items, time, inView, viewBBox],
+  );
+  if (collection.itemLinks.length === 0) return null;
+  if (loading) return <p className="rgl-muted">Loading items&hellip;</p>;
+  if (shown.length === 0) return <p className="rgl-muted">No items in view.</p>;
+  return (
+    <details className="rgl-downloads__items">
+      <summary>
+        {shown.length} {shown.length === 1 ? "item" : "items"} {inView ? "in view" : ""}
+      </summary>
+      <ul>
+        {shown.slice(0, maxItems).map((item) => (
+          <li key={item.url}>
+            <span className="rgl-downloads__item-title">{item.title ?? item.id}</span>
+            <AssetList assets={downloadableAssets(item)} />
+          </li>
+        ))}
+      </ul>
+      {shown.length > maxItems ? <p className="rgl-muted">and {shown.length - maxItems} more. Zoom in to narrow the list.</p> : null}
+    </details>
+  );
+}
+
+/** Lists the files behind what's on the map: GeoParquet, PMTiles, COG and source files, with format and size. */
+export function DownloadPanel({
+  collections: which = "visible",
+  inView = true,
+  includeItems = true,
+  maxItems = 25,
+  headingLevel = 3,
+  className,
+}: DownloadPanelProps) {
+  const { collections, visible, getCollection, viewBBox } = usePortolan();
+  const Heading = `h${headingLevel}` as ElementType;
+
+  const list = useMemo(() => {
+    const chosen =
+      which === "all" ? collections : (which === "visible" ? visible : which).map(getCollection).filter((c): c is PortolanCollection => !!c);
+    return chosen.filter((c) => !inView || !viewBBox || !c.bbox || bboxIntersects(c.bbox, viewBBox));
+  }, [which, collections, visible, getCollection, inView, viewBBox]);
+
+  return (
+    <div className={["rgl-panel rgl-downloads", className].filter(Boolean).join(" ")}>
+      {list.length === 0 ? (
+        <p className="rgl-muted">{which === "visible" ? "Turn on a layer to see its files." : "Nothing in view."}</p>
+      ) : (
+        list.map((c) => (
+          <section key={c.id} className="rgl-downloads__block">
+            <Heading className="rgl-downloads__title">{c.title}</Heading>
+            {c.license ? <p className="rgl-muted">Licence: {c.license}</p> : null}
+            <AssetList assets={downloadableAssets(c)} />
+            {includeItems ? <ItemFiles collection={c} inView={inView} maxItems={maxItems} /> : null}
+          </section>
+        ))
+      )}
+    </div>
+  );
+}
