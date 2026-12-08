@@ -1,0 +1,131 @@
+import type { Meta, StoryObj } from "@storybook/react-vite";
+import type { ReactElement, ReactNode } from "react";
+import {
+  CatalogExplorerApp,
+  CatalogLayers,
+  CatalogTimeSlider,
+  FeatureInfo,
+  HoverInfo,
+  Legend,
+  Map,
+  MapOverlay,
+  Notice,
+  PeriodTimeSlider,
+  PlaceSearch,
+  PortolanProvider,
+  Shell,
+  type Geocoder,
+} from "../src";
+import { CATALOG_URL, TS_CATALOG_URL } from "./catalog";
+
+const meta = { title: "Time and places", parameters: { layout: "fullscreen" } } satisfies Meta;
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+const needsCatalog = (children: () => ReactNode): ReactElement =>
+  TS_CATALOG_URL ? (
+    <>{children()}</>
+  ) : (
+    <div style={{ padding: "1rem", maxWidth: "40rem" }}>
+      <Notice kind="info" title="Needs a dated catalog">
+        Set STORYBOOK_TS_CATALOG_URL to a Portolan catalog with time-stepped items and a `regolith:join` table to see this story.
+      </Notice>
+    </div>
+  );
+
+/**
+ * The stock viewer on a dated catalog: a time slider appears for time series, steps prefetch and cross-fade,
+ * and a joined per-time table colours the counties. Hover a county for its value; click it for its values over time.
+ */
+export const ExplorerWithTime: Story = {
+  render: () =>
+    needsCatalog(() => <CatalogExplorerApp catalogUrl={TS_CATALOG_URL!} initialVisible={["forecast"]} syncUrl={false} refresh={{ interval: 600_000 }} />),
+};
+
+/** `PeriodTimeSlider`: days as a toggle group, then the hours of the chosen day, with an "All day" summary view. */
+export const DaysThenHours: Story = {
+  render: () =>
+    needsCatalog(() => (
+      <PortolanProvider catalogUrl={TS_CATALOG_URL!} initialVisible={["loop"]}>
+        <Shell bottom={<PeriodTimeSlider collectionId="loop" />}>
+          <Map label="Hourly loop" bounds={[-125, 24, 8, 55]}>
+            <CatalogLayers />
+            <HoverInfo />
+          </Map>
+        </Shell>
+      </PortolanProvider>
+    )),
+};
+
+/** `PeriodTimeSlider` with times passed in: no catalog items needed. */
+export const PeriodSliderStandalone: Story = {
+  render: () => {
+    const times = [0, 1, 2].flatMap((d) => [0, 6, 12, 18].map((h) => new Date(Date.UTC(2026, 11, 8 + d, h)).toISOString()));
+    return (
+      <PortolanProvider catalogUrl={CATALOG_URL}>
+        <div style={{ padding: "1rem", maxWidth: "36rem" }}>
+          <PeriodTimeSlider times={times} summary />
+        </div>
+      </PortolanProvider>
+    );
+  },
+};
+
+/** A geocoder that searches a fixed list: how to plug in any service. The default is Photon (OpenStreetMap). */
+const demoGeocoder: Geocoder = {
+  attribution: "Demo places",
+  async search(query) {
+    const places = [
+      { id: "olympia", name: "Olympia", detail: "Washington, United States", kind: "city", point: [-122.9007, 47.0379] as [number, number] },
+      {
+        id: "wa",
+        name: "Washington",
+        detail: "United States",
+        kind: "state",
+        point: [-120.5, 47.4] as [number, number],
+        bbox: [-124.8, 45.5, -116.9, 49] as [number, number, number, number],
+      },
+      { id: "amsterdam", name: "Amsterdam", detail: "North Holland, Netherlands", kind: "city", point: [4.9041, 52.3676] as [number, number] },
+    ];
+    return places.filter((p) => p.name.toLowerCase().includes(query.toLowerCase()));
+  },
+};
+
+/** `PlaceSearch`: go to an address or place. Shown here with a demo geocoder; omit `geocoder` for Photon. */
+export const PlaceSearchStory: Story = {
+  name: "Place search",
+  render: () => (
+    <PortolanProvider catalogUrl={CATALOG_URL}>
+      <Shell
+        start={
+          <div style={{ padding: "0.75rem" }}>
+            <PlaceSearch geocoder={demoGeocoder} />
+          </div>
+        }
+      >
+        <Map label="Map">
+          <CatalogLayers />
+          <FeatureInfo />
+          <MapOverlay position="top-right">
+            <Legend headingLevel={2} />
+          </MapOverlay>
+        </Map>
+      </Shell>
+    </PortolanProvider>
+  ),
+};
+
+/** `CatalogTimeSlider`: renders nothing until a visible collection is a time series. */
+export const CatalogTimeSliderStory: Story = {
+  name: "Catalog time slider",
+  render: () =>
+    needsCatalog(() => (
+      <PortolanProvider catalogUrl={TS_CATALOG_URL!} initialVisible={["loop"]}>
+        <Shell bottom={<CatalogTimeSlider />}>
+          <Map label="Loop">
+            <CatalogLayers />
+          </Map>
+        </Shell>
+      </PortolanProvider>
+    )),
+};

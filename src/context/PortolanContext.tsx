@@ -1,6 +1,8 @@
 import type { FilterSpecification, LayerSpecification, Map as MapLibreMap, RequestTransformFunction, StyleSpecification } from "maplibre-gl";
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactElement, type ReactNode } from "react";
 import { flattenCollections, loadCatalog, loadItems, type FetchLike } from "../catalog/load";
+import type { TableJoin } from "../catalog/table";
+import type { TimePeriod } from "../catalog/time";
 import type { BBox, PortolanCatalog, PortolanCollection, PortolanItem } from "../catalog/types";
 
 export interface PortolanContextValue {
@@ -44,6 +46,12 @@ export interface PortolanContextValue {
   /** Current time (ISO string) shared by TimeSlider and anything that filters by time. */
   time: string | null;
   setTime: (time: string | null) => void;
+  /**
+   * When set, show the whole period around `time` (e.g. the day's summary item) instead of the single step.
+   * Set by PeriodTimeSlider's "All day" toggle; TimeSeriesLayer follows it.
+   */
+  timeSummary: TimeSummary | null;
+  setTimeSummary: (summary: TimeSummary | null) => void;
 
   /** The live MapLibre map, once a <Map> inside the provider has loaded. */
   map: MapLibreMap | null;
@@ -61,6 +69,32 @@ export interface PortolanContextValue {
 
   /** Load (once, then cached) the items of a collection. */
   getItems: (id: string) => Promise<PortolanItem[]>;
+
+  /** Table joins in use per collection (set by PMTilesLayer), so FeatureInfo and others can read the joined table. */
+  joins: Record<string, TableJoin>;
+  setJoin: (id: string, join: TableJoin | null) => void;
+
+  /** Re-read the catalog now, keeping the view, layers and time. Resolves true if anything changed. */
+  refreshCatalog: () => Promise<boolean>;
+  /** How many times a refresh has brought newer catalog contents (0 until one does). */
+  revision: number;
+  /** When a refresh last brought newer contents (ms since the epoch), or null. */
+  updatedAt: number | null;
+}
+
+/** Which period a summary covers, and the time zone its boundaries are in. */
+export interface TimeSummary {
+  period: TimePeriod;
+  /** IANA time zone, e.g. "America/New_York". Default "UTC". */
+  timeZone?: string;
+}
+
+/** When to re-read the catalog, for catalogs a pipeline updates during the day. */
+export interface CatalogRefreshOptions {
+  /** Re-read every this many milliseconds. */
+  interval?: number;
+  /** Re-read when the page becomes visible again or the window regains focus. Default true. */
+  onFocus?: boolean;
 }
 
 const PortolanContext = createContext<PortolanContextValue | null>(null);
@@ -77,6 +111,13 @@ export interface PortolanProviderProps {
   transformRequest?: RequestTransformFunction;
   /** Called once the catalog has loaded. */
   onLoad?: (catalog: PortolanCatalog) => void;
+  /**
+   * Re-read the catalog while the page is open: a number is an interval in milliseconds, or pass options.
+   * The view, visible layers, filters and styles stay; the time moves to the nearest step in the new data.
+   */
+  refresh?: number | CatalogRefreshOptions;
+  /** Called after a refresh that brought newer catalog contents. */
+  onRefresh?: (catalog: PortolanCatalog) => void;
   children?: ReactNode;
 }
 
@@ -95,8 +136,10 @@ export function PortolanProvider({
   fetch: customFetch,
   transformRequest,
   onLoad,
+  refresh,
+  onRefresh,
   children,
-}: PortolanProviderProps) {
+}: PortolanProviderProps): ReactElement {
   const [catalog, setCatalog] = useState<PortolanCatalog | null>(null);
   const [status, setStatus] = useState<PortolanContextValue["status"]>("loading");
   const [error, setError] = useState<Error | null>(null);
@@ -107,13 +150,21 @@ export function PortolanProvider({
   const [activeTool, setActiveTool] = useState<string | null>(null);
   const [basemap, setBasemap] = useState<string | StyleSpecification | null | undefined>(undefined);
   const [time, setTime] = useState<string | null>(initialTime);
+  const [timeSummary, setTimeSummary] = useState<TimeSummary | null>(null);
   const [map, setMap] = useState<MapLibreMap | null>(null);
   const [viewBBox, setViewBBox] = useState<BBox | null>(null);
   const [renderedLayers, setRendered] = useState<Record<string, LayerSpecification[]>>({});
   const [problems, setProblems] = useState<Record<string, string>>({});
   const itemCache = useRef(new Map<string, Promise<PortolanItem[]>>());
+  const [joins, setJoins] = useState<Record<string, TableJoin>>({});
+  const [revision, setRevision] = useState(0);
+  const [updatedAt, setUpdatedAt] = useState<number | null>(null);
   const onLoadRef = useRef(onLoad);
   onLoadRef.current = onLoad;
+  const onRefreshRef = useRef(onRefresh);
+  onRefreshRef.current = onRefresh;
+  const catalogRef = useRef<{ url: string; json: string } | null>(null);
+  const refreshing = useRef<Promise<boolean> | null>(null);
 
   const doFetch: FetchLike = useMemo(() => customFetch ?? ((input, init) => globalThis.fetch(input, init)), [customFetch]);
 
@@ -122,8 +173,10 @@ export function PortolanProvider({
     setStatus("loading");
     setError(null);
     itemCache.current.clear();
+    catalogRef.current = null;
     loadCatalog(catalogUrl, { fetch: doFetch, signal: controller.signal })
       .then((c) => {
+        catalogRef.current = { url: catalogUrl, json: JSON.stringify(c) };
         setCatalog(c);
         setStatus("ready");
         onLoadRef.current?.(c);
@@ -135,6 +188,51 @@ export function PortolanProvider({
       });
     return () => controller.abort();
   }, [catalogUrl, doFetch]);
+
+  const refreshCatalog = useCallback((): Promise<boolean> => {
+    if (refreshing.current) return refreshing.current;
+    const url = catalogUrl;
+    const run = loadCatalog(url, { fetch: doFetch, cache: "no-store" })
+      .then((c) => {
+        const json = JSON.stringify(c);
+        // Ignore a refresh that raced a catalogUrl change, or the first load still running, or nothing new.
+        if (catalogRef.current?.url !== url || catalogRef.current.json === json) return false;
+        catalogRef.current = { url, json };
+        itemCache.current.clear();
+        setCatalog(c);
+        setRevision((r) => r + 1);
+        setUpdatedAt(Date.now());
+        onRefreshRef.current?.(c);
+        return true;
+      })
+      // A failed refresh keeps the data already shown; the next one tries again.
+      .catch(() => false)
+      .finally(() => {
+        refreshing.current = null;
+      });
+    refreshing.current = run;
+    return run;
+  }, [catalogUrl, doFetch]);
+
+  const refreshInterval = typeof refresh === "number" ? refresh : refresh?.interval;
+  const refreshOnFocus = refresh !== undefined && (typeof refresh === "number" || refresh.onFocus !== false);
+  useEffect(() => {
+    if (!refreshInterval || refreshInterval <= 0) return;
+    const handle = setInterval(() => void refreshCatalog(), refreshInterval);
+    return () => clearInterval(handle);
+  }, [refreshInterval, refreshCatalog]);
+  useEffect(() => {
+    if (!refreshOnFocus || typeof window === "undefined") return;
+    const onVisible = () => {
+      if (document.visibilityState === "visible") void refreshCatalog();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    window.addEventListener("focus", onVisible);
+    return () => {
+      document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener("focus", onVisible);
+    };
+  }, [refreshOnFocus, refreshCatalog]);
 
   const collections = useMemo(() => (catalog ? flattenCollections(catalog) : []), [catalog]);
   const byId = useMemo(() => new Map(collections.map((c) => [c.id, c])), [collections]);
@@ -163,6 +261,7 @@ export function PortolanProvider({
   const setRenderedLayers = useCallback((id: string, layers: LayerSpecification[] | null) => {
     setRendered((r) => (layers ? { ...r, [id]: layers } : omit(r, id)));
   }, []);
+  const setJoin = useCallback((id: string, join: TableJoin | null) => setJoins((j) => (join ? { ...j, [id]: join } : omit(j, id))), []);
   const setProblem = useCallback((id: string, problem: string | null) => {
     setProblems((p) => (problem ? (p[id] === problem ? p : { ...p, [id]: problem }) : omit(p, id)));
   }, []);
@@ -172,11 +271,12 @@ export function PortolanProvider({
       const cached = itemCache.current.get(id);
       if (cached) return cached;
       const collection = byId.get(id);
-      const promise = collection ? loadItems(collection, { fetch: doFetch }) : Promise.resolve([]);
+      // After a refresh, revalidate items with the server instead of trusting the HTTP cache.
+      const promise = collection ? loadItems(collection, { fetch: doFetch, cache: revision > 0 ? "no-cache" : undefined }) : Promise.resolve([]);
       itemCache.current.set(id, promise);
       return promise;
     },
-    [byId, doFetch],
+    [byId, doFetch, revision],
   );
 
   const value = useMemo<PortolanContextValue>(
@@ -204,6 +304,8 @@ export function PortolanProvider({
       setStyleKey,
       time,
       setTime,
+      timeSummary,
+      setTimeSummary,
       map,
       setMap,
       viewBBox,
@@ -213,6 +315,11 @@ export function PortolanProvider({
       problems,
       setProblem,
       getItems,
+      joins,
+      setJoin,
+      refreshCatalog,
+      revision,
+      updatedAt,
     }),
     [
       catalogUrl,
@@ -235,6 +342,7 @@ export function PortolanProvider({
       styleKeys,
       setStyleKey,
       time,
+      timeSummary,
       map,
       viewBBox,
       renderedLayers,
@@ -242,6 +350,11 @@ export function PortolanProvider({
       problems,
       setProblem,
       getItems,
+      joins,
+      setJoin,
+      refreshCatalog,
+      revision,
+      updatedAt,
     ],
   );
 

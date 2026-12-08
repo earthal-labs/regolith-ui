@@ -45,7 +45,7 @@ export function formatNumber(value: unknown): string {
 }
 
 function propertyOf(input: unknown): string | undefined {
-  if (Array.isArray(input) && input[0] === "get" && typeof input[1] === "string") return input[1];
+  if (Array.isArray(input) && (input[0] === "get" || input[0] === "feature-state") && typeof input[1] === "string") return input[1];
   if (Array.isArray(input) && input[0] === "to-number") return propertyOf(input[1]);
   return undefined;
 }
@@ -64,6 +64,13 @@ export function legendFromColor(value: unknown, symbol: LegendSymbol, title: str
   }
   if (!Array.isArray(value)) return undefined;
   const [op, ...args] = value as unknown[];
+
+  // ["case", <has a value>, <ramp>, <no-data colour>]: the ramp, plus a "No data" entry.
+  if (op === "case" && args.length === 3 && isColor(args[2])) {
+    const inner = legendFromColor(args[1], symbol, title, maxEntries);
+    if (!inner || inner.kind === "single") return undefined;
+    return { ...inner, entries: [...inner.entries, { label: "No data", color: args[2] }] };
+  }
 
   if (op === "match" && args.length >= 3) {
     const property = propertyOf(args[0]);
