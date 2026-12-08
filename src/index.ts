@@ -5,7 +5,7 @@ export { Map, DEFAULT_BASEMAP, BLANK_STYLE } from "./components/Map";
 export type { MapProps } from "./components/Map";
 export { CatalogLayers, CollectionLayer, PMTilesLayer, COGLayer, GeoParquetLayer } from "./components/layers";
 export type { CatalogLayersProps, CollectionLayerProps, PMTilesLayerProps, COGLayerProps, GeoParquetLayerProps } from "./components/layers";
-export { CatalogBrowser } from "./components/CatalogBrowser";
+export { CatalogBrowser, collectionKind } from "./components/CatalogBrowser";
 export type { CatalogBrowserProps } from "./components/CatalogBrowser";
 export { Legend } from "./components/Legend";
 export type { LegendProps } from "./components/Legend";
@@ -53,6 +53,30 @@ export { AttributeTable } from "./data/AttributeTable";
 export type { AttributeTableProps } from "./data/AttributeTable";
 export { FeatureFilter } from "./data/FeatureFilter";
 export type { FeatureFilterProps } from "./data/FeatureFilter";
+export { FeatureSearch } from "./data/FeatureSearch";
+export type { FeatureSearchProps } from "./data/FeatureSearch";
+export { Chart } from "./data/Chart";
+export type { ChartProps, ChartAggregate } from "./data/Chart";
+export { SummaryStats } from "./data/SummaryStats";
+export type { SummaryStatsProps, Statistic } from "./data/SummaryStats";
+export { useFeatureRows, guessLabelColumn, numericValues, zoomToRow } from "./data/useFeatureRows";
+export type { FeatureRow, FeatureRowsState, UseFeatureRowsOptions } from "./data/useFeatureRows";
+
+// UI building blocks (no catalog needed)
+export { Switch } from "./ui/Switch";
+export type { SwitchProps } from "./ui/Switch";
+export { Dropdown } from "./ui/Dropdown";
+export type { DropdownProps, MenuItem } from "./ui/Dropdown";
+export { Accordion, AccordionItem } from "./ui/Accordion";
+export type { AccordionItemProps } from "./ui/Accordion";
+export { Flow } from "./ui/Flow";
+export type { FlowProps } from "./ui/Flow";
+export { SegmentedControl } from "./ui/SegmentedControl";
+export type { SegmentedControlProps } from "./ui/SegmentedControl";
+export { Dialog } from "./ui/Dialog";
+export type { DialogProps } from "./ui/Dialog";
+export { Tooltip } from "./ui/Tooltip";
+export type { TooltipProps } from "./ui/Tooltip";
 
 // Templates: whole apps from a catalog URL
 export { CatalogExplorerApp } from "./templates/CatalogExplorerApp";
@@ -61,6 +85,8 @@ export { DataViewerApp } from "./templates/DataViewerApp";
 export type { DataViewerAppProps } from "./templates/DataViewerApp";
 export { TimeViewerApp } from "./templates/TimeViewerApp";
 export type { TimeViewerAppProps } from "./templates/TimeViewerApp";
+export { DashboardApp } from "./templates/DashboardApp";
+export type { DashboardAppProps } from "./templates/DashboardApp";
 
 // Headless core (also available alone from "@earthal-labs/regolith-ui/core")
 export * from "./core";

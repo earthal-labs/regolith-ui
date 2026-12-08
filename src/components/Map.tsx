@@ -30,6 +30,8 @@ export interface MapProps {
   label?: string;
   className?: string;
   style?: CSSProperties;
+  /** Built-in map controls. Zoom and scale are on by default; fullscreen and "my location" are opt-in. */
+  controls?: { zoom?: boolean; scale?: boolean | "metric" | "imperial"; fullscreen?: boolean; geolocate?: boolean };
   /** Extra MapLibre options. */
   options?: Partial<MapOptions>;
   /** Called with the map once its style has loaded. */
@@ -53,6 +55,7 @@ export function Map({
   className,
   style,
   options,
+  controls = {},
   onLoad,
   children,
 }: MapProps) {
@@ -75,8 +78,11 @@ export function Map({
       attributionControl: { compact: true },
       ...options,
     });
-    map.addControl(new maplibregl.NavigationControl({ visualizePitch: false }), "top-right");
-    map.addControl(new maplibregl.ScaleControl({ unit: "metric" }), "bottom-left");
+    const { zoom: showZoom = true, scale = true, fullscreen = false, geolocate = false } = controls;
+    if (showZoom) map.addControl(new maplibregl.NavigationControl({ visualizePitch: false }), "top-right");
+    if (fullscreen) map.addControl(new maplibregl.FullscreenControl({ container: container.current.parentElement ?? undefined }), "top-right");
+    if (geolocate) map.addControl(new maplibregl.GeolocateControl({ positionOptions: { enableHighAccuracy: false }, showUserLocation: true }), "top-right");
+    if (scale) map.addControl(new maplibregl.ScaleControl({ unit: scale === "imperial" ? "imperial" : "metric" }), "bottom-left");
     let fellBack = false;
     map.on("error", (e) => {
       // A basemap that can't load would block the whole map; fall back to a blank one.

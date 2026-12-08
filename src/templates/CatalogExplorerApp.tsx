@@ -58,7 +58,7 @@ function Title({ title }: { title?: ReactNode }) {
  */
 export function CatalogExplorerApp({ catalogUrl, title, subtitle, logo, initialVisible, basemaps, bookmarks, syncUrl = true, fetch, extraTools = [] }: CatalogExplorerAppProps) {
   const tools: ActionItem[] = [
-    { id: "catalog", label: "Catalog", icon: ListTree, content: <CatalogBrowser headingLevel={3} />, description: "Turn collections on and off." },
+    { id: "catalog", label: "Catalog", icon: ListTree, content: <CatalogBrowser showTitle={false} headingLevel={2} /> },
     { id: "layers", label: "Layers", icon: Layers, content: <LayerList /> },
     { id: "legend", label: "Legend", icon: SwatchBook, content: <Legend /> },
     { id: "filter", label: "Filter", icon: Filter, content: <FeatureFilter /> },

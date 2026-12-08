@@ -29,28 +29,44 @@ function Probe({ onValue }: { onValue: (v: ReturnType<typeof usePortolan>) => vo
 }
 
 describe("CatalogBrowser", () => {
-  it("lists collections under their sub-catalog headings and toggles visibility", async () => {
+  it("lists collections in collapsible groups and switches them on", async () => {
     let visible: string[] = [];
     render(wrap(<><CatalogBrowser /><Probe onValue={(v) => (visible = v.visible)} /></>));
     expect(screen.getByRole("status").textContent).toMatch(/Loading catalog/);
     expect(await screen.findByRole("heading", { level: 2, name: "Portolan Reference Catalog" })).toBeTruthy();
-    expect(screen.getByRole("heading", { level: 3, name: "Administrative Boundaries" })).toBeTruthy();
+    const group = screen.getByRole("button", { name: /Administrative Boundaries/ });
+    expect(group.getAttribute("aria-expanded")).toBe("true");
 
-    const toggle = screen.getByRole("checkbox", { name: "United States Counties (2023, 1:500k)" });
+    const toggle = screen.getByRole("switch", { name: "Show United States Counties (2023, 1:500k) on the map" });
     fireEvent.click(toggle);
     expect(visible).toEqual(["boundaries/us-counties"]);
+    expect(toggle.getAttribute("aria-checked")).toBe("true");
+    // Once on, its style can be changed in place.
+    expect(screen.getByRole("combobox", { name: /Style for United States Counties/ })).toBeTruthy();
 
-    // A table can't be drawn: its checkbox is disabled and the reason is shown.
-    const table = screen.getAllByRole("checkbox").find((c) => (c as HTMLInputElement).disabled);
-    expect(table).toBeTruthy();
-    expect(screen.getAllByText(/Can.t draw this on the map/).length).toBeGreaterThan(0);
+    // A table can't be drawn: its switch is disabled and the row says so.
+    const table = screen.getByRole("switch", { name: /Eurostat/ }) as HTMLButtonElement;
+    expect(table.disabled).toBe(true);
+    expect(screen.getAllByText("Table · download only").length).toBe(1);
+
+    fireEvent.click(group);
+    expect(group.getAttribute("aria-expanded")).toBe("false");
+  });
+
+  it("opens a collection's details and comes back", async () => {
+    render(wrap(<CatalogBrowser />));
+    fireEvent.click(await screen.findByRole("button", { name: "More for United States Counties (2023, 1:500k)" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Details" }));
+    expect(screen.getByText("CC0-1.0")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "All collections" }));
+    expect(screen.getByRole("switch", { name: /United States Counties/ })).toBeTruthy();
   });
 
   it("filters by search text", async () => {
     render(wrap(<CatalogBrowser searchable />));
-    const box = await screen.findByLabelText("Filter collections");
+    const box = await screen.findByLabelText("Search collections");
     fireEvent.change(box, { target: { value: "counties" } });
-    expect(screen.getAllByRole("checkbox")).toHaveLength(1);
+    expect(screen.getAllByRole("switch")).toHaveLength(1);
     fireEvent.change(box, { target: { value: "zzzz" } });
     expect(screen.getByText(/No collections match/)).toBeTruthy();
   });

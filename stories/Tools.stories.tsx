@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { ReactNode } from "react";
 import {
   AttributeTable,
+  Chart,
   BasemapGallery,
   Bookmarks,
   CatalogLayers,
@@ -10,6 +11,7 @@ import {
   ExportImage,
   FeatureFilter,
   FeatureInfo,
+  FeatureSearch,
   LayerList,
   Legend,
   Map,
@@ -18,6 +20,7 @@ import {
   Panel,
   PortolanProvider,
   ShareButton,
+  SummaryStats,
 } from "../src";
 import { CATALOG_URL } from "./catalog";
 
@@ -127,3 +130,49 @@ function CoordinatesOverlay() {
     </MapOverlay>
   );
 }
+
+const openSpace = "boundaries/boston-open-space";
+const boston: [number, number, number, number] = [-71.19, 42.23, -70.99, 42.4];
+
+/** Type-ahead search over a collection's attributes. Pick a result to zoom to it. */
+export const FeatureSearchStory: Story = {
+  name: "FeatureSearch",
+  render: () => (
+    <WithMap visible={[openSpace]} bounds={boston} side={<Panel heading="Search"><FeatureSearch collectionId={openSpace} detailColumn="DISTRICT" label="Find an open space" /></Panel>} />
+  ),
+};
+
+/** Headline figures that follow the filter and the map view. Pan the map to watch them change. */
+export const SummaryStatsStory: Story = {
+  name: "SummaryStats",
+  render: () => (
+    <WithMap
+      visible={[openSpace]}
+      bounds={boston}
+      side={
+        <>
+          <SummaryStats collectionId={openSpace} column="ACRES" unit="acres" stats={["count", "sum", "mean", "max"]} inView />
+          <Panel heading="Filter"><FeatureFilter collectionId={openSpace} /></Panel>
+        </>
+      }
+    />
+  ),
+};
+
+/** Bar charts as tables: counts by category, a total per category, and a histogram. Each follows the filter. */
+export const ChartStory: Story = {
+  name: "Chart",
+  render: () => (
+    <WithMap
+      visible={[openSpace]}
+      bounds={boston}
+      side={
+        <>
+          <Chart collectionId={openSpace} column="DISTRICT" valueColumn="ACRES" aggregate="sum" title="Acres by district" />
+          <Chart collectionId={openSpace} column="TypeLong" columnPicker />
+          <Chart collectionId={openSpace} column="ACRES" title="Size of open spaces (acres)" />
+        </>
+      }
+    />
+  ),
+};

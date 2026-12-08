@@ -1,12 +1,10 @@
 import { ArrowDown, ArrowUp, Crosshair } from "lucide-react";
 import { useEffect, useId, useMemo, useState } from "react";
-import { evaluateFilter } from "../catalog/filter";
-import { bboxIntersects, isGeoParquet } from "../catalog/render";
-import { geometryBBox } from "../catalog/geo";
-import { readGeoParquetCached } from "../catalog/geoparquet";
+import { isGeoParquet } from "../catalog/render";
 import { formatNumber } from "../catalog/legend";
-import { usePortolan, useCollection } from "../context/PortolanContext";
+import { usePortolan } from "../context/PortolanContext";
 import { Loader, Notice } from "../layout/feedback";
+import { guessLabelColumn, useFeatureRows, zoomToRow } from "./useFeatureRows";
 
 export interface AttributeTableProps {
   collectionId: string;
@@ -21,8 +19,6 @@ export interface AttributeTableProps {
   className?: string;
 }
 
-type Row = { id: number; props: Record<string, unknown>; bbox?: [number, number, number, number] };
-
 function cell(value: unknown): string {
   if (value === null || value === undefined || value === "") return "—";
   if (typeof value === "number") return Number.isInteger(value) ? value.toLocaleString() : formatNumber(value);
@@ -34,50 +30,23 @@ function cell(value: unknown): string {
  * Zoom to any row. The file is read whole in the browser, so this suits small and medium files.
  */
 export function AttributeTable({ collectionId, pageSize = 25, columns: only, defaultInView = false, maxBytes = 25_000_000, className }: AttributeTableProps) {
-  const collection = useCollection(collectionId);
-  const { map, filters, viewBBox } = usePortolan();
+  const { map, filters } = usePortolan();
   const ids = useId();
+  const [inView, setInView] = useState(defaultInView);
+  const data = useFeatureRows(collectionId, { inView, maxBytes });
+  const { collection, status, error, labelColumn: guessed } = data;
   const asset = collection?.assets.find((a) => a.roles.includes("data") && isGeoParquet(a));
-  const [rows, setRows] = useState<Row[] | null>(null);
-  const [error, setError] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState<{ column: string; dir: 1 | -1 } | null>(null);
   const [page, setPage] = useState(0);
-  const [inView, setInView] = useState(defaultInView);
-  const tooBig = !!asset?.size && asset.size > maxBytes;
 
-  useEffect(() => {
-    if (!asset || tooBig) return;
-    let live = true;
-    setRows(null);
-    setError(null);
-    readGeoParquetCached(asset.href)
-      .then((fc) => live && setRows(fc.features.map((f, i) => ({ id: i, props: f.properties ?? {}, bbox: f.geometry ? geometryBBox(f.geometry) : undefined }))))
-      .catch((e: unknown) => live && setError(e instanceof Error ? e.message : String(e)));
-    return () => {
-      live = false;
-    };
-  }, [asset, tooBig]);
-
-  const columns = useMemo(() => {
-    if (only) return only;
-    const fromCatalog = collection?.columns.filter((c) => !/^(geometry|geography|struct)/i.test(c.type ?? "") && c.name !== "bbox").map((c) => c.name);
-    if (fromCatalog?.length) return fromCatalog;
-    return Object.keys(rows?.[0]?.props ?? {});
-  }, [only, collection, rows]);
+  const columns = only ?? data.columns;
   const describe = useMemo(() => new Map(collection?.columns.map((c) => [c.name, c.description]) ?? []), [collection]);
 
-  const labelColumn = columns.find((c) => /^(name|title|namelsad|label)$/i.test(c)) ?? columns.find((c) => /name/i.test(c)) ?? columns[0];
-  const filter = filters[collectionId];
+  const labelColumn = only ? guessLabelColumn(only) : guessed;
   const shown = useMemo(() => {
-    if (!rows) return [];
     const q = query.trim().toLowerCase();
-    let out = rows.filter(
-      (r) =>
-        (!filter || evaluateFilter(filter, r.props)) &&
-        (!inView || !viewBBox || !r.bbox || bboxIntersects(r.bbox, viewBBox)) &&
-        (!q || columns.some((c) => String(r.props[c] ?? "").toLowerCase().includes(q))),
-    );
+    let out = q ? data.rows.filter((r) => columns.some((c) => String(r.props[c] ?? "").toLowerCase().includes(q))) : data.rows;
     if (sort) {
       out = [...out].sort((a, b) => {
         const x = a.props[sort.column];
@@ -89,16 +58,16 @@ export function AttributeTable({ collectionId, pageSize = 25, columns: only, def
       });
     }
     return out;
-  }, [rows, filter, inView, viewBBox, query, columns, sort]);
+  }, [data.rows, query, columns, sort]);
 
-  useEffect(() => setPage(0), [query, filter, inView, sort]);
+  useEffect(() => setPage(0), [query, filters[collectionId], inView, sort]);
   const pages = Math.max(1, Math.ceil(shown.length / pageSize));
   const current = shown.slice(page * pageSize, page * pageSize + pageSize);
   const classes = ["rgl-panel rgl-attrtable", className].filter(Boolean).join(" ");
 
   if (!collection) return null;
   if (!asset) return <div className={classes}><p className="rgl-muted">This collection has no GeoParquet data to tabulate.</p></div>;
-  if (tooBig)
+  if (status === "too-big")
     return (
       <div className={classes}>
         <Notice kind="info" title="Too large to open in the browser">
@@ -107,7 +76,7 @@ export function AttributeTable({ collectionId, pageSize = 25, columns: only, def
       </div>
     );
   if (error) return <div className={classes}><Notice kind="error" title="Couldn't read the data">{error}</Notice></div>;
-  if (!rows) return <div className={classes}><Loader label={`Reading ${collection.title}`} /></div>;
+  if (status !== "ready") return <div className={classes}><Loader label={`Reading ${collection.title}`} /></div>;
 
   return (
     <div className={classes}>
@@ -120,7 +89,7 @@ export function AttributeTable({ collectionId, pageSize = 25, columns: only, def
           <input type="checkbox" checked={inView} onChange={(e) => setInView(e.target.checked)} /> Only rows in the map view
         </label>
         <span className="rgl-muted" role="status">
-          {shown.length.toLocaleString()} of {rows.length.toLocaleString()} rows{filter ? " (filtered)" : ""}
+          {shown.length.toLocaleString()} of {data.all.length.toLocaleString()} rows{data.filtered ? " (filtered)" : ""}
         </span>
       </div>
       <div className="rgl-attrtable__scroll" tabIndex={0} role="region" aria-label={`${collection.title} table`}>
@@ -152,16 +121,7 @@ export function AttributeTable({ collectionId, pageSize = 25, columns: only, def
                     className="rgl-icon-button"
                     aria-label={`Zoom to ${labelColumn ? cell(r.props[labelColumn]) : `row ${r.id + 1}`}`}
                     disabled={!map || !r.bbox}
-                    onClick={() =>
-                      r.bbox &&
-                      map?.fitBounds(
-                        [
-                          [r.bbox[0], r.bbox[1]],
-                          [r.bbox[2], r.bbox[3]],
-                        ],
-                        { padding: 48, maxZoom: 14 },
-                      )
-                    }
+                    onClick={() => zoomToRow(map, r)}
                   >
                     <Crosshair size={16} aria-hidden="true" />
                   </button>
