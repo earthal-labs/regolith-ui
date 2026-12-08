@@ -31,7 +31,13 @@ export interface DashboardAppProps extends AppBaseProps {
   bounds?: BBox;
 }
 
-function Header({ collectionId, title, subtitle, logo, searchDetailColumn }: Pick<DashboardAppProps, "collectionId" | "title" | "subtitle" | "logo" | "searchDetailColumn">) {
+function Header({
+  collectionId,
+  title,
+  subtitle,
+  logo,
+  searchDetailColumn,
+}: Pick<DashboardAppProps, "collectionId" | "title" | "subtitle" | "logo" | "searchDetailColumn">) {
   const c = useCollection(collectionId);
   return (
     <AppHeader
@@ -75,7 +81,14 @@ export function DashboardApp({
         end={
           <Panel heading={followMap ? "In view" : "Summary"}>
             <div className="rgl-dashboard">
-              <SummaryStats collectionId={collectionId} column={statColumn} stats={statColumn ? ["count", "sum"] : ["count"]} unit={statUnit} columnLabel={statLabel} inView={followMap} />
+              <SummaryStats
+                collectionId={collectionId}
+                column={statColumn}
+                stats={statColumn ? ["count", "sum"] : ["count"]}
+                unit={statUnit}
+                columnLabel={statLabel}
+                inView={followMap}
+              />
               {charts.map((c) => (
                 <Chart key={`${c.column}-${c.valueColumn ?? ""}`} collectionId={collectionId} inView={followMap} {...c} />
               ))}

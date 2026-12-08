@@ -1,0 +1,34 @@
+# regolith-ui
+
+Generic React components for [Portolan](https://github.com/portolan-sdi/portolan-spec) catalogs. Apache-2.0. Setup, commands and
+the component list are in [README.md](README.md); history is in [CHANGELOG.md](CHANGELOG.md).
+
+## Scope and boundaries
+
+| Repository                  | Owns                                                                                                                      |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `earthal-labs/regolith-ui`  | Generic Portolan React components, templates and the headless core. Test: would anyone with a Portolan catalog want it?   |
+| `earthal-labs/regolith`     | The one-click AWS deploy: CDK stack, ingest, auth enforcement (private bucket, CloudFront signed cookies), the viewer app |
+| Weather / energy apps       | App-specific features. Separate repositories that install regolith-ui; none of their code lives here                      |
+| `earthal-labs/earthal-labs` | The marketing site                                                                                                        |
+
+A need from another repository arrives as a GitHub issue here. Fix it here, release a version, and the other repository pins
+the tag. Never copy library code into another repository, and never put app-specific code in this one.
+
+## Conventions (shared with `earthal-labs/regolith`)
+
+- Node 22 (`.nvmrc`), pnpm pinned by `packageManager`, LF line endings, Prettier (`printWidth` 160), ESLint flat config.
+- `pnpm check` (typecheck, lint, format check, tests, build) is the single "is it OK?" command, and the CI job `check` runs it.
+- Work on a branch and open a pull request; `main` is the only long-lived branch. Delete a branch once its PR has merged.
+- Releases: bump `version`, add a CHANGELOG entry, merge, then tag the merge commit `vX.Y.Z`. Consumers install the tag from git,
+  so the `prepare` script must build from a fresh clone; `pnpm check:git-install` proves it.
+
+## Rules that have already cost us something
+
+- Exported components need declarations that don't point into `node_modules`: give an export an explicit return type when its
+  file doesn't import from `react` (issue #7).
+- MapLibre 6 needs `setWorkerUrl` under bundlers. The browser COG plugin only draws EPSG:3857.
+- Auth components only decide what to show; they never protect data. Enforcement belongs in the deploy.
+- Design: no left-edge accent bars anywhere (active items use a light fill), simple low-text layouts, centred button content.
+  Calcite and ArcGIS Experience Builder are the reference points.
+- Every new piece is keyboard-operable and passes `pnpm smoke` (axe WCAG 2.2 AA) at desktop and mobile widths.

@@ -14,8 +14,18 @@ export interface BasemapOption {
 /** OpenFreeMap's free styles (OpenStreetMap data, no key), plus none. */
 export const DEFAULT_BASEMAPS: BasemapOption[] = [
   { id: "positron", title: "Light", style: "https://tiles.openfreemap.org/styles/positron", preview: "linear-gradient(135deg, #f2f3f0 0 60%, #d7dde3 60%)" },
-  { id: "liberty", title: "Streets", style: "https://tiles.openfreemap.org/styles/liberty", preview: "linear-gradient(135deg, #f8f4ec 0 45%, #b9d3a5 45% 70%, #a9cbe8 70%)" },
-  { id: "bright", title: "Bright", style: "https://tiles.openfreemap.org/styles/bright", preview: "linear-gradient(135deg, #f5f0e6 0 50%, #fdd37e 50% 62%, #9ccae8 62%)" },
+  {
+    id: "liberty",
+    title: "Streets",
+    style: "https://tiles.openfreemap.org/styles/liberty",
+    preview: "linear-gradient(135deg, #f8f4ec 0 45%, #b9d3a5 45% 70%, #a9cbe8 70%)",
+  },
+  {
+    id: "bright",
+    title: "Bright",
+    style: "https://tiles.openfreemap.org/styles/bright",
+    preview: "linear-gradient(135deg, #f5f0e6 0 50%, #fdd37e 50% 62%, #9ccae8 62%)",
+  },
   { id: "none", title: "None", style: null, preview: "#eef1f5" },
 ];
 
@@ -38,7 +48,11 @@ export function BasemapGallery({ options = DEFAULT_BASEMAPS, defaultValue, class
         {options.map((o) => (
           <label key={o.id} className="rgl-basemap">
             <input type="radio" name={name} value={o.id} checked={current === o.id} onChange={() => setBasemap(o.style)} />
-            <span className="rgl-basemap__preview" style={{ background: o.preview?.includes("://") ? `center / cover url(${o.preview})` : o.preview }} aria-hidden="true" />
+            <span
+              className="rgl-basemap__preview"
+              style={{ background: o.preview?.includes("://") ? `center / cover url(${o.preview})` : o.preview }}
+              aria-hidden="true"
+            />
             <span className="rgl-basemap__title">{o.title}</span>
           </label>
         ))}

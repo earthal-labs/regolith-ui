@@ -1,29 +1,41 @@
 # regolith-ui
 
-React components that turn a [Portolan](https://github.com/portolan-sdi/portolan-spec) catalog URL into a working map:
-a catalog browser, layers drawn straight from PMTiles, COG and GeoParquet files, legends, a time slider,
-click-for-details and download links. Everything shown comes from the catalog's own STAC metadata, so the same
-components work on any Portolan catalog without per-dataset code.
+React components that turn a [Portolan](https://github.com/portolan-sdi/portolan-spec) catalog URL into a working map.
 
-It is the map layer of [Regolith](https://www.earthallabs.com/regolith), Earthal Labs' serverless GIS, and it is meant
-to be useful to anyone who publishes a Portolan catalog.
+The catalog browser, layers drawn straight from PMTiles, COG and GeoParquet files, legends, a time slider, item pages,
+click-for-details and downloads all come from the catalog's own STAC metadata, so the same components work on any
+Portolan catalog without per-dataset code. It is the map layer of [Regolith](https://www.earthallabs.com/regolith),
+Earthal Labs' serverless GIS, and it is meant to be useful to anyone who publishes a Portolan catalog.
 
-> **Status: v0, pre-release.** The API will change before 1.0. Not yet published to npm.
+## Status
 
-## Use it
+v0, pre-release: the API will change before 1.0. Not published to npm yet; install a tagged release from git.
+Changes are listed in [CHANGELOG.md](CHANGELOG.md).
 
-```bash
-pnpm add @earthal-labs/regolith-ui maplibre-gl react react-dom
+## Use
+
+Install a release tag from git in your `package.json`. With pnpm 10, allow the package's `prepare` script, which builds `dist/` on install:
+
+```json
+{
+  "dependencies": {
+    "@earthal-labs/regolith-ui": "git+https://github.com/earthal-labs/regolith-ui.git#v0.1.2",
+    "maplibre-gl": "^6",
+    "react": "^19",
+    "react-dom": "^19"
+  },
+  "pnpm": { "onlyBuiltDependencies": ["@earthal-labs/regolith-ui"] }
+}
 ```
+
+A whole app from a catalog URL, or the pieces composed yourself:
 
 ```tsx
 import { CatalogBrowser, CatalogExplorerApp, CatalogLayers, DownloadPanel, FeatureInfo, Legend, Map, PortolanProvider } from "@earthal-labs/regolith-ui";
 import "@earthal-labs/regolith-ui/style.css";
 
-// The quickest start: a whole app.
 export const Explorer = () => <CatalogExplorerApp catalogUrl="https://example.org/catalog.json" />;
 
-// Or compose the pieces yourself.
 export function CatalogViewer() {
   return (
     <PortolanProvider catalogUrl="https://data.source.coop/portolan-mirrors/portolan-spec-examples/portolan-reference/main/catalog.json">
@@ -50,6 +62,9 @@ import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
 setWorkerUrl(workerUrl);
 ```
 
+Entry points: `@earthal-labs/regolith-ui` (components), `/core` (headless helpers, no React), `/clerk` (Clerk adapter)
+and `/style.css`.
+
 ## What's in it
 
 Inspired by the widget sets of GIS app builders: structural pieces to lay out an app, map tools, data tools, and
@@ -59,67 +74,67 @@ whole template apps, all driven by the catalog.
 `title`, `subtitle`, `logo`, `fetch`, `transformRequest` and `auth`. Pass `auth` to any of them for a user menu,
 lock badges and signed catalog requests.
 
-| Template | For |
-| --- | --- |
-| `CatalogExplorerApp` | Browsing a whole catalog: an action bar of tools beside the map. The Regolith viewer pattern. |
-| `DataViewerApp` | Publishing one dataset: map, legend, filter, and tabs for table, details and downloads. |
-| `TimeViewerApp` | Forecasts and time series: a map driven by a time slider, with files for the current time. |
-| `CatalogPortalApp` | An open-data portal: a gallery of datasets, an item page for each, and a map view. Optional sign-in for restricted datasets. |
-| `DashboardApp` | At-a-glance page for one dataset: search, filter, map, and headline figures and charts that follow the view. |
+| Template             | For                                                                                                                          |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `CatalogExplorerApp` | Browsing a whole catalog: an action bar of tools beside the map. The Regolith viewer pattern.                                |
+| `DataViewerApp`      | Publishing one dataset: map, legend, filter, and tabs for table, details and downloads.                                      |
+| `TimeViewerApp`      | Forecasts and time series: a map driven by a time slider, with files for the current time.                                   |
+| `CatalogPortalApp`   | An open-data portal: a gallery of datasets, an item page for each, and a map view. Optional sign-in for restricted datasets. |
+| `DashboardApp`       | At-a-glance page for one dataset: search, filter, map, and headline figures and charts that follow the view.                 |
 
 **Catalog and map**
 
-| Piece | What it does | Reads from the catalog |
-| --- | --- | --- |
-| `PortolanProvider` | Loads the catalog tree; shares visible layers and their order, opacity, filters, styles, basemap, time and the map | `child` and `item` links |
-| `CatalogBrowser` | Compact collection rows in collapsible groups: thumbnail, kind and size, an on/off switch, a menu (details, zoom to), search; details open in place | titles, thumbnails, extents, `style` assets |
-| `Map` | MapLibre map with an OpenFreeMap basemap (`basemap={null}` for none); falls back to blank if the basemap fails; `controls` adds fullscreen and my-location | |
-| `CatalogLayers`, `CollectionLayer` | Draw collections the way the spec says: the `visual` asset first, otherwise the source data | asset roles and types, `proj:code` |
-| `PMTilesLayer`, `COGLayer`, `GeoParquetLayer` | The three render paths, also usable on their own with a URL | MapLibre style JSON, PMTiles metadata |
-| `CollectionGallery` | The catalog as a grid of cards with search, for a portal's home page | titles, thumbnails, descriptions |
-| `Legend` | Categories (`match`), class breaks (`step`), ramps (`interpolate`) from the style actually drawn; raster classes | style layers, `classification:classes` |
-| `TimeSlider` | Step or play through dates from a collection's items, or a list you pass | item `datetime` / `start_datetime` |
-| `FeatureInfo` | Click a feature for its attributes, with column descriptions as hints | `table:columns` |
-| `DownloadPanel` | Files for what's in view, with format and size; items in view at the current time | asset hrefs, `file:size`, bboxes |
+| Piece                                         | What it does                                                                                                                                               | Reads from the catalog                      |
+| --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
+| `PortolanProvider`                            | Loads the catalog tree; shares visible layers and their order, opacity, filters, styles, basemap, time and the map                                         | `child` and `item` links                    |
+| `CatalogBrowser`                              | Compact collection rows in collapsible groups: thumbnail, kind and size, an on/off switch, a menu (details, zoom to), search; details open in place        | titles, thumbnails, extents, `style` assets |
+| `Map`                                         | MapLibre map with an OpenFreeMap basemap (`basemap={null}` for none); falls back to blank if the basemap fails; `controls` adds fullscreen and my-location |                                             |
+| `CatalogLayers`, `CollectionLayer`            | Draw collections the way the spec says: the `visual` asset first, otherwise the source data                                                                | asset roles and types, `proj:code`          |
+| `PMTilesLayer`, `COGLayer`, `GeoParquetLayer` | The three render paths, also usable on their own with a URL                                                                                                | MapLibre style JSON, PMTiles metadata       |
+| `CollectionGallery`                           | The catalog as a grid of cards with search, for a portal's home page                                                                                       | titles, thumbnails, descriptions            |
+| `Legend`                                      | Categories (`match`), class breaks (`step`), ramps (`interpolate`) from the style actually drawn; raster classes                                           | style layers, `classification:classes`      |
+| `TimeSlider`                                  | Step or play through dates from a collection's items, or a list you pass                                                                                   | item `datetime` / `start_datetime`          |
+| `FeatureInfo`                                 | Click a feature for its attributes, with column descriptions as hints                                                                                      | `table:columns`                             |
+| `DownloadPanel`                               | Files for what's in view, with format and size; items in view at the current time                                                                          | asset hrefs, `file:size`, bboxes            |
 
 **Map tools**
 
-| Piece | What it does |
-| --- | --- |
-| `LayerList` | The layers on the map, top first: hide, reorder, opacity, remove |
-| `BasemapGallery` | Switch basemap (OpenFreeMap Light, Streets, Bright, or none); data layers, filters and opacity carry over |
-| `Bookmarks` | Fixed named extents, plus views people save (optionally kept in localStorage) |
-| `Measure` | Distance and area by clicking the map, metric or imperial |
-| `Coordinates` | Pointer longitude/latitude and zoom, for a map corner |
-| `ExportImage` | Download the current map view as PNG |
-| `ShareButton`, `UrlStateSync` | Keep view, layers and time in the URL hash, and copy a link to it |
+| Piece                         | What it does                                                                                              |
+| ----------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `LayerList`                   | The layers on the map, top first: hide, reorder, opacity, remove                                          |
+| `BasemapGallery`              | Switch basemap (OpenFreeMap Light, Streets, Bright, or none); data layers, filters and opacity carry over |
+| `Bookmarks`                   | Fixed named extents, plus views people save (optionally kept in localStorage)                             |
+| `Measure`                     | Distance and area by clicking the map, metric or imperial                                                 |
+| `Coordinates`                 | Pointer longitude/latitude and zoom, for a map corner                                                     |
+| `ExportImage`                 | Download the current map view as PNG                                                                      |
+| `ShareButton`, `UrlStateSync` | Keep view, layers and time in the URL hash, and copy a link to it                                         |
 
 **Data tools**
 
-| Piece | What it does | Reads from the catalog |
-| --- | --- | --- |
-| `FieldsTable` | A collection's columns (name, type, description) as a compact table | `table:columns` |
-| `CollectionInfo` | Description, keywords, licence, providers, time and extent, columns, README and source links | the collection's STAC metadata |
-| `FeatureFilter` | Build attribute conditions (is, contains, greater than...) that filter the map and the table | `table:columns` names, types, descriptions |
-| `AttributeTable` | Sortable, searchable, paged rows of the GeoParquet data; only-in-view; zoom to a row; follows the filter | the `data` GeoParquet asset |
-| `ItemDetails` | A portal-style item page: header with thumbnail and "Open in map", tabs for overview, fields, data and files, and a side column of facts and GIS URLs | everything above |
-| `DataUrls` | Copyable URLs to use the data in QGIS, ArcGIS Pro or code: the STAC collection and each data file, with short how-tos | collection URL, asset hrefs |
-| `FeatureSearch` | Type-ahead search over attribute values (a WAI-ARIA combobox); picking a result zooms to it | the `data` GeoParquet asset |
-| `Chart` | Bar chart of a column: counts or a total/average per category, or a histogram; drawn as a table so the numbers are readable by everyone; follows the filter and, optionally, the view | `table:columns` types |
-| `SummaryStats` | Headline figures: feature count, total, average, smallest, largest; follows the filter and, optionally, the view | the `data` GeoParquet asset |
+| Piece            | What it does                                                                                                                                                                          | Reads from the catalog                     |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
+| `FieldsTable`    | A collection's columns (name, type, description) as a compact table                                                                                                                   | `table:columns`                            |
+| `CollectionInfo` | Description, keywords, licence, providers, time and extent, columns, README and source links                                                                                          | the collection's STAC metadata             |
+| `FeatureFilter`  | Build attribute conditions (is, contains, greater than...) that filter the map and the table                                                                                          | `table:columns` names, types, descriptions |
+| `AttributeTable` | Sortable, searchable, paged rows of the GeoParquet data; only-in-view; zoom to a row; follows the filter                                                                              | the `data` GeoParquet asset                |
+| `ItemDetails`    | A portal-style item page: header with thumbnail and "Open in map", tabs for overview, fields, data and files, and a side column of facts and GIS URLs                                 | everything above                           |
+| `DataUrls`       | Copyable URLs to use the data in QGIS, ArcGIS Pro or code: the STAC collection and each data file, with short how-tos                                                                 | collection URL, asset hrefs                |
+| `FeatureSearch`  | Type-ahead search over attribute values (a WAI-ARIA combobox); picking a result zooms to it                                                                                           | the `data` GeoParquet asset                |
+| `Chart`          | Bar chart of a column: counts or a total/average per category, or a histogram; drawn as a table so the numbers are readable by everyone; follows the filter and, optionally, the view | `table:columns` types                      |
+| `SummaryStats`   | Headline figures: feature count, total, average, smallest, largest; follows the filter and, optionally, the view                                                                      | the `data` GeoParquet asset                |
 
 `useFeatureRows(collectionId)` is the hook behind these: the GeoParquet rows, kept in step with the shared filter. Use it for your own widgets.
 
 **Layout**
 
-| Piece | What it does |
-| --- | --- |
-| `Shell`, `HeaderBar` | The app frame: header, start and end columns, bottom strip; stacks under the map on phones |
-| `ActionBar`, `ActionPanels` | A toolbar of icon actions, each opening its panel (a widget controller) |
-| `Panel` | Titled container with close, collapse and footer |
-| `Tabs` | WAI-ARIA tabs with arrow-key navigation |
-| `MapOverlay` | Put any component in a map corner, stacked with MapLibre's controls |
-| `Notice`, `Loader` | Status messages and a labelled spinner |
+| Piece                       | What it does                                                                               |
+| --------------------------- | ------------------------------------------------------------------------------------------ |
+| `Shell`, `HeaderBar`        | The app frame: header, start and end columns, bottom strip; stacks under the map on phones |
+| `ActionBar`, `ActionPanels` | A toolbar of icon actions, each opening its panel (a widget controller)                    |
+| `Panel`                     | Titled container with close, collapse and footer                                           |
+| `Tabs`                      | WAI-ARIA tabs with arrow-key navigation                                                    |
+| `MapOverlay`                | Put any component in a map corner, stacked with MapLibre's controls                        |
+| `Notice`, `Loader`          | Status messages and a labelled spinner                                                     |
 
 **UI building blocks** (no catalog needed): `SearchBox`, `Thumbnail` (image with a placeholder when it is missing or fails), `CopyField` (and the `useCopy` hook), `Switch`, `Dropdown` (menu button), `Accordion`, `Flow` (drill in and back),
 `SegmentedControl`, `Dialog` (native `<dialog>`), `Tooltip`. All keyboard-operable, following the WAI-ARIA patterns.
@@ -147,14 +162,14 @@ CloudFront signed cookies issued after sign-in). The Regolith deploy is where th
 the radius and spacing are `--rgl-*` custom properties: override them on `:root` or any wrapper to match your site.
 The main ones:
 
-| Token | Default | Used for |
-| --- | --- | --- |
-| `--rgl-font` | system UI stack | all text |
-| `--rgl-text`, `--rgl-muted` | `#1c2430`, `#5a6573` | body and secondary text |
-| `--rgl-bg`, `--rgl-surface`, `--rgl-border` | `#fff`, `#f5f7fa`, `#d5dbe3` | panels, quiet fills, lines |
+| Token                                                     | Default                         | Used for                                     |
+| --------------------------------------------------------- | ------------------------------- | -------------------------------------------- |
+| `--rgl-font`                                              | system UI stack                 | all text                                     |
+| `--rgl-text`, `--rgl-muted`                               | `#1c2430`, `#5a6573`            | body and secondary text                      |
+| `--rgl-bg`, `--rgl-surface`, `--rgl-border`               | `#fff`, `#f5f7fa`, `#d5dbe3`    | panels, quiet fills, lines                   |
 | `--rgl-accent`, `--rgl-accent-hover`, `--rgl-accent-soft` | `#1d5fb8`, `#174d96`, `#e8eff8` | links, primary buttons, the active-item fill |
-| `--rgl-font-xs` … `--rgl-font-lg` | `0.75rem` … `1.05rem` | the type scale |
-| `--rgl-radius`, `--rgl-gap` | `6px`, `0.75rem` | corners and spacing |
+| `--rgl-font-xs` … `--rgl-font-lg`                         | `0.75rem` … `1.05rem`           | the type scale                               |
+| `--rgl-radius`, `--rgl-gap`                               | `6px`, `0.75rem`                | corners and spacing                          |
 
 The rest (notice colours, switch track, tooltip, shadows) are at the top of `src/styles.css`.
 
@@ -164,7 +179,7 @@ doesn't download them.
 **Private catalogs.** Pass `fetch` (for catalog JSON) and `transformRequest` (for MapLibre tile requests) to
 `PortolanProvider`, or to any template, to sign URLs or add tokens.
 
-## Limits in v0
+### Limits in v0
 
 - **COGs must be Web Mercator (EPSG:3857)** to draw: the browser COG plugin doesn't reproject. Portolan's multi-scene
   collections publish a 3857 `overview` as their `visual` asset, so those draw. Other COGs are listed with downloads,
@@ -179,22 +194,32 @@ doesn't download them.
 
 ## Develop
 
-```bash
-pnpm install
-pnpm dev                 # Storybook at http://localhost:6006, against the public reference catalog
-pnpm check               # typecheck + lint + unit tests + library build
-pnpm build-storybook
-```
+| Command                  | What it does                                                                                 |
+| ------------------------ | -------------------------------------------------------------------------------------------- |
+| `pnpm install`           | Install dependencies (also builds `dist/` through `prepare`)                                 |
+| `pnpm dev`               | Storybook at http://localhost:6006, against the public reference catalog                     |
+| `pnpm check`             | Typecheck, lint, format check, unit tests and library build: what CI runs                    |
+| `pnpm format`            | Format everything with Prettier                                                              |
+| `pnpm check:git-install` | Install the current commit from git as a consumer would, with the store under `node_modules` |
+| `pnpm build-storybook`   | Build the docs site into `storybook-static/`                                                 |
+| `pnpm smoke`             | Every story at desktop and mobile widths: no errors, axe WCAG 2.2 AA, screenshots            |
 
 Unit tests run against the reference catalog's JSON in `test/fixtures`. To try everything in a real browser without
-network access to the public catalog, serve a local copy (with its data files) and point Storybook at it:
+network access to the public catalog, serve a local copy (with its data files) and point Storybook at it. `pnpm smoke`
+needs Playwright with Chromium.
 
 ```bash
 node scripts/serve-static.mjs path/to/portolan-reference 8787 &
 STORYBOOK_CATALOG_URL=http://localhost:8787/catalog.json pnpm build-storybook
 node scripts/serve-static.mjs storybook-static 6006 &
-pnpm smoke               # every story, desktop + mobile: no errors, axe WCAG 2.2 AA, screenshots in .artifacts/screens
+pnpm smoke
 ```
+
+## Releasing
+
+1. Bump `version` in `package.json` and add a [CHANGELOG.md](CHANGELOG.md) entry, in a pull request.
+2. Merge it to `main`.
+3. Tag the merge commit `vX.Y.Z` (a GitHub release on `main` does this). Consumers pin that tag.
 
 ## Licence
 

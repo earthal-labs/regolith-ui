@@ -33,10 +33,18 @@ function urlFor(view: View): string {
 
 type View = { page: "gallery" } | { page: "item"; id: string } | { page: "map"; id: string };
 
-function Portal({ title, subtitle, logo, initialItem, syncUrl = true }: Pick<CatalogPortalAppProps, "title" | "subtitle" | "logo" | "initialItem" | "syncUrl">) {
+function Portal({
+  title,
+  subtitle,
+  logo,
+  initialItem,
+  syncUrl = true,
+}: Pick<CatalogPortalAppProps, "title" | "subtitle" | "logo" | "initialItem" | "syncUrl">) {
   const { setVisible, visible, getCollection } = usePortolan();
   const [view, setView] = useState<View>(
-    () => (syncUrl && typeof location !== "undefined" ? viewFromHash(location.hash) : null) ?? (initialItem ? { page: "item", id: initialItem } : { page: "gallery" }),
+    () =>
+      (syncUrl && typeof location !== "undefined" ? viewFromHash(location.hash) : null) ??
+      (initialItem ? { page: "item", id: initialItem } : { page: "gallery" }),
   );
 
   // Show only the chosen collection on the map page.
@@ -61,7 +69,11 @@ function Portal({ title, subtitle, logo, initialItem, syncUrl = true }: Pick<Cat
   };
   const back =
     view.page === "gallery" ? null : (
-      <button type="button" className="rgl-button rgl-button--quiet" onClick={() => go(view.page === "map" ? { page: "item", id: view.id } : { page: "gallery" })}>
+      <button
+        type="button"
+        className="rgl-button rgl-button--quiet"
+        onClick={() => go(view.page === "map" ? { page: "item", id: view.id } : { page: "gallery" })}
+      >
         <ArrowLeft size={16} aria-hidden="true" /> {view.page === "map" ? "Item details" : "All datasets"}
       </button>
     );

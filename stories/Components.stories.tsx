@@ -1,6 +1,19 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { ReactNode } from "react";
-import { CatalogBrowser, CollectionGallery, CollectionLayer, DataUrls, ItemDetails, DownloadPanel, FeatureInfo, Legend, Map, PortolanProvider, TimeSlider, usePortolan } from "../src";
+import {
+  CatalogBrowser,
+  CollectionGallery,
+  CollectionLayer,
+  DataUrls,
+  ItemDetails,
+  DownloadPanel,
+  FeatureInfo,
+  Legend,
+  Map,
+  PortolanProvider,
+  TimeSlider,
+  usePortolan,
+} from "../src";
 import { CATALOG_URL } from "./catalog";
 
 const meta = {

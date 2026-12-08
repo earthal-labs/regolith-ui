@@ -45,9 +45,7 @@ function links(json: Json): StacLink[] {
 export function parseAsset(key: string, asset: StacAsset, base: string): PortolanAsset {
   const roles = Array.isArray(asset.roles) ? asset.roles.filter((r): r is string => typeof r === "string") : [];
   const size = typeof asset["file:size"] === "number" ? (asset["file:size"] as number) : undefined;
-  const projCode =
-    asString(asset["proj:code"]) ??
-    (typeof asset["proj:epsg"] === "number" ? `EPSG:${asset["proj:epsg"] as number}` : undefined);
+  const projCode = asString(asset["proj:code"]) ?? (typeof asset["proj:epsg"] === "number" ? `EPSG:${asset["proj:epsg"] as number}` : undefined);
   let classes = asset["classification:classes"] as ClassificationClass[] | undefined;
   if (!classes && Array.isArray(asset.bands) && asset.bands.length === 1) {
     classes = (asset.bands[0] as Json)["classification:classes"] as ClassificationClass[] | undefined;
@@ -204,8 +202,6 @@ export function flattenCollections(catalog: PortolanCatalog): PortolanCollection
 
 /** Load a collection's items (its `item` links). */
 export async function loadItems(collection: PortolanCollection, options: LoadOptions = {}): Promise<PortolanItem[]> {
-  const results = await Promise.allSettled(
-    collection.itemLinks.map((href) => fetchJson(href, options).then((json) => parseItem(json, href))),
-  );
+  const results = await Promise.allSettled(collection.itemLinks.map((href) => fetchJson(href, options).then((json) => parseItem(json, href))));
   return results.flatMap((r) => (r.status === "fulfilled" ? [r.value] : []));
 }

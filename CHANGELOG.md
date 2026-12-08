@@ -14,6 +14,12 @@ All notable changes to this project are listed here. The format follows
   declare their return types, so their type declarations don't point into the
   store. ([#7](https://github.com/earthal-labs/regolith-ui/issues/7))
 
+### Changed
+
+- Repository conventions shared with `earthal-labs/regolith`: Prettier (`pnpm format`, checked by
+  `pnpm check`), `.nvmrc`, `.editorconfig`, `.gitattributes`, a CLAUDE.md, and a README that
+  installs from a git tag. No runtime changes beyond the fix above.
+
 ### Added
 
 - `pnpm check:git-install`, also run in CI: installs the current commit from

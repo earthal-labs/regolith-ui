@@ -90,6 +90,8 @@ export const PortalWithSignIn: Story = {
   name: "Portal: with sign-in",
   render: function Render() {
     const auth = useDemoAuth(demoUser);
-    return <CatalogPortalApp catalogUrl={CATALOG_URL} subtitle="Open data portal" initialItem="boundaries/boston-open-space" auth={auth} fetch={restrictingFetch} />;
+    return (
+      <CatalogPortalApp catalogUrl={CATALOG_URL} subtitle="Open data portal" initialItem="boundaries/boston-open-space" auth={auth} fetch={restrictingFetch} />
+    );
   },
 };

@@ -7,7 +7,15 @@ const getToken = vi.fn(() => Promise.resolve("tok"));
 vi.mock("@clerk/react", () => ({
   useAuth: () => ({ isLoaded: true, isSignedIn: true, getToken, orgRole: "org:admin" }),
   useUser: () => ({
-    user: { id: "u1", fullName: "Ada Lovelace", username: null, primaryEmailAddress: { emailAddress: "ada@example.com" }, hasImage: false, imageUrl: "x", publicMetadata: { roles: ["staff"] } },
+    user: {
+      id: "u1",
+      fullName: "Ada Lovelace",
+      username: null,
+      primaryEmailAddress: { emailAddress: "ada@example.com" },
+      hasImage: false,
+      imageUrl: "x",
+      publicMetadata: { roles: ["staff"] },
+    },
   }),
   useClerk: () => ({ openSignIn, signOut }),
 }));
