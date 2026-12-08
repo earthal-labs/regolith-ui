@@ -1,3 +1,4 @@
+import type { ReactElement } from "react";
 import type { TableColumn } from "../catalog/types";
 
 export interface FieldsTableProps {
@@ -6,7 +7,7 @@ export interface FieldsTableProps {
 }
 
 /** A collection's columns (name, type, description) from its `table:columns`, as a compact table. */
-export function FieldsTable({ columns, className }: FieldsTableProps) {
+export function FieldsTable({ columns, className }: FieldsTableProps): ReactElement {
   return (
     <table className={["rgl-table rgl-table--compact", className].filter(Boolean).join(" ")}>
       <thead>

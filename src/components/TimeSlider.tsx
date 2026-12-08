@@ -18,7 +18,15 @@ export interface TimeSliderProps {
 }
 
 /** Steps or plays through a list of dates, and shares the current one through the provider. */
-export function TimeSlider({ collectionId, times: given, label = "Time", interval = 1000, format = (t) => formatTime(t), onChange, className }: TimeSliderProps) {
+export function TimeSlider({
+  collectionId,
+  times: given,
+  label = "Time",
+  interval = 1000,
+  format = (t) => formatTime(t),
+  onChange,
+  className,
+}: TimeSliderProps) {
   const { time, setTime } = usePortolan();
   const { items, loading } = useItems(given ? undefined : collectionId);
   const times = useMemo(() => (given ? [...given].sort() : itemTimes(items)), [given, items]);

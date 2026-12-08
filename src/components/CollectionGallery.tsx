@@ -34,12 +34,23 @@ export function CollectionGallery({ onOpen, headingLevel = 3, searchable = true,
   }, [collections, collectionIds, getCollection, query]);
 
   if (status === "loading") return <Loader label="Loading catalog" />;
-  if (status === "error") return <Notice kind="error" title="Couldn't load the catalog">{error?.message}</Notice>;
+  if (status === "error")
+    return (
+      <Notice kind="error" title="Couldn't load the catalog">
+        {error?.message}
+      </Notice>
+    );
 
   return (
     <div className={["rgl-gallery", className].filter(Boolean).join(" ")}>
       {searchable ? (
-        <SearchBox className="rgl-gallery__search" label="Search datasets" placeholder={`Search ${collections.length} datasets`} value={query} onChange={setQuery} />
+        <SearchBox
+          className="rgl-gallery__search"
+          label="Search datasets"
+          placeholder={`Search ${collections.length} datasets`}
+          value={query}
+          onChange={setQuery}
+        />
       ) : null}
       {list.length === 0 ? <p className="rgl-muted">No datasets match &ldquo;{query}&rdquo;.</p> : null}
       <ul className="rgl-gallery__grid">

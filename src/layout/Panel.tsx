@@ -66,7 +66,15 @@ export function Panel({
         </header>
       ) : null}
       {/* Focusable so keyboard users can scroll a long panel. */}
-      <div id={bodyId} className="rgl-panel__body" hidden={collapsed} tabIndex={0} role="region" aria-labelledby={heading ? headingId : undefined} aria-label={heading ? undefined : "Panel"}>
+      <div
+        id={bodyId}
+        className="rgl-panel__body"
+        hidden={collapsed}
+        tabIndex={0}
+        role="region"
+        aria-labelledby={heading ? headingId : undefined}
+        aria-label={heading ? undefined : "Panel"}
+      >
         {children}
       </div>
       {footer && !collapsed ? <footer className="rgl-panel__footer">{footer}</footer> : null}

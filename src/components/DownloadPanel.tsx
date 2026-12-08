@@ -25,9 +25,7 @@ function AssetList({ assets }: { assets: PortolanAsset[] }) {
           <a href={a.href} download className="rgl-downloads__link">
             {a.title ?? a.key}
           </a>
-          <span className="rgl-downloads__meta">
-            {[formatLabel(a), formatBytes(a.size)].filter(Boolean).join(" · ")}
-          </span>
+          <span className="rgl-downloads__meta">{[formatLabel(a), formatBytes(a.size)].filter(Boolean).join(" · ")}</span>
         </li>
       ))}
     </ul>
@@ -75,8 +73,7 @@ export function DownloadPanel({
   const Heading = `h${headingLevel}` as ElementType;
 
   const list = useMemo(() => {
-    const chosen =
-      which === "all" ? collections : (which === "visible" ? visible : which).map(getCollection).filter((c): c is PortolanCollection => !!c);
+    const chosen = which === "all" ? collections : (which === "visible" ? visible : which).map(getCollection).filter((c): c is PortolanCollection => !!c);
     return chosen.filter((c) => !inView || !viewBBox || !c.bbox || bboxIntersects(c.bbox, viewBBox));
   }, [which, collections, visible, getCollection, inView, viewBBox]);
 

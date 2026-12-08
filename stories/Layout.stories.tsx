@@ -89,10 +89,18 @@ export const TabsStory: Story = {
 export const Feedback: Story = {
   render: () => (
     <div style={{ display: "grid", gap: 8, maxWidth: 520 }}>
-      <Notice kind="info" title="Information">The catalog has 12 collections.</Notice>
-      <Notice kind="success" title="Saved" announce={false}>Your view was saved.</Notice>
-      <Notice kind="warning" title="Large file" announce={false}>This file is 120 MB; download it instead.</Notice>
-      <Notice kind="error" title="Couldn't load" announce={false}>HTTP 404</Notice>
+      <Notice kind="info" title="Information">
+        The catalog has 12 collections.
+      </Notice>
+      <Notice kind="success" title="Saved" announce={false}>
+        Your view was saved.
+      </Notice>
+      <Notice kind="warning" title="Large file" announce={false}>
+        This file is 120 MB; download it instead.
+      </Notice>
+      <Notice kind="error" title="Couldn't load" announce={false}>
+        HTTP 404
+      </Notice>
       <Loader label="Reading data" />
     </div>
   ),

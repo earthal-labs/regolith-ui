@@ -56,12 +56,7 @@ const isColor = (v: unknown): v is string => typeof v === "string";
  * Read one colour value (a constant or a `match` / `step` / `interpolate` expression) into legend entries.
  * Returns undefined for expressions it can't explain honestly (`case`, data-driven opacity tricks, and so on).
  */
-export function legendFromColor(
-  value: unknown,
-  symbol: LegendSymbol,
-  title: string | undefined,
-  maxEntries = 12,
-): LegendSection | undefined {
+export function legendFromColor(value: unknown, symbol: LegendSymbol, title: string | undefined, maxEntries = 12): LegendSection | undefined {
   const cap = (entries: LegendEntry[]) => ({ entries: entries.slice(0, maxEntries), more: Math.max(0, entries.length - maxEntries) });
 
   if (isColor(value)) {
@@ -131,9 +126,7 @@ export function legendFromLayers(layers: LayerSpecification[], title?: string, m
     const section = legendFromColor(value, symbol, title, maxEntries);
     if (!section) continue;
     // A fill and its outline layer often share one expression: keep the first.
-    const duplicate = sections.some(
-      (s) => s.kind === section.kind && JSON.stringify(s.entries) === JSON.stringify(section.entries),
-    );
+    const duplicate = sections.some((s) => s.kind === section.kind && JSON.stringify(s.entries) === JSON.stringify(section.entries));
     if (!duplicate) sections.push(section);
   }
   return sections;

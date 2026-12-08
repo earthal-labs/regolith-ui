@@ -19,7 +19,12 @@ export default defineConfig({
   plugins: [react()],
   build: {
     lib: {
-      entry: { index: resolve(import.meta.dirname, "src/index.ts"), core: resolve(import.meta.dirname, "src/core.ts"), "style-entry": resolve(import.meta.dirname, "src/style-entry.ts"), clerk: resolve(import.meta.dirname, "src/clerk.ts") },
+      entry: {
+        index: resolve(import.meta.dirname, "src/index.ts"),
+        core: resolve(import.meta.dirname, "src/core.ts"),
+        "style-entry": resolve(import.meta.dirname, "src/style-entry.ts"),
+        clerk: resolve(import.meta.dirname, "src/clerk.ts"),
+      },
       formats: ["es"],
       cssFileName: "regolith-ui",
     },
