@@ -111,4 +111,6 @@ export type RenderPath =
   | { kind: "geoparquet"; asset: PortolanAsset }
   /** Nothing drawable on the collection itself, but it has items: drawn from them (a time series, one step at a time). */
   | { kind: "items" }
+  /** A table whose `regolith:join` colours another collection's PMTiles (`tilesFrom`). */
+  | { kind: "join"; tilesFrom: string }
   | { kind: "none"; reason: string };

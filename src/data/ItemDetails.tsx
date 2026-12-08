@@ -61,7 +61,7 @@ export function ItemDetails({ collectionId, headingLevel = 2, onOpenInMap, actio
   const providers = (Array.isArray(c.raw.providers) ? c.raw.providers : []) as Provider[];
   const links = ((Array.isArray(c.raw.links) ? c.raw.links : []) as StacLink[]).filter((l) => LINK_LABELS[l.rel]);
   const files = downloadableAssets(c);
-  const formats = [...new Set(files.map(formatLabel))];
+  const formats = [...new Set(files.map((a) => formatLabel(a, c)))];
   const totalSize = files.reduce((n, a) => n + (a.size ?? 0), 0);
   const rows = typeof c.raw["table:row_count"] === "number" ? (c.raw["table:row_count"] as number) : undefined;
   const updated = typeof c.raw.updated === "string" ? c.raw.updated : undefined;

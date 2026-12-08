@@ -240,6 +240,9 @@ export function StaticCollectionLayer({ collectionId, styleKey, opacity: opacity
     case "items":
       // Only reached for a single item (CollectionLayer sends two or more to TimeSeriesLayer): draw it as one step.
       return <TimeSeriesLayer collectionId={collectionId} drawSingle />;
+    case "join":
+      // Not reached: a joined table draws through the target collection's tiles above.
+      return null;
   }
 }
 
