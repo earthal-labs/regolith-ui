@@ -43,6 +43,7 @@ export function collectionKind(c: PortolanCollection): string {
   const rows = typeof c.raw["table:row_count"] === "number" ? ` · ${(c.raw["table:row_count"] as number).toLocaleString()} features` : "";
   if (path.kind === "pmtiles" || path.kind === "geoparquet") return `Vector${rows}`;
   if (path.kind === "cog") return c.itemLinks.length ? `Raster · ${c.itemLinks.length} scenes` : "Raster";
+  if (path.kind === "items") return `${c.itemLinks.length} items`;
   if (/COG/.test(path.reason)) return "Raster · download only";
   if (/table/i.test(path.reason)) return "Table · download only";
   return "Download only";

@@ -19,7 +19,7 @@ Install a release tag from git in your `package.json`. With pnpm 10, allow the p
 ```json
 {
   "dependencies": {
-    "@earthal-labs/regolith-ui": "git+https://github.com/earthal-labs/regolith-ui.git#v0.2.0",
+    "@earthal-labs/regolith-ui": "git+https://github.com/earthal-labs/regolith-ui.git#v0.2.1",
     "maplibre-gl": "^6",
     "react": "^19",
     "react-dom": "^19"
@@ -217,8 +217,10 @@ doesn't download them.
 - **COGs must be Web Mercator (EPSG:3857)** to draw: the browser COG plugin doesn't reproject. Portolan's multi-scene
   collections publish a 3857 `overview` as their `visual` asset, so those draw. Other COGs are listed with downloads,
   and the browser says why they can't be drawn.
-- **Continuous raster colour ramps** wait for the Portolan spec, where raster styling is still open. COGs draw in their
-  own colours or colour table.
+- **Raster colour ramps.** A single-band data COG is coloured from its band `statistics` (or `render:rescale`), `nodata`
+  and `render:colormap_name` (viridis by default; matplotlib names, `_r` reverses), with one range across a time series,
+  and the legend shows the ramp. Visual, classified and multi-band COGs draw in their own colours. Without a range a
+  single-band COG still draws black.
 - **GeoParquet is read whole** in the browser, which suits files of a few MB. Large vector data should ship PMTiles.
 - **Joined tables are read once per page** (their named columns, every row) and grouped by time; a table of a few
   hundred thousand rows is fine, tens of millions is not. One table per collection; per-item tables aren't supported yet.

@@ -29,6 +29,8 @@ export function renderPath(collection: PortolanCollection): RenderPath {
   const parquet = data.find(isGeoParquet);
   if (parquet && hasGeometry) return { kind: "geoparquet", asset: parquet };
 
+  // Portolan CLI puts a raster time series' files on its items only.
+  if (collection.itemLinks?.length > 0) return { kind: "items" };
   if (cogs.length > 0) {
     return {
       kind: "none",
