@@ -1,0 +1,124 @@
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+
+export interface MenuItem {
+  label: string;
+  onSelect: () => void;
+  disabled?: boolean;
+  /** Marks the current choice in a list of options. */
+  selected?: boolean;
+}
+
+export interface DropdownProps {
+  /** Content of the trigger button (an icon, text). */
+  trigger: ReactNode;
+  /** Accessible name for the trigger when it shows only an icon. */
+  label: string;
+  /** Items, or groups of items with a heading. */
+  items: (MenuItem | { group: string; items: MenuItem[] })[];
+  align?: "start" | "end";
+  triggerClassName?: string;
+}
+
+/** A menu button (WAI-ARIA menu pattern): arrow keys move, Enter picks, Escape closes and returns focus. */
+export function Dropdown({ trigger, label, items, align = "end", triggerClassName = "rgl-icon-button" }: DropdownProps) {
+  const [open, setOpen] = useState(false);
+  const id = useId();
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const flat = items.flatMap((i) => ("group" in i ? i.items : [i]));
+
+  useEffect(() => {
+    if (!open) return;
+    menuRef.current?.querySelector<HTMLElement>('[role^="menuitem"]:not([aria-disabled="true"])')?.focus();
+    const onDoc = (e: MouseEvent) => {
+      if (!menuRef.current?.contains(e.target as Node) && !triggerRef.current?.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener("mousedown", onDoc);
+    return () => document.removeEventListener("mousedown", onDoc);
+  }, [open]);
+
+  const close = (focusTrigger = true) => {
+    setOpen(false);
+    if (focusTrigger) triggerRef.current?.focus();
+  };
+
+  const onKey = (e: KeyboardEvent) => {
+    const nodes = [...(menuRef.current?.querySelectorAll<HTMLElement>('[role^="menuitem"]:not([aria-disabled="true"])') ?? [])];
+    const i = nodes.indexOf(document.activeElement as HTMLElement);
+    if (e.key === "ArrowDown") nodes[(i + 1) % nodes.length]?.focus();
+    else if (e.key === "ArrowUp") nodes[(i - 1 + nodes.length) % nodes.length]?.focus();
+    else if (e.key === "Home") nodes[0]?.focus();
+    else if (e.key === "End") nodes[nodes.length - 1]?.focus();
+    else if (e.key === "Escape") close();
+    else if (e.key === "Tab") close(false);
+    else return;
+    e.preventDefault();
+  };
+
+  const renderItem = (item: MenuItem, key: string) => {
+    const hasSelection = flat.some((f) => f.selected !== undefined);
+    return (
+      <div
+        key={key}
+        role={hasSelection ? "menuitemradio" : "menuitem"}
+        aria-checked={hasSelection ? !!item.selected : undefined}
+        aria-disabled={item.disabled || undefined}
+        tabIndex={-1}
+        className="rgl-menu__item"
+        onClick={() => {
+          if (item.disabled) return;
+          item.onSelect();
+          close();
+        }}
+        onKeyDown={(e) => {
+          if ((e.key === "Enter" || e.key === " ") && !item.disabled) {
+            e.preventDefault();
+            item.onSelect();
+            close();
+          }
+        }}
+      >
+        {item.label}
+      </div>
+    );
+  };
+
+  return (
+    <div className="rgl-dropdown">
+      <button
+        ref={triggerRef}
+        type="button"
+        className={triggerClassName}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-controls={open ? id : undefined}
+        aria-label={label}
+        onClick={() => setOpen((o) => !o)}
+        onKeyDown={(e) => {
+          if (e.key === "ArrowDown") {
+            e.preventDefault();
+            setOpen(true);
+          }
+        }}
+      >
+        {trigger}
+      </button>
+      {open ? (
+        <div ref={menuRef} id={id} role="menu" aria-label={label} className={`rgl-menu rgl-menu--${align}`} onKeyDown={onKey}>
+          {items.map((entry, i) =>
+            "group" in entry ? (
+              <div key={i} role="group" aria-label={entry.group} className="rgl-menu__group">
+                <div className="rgl-menu__heading" aria-hidden="true">
+                  {entry.group}
+                </div>
+                {entry.items.map((item, j) => renderItem(item, `${i}-${j}`))}
+              </div>
+            ) : (
+              renderItem(entry, String(i))
+            ),
+          )}
+        </div>
+      ) : null}
+    </div>
+  );
+}

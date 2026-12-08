@@ -62,14 +62,15 @@ whole template apps, all driven by the catalog.
 | `CatalogExplorerApp` | Browsing a whole catalog: an action bar of tools beside the map. The Regolith viewer pattern. |
 | `DataViewerApp` | Publishing one dataset: map, legend, filter, and tabs for table, details and downloads. |
 | `TimeViewerApp` | Forecasts and time series: a map driven by a time slider, with files for the current time. |
+| `DashboardApp` | At-a-glance page for one dataset: search, filter, map, and headline figures and charts that follow the view. |
 
 **Catalog and map**
 
 | Piece | What it does | Reads from the catalog |
 | --- | --- | --- |
 | `PortolanProvider` | Loads the catalog tree; shares visible layers and their order, opacity, filters, styles, basemap, time and the map | `child` and `item` links |
-| `CatalogBrowser` | Collections grouped by sub-catalog: thumbnail, description, show/hide, style picker, zoom-to, search | titles, thumbnails, extents, `style` assets |
-| `Map` | MapLibre map with an OpenFreeMap basemap (`basemap={null}` for none); falls back to blank if the basemap fails | |
+| `CatalogBrowser` | Compact collection rows in collapsible groups: thumbnail, kind and size, an on/off switch, a menu (details, zoom to), search; details open in place | titles, thumbnails, extents, `style` assets |
+| `Map` | MapLibre map with an OpenFreeMap basemap (`basemap={null}` for none); falls back to blank if the basemap fails; `controls` adds fullscreen and my-location | |
 | `CatalogLayers`, `CollectionLayer` | Draw collections the way the spec says: the `visual` asset first, otherwise the source data | asset roles and types, `proj:code` |
 | `PMTilesLayer`, `COGLayer`, `GeoParquetLayer` | The three render paths, also usable on their own with a URL | MapLibre style JSON, PMTiles metadata |
 | `Legend` | Categories (`match`), class breaks (`step`), ramps (`interpolate`) from the style actually drawn; raster classes | style layers, `classification:classes` |
@@ -96,6 +97,11 @@ whole template apps, all driven by the catalog.
 | `CollectionInfo` | Description, keywords, licence, providers, time and extent, columns, README and source links | the collection's STAC metadata |
 | `FeatureFilter` | Build attribute conditions (is, contains, greater than...) that filter the map and the table | `table:columns` names, types, descriptions |
 | `AttributeTable` | Sortable, searchable, paged rows of the GeoParquet data; only-in-view; zoom to a row; follows the filter | the `data` GeoParquet asset |
+| `FeatureSearch` | Type-ahead search over attribute values (a WAI-ARIA combobox); picking a result zooms to it | the `data` GeoParquet asset |
+| `Chart` | Bar chart of a column: counts or a total/average per category, or a histogram; drawn as a table so the numbers are readable by everyone; follows the filter and, optionally, the view | `table:columns` types |
+| `SummaryStats` | Headline figures: feature count, total, average, smallest, largest; follows the filter and, optionally, the view | the `data` GeoParquet asset |
+
+`useFeatureRows(collectionId)` is the hook behind these: the GeoParquet rows, kept in step with the shared filter. Use it for your own widgets.
 
 **Layout**
 
@@ -107,6 +113,9 @@ whole template apps, all driven by the catalog.
 | `Tabs` | WAI-ARIA tabs with arrow-key navigation |
 | `MapOverlay` | Put any component in a map corner, stacked with MapLibre's controls |
 | `Notice`, `Loader` | Status messages and a labelled spinner |
+
+**UI building blocks** (no catalog needed): `Switch`, `Dropdown` (menu button), `Accordion`, `Flow` (drill in and back),
+`SegmentedControl`, `Dialog` (native `<dialog>`), `Tooltip`. All keyboard-operable, following the WAI-ARIA patterns.
 
 Hooks: `usePortolan`, `useCollection`, `useItems`, `useMap`.
 
@@ -127,7 +136,7 @@ site. See `src/styles.css`.
 - **Continuous raster colour ramps** wait for the Portolan spec, where raster styling is still open. COGs draw in their
   own colours or colour table.
 - **GeoParquet is read whole** in the browser, which suits files of a few MB. Large vector data should ship PMTiles.
-- `AttributeTable` reads the GeoParquet file whole (default limit 25 MB); larger files show a download prompt.
+- `AttributeTable`, `Chart`, `SummaryStats` and `FeatureSearch` read the GeoParquet file whole (default limit 25 MB); larger files show a download prompt.
 - `Measure` is pointer-driven; there is no keyboard way to place points yet.
 - The `basemap` prop is read once; switch basemaps at run time with `BasemapGallery` or `setBasemap`. Style `glyphs` and `sprite` come from the basemap, so a
   catalog style with text labels needs a basemap that has glyphs.
