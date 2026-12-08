@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { CatalogExplorerApp, DashboardApp, DataViewerApp, TimeViewerApp } from "../src";
+import { CatalogExplorerApp, CatalogPortalApp, DashboardApp, DataViewerApp, TimeViewerApp, useDemoAuth, type AuthUser } from "../src";
 import { CATALOG_URL } from "./catalog";
 
 const meta = { title: "Templates", parameters: { layout: "fullscreen" } } satisfies Meta;
@@ -58,4 +58,38 @@ export const Dashboard: Story = {
       ]}
     />
   ),
+};
+
+/** `<CatalogPortalApp catalogUrl={...} />`: a gallery of datasets, an item page for each, and a map view. The open-data portal pattern. */
+export const Portal: Story = {
+  render: () => <CatalogPortalApp catalogUrl={CATALOG_URL} subtitle="Open data portal" />,
+};
+
+/** The portal opened straight on one dataset's item page. */
+export const PortalItemPage: Story = {
+  name: "Portal: item page",
+  render: () => <CatalogPortalApp catalogUrl={CATALOG_URL} subtitle="Open data portal" initialItem="boundaries/boston-open-space" />,
+};
+
+const demoUser: AuthUser = { id: "demo", name: "Demo Analyst", email: "analyst@example.com", roles: ["staff"] };
+
+/** For the demo, mark one collection as restricted to the "staff" role, as a catalog would with `regolith:access`. */
+const restrictingFetch = async (url: string, init?: RequestInit) => {
+  const res = await fetch(url, init);
+  if (!url.endsWith("boston-open-space/collection.json")) return res;
+  const json = await res.json();
+  json["regolith:access"] = { level: "restricted", roles: ["staff"] };
+  return new Response(JSON.stringify(json), { headers: { "Content-Type": "application/json" } });
+};
+
+/**
+ * The portal with sign-in. Boston Open Space is restricted to "staff": signed out, its page asks you to sign in;
+ * "Sign in" (a demo adapter here, Clerk or similar in an app) unlocks it. Real protection happens on the server.
+ */
+export const PortalWithSignIn: Story = {
+  name: "Portal: with sign-in",
+  render: function Render() {
+    const auth = useDemoAuth(demoUser);
+    return <CatalogPortalApp catalogUrl={CATALOG_URL} subtitle="Open data portal" initialItem="boundaries/boston-open-space" auth={auth} fetch={restrictingFetch} />;
+  },
 };

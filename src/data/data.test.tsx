@@ -87,3 +87,33 @@ describe("FeatureSearch", () => {
     expect(box.getAttribute("aria-expanded")).toBe("false");
   });
 });
+
+describe("ItemDetails and DataUrls", () => {
+  it("shows the item header, facts, tabs and copyable GIS URLs", async () => {
+    const { ItemDetails } = await import("./ItemDetails");
+    const open = vi.fn();
+    render(wrap(<ItemDetails collectionId={ID} headingLevel={1} onOpenInMap={open} />));
+    expect(await screen.findByRole("heading", { level: 1, name: "Boston Open Space" })).toBeTruthy();
+    expect(screen.getAllByRole("tab").map((t) => t.textContent)).toEqual(["Overview", expect.stringMatching(/^Fields \(\d+\)$/), "Data", "Files"]);
+    expect(screen.getByText("Records").nextElementSibling!.textContent).toBe("1,012");
+    const stac = screen.getByRole("textbox", { name: "STAC collection URL" }) as HTMLInputElement;
+    expect(stac.value).toBe(`${BASE}boundaries/boston-open-space/collection.json`);
+    expect(screen.getByRole("textbox", { name: "GeoParquet URL" })).toBeTruthy();
+    expect(screen.getByRole("textbox", { name: "PMTiles URL" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: /Open in map/ }));
+    expect(open).toHaveBeenCalled();
+  });
+});
+
+describe("CollectionGallery", () => {
+  it("lists every collection as a card and searches them", async () => {
+    const { CollectionGallery } = await import("../components/CollectionGallery");
+    const onOpen = vi.fn();
+    render(wrap(<CollectionGallery onOpen={onOpen} />));
+    await waitFor(() => expect(screen.getAllByRole("listitem").length).toBe(9));
+    fireEvent.change(screen.getByRole("searchbox", { name: "Search datasets" }), { target: { value: "boston" } });
+    expect(screen.getAllByRole("listitem").length).toBe(1);
+    fireEvent.click(screen.getByRole("button", { name: "Boston Open Space" }));
+    expect(onOpen).toHaveBeenCalledWith(expect.objectContaining({ id: ID }));
+  });
+});

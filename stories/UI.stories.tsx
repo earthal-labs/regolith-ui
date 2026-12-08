@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Layers, Settings } from "lucide-react";
 import { useState } from "react";
-import { Accordion, AccordionItem, Dialog, Dropdown, Flow, SegmentedControl, Switch, Tooltip } from "../src";
+import { Accordion, AccordionItem, CopyField, Dialog, Dropdown, Flow, SegmentedControl, Switch, Tooltip } from "../src";
 
 const meta = { title: "UI building blocks", parameters: { layout: "padded" } } satisfies Meta;
 export default meta;
@@ -139,6 +139,16 @@ export const TooltipStory: Story = {
           <Layers size={18} aria-hidden="true" />
         </button>
       </Tooltip>
+    </div>
+  ),
+};
+
+/** A read-only value with a Copy button. */
+export const CopyFieldStory: Story = {
+  name: "CopyField",
+  render: () => (
+    <div className="rgl-root" style={box}>
+      <CopyField label="Catalog URL" value="https://example.com/catalog.json" />
     </div>
   ),
 };

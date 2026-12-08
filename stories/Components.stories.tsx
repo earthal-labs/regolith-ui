@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { ReactNode } from "react";
-import { CatalogBrowser, CollectionLayer, DownloadPanel, FeatureInfo, Legend, Map, PortolanProvider, TimeSlider, usePortolan } from "../src";
+import { CatalogBrowser, CollectionGallery, CollectionLayer, DataUrls, ItemDetails, DownloadPanel, FeatureInfo, Legend, Map, PortolanProvider, TimeSlider, usePortolan } from "../src";
 import { CATALOG_URL } from "./catalog";
 
 const meta = {
@@ -89,6 +89,38 @@ export const DownloadPanelStory: Story = {
     <Provider visible={["boundaries/us-counties", "raster/sample-scenes"]}>
       <div style={{ maxWidth: 420 }}>
         <DownloadPanel collections={["boundaries/us-counties", "raster/sample-scenes"]} inView={false} />
+      </div>
+    </Provider>
+  ),
+};
+
+/** A portal-style page for one collection: overview, fields, data and files, with facts and GIS URLs beside them. */
+export const ItemDetailsStory: Story = {
+  name: "ItemDetails",
+  render: () => (
+    <Provider>
+      <ItemDetails collectionId="boundaries/boston-open-space" onOpenInMap={() => {}} />
+    </Provider>
+  ),
+};
+
+/** The catalog as cards. */
+export const CollectionGalleryStory: Story = {
+  name: "CollectionGallery",
+  render: () => (
+    <Provider>
+      <CollectionGallery onOpen={() => {}} />
+    </Provider>
+  ),
+};
+
+/** URLs to paste into QGIS, ArcGIS Pro or code: the STAC collection and each data file. */
+export const DataUrlsStory: Story = {
+  name: "DataUrls",
+  render: () => (
+    <Provider>
+      <div style={{ maxWidth: 420 }}>
+        <DataUrls collectionId="boundaries/boston-open-space" />
       </div>
     </Provider>
   ),
