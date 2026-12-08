@@ -41,7 +41,12 @@ export function SummaryStats({ collectionId, column, stats, inView = false, unit
 
   if (data.status === "none") return null;
   if (data.status === "too-big") return <Notice kind="info" title="Too large to summarise in the browser" />;
-  if (data.status === "error") return <Notice kind="error" title="Couldn't read the data">{data.error}</Notice>;
+  if (data.status === "error")
+    return (
+      <Notice kind="error" title="Couldn't read the data">
+        {data.error}
+      </Notice>
+    );
   if (data.status === "loading") return <Loader label="Reading data" />;
 
   const figure = (s: Statistic): string => {

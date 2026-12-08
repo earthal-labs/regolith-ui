@@ -99,10 +99,32 @@ export function Chart({
   const heading = title ?? (numeric ? `${column} distribution` : valueColumn ? `${measure} by ${column}` : `Features by ${column}`);
   const classes = ["rgl-panel rgl-chart", className].filter(Boolean).join(" ");
 
-  if (data.status === "none") return <div className={classes}><p className="rgl-muted">This collection has no GeoParquet data to chart.</p></div>;
-  if (data.status === "too-big") return <div className={classes}><Notice kind="info" title="Too large to chart in the browser" /></div>;
-  if (data.status === "error") return <div className={classes}><Notice kind="error" title="Couldn't read the data">{data.error}</Notice></div>;
-  if (data.status === "loading") return <div className={classes}><Loader label="Reading data" /></div>;
+  if (data.status === "none")
+    return (
+      <div className={classes}>
+        <p className="rgl-muted">This collection has no GeoParquet data to chart.</p>
+      </div>
+    );
+  if (data.status === "too-big")
+    return (
+      <div className={classes}>
+        <Notice kind="info" title="Too large to chart in the browser" />
+      </div>
+    );
+  if (data.status === "error")
+    return (
+      <div className={classes}>
+        <Notice kind="error" title="Couldn't read the data">
+          {data.error}
+        </Notice>
+      </div>
+    );
+  if (data.status === "loading")
+    return (
+      <div className={classes}>
+        <Loader label="Reading data" />
+      </div>
+    );
 
   return (
     <figure className={classes} aria-labelledby={`${id}-cap`}>

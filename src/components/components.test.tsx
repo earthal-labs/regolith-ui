@@ -31,7 +31,14 @@ function Probe({ onValue }: { onValue: (v: ReturnType<typeof usePortolan>) => vo
 describe("CatalogBrowser", () => {
   it("lists collections in collapsible groups and switches them on", async () => {
     let visible: string[] = [];
-    render(wrap(<><CatalogBrowser /><Probe onValue={(v) => (visible = v.visible)} /></>));
+    render(
+      wrap(
+        <>
+          <CatalogBrowser />
+          <Probe onValue={(v) => (visible = v.visible)} />
+        </>,
+      ),
+    );
     expect(screen.getByRole("status").textContent).toMatch(/Loading catalog/);
     expect(await screen.findByRole("heading", { level: 2, name: "Portolan Reference Catalog" })).toBeTruthy();
     const group = screen.getByRole("button", { name: /Administrative Boundaries/ });
@@ -89,11 +96,20 @@ describe("Legend", () => {
     function FakeLayer() {
       const { setRenderedLayers, status } = usePortolan();
       useEffect(() => {
-        if (status === "ready") setRenderedLayers("boundaries/us-counties", prepareStyle(style, styleUrl, "boundaries/us-counties").layers as LayerSpecification[]);
+        if (status === "ready")
+          setRenderedLayers("boundaries/us-counties", prepareStyle(style, styleUrl, "boundaries/us-counties").layers as LayerSpecification[]);
       }, [status, setRenderedLayers]);
       return null;
     }
-    render(wrap(<><FakeLayer /><Legend /></>, ["boundaries/us-counties"]));
+    render(
+      wrap(
+        <>
+          <FakeLayer />
+          <Legend />
+        </>,
+        ["boundaries/us-counties"],
+      ),
+    );
     const heading = await screen.findByRole("heading", { name: "United States Counties (2023, 1:500k)" });
     const block = heading.closest("section")!;
     expect(within(block).getByText("ALAND")).toBeTruthy();
@@ -105,7 +121,14 @@ describe("TimeSlider", () => {
   it("steps through given times and shares the current one", async () => {
     let time: string | null = null;
     const times = ["2026-07-01T00:00:00Z", "2026-07-01T06:00:00Z", "2026-07-01T12:00:00Z"];
-    render(wrap(<><TimeSlider times={times} label="Forecast hour" /><Probe onValue={(v) => (time = v.time)} /></>));
+    render(
+      wrap(
+        <>
+          <TimeSlider times={times} label="Forecast hour" />
+          <Probe onValue={(v) => (time = v.time)} />
+        </>,
+      ),
+    );
     const slider = await screen.findByRole("slider", { name: "Forecast hour" });
     await waitFor(() => expect(time).toBe(times[0]));
     fireEvent.click(screen.getByRole("button", { name: "Next" }));
@@ -129,7 +152,14 @@ describe("TimeSlider", () => {
 
   it("steps through a list of times and shares the current one", async () => {
     let time: string | null = null;
-    render(wrap(<><TimeSlider times={["2026-01-01T00:00:00Z", "2026-01-02T00:00:00Z", "2026-01-03T00:00:00Z"]} /><Probe onValue={(v) => (time = v.time)} /></>));
+    render(
+      wrap(
+        <>
+          <TimeSlider times={["2026-01-01T00:00:00Z", "2026-01-02T00:00:00Z", "2026-01-03T00:00:00Z"]} />
+          <Probe onValue={(v) => (time = v.time)} />
+        </>,
+      ),
+    );
     expect(await screen.findByText("1 of 3")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Next" }));
     expect(screen.getByText("2 of 3")).toBeTruthy();

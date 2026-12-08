@@ -1,15 +1,11 @@
 import type { BBox, PortolanAsset, PortolanCollection, RenderPath } from "./types";
 
-export const isPMTiles = (a: PortolanAsset) =>
-  a.type === "application/vnd.pmtiles" || /\.pmtiles(\?|#|$)/i.test(a.href);
+export const isPMTiles = (a: PortolanAsset) => a.type === "application/vnd.pmtiles" || /\.pmtiles(\?|#|$)/i.test(a.href);
 
-export const isCOG = (a: PortolanAsset) =>
-  (a.type?.includes("image/tiff") ?? false) || /\.tiff?(\?|#|$)/i.test(a.href);
+export const isCOG = (a: PortolanAsset) => (a.type?.includes("image/tiff") ?? false) || /\.tiff?(\?|#|$)/i.test(a.href);
 
 export const isGeoParquet = (a: PortolanAsset) =>
-  a.type === "application/vnd.apache.parquet" ||
-  a.type === "application/x-parquet" ||
-  /\.(geo)?parquet(\?|#|$)/i.test(a.href);
+  a.type === "application/vnd.apache.parquet" || a.type === "application/x-parquet" || /\.(geo)?parquet(\?|#|$)/i.test(a.href);
 
 /** COGs can only be drawn in the browser when they are already Web Mercator. */
 export const isWebMercator = (a: PortolanAsset) => !a.projCode || /^EPSG:(3857|900913|3785)$/i.test(a.projCode);
@@ -45,9 +41,7 @@ export function renderPath(collection: PortolanCollection): RenderPath {
 
 /** Assets someone would download: everything except thumbnails, styles and metadata. */
 export function downloadableAssets(collection: { assets: PortolanAsset[] }): PortolanAsset[] {
-  return collection.assets.filter(
-    (a) => !a.roles.some((r) => r === "thumbnail" || r === "style" || r === "metadata"),
-  );
+  return collection.assets.filter((a) => !a.roles.some((r) => r === "thumbnail" || r === "style" || r === "metadata"));
 }
 
 export function bboxIntersects(a: BBox, b: BBox): boolean {

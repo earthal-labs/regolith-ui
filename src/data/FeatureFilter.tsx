@@ -94,7 +94,12 @@ export function FeatureFilter({ collectionId, className }: FeatureFilterProps) {
       >
         <div className="rgl-field rgl-field--block">
           <label htmlFor={`${ids}-col`}>Column</label>
-          <select id={`${ids}-col`} value={col?.name ?? ""} onChange={(e) => setColumn(e.target.value)} aria-describedby={col?.description ? `${ids}-coldesc` : undefined}>
+          <select
+            id={`${ids}-col`}
+            value={col?.name ?? ""}
+            onChange={(e) => setColumn(e.target.value)}
+            aria-describedby={col?.description ? `${ids}-coldesc` : undefined}
+          >
             {columns.map((c) => (
               <option key={c.name} value={c.name}>
                 {c.name}
@@ -120,7 +125,13 @@ export function FeatureFilter({ collectionId, className }: FeatureFilterProps) {
           </div>
           <div className="rgl-field rgl-field--block">
             <label htmlFor={`${ids}-value`}>Value</label>
-            <input id={`${ids}-value`} type={numeric ? "number" : "text"} inputMode={numeric ? "decimal" : undefined} value={value} onChange={(e) => setValue(e.target.value)} />
+            <input
+              id={`${ids}-value`}
+              type={numeric ? "number" : "text"}
+              inputMode={numeric ? "decimal" : undefined}
+              value={value}
+              onChange={(e) => setValue(e.target.value)}
+            />
           </div>
         </div>
         <button type="submit" className="rgl-button" disabled={!col || value.trim() === ""}>
@@ -135,7 +146,8 @@ export function FeatureFilter({ collectionId, className }: FeatureFilterProps) {
               <legend>Show features that match</legend>
               {(["all", "any"] as const).map((m) => (
                 <label key={m}>
-                  <input type="radio" name={`${ids}-match`} checked={state.match === m} onChange={() => update({ ...state, match: m })} /> {m === "all" ? "all conditions" : "any condition"}
+                  <input type="radio" name={`${ids}-match`} checked={state.match === m} onChange={() => update({ ...state, match: m })} />{" "}
+                  {m === "all" ? "all conditions" : "any condition"}
                 </label>
               ))}
             </fieldset>
@@ -146,7 +158,12 @@ export function FeatureFilter({ collectionId, className }: FeatureFilterProps) {
               return (
                 <li key={i} className="rgl-chip">
                   <span>{text}</span>
-                  <button type="button" className="rgl-chip__remove" aria-label={`Remove ${text}`} onClick={() => update({ ...state, conditions: state.conditions.filter((_, j) => j !== i) })}>
+                  <button
+                    type="button"
+                    className="rgl-chip__remove"
+                    aria-label={`Remove ${text}`}
+                    onClick={() => update({ ...state, conditions: state.conditions.filter((_, j) => j !== i) })}
+                  >
                     <X size={14} aria-hidden="true" />
                   </button>
                 </li>

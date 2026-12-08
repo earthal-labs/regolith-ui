@@ -13,11 +13,10 @@ jobs:
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm typecheck
-      - run: pnpm lint
-      - run: pnpm test
-      - run: pnpm build
+      - run: pnpm check
+      # Repo-specific: install this commit from git the way consumers do, and build the docs site.
+      - run: pnpm check:git-install
       - run: pnpm build-storybook

@@ -16,7 +16,13 @@ describe("filters", () => {
     expect(evaluateFilter(f, { ...row, ALAND: 5 })).toBe(false);
   });
   it("does case-insensitive contains and any-matching", () => {
-    const f = conditionsToFilter([{ column: "NAME", op: "contains", value: "THURS" }, { column: "NAME", op: "==", value: "x" }], "any");
+    const f = conditionsToFilter(
+      [
+        { column: "NAME", op: "contains", value: "THURS" },
+        { column: "NAME", op: "==", value: "x" },
+      ],
+      "any",
+    );
     expect(evaluateFilter(f, row)).toBe(true);
     expect(evaluateFilter(f, { NAME: "King" })).toBe(false);
   });
@@ -26,22 +32,48 @@ describe("filters", () => {
   it("knows numeric and filterable columns", () => {
     expect(isNumericColumn({ type: "bigint" })).toBe(true);
     expect(isNumericColumn({ type: "varchar" })).toBe(false);
-    expect(filterableColumns([{ name: "geom", type: "geometry('epsg:4269')" }, { name: "bbox", type: "struct(xmin double)" }, { name: "NAME", type: "varchar" }]).map((c) => c.name)).toEqual(["NAME"]);
+    expect(
+      filterableColumns([
+        { name: "geom", type: "geometry('epsg:4269')" },
+        { name: "bbox", type: "struct(xmin double)" },
+        { name: "NAME", type: "varchar" },
+      ]).map((c) => c.name),
+    ).toEqual(["NAME"]);
   });
 });
 
 describe("geodesy", () => {
   it("measures distances and areas on the sphere", () => {
     // Olympia to downtown Seattle is about 77 km in a straight line.
-    expect(pathLength([[-122.9007, 47.0379], [-122.3321, 47.6062]]) / 1000).toBeCloseTo(77, -1);
+    expect(
+      pathLength([
+        [-122.9007, 47.0379],
+        [-122.3321, 47.6062],
+      ]) / 1000,
+    ).toBeCloseTo(77, -1);
     // A 1 x 1 degree cell at the equator is about 12,364 km².
-    expect(ringArea([[0, 0], [1, 0], [1, 1], [0, 1]]) / 1e6).toBeCloseTo(12364, -2);
+    expect(
+      ringArea([
+        [0, 0],
+        [1, 0],
+        [1, 1],
+        [0, 1],
+      ]) / 1e6,
+    ).toBeCloseTo(12364, -2);
     expect(formatDistance(1500)).toBe("1.5 km");
     expect(formatDistance(1609.344, "imperial")).toBe("1 mi");
     expect(formatArea(20_000)).toBe("2 ha");
   });
   it("finds geometry bounding boxes", () => {
-    expect(geometryBBox({ type: "LineString", coordinates: [[1, 2], [3, -4]] })).toEqual([1, -4, 3, 2]);
+    expect(
+      geometryBBox({
+        type: "LineString",
+        coordinates: [
+          [1, 2],
+          [3, -4],
+        ],
+      }),
+    ).toEqual([1, -4, 3, 2]);
   });
 });
 

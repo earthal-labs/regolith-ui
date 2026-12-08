@@ -43,7 +43,13 @@ function LayerRow({ id, index, count, showOpacity, removable }: { id: string; in
           <button type="button" className="rgl-icon-button" aria-label={`Move ${title} up`} disabled={index === 0} onClick={() => moveVisible(id, 1)}>
             <ArrowUp size={16} aria-hidden="true" />
           </button>
-          <button type="button" className="rgl-icon-button" aria-label={`Move ${title} down`} disabled={index === count - 1} onClick={() => moveVisible(id, -1)}>
+          <button
+            type="button"
+            className="rgl-icon-button"
+            aria-label={`Move ${title} down`}
+            disabled={index === count - 1}
+            onClick={() => moveVisible(id, -1)}
+          >
             <ArrowDown size={16} aria-hidden="true" />
           </button>
           {removable ? (

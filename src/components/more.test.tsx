@@ -80,7 +80,15 @@ describe("BasemapGallery", () => {
 
 describe("layout", () => {
   it("Tabs move with arrow keys", () => {
-    render(<Tabs label="Data" tabs={[{ id: "a", label: "A", content: "first" }, { id: "b", label: "B", content: "second" }]} />);
+    render(
+      <Tabs
+        label="Data"
+        tabs={[
+          { id: "a", label: "A", content: "first" },
+          { id: "b", label: "B", content: "second" },
+        ]}
+      />,
+    );
     const [a] = screen.getAllByRole("tab");
     fireEvent.keyDown(a!, { key: "ArrowRight" });
     expect(screen.getByRole("tab", { name: "B" }).getAttribute("aria-selected")).toBe("true");
