@@ -12,6 +12,8 @@ import { FeatureFilter } from "../data/FeatureFilter";
 import { ActionPanels, type ActionItem } from "../layout/ActionBar";
 import { MapOverlay } from "../layout/MapOverlay";
 import { Shell } from "../layout/Shell";
+import { CatalogTimeSlider } from "../components/TimeSlider";
+import { HoverInfo } from "../components/HoverInfo";
 import { AppHeader, AppProviders, type AppBaseProps } from "./AppFrame";
 import { BasemapGallery, type BasemapOption } from "../tools/BasemapGallery";
 import { Bookmarks, type Bookmark as BookmarkT } from "../tools/Bookmarks";
@@ -30,6 +32,8 @@ export interface CatalogExplorerAppProps extends AppBaseProps {
   syncUrl?: boolean;
   /** Extra tool panels added to the action bar. */
   extraTools?: ActionItem[];
+  /** Show a feature's name and value next to the mouse (HoverInfo). Default true. */
+  hoverInfo?: boolean;
 }
 
 function LayerDetails() {
@@ -50,6 +54,7 @@ export function CatalogExplorerApp({
   basemaps,
   bookmarks,
   syncUrl = true,
+  hoverInfo = true,
   extraTools = [],
   ...data
 }: CatalogExplorerAppProps): ReactElement {
@@ -82,10 +87,12 @@ export function CatalogExplorerApp({
           />
         }
         start={<ActionPanels items={tools} label="Map tools" />}
+        bottom={<CatalogTimeSlider />}
       >
         <Map label="Catalog map">
           <CatalogLayers />
           <FeatureInfo />
+          {hoverInfo ? <HoverInfo /> : null}
           <MapOverlay position="bottom-right" card={false}>
             <Coordinates />
           </MapOverlay>

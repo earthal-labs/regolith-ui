@@ -20,13 +20,15 @@ export interface LoadOptions {
   /** How many levels of nested catalogs to follow. Default 6. */
   maxDepth?: number;
   signal?: AbortSignal;
+  /** HTTP cache mode for each request, e.g. "no-store" to re-read a catalog a pipeline has just updated. */
+  cache?: RequestCache;
 }
 
 type Json = Record<string, unknown>;
 
 export async function fetchJson(url: string, options: LoadOptions = {}): Promise<Json> {
   const doFetch = options.fetch ?? globalThis.fetch.bind(globalThis);
-  const response = await doFetch(url, { signal: options.signal, headers: { Accept: "application/json" } });
+  const response = await doFetch(url, { signal: options.signal, cache: options.cache, headers: { Accept: "application/json" } });
   if (!response.ok) {
     throw new Error(`Could not load ${url}: HTTP ${response.status}`);
   }

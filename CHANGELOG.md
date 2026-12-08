@@ -4,6 +4,35 @@ All notable changes to this project are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.2.0] - 2026-12-08
+
+Requests from the local-energy-forecasts app, all generic to any Portolan catalog.
+
+### Added
+
+- Time series: `CollectionLayer` draws a collection with dated items one step at a time through the new
+  `TimeSeriesLayer`, which loads the next steps in the background, keeps the current step until the next one has
+  loaded, and cross-fades (a plain swap with reduced motion). ([#11](https://github.com/earthal-labs/regolith-ui/issues/11))
+- `CatalogTimeSlider`, shown by `CatalogExplorerApp` when a visible collection is a time series, starting at the latest
+  date; `TimeSlider` gains `start`. ([#13](https://github.com/earthal-labs/regolith-ui/issues/13))
+- Table joins: colour a PMTiles layer from a Parquet table joined on a key with feature state, following the shared
+  time, declared in the catalog (`regolith:join`) or passed as `join`. Legend shows the ramp and "No data";
+  FeatureInfo shows joined values first. ([#9](https://github.com/earthal-labs/regolith-ui/issues/9))
+- `PeriodTimeSlider`: days (or months, years) then the steps inside, with an "All day" summary view that shows the
+  period's summary item. ([#14](https://github.com/earthal-labs/regolith-ui/issues/14))
+- `FeatureTimeline`, also inside FeatureInfo: a feature's values over time as an accessible chart; choosing a time sets
+  it. ([#15](https://github.com/earthal-labs/regolith-ui/issues/15))
+- `HoverInfo`, on by default in `CatalogExplorerApp`: name and value next to the mouse. ([#16](https://github.com/earthal-labs/regolith-ui/issues/16))
+- `PlaceSearch` with a provider-neutral `Geocoder` and a Photon adapter, and a shared `Combobox` (FeatureSearch now
+  uses it). ([#10](https://github.com/earthal-labs/regolith-ui/issues/10))
+- Catalog refresh: `refresh` on `PortolanProvider` and every template, `refreshCatalog()`, and `CatalogUpdateNotice`.
+  ([#12](https://github.com/earthal-labs/regolith-ui/issues/12))
+- `unit` on `table:columns` entries is shown with values.
+
+### Fixed
+
+- `Shell` without a header no longer squashes the map into the first grid row.
+
 ## [0.1.2] - 2026-12-08
 
 ### Fixed
