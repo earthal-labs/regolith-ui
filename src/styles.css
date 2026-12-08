@@ -275,6 +275,10 @@
   padding: 0.75rem 1rem 0.6rem;
   border-radius: var(--rgl-radius);
 }
+.rgl-feature {
+  max-block-size: min(24rem, 60vh);
+  overflow-y: auto;
+}
 .rgl-feature__title {
   margin: 0 1rem 0.4rem 0;
   font-weight: 600;
@@ -477,10 +481,12 @@
   height: 100%;
 }
 .rgl-shell__header {
+  grid-row: 1;
   background: var(--rgl-bg);
   border-bottom: 1px solid var(--rgl-border);
 }
 .rgl-shell__body {
+  grid-row: 2;
   display: flex;
   min-height: 0;
 }
@@ -528,11 +534,15 @@
   background: var(--rgl-bg);
   border-top: 1px solid var(--rgl-border);
 }
+.rgl-shell__bottom:empty {
+  display: none;
+}
 .rgl-shell__bottom > .rgl-panel {
   border: 0;
   border-radius: 0;
 }
 .rgl-shell__footer {
+  grid-row: 3;
   background: var(--rgl-bg);
   border-top: 1px solid var(--rgl-border);
   padding: 0.4rem 0.75rem;
@@ -599,6 +609,13 @@
 }
 .rgl-headerbar__actions .rgl-button {
   font-size: var(--rgl-font-md);
+}
+.rgl-update {
+  font-size: var(--rgl-font-sm);
+  white-space: nowrap;
+}
+.rgl-update:empty {
+  display: none;
 }
 
 /* ---------- Action bar ---------- */
@@ -1665,20 +1682,34 @@ fieldset.rgl-segmented {
   border-radius: calc(var(--rgl-radius) - 2px);
   padding: 0.4rem 0.5rem 0.4rem 2rem;
 }
-.rgl-fsearch__list {
+.rgl-fsearch__popup {
   position: absolute;
   inset-inline: 0;
   inset-block-start: 100%;
   z-index: 10;
-  margin: 0.25rem 0 0;
-  padding: 0.25rem 0;
-  list-style: none;
+  margin-block-start: 0.25rem;
   background: var(--rgl-bg);
   border: 1px solid var(--rgl-border);
   border-radius: var(--rgl-radius);
   box-shadow: var(--rgl-shadow-md);
+  overflow: hidden;
+}
+.rgl-fsearch__popup[hidden] {
+  display: none;
+}
+.rgl-fsearch__list {
+  margin: 0;
+  padding: 0.25rem 0;
+  list-style: none;
   max-block-size: 18rem;
   overflow-y: auto;
+}
+.rgl-fsearch__footer {
+  margin: 0;
+  padding: 0.3rem 0.75rem;
+  border-block-start: 1px solid var(--rgl-border);
+  color: var(--rgl-muted);
+  font-size: var(--rgl-font-xs);
 }
 .rgl-fsearch__option {
   display: flex;
@@ -2127,6 +2158,7 @@ fieldset.rgl-segmented {
   color: var(--rgl-text);
 }
 .rgl-portal .rgl-shell__header {
+  grid-row: 1;
   background: var(--rgl-bg);
   border-bottom: 1px solid var(--rgl-border);
 }
@@ -2179,4 +2211,85 @@ fieldset.rgl-segmented {
 }
 .rgl-badge--locked {
   color: var(--rgl-text);
+}
+
+/* HoverInfo: a readout that follows the mouse */
+.rgl-hover {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  max-inline-size: 16rem;
+  padding: 0.3rem 0.5rem;
+  pointer-events: none;
+  font-family: var(--rgl-font);
+  font-size: var(--rgl-font-sm);
+  color: var(--rgl-tooltip-text);
+  background: var(--rgl-tooltip-bg);
+  border-radius: calc(var(--rgl-radius) - 2px);
+  box-shadow: var(--rgl-shadow-sm);
+}
+.rgl-hover__value {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+@media (hover: none) {
+  .rgl-hover {
+    display: none;
+  }
+}
+
+/* FeatureTimeline: one feature's values over time */
+.rgl-timeline {
+  margin-block-start: 0.5rem;
+}
+.rgl-timeline__scroll {
+  max-block-size: 12rem;
+  overflow-y: auto;
+}
+.rgl-timeline__current {
+  background: var(--rgl-accent-soft);
+}
+.rgl-timeline__pick {
+  all: unset;
+  cursor: pointer;
+  max-inline-size: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rgl-timeline__pick:hover {
+  text-decoration: underline;
+}
+.rgl-timeline__pick:focus-visible {
+  outline: 2px solid var(--rgl-accent);
+  outline-offset: 2px;
+}
+
+/* PeriodTimeSlider: periods as a toggle group above the fine slider */
+.rgl-ptime__periods {
+  display: flex;
+  gap: 0.3rem;
+  overflow-x: auto;
+  padding-block-end: 0.25rem;
+}
+.rgl-ptime__period {
+  flex: none;
+  font: inherit;
+  font-size: var(--rgl-font-sm);
+  color: var(--rgl-text);
+  background: var(--rgl-bg);
+  border: 1px solid var(--rgl-border);
+  border-radius: calc(var(--rgl-radius) - 2px);
+  padding: 0.3rem 0.6rem;
+  cursor: pointer;
+}
+.rgl-ptime__period[aria-pressed="true"] {
+  background: var(--rgl-accent-soft);
+  border-color: var(--rgl-accent);
+}
+.rgl-ptime__whole {
+  margin-inline-start: auto;
 }

@@ -55,6 +55,8 @@ export interface TableColumn {
   name: string;
   type?: string;
   description?: string;
+  /** Unit of the values, e.g. "°C" or "mm", when the catalog gives one (not part of the STAC table extension). */
+  unit?: string;
 }
 
 export interface PortolanCollection {
