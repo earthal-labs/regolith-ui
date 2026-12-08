@@ -5,6 +5,7 @@ import { formatTime } from "../catalog/time";
 import { FieldsTable } from "./FieldsTable";
 import { useCollection } from "../context/PortolanContext";
 import { resolveHref } from "../catalog/url";
+import { Thumbnail } from "../ui/Thumbnail";
 
 export interface CollectionInfoProps {
   collectionId: string;
@@ -39,7 +40,7 @@ export function CollectionInfo({ collectionId, headingLevel = 3, showColumns = t
 
   return (
     <article className={["rgl-panel rgl-info", className].filter(Boolean).join(" ")}>
-      {c.thumbnail ? <img className="rgl-info__thumb" src={c.thumbnail} alt="" /> : null}
+      <Thumbnail className="rgl-info__thumb" src={c.thumbnail} fallback={null} />
       <Heading className="rgl-info__title">{c.title}</Heading>
       {c.description ? <p>{c.description}</p> : null}
       {c.keywords.length ? (
