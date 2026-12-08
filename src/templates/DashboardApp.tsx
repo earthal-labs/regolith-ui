@@ -1,3 +1,4 @@
+import type { ReactElement } from "react";
 import { FeatureInfo } from "../components/FeatureInfo";
 import { CollectionLayer } from "../components/layers";
 import { Legend } from "../components/Legend";
@@ -61,7 +62,7 @@ export function DashboardApp({
   subtitle,
   logo,
   ...data
-}: DashboardAppProps) {
+}: DashboardAppProps): ReactElement {
   return (
     <AppProviders {...data} initialVisible={[collectionId]}>
       <Shell

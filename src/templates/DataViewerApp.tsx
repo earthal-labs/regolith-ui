@@ -1,3 +1,4 @@
+import type { ReactElement } from "react";
 import type { BBox } from "../catalog/types";
 import { DownloadPanel } from "../components/DownloadPanel";
 import { FeatureInfo } from "../components/FeatureInfo";
@@ -30,7 +31,7 @@ function Header({ collectionId, title, subtitle, logo }: Pick<DataViewerAppProps
  * A single-dataset app: map with legend, a filter panel, and tabs for the attribute table, details and downloads.
  * The pattern for publishing one dataset to a client or the public.
  */
-export function DataViewerApp({ collectionId, title, subtitle, logo, bounds, ...data }: DataViewerAppProps) {
+export function DataViewerApp({ collectionId, title, subtitle, logo, bounds, ...data }: DataViewerAppProps): ReactElement {
   return (
     <AppProviders {...data} initialVisible={[collectionId]}>
       <Shell

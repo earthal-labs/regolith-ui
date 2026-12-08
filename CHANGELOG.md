@@ -4,6 +4,21 @@ All notable changes to this project are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.1.2] - 2026-12-08
+
+### Fixed
+
+- Installing from git no longer fails when pnpm's store sits inside a
+  `node_modules` folder (the GitHub Actions default with `pnpm/action-setup`).
+  `FieldsTable`, `CatalogExplorerApp`, `DashboardApp` and `DataViewerApp` now
+  declare their return types, so their type declarations don't point into the
+  store. ([#7](https://github.com/earthal-labs/regolith-ui/issues/7))
+
+### Added
+
+- `pnpm check:git-install`, also run in CI: installs the current commit from
+  git with the store inside `node_modules` and checks that `dist/` is built.
+
 ## [0.1.1] - 2026-12-08
 
 ### Fixed

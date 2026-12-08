@@ -1,3 +1,4 @@
+import type { ReactElement } from "react";
 import { Bookmark, Download, Filter, Info, Layers, ListTree, Map as MapIcon, Ruler, SwatchBook } from "lucide-react";
 import { CatalogBrowser } from "../components/CatalogBrowser";
 import { DownloadPanel } from "../components/DownloadPanel";
@@ -45,7 +46,7 @@ function LayerDetails() {
  * A complete catalog explorer: an action bar of tools (catalog, layers, legend, filter, details, downloads,
  * bookmarks, basemap, measure) beside the map, with coordinates, export and share. One prop to start: the catalog URL.
  */
-export function CatalogExplorerApp({ title, subtitle, logo, initialVisible, basemaps, bookmarks, syncUrl = true, extraTools = [], ...data }: CatalogExplorerAppProps) {
+export function CatalogExplorerApp({ title, subtitle, logo, initialVisible, basemaps, bookmarks, syncUrl = true, extraTools = [], ...data }: CatalogExplorerAppProps): ReactElement {
   const tools: ActionItem[] = [
     { id: "catalog", label: "Catalog", icon: ListTree, content: <CatalogBrowser showTitle={false} headingLevel={2} /> },
     { id: "layers", label: "Layers", icon: Layers, content: <LayerList /> },
