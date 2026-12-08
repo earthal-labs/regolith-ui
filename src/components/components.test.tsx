@@ -47,7 +47,8 @@ describe("CatalogBrowser", () => {
     // A table can't be drawn: its switch is disabled and the row says so.
     const table = screen.getByRole("switch", { name: /Eurostat/ }) as HTMLButtonElement;
     expect(table.disabled).toBe(true);
-    expect(screen.getAllByText("Table · download only").length).toBe(1);
+    expect(screen.queryByText("Table · download only")).toBeNull();
+    expect(document.getElementById(table.getAttribute("aria-describedby")!)!.textContent).toMatch(/Download only/);
 
     fireEvent.click(group);
     expect(group.getAttribute("aria-expanded")).toBe("false");

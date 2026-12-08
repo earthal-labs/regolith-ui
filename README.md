@@ -62,6 +62,7 @@ whole template apps, all driven by the catalog.
 | `CatalogExplorerApp` | Browsing a whole catalog: an action bar of tools beside the map. The Regolith viewer pattern. |
 | `DataViewerApp` | Publishing one dataset: map, legend, filter, and tabs for table, details and downloads. |
 | `TimeViewerApp` | Forecasts and time series: a map driven by a time slider, with files for the current time. |
+| `CatalogPortalApp` | An open-data portal: a gallery of datasets, an item page for each, and a map view. Optional sign-in for restricted datasets. |
 | `DashboardApp` | At-a-glance page for one dataset: search, filter, map, and headline figures and charts that follow the view. |
 
 **Catalog and map**
@@ -73,6 +74,7 @@ whole template apps, all driven by the catalog.
 | `Map` | MapLibre map with an OpenFreeMap basemap (`basemap={null}` for none); falls back to blank if the basemap fails; `controls` adds fullscreen and my-location | |
 | `CatalogLayers`, `CollectionLayer` | Draw collections the way the spec says: the `visual` asset first, otherwise the source data | asset roles and types, `proj:code` |
 | `PMTilesLayer`, `COGLayer`, `GeoParquetLayer` | The three render paths, also usable on their own with a URL | MapLibre style JSON, PMTiles metadata |
+| `CollectionGallery` | The catalog as a grid of cards with search, for a portal's home page | titles, thumbnails, descriptions |
 | `Legend` | Categories (`match`), class breaks (`step`), ramps (`interpolate`) from the style actually drawn; raster classes | style layers, `classification:classes` |
 | `TimeSlider` | Step or play through dates from a collection's items, or a list you pass | item `datetime` / `start_datetime` |
 | `FeatureInfo` | Click a feature for its attributes, with column descriptions as hints | `table:columns` |
@@ -97,6 +99,8 @@ whole template apps, all driven by the catalog.
 | `CollectionInfo` | Description, keywords, licence, providers, time and extent, columns, README and source links | the collection's STAC metadata |
 | `FeatureFilter` | Build attribute conditions (is, contains, greater than...) that filter the map and the table | `table:columns` names, types, descriptions |
 | `AttributeTable` | Sortable, searchable, paged rows of the GeoParquet data; only-in-view; zoom to a row; follows the filter | the `data` GeoParquet asset |
+| `ItemDetails` | A portal-style item page: header with thumbnail and "Open in map", tabs for overview, fields, data and files, and a side column of facts and GIS URLs | everything above |
+| `DataUrls` | Copyable URLs to use the data in QGIS, ArcGIS Pro or code: the STAC collection and each data file, with short how-tos | collection URL, asset hrefs |
 | `FeatureSearch` | Type-ahead search over attribute values (a WAI-ARIA combobox); picking a result zooms to it | the `data` GeoParquet asset |
 | `Chart` | Bar chart of a column: counts or a total/average per category, or a histogram; drawn as a table so the numbers are readable by everyone; follows the filter and, optionally, the view | `table:columns` types |
 | `SummaryStats` | Headline figures: feature count, total, average, smallest, largest; follows the filter and, optionally, the view | the `data` GeoParquet asset |
@@ -114,13 +118,26 @@ whole template apps, all driven by the catalog.
 | `MapOverlay` | Put any component in a map corner, stacked with MapLibre's controls |
 | `Notice`, `Loader` | Status messages and a labelled spinner |
 
-**UI building blocks** (no catalog needed): `Switch`, `Dropdown` (menu button), `Accordion`, `Flow` (drill in and back),
+**UI building blocks** (no catalog needed): `CopyField`, `Switch`, `Dropdown` (menu button), `Accordion`, `Flow` (drill in and back),
 `SegmentedControl`, `Dialog` (native `<dialog>`), `Tooltip`. All keyboard-operable, following the WAI-ARIA patterns.
 
 Hooks: `usePortolan`, `useCollection`, `useItems`, `useMap`.
 
 **Headless core.** `@earthal-labs/regolith-ui/core` has the catalog loader, render-path choice, style preparation,
 legend builder, filter builder and evaluator, geodesy and time helpers as plain TypeScript, with no React or map. It runs in Node, workers and tests.
+
+**Sign-in and access.** The library works with any auth provider through a small `AuthAdapter`
+(status, user with roles, sign in/out, optional `getToken`). Wrap your app in `<AuthProvider adapter={...}>`, then use
+`UserMenu`, `SignedIn`, `SignedOut`, `<Can role="editor">`, and `AccessBadge`. `useAuthFetch()` sends the session with
+catalog requests (cookies, plus a bearer token if the adapter has one). A collection opts in to restriction with a
+`regolith:access` field: `"restricted"` (any signed-in user) or `{ "level": "restricted", "roles": ["staff"] }`.
+
+For Clerk, `@earthal-labs/regolith-ui/clerk` has `useClerkAdapter()` (needs `@clerk/react` 6+). Roles come from the
+user's Clerk organization role plus a `roles` array in their public metadata; pass `roles` to change that.
+
+These components only decide what to show. **They do not protect data**: files in a public bucket stay public to
+anyone with the URL. Keep restricted data private and have the server that serves it check the user (for example,
+CloudFront signed cookies issued after sign-in). The Regolith deploy is where that enforcement lives.
 
 **Theming.** Classes are prefixed `rgl-`. Override the `--rgl-*` custom properties (font, colours, radius) to match your
 site. See `src/styles.css`.

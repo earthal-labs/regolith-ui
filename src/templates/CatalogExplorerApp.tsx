@@ -90,7 +90,7 @@ export function CatalogExplorerApp({ catalogUrl, title, subtitle, logo, initialV
         <Map label="Catalog map">
           <CatalogLayers />
           <FeatureInfo />
-          <MapOverlay position="bottom-right">
+          <MapOverlay position="bottom-right" card={false}>
             <Coordinates />
           </MapOverlay>
           {syncUrl ? <UrlStateSync /> : null}

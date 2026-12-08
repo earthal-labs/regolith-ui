@@ -7,6 +7,8 @@ export { CatalogLayers, CollectionLayer, PMTilesLayer, COGLayer, GeoParquetLayer
 export type { CatalogLayersProps, CollectionLayerProps, PMTilesLayerProps, COGLayerProps, GeoParquetLayerProps } from "./components/layers";
 export { CatalogBrowser, collectionKind } from "./components/CatalogBrowser";
 export type { CatalogBrowserProps } from "./components/CatalogBrowser";
+export { CollectionGallery } from "./components/CollectionGallery";
+export type { CollectionGalleryProps } from "./components/CollectionGallery";
 export { Legend } from "./components/Legend";
 export type { LegendProps } from "./components/Legend";
 export { TimeSlider } from "./components/TimeSlider";
@@ -59,10 +61,16 @@ export { Chart } from "./data/Chart";
 export type { ChartProps, ChartAggregate } from "./data/Chart";
 export { SummaryStats } from "./data/SummaryStats";
 export type { SummaryStatsProps, Statistic } from "./data/SummaryStats";
+export { ItemDetails } from "./data/ItemDetails";
+export type { ItemDetailsProps } from "./data/ItemDetails";
+export { DataUrls } from "./data/DataUrls";
+export type { DataUrlsProps } from "./data/DataUrls";
 export { useFeatureRows, guessLabelColumn, numericValues, zoomToRow } from "./data/useFeatureRows";
 export type { FeatureRow, FeatureRowsState, UseFeatureRowsOptions } from "./data/useFeatureRows";
 
 // UI building blocks (no catalog needed)
+export { CopyField } from "./ui/CopyField";
+export type { CopyFieldProps } from "./ui/CopyField";
 export { Switch } from "./ui/Switch";
 export type { SwitchProps } from "./ui/Switch";
 export { Dropdown } from "./ui/Dropdown";
@@ -78,6 +86,12 @@ export type { DialogProps } from "./ui/Dialog";
 export { Tooltip } from "./ui/Tooltip";
 export type { TooltipProps } from "./ui/Tooltip";
 
+// Sign-in and access (works with any auth provider through an AuthAdapter)
+export { AuthProvider, useAuth, useAuthFetch, useDemoAuth, hasRole, canAccess, collectionAccess } from "./auth/AuthContext";
+export type { AuthAdapter, AuthUser, AuthProviderProps, CollectionAccess } from "./auth/AuthContext";
+export { SignedIn, SignedOut, Can, UserMenu, AccessBadge } from "./auth/components";
+export type { CanProps, UserMenuProps, AccessBadgeProps } from "./auth/components";
+
 // Templates: whole apps from a catalog URL
 export { CatalogExplorerApp } from "./templates/CatalogExplorerApp";
 export type { CatalogExplorerAppProps } from "./templates/CatalogExplorerApp";
@@ -85,6 +99,8 @@ export { DataViewerApp } from "./templates/DataViewerApp";
 export type { DataViewerAppProps } from "./templates/DataViewerApp";
 export { TimeViewerApp } from "./templates/TimeViewerApp";
 export type { TimeViewerAppProps } from "./templates/TimeViewerApp";
+export { CatalogPortalApp } from "./templates/CatalogPortalApp";
+export type { CatalogPortalAppProps } from "./templates/CatalogPortalApp";
 export { DashboardApp } from "./templates/DashboardApp";
 export type { DashboardAppProps } from "./templates/DashboardApp";
 
