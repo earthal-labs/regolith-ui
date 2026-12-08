@@ -1,0 +1,8 @@
+regolith-ui
+Copyright 2026 Earthal Labs
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+The test fixtures in test/fixtures/portolan-reference are the JSON metadata of the
+Portolan reference catalog from https://github.com/portolan-sdi/portolan-spec,
+Copyright the Portolan contributors, licensed under the Apache License, Version 2.0.
