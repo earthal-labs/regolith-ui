@@ -1,3 +1,4 @@
+import { joinFromCollection } from "./table";
 import type { BBox, PortolanAsset, PortolanCollection, RenderPath } from "./types";
 
 export const isPMTiles = (a: PortolanAsset) => a.type === "application/vnd.pmtiles" || /\.pmtiles(\?|#|$)/i.test(a.href);
@@ -10,11 +11,16 @@ export const isGeoParquet = (a: PortolanAsset) =>
 /** COGs can only be drawn in the browser when they are already Web Mercator. */
 export const isWebMercator = (a: PortolanAsset) => !a.projCode || /^EPSG:(3857|900913|3785)$/i.test(a.projCode);
 
+/** Whether the collection's table columns (STAC table extension) include geometry. */
+export const collectionHasGeometry = (c: Pick<PortolanCollection, "columns" | "raw">) =>
+  c.columns.some((col) => col.type?.startsWith("geometry")) || "table:primary_geometry" in c.raw;
+
 /**
  * Decide how to draw a collection, by inspection as the Portolan spec describes:
- * use a `visual` asset if present, otherwise render from source.
+ * use a `visual` asset if present, otherwise render from source. Pass `getCollection` so a `regolith:join` is checked
+ * against the collection whose tiles it colours.
  */
-export function renderPath(collection: PortolanCollection): RenderPath {
+export function renderPath(collection: PortolanCollection, getCollection?: (id: string) => PortolanCollection | undefined): RenderPath {
   const visual = collection.assets.filter((a) => a.roles.includes("visual"));
   const data = collection.assets.filter((a) => a.roles.includes("data"));
 
@@ -25,10 +31,22 @@ export function renderPath(collection: PortolanCollection): RenderPath {
   const drawable = cogs.find(isWebMercator);
   if (drawable) return { kind: "cog", asset: drawable };
 
-  const hasGeometry = collection.columns.some((c) => c.type?.startsWith("geometry")) || "table:primary_geometry" in collection.raw;
+  const hasGeometry = collectionHasGeometry(collection);
   const parquet = data.find(isGeoParquet);
   if (parquet && hasGeometry) return { kind: "geoparquet", asset: parquet };
 
+  // A table joined to another collection's tiles draws through them. With a lookup, check the target can be drawn.
+  const join = joinFromCollection(collection);
+  if (join && join.tilesFrom !== collection.id) {
+    if (!getCollection) return { kind: "join", tilesFrom: join.tilesFrom };
+    const target = getCollection(join.tilesFrom);
+    if (!target) return { kind: "none", reason: `Its join names a collection that isn't in the catalog: ${join.tilesFrom}.` };
+    if (renderPath(target).kind === "pmtiles") return { kind: "join", tilesFrom: join.tilesFrom };
+    return { kind: "none", reason: `Its join needs PMTiles in ${join.tilesFrom}.` };
+  }
+
+  // Portolan CLI puts a raster time series' files on its items only.
+  if (collection.itemLinks?.length > 0) return { kind: "items" };
   if (cogs.length > 0) {
     return {
       kind: "none",
@@ -62,11 +80,22 @@ export function formatBytes(bytes: number | undefined): string | undefined {
   return `${value >= 10 || unit === 0 ? Math.round(value) : value.toFixed(1)} ${units[unit]}`;
 }
 
-/** A short format label for an asset: GeoParquet, PMTiles, COG, Shapefile (zip), and so on. */
-export function formatLabel(a: PortolanAsset): string {
+/**
+ * A short format label for an asset: GeoParquet, PMTiles, COG, Shapefile (zip), and so on. Pass the asset's collection
+ * to tell a plain Parquet table (a `regolith:join` table, or a collection without geometry columns) from GeoParquet.
+ */
+export function formatLabel(a: PortolanAsset, collection?: Pick<PortolanCollection, "columns" | "raw">): string {
   if (isPMTiles(a)) return "PMTiles";
   if (isCOG(a)) return a.type?.includes("cloud-optimized") ? "COG" : "GeoTIFF";
-  if (isGeoParquet(a)) return a.roles.includes("collection-mirror") ? "STAC GeoParquet" : "GeoParquet";
+  if (isGeoParquet(a)) {
+    if (a.roles.includes("collection-mirror")) return "STAC GeoParquet";
+    if (collection && !/\.geoparquet(\?|#|$)/i.test(a.href)) {
+      const raw = collection.raw["regolith:join"];
+      const joinAsset = ((Array.isArray(raw) ? raw[0] : raw) as { asset?: unknown } | undefined)?.asset;
+      if (joinAsset === a.key || !collectionHasGeometry(collection)) return "Parquet";
+    }
+    return "GeoParquet";
+  }
   const type = a.type?.toLowerCase() ?? "";
   const href = a.href.toLowerCase().split(/[?#]/)[0]!;
   if (type.includes("geopackage") || href.endsWith(".gpkg")) return "GeoPackage";

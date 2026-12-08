@@ -1,5 +1,6 @@
 import { addProtocol } from "maplibre-gl";
 import { Protocol, PMTiles } from "pmtiles";
+import { rampColorFunction, type RasterRamp } from "./catalog/colormap";
 
 let pmtilesProtocol: Protocol | null = null;
 let registered = false;
@@ -28,4 +29,14 @@ export function getPMTiles(url: string): PMTiles {
     protocol.add(archive);
   }
   return archive;
+}
+
+/**
+ * Colour a single-band COG with a ramp (or clear it with undefined). Call before its tiles are requested.
+ * The colouring applies to every layer that draws `url` (without the cog:// prefix).
+ */
+export async function colorCog(url: string, ramp: RasterRamp | undefined): Promise<void> {
+  registerProtocols();
+  const { setColorFunction } = await import("@geomatico/maplibre-cog-protocol");
+  setColorFunction(url, ramp ? (rampColorFunction(ramp) as Parameters<typeof setColorFunction>[1]) : undefined);
 }

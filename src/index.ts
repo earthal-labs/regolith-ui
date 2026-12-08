@@ -124,7 +124,7 @@ export type { DashboardAppProps } from "./templates/DashboardApp";
 export * from "./core";
 export { readGeoParquet, readGeoParquetCached } from "./catalog/geoparquet";
 export type { ReadGeoParquetOptions } from "./catalog/geoparquet";
-export { registerProtocols, getPMTiles } from "./protocols";
+export { registerProtocols, getPMTiles, colorCog } from "./protocols";
 export { readTable, loadJoinTable, joinFromCollection, autoJoinColor, groupByTime, joinColumns, joinColorExpression } from "./catalog/table";
 export type { TableJoin, CatalogJoinSpec, JoinColor, JoinedTable, TableRow } from "./catalog/table";
 export { applyJoin, useJoinTable, setJoinedState } from "./components/useTableJoin";

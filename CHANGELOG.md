@@ -4,6 +4,24 @@ All notable changes to this project are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.2.1] - 2026-12-08
+
+Requests from the Regolith deploy sample and the weather app.
+
+### Fixed
+
+- A collection whose COGs are only on its items (what Portolan CLI writes) can now be switched on: it draws its single
+  item, or steps through its dated items. ([#18](https://github.com/earthal-labs/regolith-ui/issues/18))
+- Single-band data COGs no longer draw black: they are coloured from `bands[].statistics` (or `render:rescale`),
+  `nodata` and `render:colormap_name`, with one range across a time series, and `Legend` shows the ramp. Multi-band and
+  visual COGs are unchanged. New core helpers `rasterRamp`, `itemsRamp`, `rampLegend` and `colorCog`.
+  ([#19](https://github.com/earthal-labs/regolith-ui/issues/19))
+- A table collection whose only drawable part is its `regolith:join` can be switched on in `CatalogBrowser`: `renderPath`
+  returns `join` when the joined collection has PMTiles (pass `getCollection` to check it).
+  ([#20](https://github.com/earthal-labs/regolith-ui/issues/20))
+- `Legend` titles a column-coloured section with the column's short description and unit; `DownloadPanel`, `DataUrls`
+  and `ItemDetails` call a geometry-free table "Parquet", not "GeoParquet". ([#21](https://github.com/earthal-labs/regolith-ui/issues/21))
+
 ## [0.2.0] - 2026-12-08
 
 Requests from the local-energy-forecasts app, all generic to any Portolan catalog.
