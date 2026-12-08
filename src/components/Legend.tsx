@@ -1,6 +1,8 @@
 import { useMemo, type ElementType } from "react";
-import { legendFromClasses, legendFromLayers, type LegendSection } from "../catalog/legend";
+import { rampLegend, type RasterRamp } from "../catalog/colormap";
+import { formatNumber, legendFromClasses, legendFromLayers, type LegendSection } from "../catalog/legend";
 import { renderPath } from "../catalog/render";
+import { RAMP_META_KEY } from "../catalog/style";
 import { usePortolan } from "../context/PortolanContext";
 
 export interface LegendProps {
@@ -63,7 +65,18 @@ export function Legend({ collectionIds, maxEntries, headingLevel = 3, className 
         const styleKey = styleKeys[id] ?? collection.styles[0]?.key;
         const styleTitle = collection.styles.find((s) => s.key === styleKey)?.title;
         let sections: LegendSection[];
-        if (path.kind === "cog") {
+        const ramp = layers.map((l) => (l as { metadata?: Record<string, unknown> }).metadata?.[RAMP_META_KEY] as RasterRamp | undefined).find(Boolean);
+        if (ramp) {
+          sections = [
+            {
+              title: ramp.unit,
+              kind: "ramp",
+              symbol: "raster",
+              entries: rampLegend(ramp).map((s) => ({ label: formatNumber(s.value), color: s.color })),
+              more: 0,
+            },
+          ];
+        } else if (path.kind === "cog") {
           const classes = path.asset.classes ?? collection.assets.find((a) => a.classes)?.classes;
           sections = classes ? [legendFromClasses(classes)] : [];
         } else {

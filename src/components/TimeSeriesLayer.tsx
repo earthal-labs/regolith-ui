@@ -2,11 +2,13 @@ import type { FilterSpecification, LayerSpecification, Map as MapLibreMap, Sourc
 import { useEffect, useMemo, useRef, type ReactElement, type ReactNode } from "react";
 import { readGeoParquetCached } from "../catalog/geoparquet";
 import { isGeoParquet, renderPath } from "../catalog/render";
-import { fallbackVectorLayers, LAYER_META_KEY, namespaceFor, prepareStyle } from "../catalog/style";
+import { fallbackVectorLayers, namespaceFor, prepareStyle } from "../catalog/style";
 import { itemsAt, itemTimes, nearestIndex, stepItems, summaryItemAt } from "../catalog/time";
 import type { PortolanCollection, PortolanItem } from "../catalog/types";
 import { useCollection, useItems, usePortolan } from "../context/PortolanContext";
-import { getPMTiles } from "../protocols";
+import { colorCog, getPMTiles } from "../protocols";
+import { itemsRamp, rasterRamp, type RasterRamp } from "../catalog/colormap";
+import { cogLayerSet } from "./cogLayerSet";
 import { useJson } from "./useJson";
 import { firstBasemapSymbol, type LayerSet } from "./useMapLayers";
 
@@ -21,6 +23,8 @@ export interface TimeSeriesLayerProps {
   loadTimeout?: number;
   /** Drawn instead when the items have fewer than two distinct times. Default nothing. */
   fallback?: ReactNode;
+  /** Draw the items even when there is only one time (or none): a collection whose only drawable files are on its items. */
+  drawSingle?: boolean;
 }
 
 /** Paint properties that carry a layer's opacity, per layer type. */
@@ -59,14 +63,20 @@ function suffixed(set: LayerSet, suffix: string): LayerSet {
 }
 
 /** Sources and layers that draw one item, or null if it has nothing drawable. */
-async function itemSet(item: PortolanItem, collectionId: string, style: { data?: StyleSpecification; href?: string }): Promise<LayerSet | null> {
+async function itemSet(
+  item: PortolanItem,
+  collectionId: string,
+  style: { data?: StyleSpecification; href?: string },
+  ramp?: RasterRamp,
+): Promise<LayerSet | null> {
   const path = renderPath({ assets: item.assets, columns: [], raw: {} } as unknown as PortolanCollection);
   const ns = namespaceFor(collectionId);
   if (path.kind === "cog") {
-    return {
-      sources: { [`${ns}/cog`]: { type: "raster", url: `cog://${path.asset.href}`, tileSize: 256 } as SourceSpecification },
-      layers: [{ id: `${ns}/cog`, type: "raster", source: `${ns}/cog`, metadata: { [LAYER_META_KEY]: collectionId } } as LayerSpecification],
-    };
+    // Single-band data gets the series' ramp; visual and multi-band COGs keep their own colours.
+    const own = rasterRamp(path.asset);
+    const use = own && ramp ? ramp : own;
+    await colorCog(path.asset.href, use);
+    return cogLayerSet(path.asset.href, collectionId, use);
   }
   if (path.kind === "none") {
     // A small GeoParquet file per step, read in the browser.
@@ -157,6 +167,7 @@ export function TimeSeriesLayer({
   fadeDuration = 300,
   loadTimeout = 5000,
   fallback = null,
+  drawSingle = false,
 }: TimeSeriesLayerProps): ReactElement | null {
   const collection = useCollection(collectionId);
   const { map, time, timeSummary, opacity: opacities, filters, styleKeys, setRenderedLayers, setProblem } = usePortolan();
@@ -180,8 +191,11 @@ export function TimeSeriesLayer({
   settings.current = { opacity, filter, fade: prefersReducedMotion() ? 0 : fadeDuration };
 
   const styleReady = !styleRef || !!style.data || !!style.error;
-  const series = times.length > 1;
-  const step = series ? times[nearestIndex(times, time)]! : null;
+  const series = times.length > 1 || (drawSingle && items.length > 0);
+  // "all" draws every item at once: a single-step collection whose items have no time.
+  const step = !series ? null : times.length > 0 ? times[nearestIndex(times, time)]! : "all";
+  // One colour range for every step of a single-band COG series, so steps are comparable.
+  const ramp = useMemo(() => itemsRamp(items), [items]);
   const summaryItem = step && timeSummary ? summaryItemAt(items, step, timeSummary.period, timeSummary.timeZone) : undefined;
   // Frames are keyed by time, or "summary:<item id>" for a whole-period summary.
   const current = summaryItem ? `summary:${summaryItem.id}` : step;
@@ -209,11 +223,10 @@ export function TimeSeriesLayer({
       const existing = frames.current.get(t);
       if (existing) return existing;
       const summary = t.startsWith("summary:") ? items.find((i) => `summary:${i.id}` === t) : undefined;
-      const suffix = summary ? `s${items.indexOf(summary)}` : String(Date.parse(t));
+      const suffix = summary ? `s${items.indexOf(summary)}` : t === "all" ? "all" : String(Date.parse(t));
+      const members = summary ? [summary] : t === "all" ? items : itemsAt(steps, t);
       const frame: Frame = { time: t, set: { sources: {}, layers: [] }, added: Promise.resolve() };
-      frame.added = Promise.all(
-        (summary ? [summary] : itemsAt(steps, t)).map((item) => itemSet(item, collectionId, { data: style.data ?? undefined, href: styleRef?.href })),
-      )
+      frame.added = Promise.all(members.map((item) => itemSet(item, collectionId, { data: style.data ?? undefined, href: styleRef?.href }, ramp)))
         .then((sets) => {
           const merged: LayerSet = { sources: {}, layers: [] };
           sets.forEach((s, i) => {
@@ -223,6 +236,8 @@ export function TimeSeriesLayer({
             merged.layers.push(...own.layers);
           });
           frame.set = merged;
+          if (members.length > 0 && merged.layers.length === 0)
+            setProblem(collectionId, "Its items have no PMTiles, Web Mercator COG or GeoParquet file to draw.");
           if (frame.removed) return;
           const before = firstBasemapSymbol(map);
           for (const [id, source] of Object.entries(merged.sources)) if (!map.getSource(id)) map.addSource(id, source);
@@ -266,7 +281,23 @@ export function TimeSeriesLayer({
     return () => {
       live = false;
     };
-  }, [map, current, step, times, items, steps, prefetch, loadTimeout, styleReady, style.data, styleRef?.href, collectionId, setRenderedLayers, setProblem]);
+  }, [
+    map,
+    current,
+    step,
+    times,
+    items,
+    steps,
+    ramp,
+    prefetch,
+    loadTimeout,
+    styleReady,
+    style.data,
+    styleRef?.href,
+    collectionId,
+    setRenderedLayers,
+    setProblem,
+  ]);
 
   // Follow opacity and filter changes on the shown step.
   useEffect(() => {

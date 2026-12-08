@@ -109,4 +109,6 @@ export type RenderPath =
   | { kind: "pmtiles"; asset: PortolanAsset }
   | { kind: "cog"; asset: PortolanAsset }
   | { kind: "geoparquet"; asset: PortolanAsset }
+  /** Nothing drawable on the collection itself, but it has items: drawn from them (a time series, one step at a time). */
+  | { kind: "items" }
   | { kind: "none"; reason: string };

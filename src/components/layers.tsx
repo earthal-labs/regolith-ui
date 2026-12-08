@@ -1,14 +1,16 @@
-import type { FilterSpecification, LayerSpecification, SourceSpecification, StyleSpecification } from "maplibre-gl";
+import type { FilterSpecification, StyleSpecification } from "maplibre-gl";
 import { useEffect, useMemo, useState, type ReactElement } from "react";
 import { readGeoParquetCached } from "../catalog/geoparquet";
 import { renderPath } from "../catalog/render";
-import { fallbackVectorLayers, LAYER_META_KEY, namespaceFor, prepareStyle } from "../catalog/style";
+import { fallbackVectorLayers, namespaceFor, prepareStyle } from "../catalog/style";
 import { autoJoinColor, joinFromCollection, type TableJoin } from "../catalog/table";
 import type { PortolanCollection } from "../catalog/types";
 import { useCollection, usePortolan } from "../context/PortolanContext";
-import { getPMTiles } from "../protocols";
+import { colorCog, getPMTiles } from "../protocols";
+import { rasterRamp, type RasterRamp } from "../catalog/colormap";
 import { TimeSeriesLayer } from "./TimeSeriesLayer";
 import { applyJoin, useJoinTable, useTableJoin } from "./useTableJoin";
+import { cogLayerSet } from "./cogLayerSet";
 import { useJson } from "./useJson";
 import { firstBasemapSymbol, useMapLayers, type LayerSet } from "./useMapLayers";
 
@@ -93,17 +95,29 @@ export function PMTilesLayer({ url, styleUrl, collectionId = url, opacity, filte
 export interface COGLayerProps extends CommonLayerProps {
   /** URL of a Cloud Optimized GeoTIFF in Web Mercator (EPSG:3857). */
   url: string;
+  /** Colour a single-band COG with a ramp (see `rasterRamp`). Without one, the COG's own colours are drawn. */
+  ramp?: RasterRamp;
 }
 
-/** A Cloud Optimized GeoTIFF, drawn in the browser with its own colours or colour table. */
-export function COGLayer({ url, collectionId = url, opacity }: COGLayerProps) {
-  const set = useMemo<LayerSet>(() => {
-    const ns = namespaceFor(collectionId);
-    return {
-      sources: { [`${ns}/cog`]: { type: "raster", url: `cog://${url}`, tileSize: 256 } as SourceSpecification },
-      layers: [{ id: `${ns}/cog`, type: "raster", source: `${ns}/cog`, metadata: { [LAYER_META_KEY]: collectionId } } as LayerSpecification],
+/** A Cloud Optimized GeoTIFF, drawn in the browser with its own colours or colour table, or a ramp for single-band data. */
+export function COGLayer({ url, collectionId = url, opacity, ramp }: COGLayerProps): null {
+  const rampKey = ramp ? JSON.stringify(ramp) : "";
+  const [ready, setReady] = useState<string | null>(null);
+  useEffect(() => {
+    let live = true;
+    // The colouring must be in place before the first tile is requested.
+    void colorCog(url, ramp).then(() => live && setReady(`${url}\n${rampKey}`));
+    return () => {
+      live = false;
     };
-  }, [url, collectionId]);
+    // ramp is compared by value through rampKey.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [url, rampKey]);
+  const set = useMemo<LayerSet | null>(
+    () => (ready === `${url}\n${rampKey}` ? cogLayerSet(url, collectionId, ramp) : null),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [ready, url, collectionId, rampKey],
+  );
   useMapLayers(collectionId, set, opacity);
   return null;
 }
@@ -177,7 +191,7 @@ function chooseStyle(collection: PortolanCollection, key: string | undefined) {
  */
 export function CollectionLayer(props: CollectionLayerProps): ReactElement | null {
   const collection = useCollection(props.collectionId);
-  if (collection && collection.itemLinks.length > 1)
+  if (collection && (collection.itemLinks.length > 1 || renderPath(collection).kind === "items"))
     return <TimeSeriesLayer collectionId={props.collectionId} fallback={<StaticCollectionLayer {...props} />} />;
   return <StaticCollectionLayer {...props} />;
 }
@@ -222,7 +236,10 @@ export function StaticCollectionLayer({ collectionId, styleKey, opacity: opacity
     case "geoparquet":
       return <GeoParquetLayer key={style?.href} url={path.asset.href} styleUrl={style?.href} collectionId={collectionId} opacity={opacity} filter={filter} />;
     case "cog":
-      return <COGLayer url={path.asset.href} collectionId={collectionId} opacity={opacity} />;
+      return <COGLayer url={path.asset.href} collectionId={collectionId} opacity={opacity} ramp={rasterRamp(path.asset)} />;
+    case "items":
+      // Only reached for a single item (CollectionLayer sends two or more to TimeSeriesLayer): draw it as one step.
+      return <TimeSeriesLayer collectionId={collectionId} drawSingle />;
   }
 }
 
