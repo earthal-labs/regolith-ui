@@ -48,3 +48,16 @@ export async function readGeoParquet(url: string, options: ReadGeoParquetOptions
   });
   return { type: "FeatureCollection", features };
 }
+
+const cache = new Map<string, Promise<FeatureCollection>>();
+
+/** readGeoParquet, cached by URL for the life of the page, so a layer and a table share one read. */
+export function readGeoParquetCached(url: string, options: ReadGeoParquetOptions = {}): Promise<FeatureCollection> {
+  let hit = cache.get(url);
+  if (!hit) {
+    hit = readGeoParquet(url, options);
+    cache.set(url, hit);
+    hit.catch(() => cache.delete(url));
+  }
+  return hit;
+}

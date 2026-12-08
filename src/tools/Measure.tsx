@@ -1,0 +1,107 @@
+import type { GeoJSONSource, MapMouseEvent } from "maplibre-gl";
+import { useEffect, useId, useMemo, useState } from "react";
+import { formatArea, formatDistance, pathLength, ringArea } from "../catalog/geo";
+import { usePortolan } from "../context/PortolanContext";
+
+export interface MeasureProps {
+  units?: "metric" | "imperial";
+  className?: string;
+}
+
+const SOURCE = "regolith:__measure";
+const COLOR = "#c2410c";
+
+/** Measure a distance or an area by clicking points on the map. */
+export function Measure({ units: initialUnits = "metric", className }: MeasureProps) {
+  const { map, setActiveTool } = usePortolan();
+  const [mode, setMode] = useState<"distance" | "area" | null>(null);
+  const [points, setPoints] = useState<[number, number][]>([]);
+  const [units, setUnits] = useState(initialUnits);
+  const unitsId = useId();
+
+  // Draw layer, added once.
+  useEffect(() => {
+    if (!map) return;
+    if (!map.getSource(SOURCE)) {
+      map.addSource(SOURCE, { type: "geojson", data: { type: "FeatureCollection", features: [] } });
+      map.addLayer({ id: `${SOURCE}/fill`, type: "fill", source: SOURCE, filter: ["==", ["geometry-type"], "Polygon"], paint: { "fill-color": COLOR, "fill-opacity": 0.15 } });
+      map.addLayer({ id: `${SOURCE}/line`, type: "line", source: SOURCE, filter: ["!=", ["geometry-type"], "Point"], paint: { "line-color": COLOR, "line-width": 2, "line-dasharray": [2, 1] } });
+      map.addLayer({ id: `${SOURCE}/point`, type: "circle", source: SOURCE, filter: ["==", ["geometry-type"], "Point"], paint: { "circle-color": "#ffffff", "circle-radius": 4, "circle-stroke-color": COLOR, "circle-stroke-width": 2 } });
+    }
+    return () => {
+      try {
+        for (const id of [`${SOURCE}/point`, `${SOURCE}/line`, `${SOURCE}/fill`]) if (map.getLayer(id)) map.removeLayer(id);
+        if (map.getSource(SOURCE)) map.removeSource(SOURCE);
+      } catch {
+        // map already gone
+      }
+    };
+  }, [map]);
+
+  useEffect(() => {
+    if (!map) return;
+    const features: GeoJSON.Feature[] = points.map((p) => ({ type: "Feature", properties: {}, geometry: { type: "Point", coordinates: p } }));
+    if (points.length > 1) {
+      features.push(
+        mode === "area" && points.length > 2
+          ? { type: "Feature", properties: {}, geometry: { type: "Polygon", coordinates: [[...points, points[0]!]] } }
+          : { type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: points } },
+      );
+    }
+    (map.getSource(SOURCE) as GeoJSONSource | undefined)?.setData({ type: "FeatureCollection", features });
+  }, [map, points, mode]);
+
+  useEffect(() => {
+    if (!map || !mode) return;
+    setActiveTool("measure");
+    const onClick = (e: MapMouseEvent) => {
+      e.preventDefault();
+      setPoints((p) => [...p, [e.lngLat.lng, e.lngLat.lat]]);
+    };
+    map.getCanvas().style.cursor = "crosshair";
+    map.doubleClickZoom.disable();
+    map.on("click", onClick);
+    return () => {
+      map.off("click", onClick);
+      map.getCanvas().style.cursor = "";
+      map.doubleClickZoom.enable();
+      setActiveTool(null);
+    };
+  }, [map, mode, setActiveTool]);
+
+  const result = useMemo(() => {
+    if (mode === "area") return points.length > 2 ? `${formatArea(ringArea(points), units)} (perimeter ${formatDistance(pathLength([...points, points[0]!]), units)})` : null;
+    return points.length > 1 ? formatDistance(pathLength(points), units) : null;
+  }, [points, mode, units]);
+
+  const start = (m: "distance" | "area") => {
+    setPoints([]);
+    setMode(mode === m ? null : m);
+  };
+
+  return (
+    <div className={["rgl-panel rgl-measure", className].filter(Boolean).join(" ")}>
+      <div className="rgl-measure__modes" role="group" aria-label="Measure">
+        <button type="button" className="rgl-button" aria-pressed={mode === "distance"} onClick={() => start("distance")}>
+          Distance
+        </button>
+        <button type="button" className="rgl-button" aria-pressed={mode === "area"} onClick={() => start("area")}>
+          Area
+        </button>
+        <button type="button" className="rgl-button rgl-button--quiet" onClick={() => setPoints([])} disabled={points.length === 0}>
+          Clear
+        </button>
+      </div>
+      <p className="rgl-muted" aria-live="polite">
+        {mode ? (result ?? `Click the map to add points${mode === "area" ? " (three or more)" : ""}.`) : "Choose Distance or Area, then click the map."}
+      </p>
+      <div className="rgl-field">
+        <label htmlFor={unitsId}>Units</label>
+        <select id={unitsId} value={units} onChange={(e) => setUnits(e.target.value as "metric" | "imperial")}>
+          <option value="metric">Metric</option>
+          <option value="imperial">Imperial</option>
+        </select>
+      </div>
+    </div>
+  );
+}

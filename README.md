@@ -17,9 +17,13 @@ pnpm add @earthal-labs/regolith-ui maplibre-gl react react-dom
 ```
 
 ```tsx
-import { CatalogBrowser, CatalogLayers, DownloadPanel, FeatureInfo, Legend, Map, PortolanProvider } from "@earthal-labs/regolith-ui";
+import { CatalogBrowser, CatalogExplorerApp, CatalogLayers, DownloadPanel, FeatureInfo, Legend, Map, PortolanProvider } from "@earthal-labs/regolith-ui";
 import "@earthal-labs/regolith-ui/style.css";
 
+// The quickest start: a whole app.
+export const Explorer = () => <CatalogExplorerApp catalogUrl="https://example.org/catalog.json" />;
+
+// Or compose the pieces yourself.
 export function CatalogViewer() {
   return (
     <PortolanProvider catalogUrl="https://data.source.coop/portolan-mirrors/portolan-spec-examples/portolan-reference/main/catalog.json">
@@ -48,9 +52,22 @@ setWorkerUrl(workerUrl);
 
 ## What's in it
 
+Inspired by the widget sets of GIS app builders: structural pieces to lay out an app, map tools, data tools, and
+whole template apps, all driven by the catalog.
+
+**Templates** (a whole app from a catalog URL):
+
+| Template | For |
+| --- | --- |
+| `CatalogExplorerApp` | Browsing a whole catalog: an action bar of tools beside the map. The Regolith viewer pattern. |
+| `DataViewerApp` | Publishing one dataset: map, legend, filter, and tabs for table, details and downloads. |
+| `TimeViewerApp` | Forecasts and time series: a map driven by a time slider, with files for the current time. |
+
+**Catalog and map**
+
 | Piece | What it does | Reads from the catalog |
 | --- | --- | --- |
-| `PortolanProvider` | Loads the catalog tree; holds visible collections, chosen styles, current time and the map | `child` and `item` links |
+| `PortolanProvider` | Loads the catalog tree; shares visible layers and their order, opacity, filters, styles, basemap, time and the map | `child` and `item` links |
 | `CatalogBrowser` | Collections grouped by sub-catalog: thumbnail, description, show/hide, style picker, zoom-to, search | titles, thumbnails, extents, `style` assets |
 | `Map` | MapLibre map with an OpenFreeMap basemap (`basemap={null}` for none); falls back to blank if the basemap fails | |
 | `CatalogLayers`, `CollectionLayer` | Draw collections the way the spec says: the `visual` asset first, otherwise the source data | asset roles and types, `proj:code` |
@@ -60,10 +77,41 @@ setWorkerUrl(workerUrl);
 | `FeatureInfo` | Click a feature for its attributes, with column descriptions as hints | `table:columns` |
 | `DownloadPanel` | Files for what's in view, with format and size; items in view at the current time | asset hrefs, `file:size`, bboxes |
 
+**Map tools**
+
+| Piece | What it does |
+| --- | --- |
+| `LayerList` | The layers on the map, top first: hide, reorder, opacity, remove |
+| `BasemapGallery` | Switch basemap (OpenFreeMap Light, Streets, Bright, or none); data layers, filters and opacity carry over |
+| `Bookmarks` | Fixed named extents, plus views people save (optionally kept in localStorage) |
+| `Measure` | Distance and area by clicking the map, metric or imperial |
+| `Coordinates` | Pointer longitude/latitude and zoom, for a map corner |
+| `ExportImage` | Download the current map view as PNG |
+| `ShareButton`, `UrlStateSync` | Keep view, layers and time in the URL hash, and copy a link to it |
+
+**Data tools**
+
+| Piece | What it does | Reads from the catalog |
+| --- | --- | --- |
+| `CollectionInfo` | Description, keywords, licence, providers, time and extent, columns, README and source links | the collection's STAC metadata |
+| `FeatureFilter` | Build attribute conditions (is, contains, greater than...) that filter the map and the table | `table:columns` names, types, descriptions |
+| `AttributeTable` | Sortable, searchable, paged rows of the GeoParquet data; only-in-view; zoom to a row; follows the filter | the `data` GeoParquet asset |
+
+**Layout**
+
+| Piece | What it does |
+| --- | --- |
+| `Shell`, `HeaderBar` | The app frame: header, start and end columns, bottom strip; stacks under the map on phones |
+| `ActionBar`, `ActionPanels` | A toolbar of icon actions, each opening its panel (a widget controller) |
+| `Panel` | Titled container with close, collapse and footer |
+| `Tabs` | WAI-ARIA tabs with arrow-key navigation |
+| `MapOverlay` | Put any component in a map corner, stacked with MapLibre's controls |
+| `Notice`, `Loader` | Status messages and a labelled spinner |
+
 Hooks: `usePortolan`, `useCollection`, `useItems`, `useMap`.
 
 **Headless core.** `@earthal-labs/regolith-ui/core` has the catalog loader, render-path choice, style preparation,
-legend builder and time helpers as plain TypeScript, with no React or map. It runs in Node, workers and tests.
+legend builder, filter builder and evaluator, geodesy and time helpers as plain TypeScript, with no React or map. It runs in Node, workers and tests.
 
 **Theming.** Classes are prefixed `rgl-`. Override the `--rgl-*` custom properties (font, colours, radius) to match your
 site. See `src/styles.css`.
@@ -79,7 +127,9 @@ site. See `src/styles.css`.
 - **Continuous raster colour ramps** wait for the Portolan spec, where raster styling is still open. COGs draw in their
   own colours or colour table.
 - **GeoParquet is read whole** in the browser, which suits files of a few MB. Large vector data should ship PMTiles.
-- Changing `basemap` after the map mounts isn't supported yet. Style `glyphs` and `sprite` come from the basemap, so a
+- `AttributeTable` reads the GeoParquet file whole (default limit 25 MB); larger files show a download prompt.
+- `Measure` is pointer-driven; there is no keyboard way to place points yet.
+- The `basemap` prop is read once; switch basemaps at run time with `BasemapGallery` or `setBasemap`. Style `glyphs` and `sprite` come from the basemap, so a
   catalog style with text labels needs a basemap that has glyphs.
 
 ## Develop
