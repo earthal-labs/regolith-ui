@@ -16,3 +16,5 @@ export { distance, pathLength, ringArea, formatDistance, formatArea, geometryBBo
 export type { FitsBounds } from "./catalog/geo";
 export { photonGeocoder, parsePhotonFeature, PLACE_ZOOM } from "./places/geocoder";
 export type { Geocoder, GeocodeOptions, PlaceResult, PlaceKind, PhotonOptions } from "./places/geocoder";
+export { COLORMAPS, colormapColors, rasterRamp, seriesRamp, itemsRamp, rampColorFunction, rampLegend, rampTable } from "./catalog/colormap";
+export type { RasterRamp } from "./catalog/colormap";

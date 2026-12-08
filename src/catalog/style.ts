@@ -11,6 +11,8 @@ export interface PreparedStyle {
 }
 
 export const LAYER_META_KEY = "regolith:collection";
+/** Layer metadata key holding the RasterRamp a COG layer is coloured with, for the legend. */
+export const RAMP_META_KEY = "regolith:ramp";
 
 /** Namespace for a collection's sources and layers on the map. */
 export function namespaceFor(collectionId: string): string {
