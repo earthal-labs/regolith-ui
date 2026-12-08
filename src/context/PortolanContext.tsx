@@ -1,4 +1,4 @@
-import type { LayerSpecification, Map as MapLibreMap, RequestTransformFunction } from "maplibre-gl";
+import type { FilterSpecification, LayerSpecification, Map as MapLibreMap, RequestTransformFunction, StyleSpecification } from "maplibre-gl";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { flattenCollections, loadCatalog, loadItems, type FetchLike } from "../catalog/load";
 import type { BBox, PortolanCatalog, PortolanCollection, PortolanItem } from "../catalog/types";
@@ -17,6 +17,25 @@ export interface PortolanContextValue {
   /** Ids of collections shown on the map, in the order they were turned on. */
   visible: string[];
   setVisible: (id: string, visible: boolean) => void;
+
+  /** Move a visible collection up (+1, drawn above more layers) or down (-1) in the draw order. */
+  moveVisible: (id: string, delta: number) => void;
+
+  /** Opacity per collection, 0 to 1 (default 1), multiplied with the style's own opacity. */
+  opacity: Record<string, number>;
+  setOpacity: (id: string, opacity: number) => void;
+
+  /** Attribute filter per collection (a MapLibre filter expression), combined with the style's own filters. */
+  filters: Record<string, FilterSpecification | undefined>;
+  setFilter: (id: string, filter: FilterSpecification | undefined) => void;
+
+  /** Basemap chosen at run time (BasemapGallery); undefined means the <Map>'s own `basemap` prop. */
+  basemap: string | StyleSpecification | null | undefined;
+  setBasemap: (basemap: string | StyleSpecification | null) => void;
+
+  /** A tool that has taken over map clicks (e.g. "measure"); FeatureInfo stays quiet while one is set. */
+  activeTool: string | null;
+  setActiveTool: (tool: string | null) => void;
 
   /** Style asset key chosen per collection; undefined means the collection's default style. */
   styleKeys: Record<string, string | undefined>;
@@ -83,6 +102,10 @@ export function PortolanProvider({
   const [error, setError] = useState<Error | null>(null);
   const [visible, setVisibleList] = useState<string[]>(initialVisible);
   const [styleKeys, setStyleKeys] = useState<Record<string, string | undefined>>({});
+  const [opacity, setOpacities] = useState<Record<string, number>>({});
+  const [filters, setFilters] = useState<Record<string, FilterSpecification | undefined>>({});
+  const [activeTool, setActiveTool] = useState<string | null>(null);
+  const [basemap, setBasemap] = useState<string | StyleSpecification | null | undefined>(undefined);
   const [time, setTime] = useState<string | null>(initialTime);
   const [map, setMap] = useState<MapLibreMap | null>(null);
   const [viewBBox, setViewBBox] = useState<BBox | null>(null);
@@ -120,6 +143,22 @@ export function PortolanProvider({
   const setVisible = useCallback((id: string, on: boolean) => {
     setVisibleList((list) => (on ? (list.includes(id) ? list : [...list, id]) : list.filter((x) => x !== id)));
   }, []);
+  const moveVisible = useCallback((id: string, delta: number) => {
+    setVisibleList((list) => {
+      const i = list.indexOf(id);
+      const j = Math.max(0, Math.min(list.length - 1, i + delta));
+      if (i < 0 || i === j) return list;
+      const next = [...list];
+      next.splice(i, 1);
+      next.splice(j, 0, id);
+      return next;
+    });
+  }, []);
+  const setOpacity = useCallback((id: string, value: number) => setOpacities((o) => ({ ...o, [id]: Math.max(0, Math.min(1, value)) })), []);
+  const setFilter = useCallback(
+    (id: string, filter: FilterSpecification | undefined) => setFilters((f) => (filter ? { ...f, [id]: filter } : omit(f, id))),
+    [],
+  );
   const setStyleKey = useCallback((id: string, key: string | undefined) => setStyleKeys((s) => ({ ...s, [id]: key })), []);
   const setRenderedLayers = useCallback((id: string, layers: LayerSpecification[] | null) => {
     setRendered((r) => (layers ? { ...r, [id]: layers } : omit(r, id)));
@@ -152,6 +191,15 @@ export function PortolanProvider({
       transformRequest,
       visible,
       setVisible,
+      moveVisible,
+      opacity,
+      setOpacity,
+      filters,
+      setFilter,
+      basemap,
+      setBasemap,
+      activeTool,
+      setActiveTool,
       styleKeys,
       setStyleKey,
       time,
@@ -166,7 +214,7 @@ export function PortolanProvider({
       setProblem,
       getItems,
     }),
-    [catalogUrl, catalog, collections, status, error, getCollection, doFetch, transformRequest, visible, setVisible, styleKeys, setStyleKey, time, map, viewBBox, renderedLayers, setRenderedLayers, problems, setProblem, getItems],
+    [catalogUrl, catalog, collections, status, error, getCollection, doFetch, transformRequest, visible, setVisible, moveVisible, opacity, setOpacity, filters, setFilter, basemap, activeTool, styleKeys, setStyleKey, time, map, viewBBox, renderedLayers, setRenderedLayers, problems, setProblem, getItems],
   );
 
   return <PortolanContext.Provider value={value}>{children}</PortolanContext.Provider>;

@@ -1,0 +1,117 @@
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { Database, Layers } from "lucide-react";
+import { useEffect, type ReactNode } from "react";
+import { afterEach, describe, expect, it } from "vitest";
+import { BASE, fixtureFetch } from "../../test/fixtureFetch";
+import { PortolanProvider, usePortolan, type PortolanContextValue } from "../context/PortolanContext";
+import { CollectionInfo } from "../data/CollectionInfo";
+import { FeatureFilter } from "../data/FeatureFilter";
+import { ActionPanels } from "../layout/ActionBar";
+import { Notice } from "../layout/feedback";
+import { Tabs } from "../layout/Tabs";
+import { BasemapGallery, DEFAULT_BASEMAPS } from "../tools/BasemapGallery";
+import { LayerList } from "../tools/LayerList";
+
+afterEach(cleanup);
+
+let ctx: PortolanContextValue;
+function Probe() {
+  const value = usePortolan();
+  useEffect(() => {
+    ctx = value;
+  });
+  return null;
+}
+const wrap = (children: ReactNode, visible: string[] = []) => (
+  <PortolanProvider catalogUrl={`${BASE}catalog.json`} fetch={fixtureFetch} initialVisible={visible}>
+    {children}
+    <Probe />
+  </PortolanProvider>
+);
+
+describe("LayerList", () => {
+  it("lists the top layer first, reorders, sets opacity and removes", async () => {
+    render(wrap(<LayerList />, ["reference/natural-earth-countries", "boundaries/us-counties"]));
+    await waitFor(() => expect(screen.getAllByRole("listitem")[0]!.textContent).toMatch(/United States Counties/));
+    fireEvent.click(screen.getByRole("button", { name: /Move United States Counties.* down/ }));
+    expect(ctx.visible).toEqual(["boundaries/us-counties", "reference/natural-earth-countries"]);
+    fireEvent.change(screen.getAllByRole("slider", { name: "Opacity" })[0]!, { target: { value: "40" } });
+    expect(Object.values(ctx.opacity)).toEqual([0.4]);
+    fireEvent.click(screen.getByRole("button", { name: /Remove United States Counties/ }));
+    expect(ctx.visible).toEqual(["reference/natural-earth-countries"]);
+  });
+});
+
+describe("FeatureFilter", () => {
+  it("builds a filter from the catalog's columns and shares it", async () => {
+    render(wrap(<FeatureFilter collectionId="boundaries/us-counties" />, ["boundaries/us-counties"]));
+    const column = await screen.findByLabelText("Column");
+    expect((column as HTMLSelectElement).value).toBe("NAME");
+    fireEvent.change(column, { target: { value: "ALAND" } });
+    fireEvent.change(screen.getByLabelText("Condition"), { target: { value: ">" } });
+    fireEvent.change(screen.getByLabelText("Value"), { target: { value: "1000000000" } });
+    fireEvent.click(screen.getByRole("button", { name: "Add condition" }));
+    expect(ctx.filters["boundaries/us-counties"]).toEqual(["all", [">", ["to-number", ["get", "ALAND"]], 1e9]]);
+    fireEvent.click(screen.getByRole("button", { name: /Remove ALAND greater than/ }));
+    expect(ctx.filters["boundaries/us-counties"]).toBeUndefined();
+  });
+});
+
+describe("CollectionInfo", () => {
+  it("shows licence, providers, columns and links", async () => {
+    render(wrap(<CollectionInfo collectionId="boundaries/us-counties" />));
+    expect(await screen.findByRole("heading", { name: "United States Counties (2023, 1:500k)" })).toBeTruthy();
+    expect(screen.getByText("CC0-1.0")).toBeTruthy();
+    expect(screen.getByRole("link", { name: "U.S. Census Bureau" })).toBeTruthy();
+    expect(screen.getByText("Columns (15)")).toBeTruthy();
+    expect(screen.getByRole("link", { name: /Documentation \(README\)/ }).getAttribute("href")).toBe(`${BASE}boundaries/us-counties/README.md`);
+  });
+});
+
+describe("BasemapGallery", () => {
+  it("sets the basemap in the provider", async () => {
+    render(wrap(<BasemapGallery />));
+    fireEvent.click(await screen.findByRole("radio", { name: "Streets" }));
+    expect(ctx.basemap).toBe(DEFAULT_BASEMAPS[1]!.style);
+    fireEvent.click(screen.getByRole("radio", { name: "None" }));
+    expect(ctx.basemap).toBeNull();
+  });
+});
+
+describe("layout", () => {
+  it("Tabs move with arrow keys", () => {
+    render(<Tabs label="Data" tabs={[{ id: "a", label: "A", content: "first" }, { id: "b", label: "B", content: "second" }]} />);
+    const [a] = screen.getAllByRole("tab");
+    fireEvent.keyDown(a!, { key: "ArrowRight" });
+    expect(screen.getByRole("tab", { name: "B" }).getAttribute("aria-selected")).toBe("true");
+    expect(screen.getByRole("tabpanel").textContent).toBe("second");
+  });
+
+  it("ActionPanels opens one panel at a time and closes", () => {
+    render(
+      <ActionPanels
+        items={[
+          { id: "layers", label: "Layers", icon: Layers, content: "layers body" },
+          { id: "data", label: "Data", icon: Database, content: "data body" },
+        ]}
+      />,
+    );
+    expect(screen.getByRole("heading", { name: "Layers" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Data" }));
+    expect(screen.getByText("data body")).toBeTruthy();
+    expect(screen.queryByText("layers body")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Close panel" }));
+    expect(screen.queryByText("data body")).toBeNull();
+  });
+
+  it("Notice uses alert for errors and status otherwise", () => {
+    render(
+      <>
+        <Notice kind="error">bad</Notice>
+        <Notice>fine</Notice>
+      </>,
+    );
+    expect(screen.getByRole("alert").textContent).toMatch(/bad/);
+    expect(screen.getByRole("status").textContent).toMatch(/fine/);
+  });
+});
