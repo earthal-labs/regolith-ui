@@ -125,7 +125,7 @@ export const MapTools: Story = {
 
 function CoordinatesOverlay() {
   return (
-    <MapOverlay position="bottom-right">
+    <MapOverlay position="bottom-right" card={false}>
       <Coordinates />
     </MapOverlay>
   );

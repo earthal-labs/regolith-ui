@@ -10,6 +10,7 @@ const external = [
   "pmtiles",
   "hyparquet",
   "hyparquet-compressors",
+  "@clerk/react",
   "@geomatico/maplibre-cog-protocol",
   "lucide-react",
 ];
@@ -18,7 +19,7 @@ export default defineConfig({
   plugins: [react()],
   build: {
     lib: {
-      entry: { index: resolve(import.meta.dirname, "src/index.ts"), core: resolve(import.meta.dirname, "src/core.ts"), "style-entry": resolve(import.meta.dirname, "src/style-entry.ts") },
+      entry: { index: resolve(import.meta.dirname, "src/index.ts"), core: resolve(import.meta.dirname, "src/core.ts"), "style-entry": resolve(import.meta.dirname, "src/style-entry.ts"), clerk: resolve(import.meta.dirname, "src/clerk.ts") },
       formats: ["es"],
       cssFileName: "regolith-ui",
     },
