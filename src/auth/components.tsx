@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import type { PortolanCollection } from "../catalog/types";
 import { Dropdown } from "../ui/Dropdown";
 import { canAccess, collectionAccess, hasRole, useAuth } from "./AuthContext";
+import { Thumbnail } from "../ui/Thumbnail";
 
 /** Shows its children only to a signed-in user. */
 export function SignedIn({ children }: { children?: ReactNode }) {
@@ -58,7 +59,7 @@ export function UserMenu({ items = [] }: UserMenuProps) {
     <Dropdown
       label={`Account: ${u.name ?? u.email ?? "signed in"}`}
       triggerClassName="rgl-avatar-button"
-      trigger={u.imageUrl ? <img className="rgl-avatar" src={u.imageUrl} alt="" /> : <span className="rgl-avatar" aria-hidden="true">{initials(u.name, u.email)}</span>}
+      trigger={<Thumbnail className="rgl-avatar" src={u.imageUrl} fallback={<span className="rgl-avatar" aria-hidden="true">{initials(u.name, u.email)}</span>} />}
       items={[{ group: u.name ?? u.email ?? "Account", items: [...items, { label: "Sign out", onSelect: auth.signOut }] }]}
     />
   );

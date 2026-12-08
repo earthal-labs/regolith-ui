@@ -121,7 +121,7 @@ lock badges and signed catalog requests.
 | `MapOverlay` | Put any component in a map corner, stacked with MapLibre's controls |
 | `Notice`, `Loader` | Status messages and a labelled spinner |
 
-**UI building blocks** (no catalog needed): `SearchBox`, `CopyField` (and the `useCopy` hook), `Switch`, `Dropdown` (menu button), `Accordion`, `Flow` (drill in and back),
+**UI building blocks** (no catalog needed): `SearchBox`, `Thumbnail` (image with a placeholder when it is missing or fails), `CopyField` (and the `useCopy` hook), `Switch`, `Dropdown` (menu button), `Accordion`, `Flow` (drill in and back),
 `SegmentedControl`, `Dialog` (native `<dialog>`), `Tooltip`. All keyboard-operable, following the WAI-ARIA patterns.
 
 Hooks: `usePortolan`, `useCollection`, `useItems`, `useMap`.

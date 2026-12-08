@@ -13,6 +13,7 @@ import { AttributeTable } from "./AttributeTable";
 import { canAccess, useAuth } from "../auth/AuthContext";
 import { AccessBadge } from "../auth/components";
 import { DataUrls } from "./DataUrls";
+import { Thumbnail } from "../ui/Thumbnail";
 
 export interface ItemDetailsProps {
   collectionId: string;
@@ -117,7 +118,7 @@ export function ItemDetails({ collectionId, headingLevel = 2, onOpenInMap, actio
   return (
     <article className={["rgl-item", className].filter(Boolean).join(" ")}>
       <header className="rgl-item__header">
-        {c.thumbnail ? <img className="rgl-item__thumb" src={c.thumbnail} alt="" /> : null}
+        <Thumbnail className="rgl-item__thumb" src={c.thumbnail} fallback={null} />
         <div className="rgl-item__head">
           <p className="rgl-item__kind">
             {collectionKind(c).split(" · ")[0]} <AccessBadge collection={c} />
