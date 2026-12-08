@@ -1,0 +1,110 @@
+/** Shapes the library works with. Raw STAC JSON is kept on `raw` for anything not modelled here. */
+
+export type BBox = [west: number, south: number, east: number, north: number];
+
+export interface StacLink {
+  rel: string;
+  href: string;
+  type?: string;
+  title?: string;
+  [key: string]: unknown;
+}
+
+export interface StacAsset {
+  href: string;
+  type?: string;
+  title?: string;
+  description?: string;
+  roles?: string[];
+  [key: string]: unknown;
+}
+
+/** A classification class (STAC classification extension), used for raster legends. */
+export interface ClassificationClass {
+  value: number;
+  name?: string;
+  title?: string;
+  description?: string;
+  color_hint?: string;
+}
+
+export interface PortolanAsset {
+  key: string;
+  /** Absolute URL, resolved against the collection or item it came from. */
+  href: string;
+  type?: string;
+  title?: string;
+  description?: string;
+  roles: string[];
+  /** Bytes, from the file extension's `file:size`, when published. */
+  size?: number;
+  /** `proj:code`, e.g. `EPSG:3857`. */
+  projCode?: string;
+  classes?: ClassificationClass[];
+  raw: StacAsset;
+}
+
+export interface PortolanStyleRef {
+  key: string;
+  href: string;
+  title: string;
+  isDefault: boolean;
+}
+
+export interface TableColumn {
+  name: string;
+  type?: string;
+  description?: string;
+}
+
+export interface PortolanCollection {
+  /** STAC id, e.g. `boundaries/us-counties`. Unique within a catalog. */
+  id: string;
+  title: string;
+  description?: string;
+  license?: string;
+  keywords: string[];
+  /** URL of collection.json. */
+  url: string;
+  bbox?: BBox;
+  /** ISO strings; `null` means open-ended. */
+  temporal?: [start: string | null, end: string | null];
+  thumbnail?: string;
+  assets: PortolanAsset[];
+  styles: PortolanStyleRef[];
+  /** Absolute URLs of child item JSON files. */
+  itemLinks: string[];
+  columns: TableColumn[];
+  /** Titles of the catalogs above this collection, outermost first (root excluded). */
+  path: string[];
+  raw: Record<string, unknown>;
+}
+
+export interface PortolanCatalog {
+  id: string;
+  title: string;
+  description?: string;
+  url: string;
+  catalogs: PortolanCatalog[];
+  collections: PortolanCollection[];
+  raw: Record<string, unknown>;
+}
+
+export interface PortolanItem {
+  id: string;
+  title?: string;
+  url: string;
+  bbox?: BBox;
+  /** Start of the item's time, from `datetime` or `start_datetime`. */
+  start?: string;
+  end?: string;
+  assets: PortolanAsset[];
+  raw: Record<string, unknown>;
+}
+
+/** How a collection can be drawn, decided by inspection as the Portolan spec says. */
+export type RenderPath =
+  | { kind: "pmtiles"; asset: PortolanAsset }
+  | { kind: "cog"; asset: PortolanAsset }
+  | { kind: "geoparquet"; asset: PortolanAsset }
+  | { kind: "none"; reason: string };

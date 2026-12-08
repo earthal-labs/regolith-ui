@@ -1,0 +1,92 @@
+import { useMemo, type ElementType } from "react";
+import { legendFromClasses, legendFromLayers, type LegendSection } from "../catalog/legend";
+import { renderPath } from "../catalog/render";
+import { usePortolan } from "../context/PortolanContext";
+
+export interface LegendProps {
+  /** Collections to show; defaults to every visible one. */
+  collectionIds?: string[];
+  /** Most entries per section before "and N more". Default 12. */
+  maxEntries?: number;
+  headingLevel?: 2 | 3 | 4 | 5;
+  className?: string;
+}
+
+function Swatch({ symbol, color }: { symbol: LegendSection["symbol"]; color: string }) {
+  return <span className={`rgl-swatch rgl-swatch--${symbol}`} style={{ ["--rgl-swatch" as string]: color }} aria-hidden="true" />;
+}
+
+function Section({ section }: { section: LegendSection }) {
+  if (section.kind === "ramp") {
+    const stops = section.entries.map((e, i) => `${e.color} ${(i / Math.max(1, section.entries.length - 1)) * 100}%`).join(", ");
+    return (
+      <div className="rgl-legend__section">
+        {section.title ? <p className="rgl-legend__label">{section.title}</p> : null}
+        <div className="rgl-legend__ramp" style={{ background: `linear-gradient(to right, ${stops})` }} aria-hidden="true" />
+        <ul className="rgl-legend__ramp-labels">
+          {section.entries.map((e, i) => (
+            <li key={i}>{e.label}</li>
+          ))}
+        </ul>
+      </div>
+    );
+  }
+  return (
+    <div className="rgl-legend__section">
+      {section.title && section.kind !== "single" ? <p className="rgl-legend__label">{section.title}</p> : null}
+      <ul className="rgl-legend__entries">
+        {section.entries.map((e, i) => (
+          <li key={i}>
+            <Swatch symbol={section.symbol} color={e.color} />
+            <span>{e.label}</span>
+          </li>
+        ))}
+      </ul>
+      {section.more > 0 ? <p className="rgl-muted">and {section.more} more</p> : null}
+    </div>
+  );
+}
+
+/** A legend for the collections on the map, built from the styles actually drawn and the catalog's metadata. */
+export function Legend({ collectionIds, maxEntries, headingLevel = 3, className }: LegendProps) {
+  const { visible, getCollection, renderedLayers, styleKeys } = usePortolan();
+  const ids = collectionIds ?? visible;
+  const Heading = `h${headingLevel}` as ElementType;
+
+  const blocks = useMemo(
+    () =>
+      ids.flatMap((id) => {
+        const collection = getCollection(id);
+        const layers = renderedLayers[id];
+        if (!collection || !layers) return [];
+        const path = renderPath(collection);
+        const styleKey = styleKeys[id] ?? collection.styles[0]?.key;
+        const styleTitle = collection.styles.find((s) => s.key === styleKey)?.title;
+        let sections: LegendSection[];
+        if (path.kind === "cog") {
+          const classes = path.asset.classes ?? collection.assets.find((a) => a.classes)?.classes;
+          sections = classes ? [legendFromClasses(classes)] : [];
+        } else {
+          sections = legendFromLayers(layers, collection.title, maxEntries);
+        }
+        return [{ id, title: collection.title, styleTitle, sections }];
+      }),
+    [ids, getCollection, renderedLayers, styleKeys, maxEntries],
+  );
+
+  if (blocks.length === 0) return null;
+  return (
+    <div className={["rgl-panel rgl-legend", className].filter(Boolean).join(" ")}>
+      {blocks.map((b) => (
+        <section key={b.id} className="rgl-legend__block">
+          <Heading className="rgl-legend__title">{b.title}</Heading>
+          {b.styleTitle && b.sections.length > 0 ? <p className="rgl-muted">{b.styleTitle}</p> : null}
+          {b.sections.length === 0 ? <p className="rgl-muted">Shown in the data&rsquo;s own colours.</p> : null}
+          {b.sections.map((s, i) => (
+            <Section key={i} section={s} />
+          ))}
+        </section>
+      ))}
+    </div>
+  );
+}

@@ -1,0 +1,112 @@
+import * as maplibregl from "maplibre-gl";
+import type { LngLatLike, MapOptions, StyleSpecification } from "maplibre-gl";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { usePortolan } from "../context/PortolanContext";
+import { registerProtocols } from "../protocols";
+import type { BBox } from "../catalog/types";
+
+/** OpenFreeMap's light basemap: free, no key, OpenStreetMap data. */
+export const DEFAULT_BASEMAP = "https://tiles.openfreemap.org/styles/positron";
+
+/** A plain background with no basemap data, used for `basemap={null}` and when the basemap fails to load. */
+export const BLANK_STYLE: StyleSpecification = {
+  version: 8,
+  sources: {},
+  layers: [{ id: "background", type: "background", paint: { "background-color": "#eef1f5" } }],
+};
+
+export interface MapProps {
+  /**
+   * Basemap style URL or object; `null` for none. Default: OpenFreeMap Positron.
+   * If it fails to load, the map falls back to a blank background so data still draws.
+   * Changing it after mount is not supported in v0.
+   */
+  basemap?: string | StyleSpecification | null;
+  center?: LngLatLike;
+  zoom?: number;
+  /** Fit to these bounds at start; takes precedence over center/zoom. */
+  bounds?: BBox;
+  /** Accessible name for the map region. */
+  label?: string;
+  className?: string;
+  style?: CSSProperties;
+  /** Extra MapLibre options. */
+  options?: Partial<MapOptions>;
+  /** Called with the map once its style has loaded. */
+  onLoad?: (map: maplibregl.Map) => void;
+  /** Layer components and anything else that needs the map. Rendered once the map has loaded. */
+  children?: ReactNode;
+}
+
+function readBounds(map: maplibregl.Map): BBox {
+  const b = map.getBounds();
+  return [b.getWest(), b.getSouth(), b.getEast(), b.getNorth()];
+}
+
+/** A MapLibre map wired to the surrounding <PortolanProvider>. */
+export function Map({
+  basemap = DEFAULT_BASEMAP,
+  center = [-98, 39],
+  zoom = 3,
+  bounds,
+  label = "Map",
+  className,
+  style,
+  options,
+  onLoad,
+  children,
+}: MapProps) {
+  const container = useRef<HTMLDivElement>(null);
+  const { setMap, setViewBBox, transformRequest } = usePortolan();
+  const [loaded, setLoaded] = useState(false);
+  const onLoadRef = useRef(onLoad);
+  onLoadRef.current = onLoad;
+
+  useEffect(() => {
+    if (!container.current) return;
+    registerProtocols();
+    const map = new maplibregl.Map({
+      container: container.current,
+      style: basemap ?? BLANK_STYLE,
+      center,
+      zoom,
+      ...(bounds ? { bounds: bounds as [number, number, number, number], fitBoundsOptions: { padding: 24 } } : {}),
+      transformRequest,
+      attributionControl: { compact: true },
+      ...options,
+    });
+    map.addControl(new maplibregl.NavigationControl({ visualizePitch: false }), "top-right");
+    map.addControl(new maplibregl.ScaleControl({ unit: "metric" }), "bottom-left");
+    let fellBack = false;
+    map.on("error", (e) => {
+      // A basemap that can't load would block the whole map; fall back to a blank one.
+      if (!fellBack && !map.loaded() && !map.isStyleLoaded()) {
+        fellBack = true;
+        console.warn("[regolith-ui] basemap failed to load; using a blank background.", e.error);
+        map.setStyle(BLANK_STYLE);
+      }
+    });
+    const onMove = () => setViewBBox(readBounds(map));
+    map.on("moveend", onMove);
+    map.once("load", () => {
+      setMap(map);
+      setViewBBox(readBounds(map));
+      setLoaded(true);
+      onLoadRef.current?.(map);
+    });
+    return () => {
+      setLoaded(false);
+      setMap(null);
+      map.remove();
+    };
+    // The map is created once; later prop changes are applied by the effects below.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  return (
+    <div className={["rgl-map", className].filter(Boolean).join(" ")} style={style}>
+      <div ref={container} className="rgl-map__canvas" role="region" aria-label={label} />
+      {loaded ? children : null}
+    </div>
+  );
+}

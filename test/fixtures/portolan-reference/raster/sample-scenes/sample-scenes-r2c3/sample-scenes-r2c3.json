@@ -1,0 +1,112 @@
+{
+  "type": "Feature",
+  "stac_version": "1.1.0",
+  "stac_extensions": [
+    "https://stac-extensions.github.io/file/v2.1.0/schema.json",
+    "https://stac-extensions.github.io/projection/v2.0.0/schema.json"
+  ],
+  "id": "sample-scenes-r2c3",
+  "collection": "raster/sample-scenes",
+  "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+      [
+        [
+          -77.756427,
+          24.56161
+        ],
+        [
+          -77.173257,
+          24.571155
+        ],
+        [
+          -77.18173,
+          25.055853
+        ],
+        [
+          -77.767168,
+          25.046094
+        ],
+        [
+          -77.756427,
+          24.56161
+        ]
+      ]
+    ]
+  },
+  "bbox": [
+    -77.767168,
+    24.56161,
+    -77.173257,
+    25.055853
+  ],
+  "properties": {
+    "title": "Scene row 2, column 3",
+    "datetime": null,
+    "start_datetime": "1999-04-15T00:00:00Z",
+    "end_datetime": "2013-11-30T23:59:59Z"
+  },
+  "assets": {
+    "data": {
+      "href": "./sample-scenes-r2c3.tif",
+      "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+      "title": "Scene row 2, column 3 (COG)",
+      "description": "One cell of the 4 by 4 grid cut from the RGB image, as a 3-band 8-bit COG in UTM zone 18N.",
+      "roles": [
+        "data"
+      ],
+      "bands": [
+        {
+          "data_type": "uint8",
+          "statistics": {
+            "minimum": 1.0,
+            "maximum": 255.0,
+            "mean": 28.7536,
+            "stddev": 39.8331,
+            "valid_percent": 99.8894
+          }
+        },
+        {
+          "data_type": "uint8",
+          "statistics": {
+            "minimum": 1.0,
+            "maximum": 255.0,
+            "mean": 37.5676,
+            "stddev": 40.5685,
+            "valid_percent": 99.9433
+          }
+        },
+        {
+          "data_type": "uint8",
+          "statistics": {
+            "minimum": 1.0,
+            "maximum": 255.0,
+            "mean": 38.0925,
+            "stddev": 39.7948,
+            "valid_percent": 99.9546
+          }
+        }
+      ],
+      "proj:code": "EPSG:32618",
+      "file:size": 70306,
+      "file:checksum": "12208a4a8f4044917583d0647fc9c981e155186e31c40942b6e78bd67a4fb2bf720e"
+    }
+  },
+  "links": [
+    {
+      "rel": "root",
+      "href": "../../../catalog.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "parent",
+      "href": "../collection.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "collection",
+      "href": "../collection.json",
+      "type": "application/json"
+    }
+  ]
+}

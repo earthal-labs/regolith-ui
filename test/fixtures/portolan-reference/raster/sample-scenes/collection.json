@@ -1,0 +1,257 @@
+{
+  "type": "Collection",
+  "stac_version": "1.1.0",
+  "stac_extensions": [
+    "https://schemas.portolan-sdi.org/portolan/v0.4.0/schema.json",
+    "https://stac-extensions.github.io/file/v2.1.0/schema.json",
+    "https://stac-extensions.github.io/projection/v2.0.0/schema.json",
+    "https://stac-extensions.github.io/language/v1.0.0/schema.json"
+  ],
+  "id": "raster/sample-scenes",
+  "title": "Sample raster scenes",
+  "description": "Sixteen small Cloud Optimized GeoTIFF scenes, modeled as STAC Items, with a stac-geoparquet item mirror. The scenes are a 4 by 4 grid cut from rasterio's RGB.byte.tif test fixture, derived from USGS Landsat 7 imagery over Andros Island in the Bahamas, in UTM zone 18N (EPSG:32618).",
+  "license": "CC0-1.0",
+  "keywords": [
+    "raster",
+    "cog",
+    "items",
+    "stac-geoparquet",
+    "item mirror"
+  ],
+  "providers": [
+    {
+      "name": "rasterio",
+      "url": "https://github.com/rasterio/rasterio",
+      "roles": [
+        "producer",
+        "licensor"
+      ]
+    },
+    {
+      "name": "Portolan SDI",
+      "url": "https://github.com/portolan-sdi",
+      "email": "portolan@googlegroups.com",
+      "roles": [
+        "host"
+      ]
+    }
+  ],
+  "extent": {
+    "spatial": {
+      "bbox": [
+        [
+          -78.869179,
+          23.611024,
+          -76.6578,
+          25.510302
+        ]
+      ]
+    },
+    "temporal": {
+      "interval": [
+        [
+          "1999-04-15T00:00:00Z",
+          "2013-11-30T23:59:59Z"
+        ]
+      ]
+    }
+  },
+  "assets": {
+    "geoparquet-items": {
+      "href": "./items.parquet",
+      "type": "application/vnd.apache.parquet",
+      "title": "Sample raster scenes item mirror (stac-geoparquet)",
+      "roles": [
+        "collection-mirror"
+      ],
+      "file:size": 24157,
+      "file:checksum": "1220f3fcc679654deb692cd4539ff507866671c1960d0d4b498a6dce63c2c9a4969a",
+      "description": "A stac-geoparquet copy of the Items of this Collection, one row for each Item. The rows are in Hilbert curve order of the Item bbox center."
+    },
+    "source": {
+      "href": "https://raw.githubusercontent.com/rasterio/rasterio/main/tests/data/RGB.byte.tif",
+      "type": "image/tiff",
+      "title": "rasterio RGB.byte.tif test fixture (GeoTIFF)",
+      "roles": [
+        "source"
+      ],
+      "file:size": 1745956,
+      "file:checksum": "1220d7cbe932c7ed74a627706a9e9df99f706df3e5abc7d45a49e9d00677a6b09eb4",
+      "description": "The rasterio RGB.byte.tif test image, the 3-band 8-bit GeoTIFF that the scenes and the overview are made from."
+    },
+    "overview": {
+      "href": "./overview.tif",
+      "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+      "title": "Sample raster scenes overview (COG)",
+      "roles": [
+        "visual",
+        "overview"
+      ],
+      "file:size": 62966,
+      "file:checksum": "1220643be97c5825b8365f1fcbb0be2bb42717578ffbd7a3a47373f63036f304b5c7",
+      "proj:code": "EPSG:3857",
+      "start_datetime": "1999-04-15T00:00:00Z",
+      "end_datetime": "2013-11-30T23:59:59Z",
+      "description": "All sixteen scenes in one image at a quarter of their resolution, as 8-bit RGB in Web Mercator (EPSG:3857)."
+    },
+    "thumbnail": {
+      "href": "./thumbnail.png",
+      "type": "image/png",
+      "title": "Preview thumbnail over a light basemap. © OpenStreetMap contributors © CARTO.",
+      "roles": [
+        "thumbnail"
+      ],
+      "file:size": 299812,
+      "file:checksum": "122021d192adefa7aea3b96ce8ff90bab28e66e90302dcdff66dcf06d38af006fb75",
+      "description": "A PNG of the whole image over a light basemap."
+    }
+  },
+  "links": [
+    {
+      "rel": "root",
+      "href": "../../catalog.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "parent",
+      "href": "../catalog.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "item",
+      "href": "./sample-scenes-r1c1/sample-scenes-r1c1.json",
+      "type": "application/geo+json",
+      "title": "Scene row 1, column 1"
+    },
+    {
+      "rel": "item",
+      "href": "./sample-scenes-r1c2/sample-scenes-r1c2.json",
+      "type": "application/geo+json",
+      "title": "Scene row 1, column 2"
+    },
+    {
+      "rel": "item",
+      "href": "./sample-scenes-r1c3/sample-scenes-r1c3.json",
+      "type": "application/geo+json",
+      "title": "Scene row 1, column 3"
+    },
+    {
+      "rel": "item",
+      "href": "./sample-scenes-r1c4/sample-scenes-r1c4.json",
+      "type": "application/geo+json",
+      "title": "Scene row 1, column 4"
+    },
+    {
+      "rel": "item",
+      "href": "./sample-scenes-r2c1/sample-scenes-r2c1.json",
+      "type": "application/geo+json",
+      "title": "Scene row 2, column 1"
+    },
+    {
+      "rel": "item",
+      "href": "./sample-scenes-r2c2/sample-scenes-r2c2.json",
+      "type": "application/geo+json",
+      "title": "Scene row 2, column 2"
+    },
+    {
+      "rel": "item",
+      "href": "./sample-scenes-r2c3/sample-scenes-r2c3.json",
+      "type": "application/geo+json",
+      "title": "Scene row 2, column 3"
+    },
+    {
+      "rel": "item",
+      "href": "./sample-scenes-r2c4/sample-scenes-r2c4.json",
+      "type": "application/geo+json",
+      "title": "Scene row 2, column 4"
+    },
+    {
+      "rel": "item",
+      "href": "./sample-scenes-r3c1/sample-scenes-r3c1.json",
+      "type": "application/geo+json",
+      "title": "Scene row 3, column 1"
+    },
+    {
+      "rel": "item",
+      "href": "./sample-scenes-r3c2/sample-scenes-r3c2.json",
+      "type": "application/geo+json",
+      "title": "Scene row 3, column 2"
+    },
+    {
+      "rel": "item",
+      "href": "./sample-scenes-r3c3/sample-scenes-r3c3.json",
+      "type": "application/geo+json",
+      "title": "Scene row 3, column 3"
+    },
+    {
+      "rel": "item",
+      "href": "./sample-scenes-r3c4/sample-scenes-r3c4.json",
+      "type": "application/geo+json",
+      "title": "Scene row 3, column 4"
+    },
+    {
+      "rel": "item",
+      "href": "./sample-scenes-r4c1/sample-scenes-r4c1.json",
+      "type": "application/geo+json",
+      "title": "Scene row 4, column 1"
+    },
+    {
+      "rel": "item",
+      "href": "./sample-scenes-r4c2/sample-scenes-r4c2.json",
+      "type": "application/geo+json",
+      "title": "Scene row 4, column 2"
+    },
+    {
+      "rel": "item",
+      "href": "./sample-scenes-r4c3/sample-scenes-r4c3.json",
+      "type": "application/geo+json",
+      "title": "Scene row 4, column 3"
+    },
+    {
+      "rel": "item",
+      "href": "./sample-scenes-r4c4/sample-scenes-r4c4.json",
+      "type": "application/geo+json",
+      "title": "Scene row 4, column 4"
+    },
+    {
+      "rel": "via",
+      "href": "https://github.com/rasterio/rasterio/blob/main/tests/data/RGB.byte.tif",
+      "type": "text/html",
+      "title": "Original source"
+    },
+    {
+      "rel": "agents",
+      "href": "./AGENTS.md",
+      "type": "text/markdown",
+      "title": "Guidance for AI agents",
+      "hreflang": "en"
+    },
+    {
+      "rel": "describedby",
+      "href": "./README.md",
+      "type": "text/markdown",
+      "title": "Human-readable documentation",
+      "hreflang": "en"
+    },
+    {
+      "rel": "alternate",
+      "href": "../../ar/raster/sample-scenes/collection.json",
+      "type": "application/json",
+      "title": "Arabic",
+      "hreflang": "ar"
+    }
+  ],
+  "updated": "2026-11-14T00:00:00Z",
+  "language": {
+    "code": "en",
+    "name": "English"
+  },
+  "languages": [
+    {
+      "code": "ar",
+      "name": "العربية",
+      "alternate": "Arabic",
+      "dir": "rtl"
+    }
+  ]
+}

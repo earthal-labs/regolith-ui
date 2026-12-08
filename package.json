@@ -1,0 +1,91 @@
+{
+  "name": "@earthal-labs/regolith-ui",
+  "version": "0.1.0",
+  "description": "React components that turn a Portolan catalog URL into a working map: catalog browser, PMTiles/COG/GeoParquet layers, legend, time slider, feature info and downloads.",
+  "license": "Apache-2.0",
+  "author": "Earthal Labs",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/earthal-labs/regolith-ui.git"
+  },
+  "keywords": [
+    "portolan",
+    "stac",
+    "maplibre",
+    "pmtiles",
+    "cog",
+    "geoparquet",
+    "react",
+    "gis"
+  ],
+  "type": "module",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./core": {
+      "types": "./dist/core.d.ts",
+      "import": "./dist/core.js"
+    },
+    "./style.css": "./dist/regolith-ui.css"
+  },
+  "scripts": {
+    "dev": "storybook dev -p 6006",
+    "build": "vite build && tsc -p tsconfig.build.json && node scripts/clean-dist.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "storybook": "storybook dev -p 6006",
+    "build-storybook": "storybook build -o storybook-static",
+    "smoke": "node scripts/smoke.mjs",
+    "check": "pnpm typecheck && pnpm test && pnpm build"
+  },
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "@storybook/addon-a11y": "^11.0.3",
+    "@storybook/addon-docs": "^11.0.3",
+    "@storybook/react-vite": "^11.0.3",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
+    "@types/geojson": "^7946.0.16",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "axe-core": "^4.14.1",
+    "jsdom": "^31.0.1",
+    "maplibre-gl": "^6.21.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "storybook": "^11.0.3",
+    "typescript": "~6.0.3",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
+  },
+  "peerDependencies": {
+    "maplibre-gl": ">=5.0.0 <7",
+    "react": ">=18.2.0",
+    "react-dom": ">=18.2.0"
+  },
+  "dependencies": {
+    "@geomatico/maplibre-cog-protocol": "^0.10.0",
+    "hyparquet": "^1.34.3",
+    "hyparquet-compressors": "^1.1.4",
+    "pmtiles": "^4.5.0"
+  }
+}

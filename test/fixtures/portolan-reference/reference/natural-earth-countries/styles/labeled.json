@@ -1,0 +1,66 @@
+{
+  "version": 8,
+  "name": "Continents with country names",
+  "sources": {
+    "data": {
+      "type": "vector",
+      "url": "../natural-earth-countries.parquet"
+    }
+  },
+  "layers": [
+    {
+      "id": "natural-earth-countries",
+      "type": "fill",
+      "source": "data",
+      "paint": {
+        "fill-color": [
+          "match",
+          [
+            "get",
+            "CONTINENT"
+          ],
+          "Africa",
+          "#4e79a7",
+          "Asia",
+          "#f28e2b",
+          "Europe",
+          "#59a14f",
+          "North America",
+          "#e15759",
+          "South America",
+          "#b07aa1",
+          "Oceania",
+          "#76b7b2",
+          "Antarctica",
+          "#edc948",
+          "Seven seas (open ocean)",
+          "#ff9da7",
+          "#cccccc"
+        ],
+        "fill-outline-color": "#ffffff",
+        "fill-opacity": 0.6
+      }
+    },
+    {
+      "id": "natural-earth-countries-labels",
+      "type": "symbol",
+      "source": "data",
+      "paint": {
+        "text-color": "#222222",
+        "text-halo-color": "#ffffff",
+        "text-halo-width": 1
+      },
+      "layout": {
+        "text-field": [
+          "get",
+          "NAME"
+        ],
+        "text-size": 10,
+        "text-anchor": "center"
+      }
+    }
+  ],
+  "metadata": {
+    "description": "The continent colouring with a NAME label per country."
+  }
+}

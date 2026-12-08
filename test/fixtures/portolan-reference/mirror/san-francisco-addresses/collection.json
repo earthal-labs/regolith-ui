@@ -1,0 +1,390 @@
+{
+  "type": "Collection",
+  "stac_version": "1.1.0",
+  "stac_extensions": [
+    "https://schemas.portolan-sdi.org/portolan/v0.4.0/schema.json",
+    "https://stac-extensions.github.io/file/v2.1.0/schema.json",
+    "https://stac-extensions.github.io/table/v1.2.0/schema.json",
+    "https://stac-extensions.github.io/projection/v2.0.0/schema.json",
+    "https://stac-extensions.github.io/web-map-links/v1.3.0/schema.json",
+    "https://stac-extensions.github.io/language/v1.0.0/schema.json"
+  ],
+  "id": "mirror/san-francisco-addresses",
+  "title": "San Francisco Addresses (EAS)",
+  "description": "Point addresses from the City and County of San Francisco Enterprise Addressing System, a 5,000-feature extract of the official DataSF open data layer, converted to cloud-native GeoParquet with a PMTiles visualization. The source asset points at the full live DataSF layer.",
+  "license": "PDDL-1.0",
+  "keywords": [
+    "addresses",
+    "points",
+    "san-francisco",
+    "datasf",
+    "eas"
+  ],
+  "providers": [
+    {
+      "name": "City and County of San Francisco",
+      "url": "https://www.sf.gov",
+      "roles": [
+        "producer",
+        "licensor"
+      ]
+    },
+    {
+      "name": "DataSF",
+      "url": "https://datasf.org/opendata/",
+      "roles": [
+        "processor"
+      ]
+    },
+    {
+      "name": "Portolan SDI",
+      "url": "https://github.com/portolan-sdi",
+      "email": "portolan@googlegroups.com",
+      "roles": [
+        "host"
+      ]
+    }
+  ],
+  "extent": {
+    "spatial": {
+      "bbox": [
+        [
+          -122.510927,
+          37.708391,
+          -122.365902,
+          37.828697
+        ]
+      ]
+    },
+    "temporal": {
+      "interval": [
+        [
+          "2018-10-12T00:00:00Z",
+          null
+        ]
+      ]
+    }
+  },
+  "table:columns": [
+    {
+      "name": "fid",
+      "type": "bigint",
+      "description": "Feature id that GDAL assigned when the generator read the source layer. Unique in this file. It is not an upstream key."
+    },
+    {
+      "name": "street_full_street_name",
+      "type": "varchar",
+      "description": "Street name and type together."
+    },
+    {
+      "name": "zip_code",
+      "type": "varchar",
+      "description": "Five-digit ZIP code as a string."
+    },
+    {
+      "name": "latitude",
+      "type": "varchar",
+      "description": "Latitude as text. Prefer the geometry column."
+    },
+    {
+      "name": "address_number_suffix",
+      "type": "varchar",
+      "description": "Street number suffix such as A, null for nearly all rows."
+    },
+    {
+      "name": "supdistpad",
+      "type": "varchar",
+      "description": "Supervisor District number with zero padding, such as 01 or 02."
+    },
+    {
+      "name": "complete_landmark_name",
+      "type": "varchar",
+      "description": "Landmark name for the few rows that carry one, Millennium Tower."
+    },
+    {
+      "name": "eas_fullid",
+      "type": "varchar",
+      "description": "Row identifier, base id, sub id, and parcel link id joined with dashes. Unique in this file, as fid is."
+    },
+    {
+      "name": "direct_source",
+      "type": "varchar",
+      "description": "Where the record entered the EAS, SF DBI, State of CA, or The Presidio Trust."
+    },
+    {
+      "name": "cnn",
+      "type": "varchar",
+      "description": "Centerline Network Number, the street-segment key of the city basemap, joins to the DataSF street centerlines."
+    },
+    {
+      "name": "data_loaded_at",
+      "type": "timestamp with time zone",
+      "description": "When the portal loaded the record."
+    },
+    {
+      "name": "longitude",
+      "type": "varchar",
+      "description": "Longitude as text. Prefer the geometry column."
+    },
+    {
+      "name": "street_name",
+      "type": "varchar",
+      "description": "Parsed street name."
+    },
+    {
+      "name": "supdist",
+      "type": "varchar",
+      "description": "Full name of the Supervisorial District."
+    },
+    {
+      "name": "eas_baseid",
+      "type": "varchar",
+      "description": "Identifier of the base address, the building. Units share it, so count distinct eas_baseid for buildings."
+    },
+    {
+      "name": "nhood",
+      "type": "varchar",
+      "description": "DataSF analysis neighborhood name, joins to the Analysis Neighborhoods dataset by name."
+    },
+    {
+      "name": "block",
+      "type": "varchar",
+      "description": "Assessor block number as a string."
+    },
+    {
+      "name": "supname",
+      "type": "varchar",
+      "description": "Full name of the Supervisor of the District when the source was published. It can be out of date."
+    },
+    {
+      "name": "eas_address_id",
+      "type": "varchar",
+      "description": "DataSF id of the address that is the object of the address data transaction. One address can have more than one row, so the value can repeat in this file."
+    },
+    {
+      "name": "street_type",
+      "type": "varchar",
+      "description": "Parsed street type, ST or AVE. Null for streets like BROADWAY that have no type."
+    },
+    {
+      "name": "eas_subid",
+      "type": "varchar",
+      "description": "Identifier of the sub-address, a unit or apartment, within its base."
+    },
+    {
+      "name": "lot",
+      "type": "varchar",
+      "description": "Assessor lot number as a string."
+    },
+    {
+      "name": "address",
+      "type": "varchar",
+      "description": "Full address string, with the unit as a hash suffix when present."
+    },
+    {
+      "name": "unit_number",
+      "type": "varchar",
+      "description": "Unit designator, null on base-address rows."
+    },
+    {
+      "name": "supervisor",
+      "type": "varchar",
+      "description": "Supervisor district number as a string."
+    },
+    {
+      "name": "data_updated_at",
+      "type": "timestamp with time zone",
+      "description": "Record update timestamp, with a 1970 epoch sentinel on never-updated rows."
+    },
+    {
+      "name": "address_number",
+      "type": "varchar",
+      "description": "Street number."
+    },
+    {
+      "name": "parcel_number",
+      "type": "varchar",
+      "description": "Assessor parcel number, block plus lot. Null on 32 percent of rows, a parcel join drops them silently."
+    },
+    {
+      "name": "numbertext",
+      "type": "varchar",
+      "description": "Supervisor District number as text, such as ONE or TWO."
+    },
+    {
+      "name": "data_as_of",
+      "type": "timestamp with time zone",
+      "description": "Snapshot timestamp of the upstream export, July 24, 2026 for every row here."
+    },
+    {
+      "name": "landmark_aliases",
+      "type": "varchar",
+      "description": "Colloquial or official landmark names associated with the address, as a Postgres array literal, such as {\"One Rincon Hill\"}."
+    },
+    {
+      "name": "geom",
+      "type": "geometry",
+      "description": "Address point, WGS84 longitude and latitude. Units stack on their building's single point."
+    },
+    {
+      "name": "bbox",
+      "type": "struct(xmin double, ymin double, xmax double, ymax double)",
+      "description": "Per-feature bounding box struct, the GeoParquet covering."
+    }
+  ],
+  "table:primary_geometry": "geom",
+  "table:row_count": 5000,
+  "assets": {
+    "data": {
+      "href": "./san-francisco-addresses.parquet",
+      "type": "application/vnd.apache.parquet",
+      "title": "San Francisco Addresses (EAS) (GeoParquet)",
+      "roles": [
+        "data"
+      ],
+      "file:size": 519086,
+      "file:checksum": "12203a5a8a1e839eb670238ea0ca1ee255aec1505a8e877c8797c9999d8ea2b97403",
+      "proj:code": "EPSG:4326",
+      "description": "The 5,000 address points with their attribute columns, in WGS84 longitude and latitude."
+    },
+    "visual": {
+      "href": "./san-francisco-addresses.pmtiles",
+      "type": "application/vnd.pmtiles",
+      "title": "San Francisco Addresses (EAS) (PMTiles)",
+      "roles": [
+        "visual"
+      ],
+      "file:size": 882826,
+      "file:checksum": "12202389cd1c165b2eab27e54efd2f0850a2f92fde292a083ea7e45877c7b26abd96",
+      "description": "Vector tiles of the address points for web maps, in one layer named san-francisco-addresses."
+    },
+    "style-addresses": {
+      "href": "./styles/addresses.json",
+      "type": "application/vnd.mapbox.style+json",
+      "title": "Address points",
+      "roles": [
+        "style",
+        "default"
+      ],
+      "file:size": 552,
+      "file:checksum": "12208d45a18d45323c29a208824c770e5ff230871a2132ce57255395298fd0a513aa",
+      "description": "All 5,000 sampled address records as uniform points."
+    },
+    "style-sources": {
+      "href": "./styles/sources.json",
+      "type": "application/vnd.mapbox.style+json",
+      "title": "Where each record entered the EAS",
+      "roles": [
+        "style"
+      ],
+      "file:size": 888,
+      "file:checksum": "1220d70ecc51d61828ebe574013e0f98a00fd4edc93b0bc8c623b39610f8f113517f",
+      "description": "direct_source separates the DBI-approved records from the State of CA batch and the handful from the Presidio Trust."
+    },
+    "style-units": {
+      "href": "./styles/units.json",
+      "type": "application/vnd.mapbox.style+json",
+      "title": "Unit records against base addresses",
+      "roles": [
+        "style"
+      ],
+      "file:size": 930,
+      "file:checksum": "12209edf3bdc9344bccb0e3c68a1272d9f1bcaac1ec5c29d93afedb3801fa002bc64",
+      "description": "Orange where the record carries a unit_number, teal for base addresses, the coalesce guards against both null and absent attributes."
+    },
+    "style-neighborhoods": {
+      "href": "./styles/neighborhoods.json",
+      "type": "application/vnd.mapbox.style+json",
+      "title": "Analysis neighborhoods",
+      "roles": [
+        "style"
+      ],
+      "file:size": 2598,
+      "file:checksum": "1220528e5b370e60aecde996c7cc393ebfc075a5bf654b4c0fdabe3a697fad1c59b7",
+      "description": "nhood from the cycling catalog palette, forty neighborhoods, so colours repeat, adjacency keeps them readable."
+    },
+    "style-density": {
+      "href": "./styles/density.json",
+      "type": "application/vnd.mapbox.style+json",
+      "title": "Address density heatmap",
+      "roles": [
+        "style"
+      ],
+      "file:size": 603,
+      "file:checksum": "1220cb54b18d67e77ec5a630db226a0ff36cca1fd4516d1356a7c1ae925ee71d8eec",
+      "description": "A MapLibre heatmap over the sample. Density reflects the sample's internal ordering, not San Francisco, see the README caveat."
+    },
+    "thumbnail": {
+      "href": "./thumbnail.png",
+      "type": "image/png",
+      "title": "Preview thumbnail over a light basemap. © OpenStreetMap contributors © CARTO.",
+      "roles": [
+        "thumbnail"
+      ],
+      "file:size": 387962,
+      "file:checksum": "122055ac26345fbdd0b37c07f7682c7ee9ea72cd09310f0eb39b989af3aa098971a4",
+      "description": "A PNG map of the address points over a light basemap."
+    }
+  },
+  "links": [
+    {
+      "rel": "root",
+      "href": "../../catalog.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "parent",
+      "href": "../catalog.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "pmtiles",
+      "href": "./san-francisco-addresses.pmtiles",
+      "type": "application/vnd.pmtiles",
+      "title": "Web map tiles",
+      "pmtiles:layers": [
+        "san-francisco-addresses"
+      ]
+    },
+    {
+      "rel": "via",
+      "href": "https://data.sfgov.org/",
+      "type": "text/html",
+      "title": "Original source"
+    },
+    {
+      "rel": "agents",
+      "href": "./AGENTS.md",
+      "type": "text/markdown",
+      "title": "Guidance for AI agents",
+      "hreflang": "en"
+    },
+    {
+      "rel": "describedby",
+      "href": "./README.md",
+      "type": "text/markdown",
+      "title": "Human-readable documentation",
+      "hreflang": "en"
+    },
+    {
+      "rel": "alternate",
+      "href": "../../ar/mirror/san-francisco-addresses/collection.json",
+      "type": "application/json",
+      "title": "Arabic",
+      "hreflang": "ar"
+    }
+  ],
+  "updated": "2026-07-21T00:00:00Z",
+  "language": {
+    "code": "en",
+    "name": "English"
+  },
+  "languages": [
+    {
+      "code": "ar",
+      "name": "العربية",
+      "alternate": "Arabic",
+      "dir": "rtl"
+    }
+  ]
+}
