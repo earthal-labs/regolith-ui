@@ -68,6 +68,18 @@ export function TimeSlider({ collectionId, times: given, label = "Time", interva
     );
   }
 
+  if (times.length === 1) {
+    // One date: nothing to step through, so show it plainly.
+    return (
+      <div className={classes}>
+        <div className="rgl-time__row">
+          <span className="rgl-time__label">{label}</span>
+          <span className="rgl-time__value">{format(times[0]!)}</span>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className={classes}>
       <div className="rgl-time__row">

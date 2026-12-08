@@ -1,11 +1,12 @@
 import { ExternalLink, Map as MapIcon } from "lucide-react";
 import type { ElementType, ReactNode } from "react";
-import { downloadableAssets, formatBytes, formatLabel, isGeoParquet } from "../catalog/render";
+import { downloadableAssets, formatBytes, formatLabel, isGeoParquet, renderPath } from "../catalog/render";
 import { formatTime } from "../catalog/time";
 import type { StacLink } from "../catalog/types";
 import { resolveHref } from "../catalog/url";
 import { collectionKind } from "../components/CatalogBrowser";
 import { DownloadPanel } from "../components/DownloadPanel";
+import { FieldsTable } from "./FieldsTable";
 import { useCollection } from "../context/PortolanContext";
 import { Tabs } from "../layout/Tabs";
 import { AttributeTable } from "./AttributeTable";
@@ -17,7 +18,7 @@ export interface ItemDetailsProps {
   collectionId: string;
   /** Heading level of the title. Use 1 when this is the page. Default 2. */
   headingLevel?: 1 | 2 | 3;
-  /** Shows an "Open in map" button. */
+  /** Shows an "Open in map" button (only for collections that can be drawn). */
   onOpenInMap?: () => void;
   /** More buttons beside "Open in map" (share, edit, request access…). */
   actions?: ReactNode;
@@ -53,6 +54,7 @@ export function ItemDetails({ collectionId, headingLevel = 2, onOpenInMap, actio
   const auth = useAuth();
   if (!c) return null;
   const allowed = canAccess(c, auth?.user);
+  const mappable = renderPath(c).kind !== "none";
   const Heading = `h${headingLevel}` as ElementType;
   const Sub = `h${headingLevel + 1}` as ElementType;
   const providers = (Array.isArray(c.raw.providers) ? c.raw.providers : []) as Provider[];
@@ -102,33 +104,14 @@ export function ItemDetails({ collectionId, headingLevel = 2, onOpenInMap, actio
             label: `Fields (${c.columns.length})`,
             content: (
               <div className="rgl-attrtable__scroll" tabIndex={0} role="region" aria-label="Fields">
-                <table className="rgl-table rgl-table--compact">
-                  <thead>
-                    <tr>
-                      <th scope="col">Name</th>
-                      <th scope="col">Type</th>
-                      <th scope="col">Description</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {c.columns.map((col) => (
-                      <tr key={col.name}>
-                        <th scope="row">
-                          <code>{col.name}</code>
-                        </th>
-                        <td>{col.type}</td>
-                        <td>{col.description}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+                <FieldsTable columns={c.columns} />
               </div>
             ),
           },
         ]
       : []),
     ...(hasTable ? [{ id: "data", label: "Data", content: <AttributeTable collectionId={c.id} pageSize={15} /> }] : []),
-    ...(allowed ? [{ id: "files", label: "Files", content: <DownloadPanel collections={[c.id]} inView={false} headingLevel={(headingLevel + 1) as 2} /> }] : []),
+    ...(allowed ? [{ id: "files", label: "Files", content: <DownloadPanel collectionIds={[c.id]} inView={false} headingLevel={(headingLevel + 1) as 2} /> }] : []),
   ];
 
   return (
@@ -143,7 +126,7 @@ export function ItemDetails({ collectionId, headingLevel = 2, onOpenInMap, actio
           {producer || updated ? (
             <p className="rgl-item__byline">{[producer?.name, updated ? `Updated ${formatTime(updated)}` : null].filter(Boolean).join(" · ")}</p>
           ) : null}
-          {!allowed || (onOpenInMap && allowed) || actions ? (
+          {!allowed || (onOpenInMap && allowed && mappable) || actions ? (
             <div className="rgl-item__actions">
               {!allowed ? (
                 <>
@@ -156,7 +139,7 @@ export function ItemDetails({ collectionId, headingLevel = 2, onOpenInMap, actio
                   )}
                 </>
               ) : null}
-              {onOpenInMap && allowed ? (
+              {onOpenInMap && allowed && mappable ? (
                 <button type="button" className="rgl-button rgl-button--primary" onClick={onOpenInMap}>
                   <MapIcon size={16} aria-hidden="true" /> Open in map
                 </button>

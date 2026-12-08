@@ -73,8 +73,17 @@ export function formatLabel(a: PortolanAsset): string {
   if (isPMTiles(a)) return "PMTiles";
   if (isCOG(a)) return a.type?.includes("cloud-optimized") ? "COG" : "GeoTIFF";
   if (isGeoParquet(a)) return a.roles.includes("collection-mirror") ? "STAC GeoParquet" : "GeoParquet";
-  if (a.type === "application/zip" || /\.zip$/i.test(a.href)) return "ZIP";
-  if (a.type?.includes("json")) return "JSON";
-  if (a.type?.includes("csv")) return "CSV";
-  return a.type?.split(";")[0] ?? "File";
+  const type = a.type?.toLowerCase() ?? "";
+  const href = a.href.toLowerCase().split(/[?#]/)[0]!;
+  if (type.includes("geopackage") || href.endsWith(".gpkg")) return "GeoPackage";
+  if (type.includes("flatgeobuf") || href.endsWith(".fgb")) return "FlatGeobuf";
+  if (type.includes("geo+json") || href.endsWith(".geojson")) return "GeoJSON";
+  if (type.includes("shapefile") || (href.endsWith(".zip") && /shp|shape/.test(href + (a.title ?? "").toLowerCase()))) return "Shapefile (zip)";
+  if (type === "application/zip" || href.endsWith(".zip")) return "ZIP";
+  if (type.includes("json")) return "JSON";
+  if (type.includes("csv") || href.endsWith(".csv")) return "CSV";
+  if (type.includes("tiff") || href.endsWith(".tif") || href.endsWith(".tiff")) return "GeoTIFF";
+  if (type.includes("markdown") || href.endsWith(".md")) return "Markdown";
+  const sub = type.split(";")[0]?.split("/")[1];
+  return sub ? sub.toUpperCase() : "File";
 }

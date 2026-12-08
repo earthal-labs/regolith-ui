@@ -1,5 +1,6 @@
 import { Check, Copy } from "lucide-react";
-import { useId, useState } from "react";
+import { useId } from "react";
+import { useCopy } from "./useCopy";
 
 export interface CopyFieldProps {
   label: string;
@@ -12,16 +13,8 @@ export interface CopyFieldProps {
 /** A read-only value (a URL, a key) with a Copy button. Selecting the field selects the whole value. */
 export function CopyField({ label, value, hideLabel, className }: CopyFieldProps) {
   const id = useId();
-  const [copied, setCopied] = useState(false);
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(value);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch {
-      (document.getElementById(id) as HTMLInputElement | null)?.select();
-    }
-  };
+  const { copy: copyText, copied } = useCopy();
+  const copy = () => copyText(value, label);
   return (
     <div className={["rgl-copy", className].filter(Boolean).join(" ")}>
       <label htmlFor={id} className={hideLabel ? "rgl-visually-hidden" : "rgl-copy__label"}>

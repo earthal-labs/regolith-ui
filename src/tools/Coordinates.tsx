@@ -6,10 +6,11 @@ export interface CoordinatesProps {
   digits?: number;
   /** Show the zoom level too. Default true. */
   showZoom?: boolean;
+  className?: string;
 }
 
 /** The pointer's longitude and latitude (and the zoom), for a corner of the map. */
-export function Coordinates({ digits = 4, showZoom = true }: CoordinatesProps) {
+export function Coordinates({ digits = 4, showZoom = true, className }: CoordinatesProps) {
   const { map } = usePortolan();
   const [pos, setPos] = useState<{ lng: number; lat: number } | null>(null);
   const [zoom, setZoom] = useState<number | null>(null);
@@ -33,7 +34,7 @@ export function Coordinates({ digits = 4, showZoom = true }: CoordinatesProps) {
   const center = map?.getCenter();
   const shown = pos ?? (center ? { lng: center.lng, lat: center.lat } : null);
   return (
-    <div className="rgl-coords" aria-hidden="true">
+    <div className={["rgl-coords", className].filter(Boolean).join(" ")} aria-hidden="true">
       {shown ? formatLngLat(shown.lng, shown.lat, digits) : "—"}
       {showZoom && zoom !== null ? <span className="rgl-coords__zoom">z{zoom.toFixed(1)}</span> : null}
     </div>

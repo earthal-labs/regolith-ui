@@ -1,18 +1,17 @@
 import { Bookmark, Download, Filter, Info, Layers, ListTree, Map as MapIcon, Ruler, SwatchBook } from "lucide-react";
-import type { ReactNode } from "react";
-import type { FetchLike } from "../catalog/load";
 import { CatalogBrowser } from "../components/CatalogBrowser";
 import { DownloadPanel } from "../components/DownloadPanel";
 import { FeatureInfo } from "../components/FeatureInfo";
 import { CatalogLayers } from "../components/layers";
 import { Legend } from "../components/Legend";
 import { Map } from "../components/Map";
-import { PortolanProvider, usePortolan } from "../context/PortolanContext";
+import { usePortolan } from "../context/PortolanContext";
 import { CollectionInfo } from "../data/CollectionInfo";
 import { FeatureFilter } from "../data/FeatureFilter";
 import { ActionPanels, type ActionItem } from "../layout/ActionBar";
 import { MapOverlay } from "../layout/MapOverlay";
-import { HeaderBar, Shell } from "../layout/Shell";
+import { Shell } from "../layout/Shell";
+import { AppHeader, AppProviders, type AppBaseProps } from "./AppFrame";
 import { BasemapGallery, type BasemapOption } from "../tools/BasemapGallery";
 import { Bookmarks, type Bookmark as BookmarkT } from "../tools/Bookmarks";
 import { Coordinates } from "../tools/Coordinates";
@@ -21,18 +20,13 @@ import { LayerList } from "../tools/LayerList";
 import { Measure } from "../tools/Measure";
 import { ShareButton, UrlStateSync } from "../tools/ShareLink";
 
-export interface CatalogExplorerAppProps {
-  catalogUrl: string;
-  /** App title; defaults to the catalog's title. */
-  title?: ReactNode;
-  subtitle?: ReactNode;
-  logo?: ReactNode;
+export interface CatalogExplorerAppProps extends AppBaseProps {
+  /** Collections shown at start. */
   initialVisible?: string[];
   basemaps?: BasemapOption[];
   bookmarks?: BookmarkT[];
   /** Keep view and layers in the URL. Default true. */
   syncUrl?: boolean;
-  fetch?: FetchLike;
   /** Extra tool panels added to the action bar. */
   extraTools?: ActionItem[];
 }
@@ -47,16 +41,11 @@ function LayerDetails() {
   );
 }
 
-function Title({ title }: { title?: ReactNode }) {
-  const { catalog } = usePortolan();
-  return <>{title ?? catalog?.title ?? "Catalog"}</>;
-}
-
 /**
  * A complete catalog explorer: an action bar of tools (catalog, layers, legend, filter, details, downloads,
  * bookmarks, basemap, measure) beside the map, with coordinates, export and share. One prop to start: the catalog URL.
  */
-export function CatalogExplorerApp({ catalogUrl, title, subtitle, logo, initialVisible, basemaps, bookmarks, syncUrl = true, fetch, extraTools = [] }: CatalogExplorerAppProps) {
+export function CatalogExplorerApp({ title, subtitle, logo, initialVisible, basemaps, bookmarks, syncUrl = true, extraTools = [], ...data }: CatalogExplorerAppProps) {
   const tools: ActionItem[] = [
     { id: "catalog", label: "Catalog", icon: ListTree, content: <CatalogBrowser showTitle={false} headingLevel={2} /> },
     { id: "layers", label: "Layers", icon: Layers, content: <LayerList /> },
@@ -70,11 +59,11 @@ export function CatalogExplorerApp({ catalogUrl, title, subtitle, logo, initialV
     ...extraTools,
   ];
   return (
-    <PortolanProvider catalogUrl={catalogUrl} initialVisible={initialVisible} fetch={fetch}>
+    <AppProviders {...data} initialVisible={initialVisible}>
       <Shell
         header={
-          <HeaderBar
-            title={<Title title={title} />}
+          <AppHeader
+            title={title}
             subtitle={subtitle}
             logo={logo}
             actions={
@@ -96,6 +85,6 @@ export function CatalogExplorerApp({ catalogUrl, title, subtitle, logo, initialV
           {syncUrl ? <UrlStateSync /> : null}
         </Map>
       </Shell>
-    </PortolanProvider>
+    </AppProviders>
   );
 }

@@ -1,9 +1,9 @@
-import { Search } from "lucide-react";
-import { useId, useMemo, useState, type ElementType } from "react";
+import { useMemo, useState, type ElementType } from "react";
 import type { PortolanCollection } from "../catalog/types";
 import { usePortolan } from "../context/PortolanContext";
 import { Loader, Notice } from "../layout/feedback";
 import { AccessBadge } from "../auth/components";
+import { SearchBox } from "../ui/SearchBox";
 
 export interface CollectionGalleryProps {
   /** Called when a card is opened (go to its item page, add it to a map…). */
@@ -25,7 +25,6 @@ function firstSentence(text: string | undefined): string | undefined {
 export function CollectionGallery({ onOpen, headingLevel = 3, searchable = true, collectionIds, className }: CollectionGalleryProps) {
   const { collections, status, error, getCollection } = usePortolan();
   const [query, setQuery] = useState("");
-  const id = useId();
   const Title = `h${headingLevel}` as ElementType;
   const list = useMemo(() => {
     const base = collectionIds ? collectionIds.map(getCollection).filter((c): c is PortolanCollection => !!c) : collections;
@@ -39,13 +38,7 @@ export function CollectionGallery({ onOpen, headingLevel = 3, searchable = true,
   return (
     <div className={["rgl-gallery", className].filter(Boolean).join(" ")}>
       {searchable ? (
-        <div className="rgl-search rgl-gallery__search">
-          <label htmlFor={id} className="rgl-visually-hidden">
-            Search datasets
-          </label>
-          <Search size={16} aria-hidden="true" className="rgl-search__icon" />
-          <input id={id} type="search" placeholder={`Search ${collections.length} datasets`} value={query} onChange={(e) => setQuery(e.target.value)} />
-        </div>
+        <SearchBox className="rgl-gallery__search" label="Search datasets" placeholder={`Search ${collections.length} datasets`} value={query} onChange={setQuery} />
       ) : null}
       {list.length === 0 ? <p className="rgl-muted">No datasets match &ldquo;{query}&rdquo;.</p> : null}
       <ul className="rgl-gallery__grid">

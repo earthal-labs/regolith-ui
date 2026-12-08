@@ -1,5 +1,6 @@
-import { MoreHorizontal, Search } from "lucide-react";
+import { MoreHorizontal } from "lucide-react";
 import { useId, useMemo, useState, type ElementType, type ReactNode } from "react";
+import { zoomToBBox } from "../catalog/geo";
 import { renderPath } from "../catalog/render";
 import type { PortolanCatalog, PortolanCollection } from "../catalog/types";
 import { usePortolan } from "../context/PortolanContext";
@@ -7,6 +8,7 @@ import { CollectionInfo } from "../data/CollectionInfo";
 import { Accordion, AccordionItem } from "../ui/Accordion";
 import { Dropdown } from "../ui/Dropdown";
 import { Flow } from "../ui/Flow";
+import { SearchBox } from "../ui/SearchBox";
 import { Switch } from "../ui/Switch";
 
 export interface CatalogBrowserProps {
@@ -54,17 +56,7 @@ function CollectionRow({ collection, onDetails, showKind }: { collection: Portol
   const currentStyle = styleKeys[collection.id] ?? collection.styles[0]?.key;
   const problem = on ? problems[collection.id] : undefined;
 
-  const zoom = () => {
-    if (!collection.bbox || !map) return;
-    const [w, s, e, n] = collection.bbox;
-    map.fitBounds(
-      [
-        [w, s],
-        [e, n],
-      ],
-      { padding: 32, maxZoom: 14 },
-    );
-  };
+  const zoom = () => zoomToBBox(map, collection.bbox);
 
   return (
     <li className="rgl-row" data-on={on || undefined}>
@@ -154,7 +146,6 @@ export function CatalogBrowser({ showTitle = true, headingLevel = 2, searchable,
   const { catalog, collections, status, error } = usePortolan();
   const [query, setQuery] = useState("");
   const [details, setDetails] = useState<PortolanCollection | null>(null);
-  const searchId = useId();
   const filter = useMemo(
     () => (c: PortolanCollection) => matches(c, query.trim()) && (!hideUndrawable || renderPath(c).kind !== "none"),
     [query, hideUndrawable],
@@ -192,13 +183,7 @@ export function CatalogBrowser({ showTitle = true, headingLevel = 2, searchable,
       >
         {showTitle ? <TitleHeading className="rgl-panel__title">{catalog.title}</TitleHeading> : null}
         {showSearch ? (
-          <div className="rgl-search">
-            <label htmlFor={searchId} className="rgl-visually-hidden">
-              Search collections
-            </label>
-            <Search size={16} aria-hidden="true" className="rgl-search__icon" />
-            <input id={searchId} type="search" placeholder={`Search ${collections.length} collections`} value={query} onChange={(e) => setQuery(e.target.value)} />
-          </div>
+          <SearchBox label="Search collections" placeholder={`Search ${collections.length} collections`} value={query} onChange={setQuery} />
         ) : null}
         <List collections={catalog.collections.filter(filter)} onDetails={openDetails} showKind={showKind} />
         <Accordion>

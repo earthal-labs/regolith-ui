@@ -9,10 +9,11 @@ export interface SwitchProps {
   "aria-describedby"?: string;
   disabled?: boolean;
   id?: string;
+  className?: string;
 }
 
 /** An on/off switch (role="switch"): for settings that take effect at once, like showing a layer. */
-export function Switch({ checked, onChange, label, disabled, id, ...aria }: SwitchProps) {
+export function Switch({ checked, onChange, label, disabled, id, className, ...aria }: SwitchProps) {
   const button = (
     <button
       id={id}
@@ -22,7 +23,7 @@ export function Switch({ checked, onChange, label, disabled, id, ...aria }: Swit
       aria-label={aria["aria-label"]}
       aria-describedby={aria["aria-describedby"]}
       disabled={disabled}
-      className="rgl-switch"
+      className={["rgl-switch", className].filter(Boolean).join(" ")}
       onClick={() => onChange(!checked)}
     >
       <span className="rgl-switch__track" aria-hidden="true">

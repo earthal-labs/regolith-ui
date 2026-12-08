@@ -58,3 +58,27 @@ describe("collection access", () => {
     expect(canAccess(anyUser, { id: "2", roles: [] })).toBe(true);
   });
 });
+
+describe("useAuthFetch", () => {
+  it("sends the token only to the app's own origin and listed ones, with same-origin cookies", async () => {
+    const { renderHook } = await import("@testing-library/react");
+    const { useAuthFetch } = await import("./AuthContext");
+    const calls: [string, RequestInit][] = [];
+    const real = globalThis.fetch;
+    globalThis.fetch = ((url: string, init: RequestInit) => {
+      calls.push([url, init]);
+      return Promise.resolve(new Response("{}"));
+    }) as typeof fetch;
+    const adapter = { status: "signed-in" as const, user, signIn() {}, signOut() {}, getToken: () => Promise.resolve("t") };
+    const { result } = renderHook(() => useAuthFetch({ tokenOrigins: ["https://data.example.org"] }), {
+      wrapper: ({ children }) => <AuthProvider adapter={adapter}>{children}</AuthProvider>,
+    });
+    await result.current(`${location.origin}/catalog.json`);
+    await result.current("https://data.example.org/catalog.json");
+    await result.current("https://public.example.com/catalog.json");
+    globalThis.fetch = real;
+    const auth = calls.map(([, init]) => new Headers(init.headers).get("Authorization"));
+    expect(auth).toEqual(["Bearer t", "Bearer t", null]);
+    expect(calls.every(([, init]) => init.credentials === "same-origin")).toBe(true);
+  });
+});

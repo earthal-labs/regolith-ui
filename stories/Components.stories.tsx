@@ -82,13 +82,13 @@ export const TimeSliderStory: Story = {
   },
 };
 
-/** The files behind what's on the map. Pass `collections="all"` to list every collection in view. */
+/** The files behind what's on the map. Pass `collectionIds="all"` to list every collection in view. */
 export const DownloadPanelStory: Story = {
   name: "DownloadPanel",
   render: () => (
     <Provider visible={["boundaries/us-counties", "raster/sample-scenes"]}>
       <div style={{ maxWidth: 420 }}>
-        <DownloadPanel collections={["boundaries/us-counties", "raster/sample-scenes"]} inView={false} />
+        <DownloadPanel collectionIds={["boundaries/us-counties", "raster/sample-scenes"]} inView={false} />
       </div>
     </Provider>
   ),

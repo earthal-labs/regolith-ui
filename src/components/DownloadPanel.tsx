@@ -6,7 +6,7 @@ import { useItems, usePortolan } from "../context/PortolanContext";
 
 export interface DownloadPanelProps {
   /** Which collections: the visible ones (default), every one, or a list of ids. */
-  collections?: "visible" | "all" | string[];
+  collectionIds?: "visible" | "all" | string[];
   /** Only list collections (and items) that overlap the map view. Default true. */
   inView?: boolean;
   /** Also list the files of a collection's items that are in view (and at the current time). Default true. */
@@ -64,7 +64,7 @@ function ItemFiles({ collection, inView, maxItems }: { collection: PortolanColle
 
 /** Lists the files behind what's on the map: GeoParquet, PMTiles, COG and source files, with format and size. */
 export function DownloadPanel({
-  collections: which = "visible",
+  collectionIds: which = "visible",
   inView = true,
   includeItems = true,
   maxItems = 25,

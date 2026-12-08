@@ -68,3 +68,20 @@ export function geometryBBox(geometry: GeoJSON.Geometry): BBox | undefined {
 export function formatLngLat(lng: number, lat: number, digits = 4): string {
   return `${Math.abs(lat).toFixed(digits)}° ${lat >= 0 ? "N" : "S"}, ${Math.abs(lng).toFixed(digits)}° ${lng >= 0 ? "E" : "W"}`;
 }
+
+/** Anything with MapLibre's fitBounds (kept structural so this module needs no map library). */
+export interface FitsBounds {
+  fitBounds: (bounds: [[number, number], [number, number]], options?: { padding?: number; maxZoom?: number }) => unknown;
+}
+
+/** Fit a map to a [west, south, east, north] box. Does nothing without a map or a box. */
+export function zoomToBBox(map: FitsBounds | null | undefined, bbox: BBox | undefined, options: { padding?: number; maxZoom?: number } = {}): void {
+  if (!map || !bbox) return;
+  map.fitBounds(
+    [
+      [bbox[0], bbox[1]],
+      [bbox[2], bbox[3]],
+    ],
+    { padding: 32, maxZoom: 14, ...options },
+  );
+}

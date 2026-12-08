@@ -6,10 +6,11 @@ export interface ExportImageProps {
   /** File name without extension. Default "map". */
   fileName?: string;
   label?: string;
+  className?: string;
 }
 
 /** Download the current map view as a PNG. */
-export function ExportImage({ fileName = "map", label = "Download map image" }: ExportImageProps) {
+export function ExportImage({ fileName = "map", label = "Download map image", className }: ExportImageProps) {
   const { map } = usePortolan();
   const [status, setStatus] = useState<string | null>(null);
 
@@ -33,7 +34,7 @@ export function ExportImage({ fileName = "map", label = "Download map image" }: 
 
   return (
     <>
-      <button type="button" className="rgl-button rgl-button--icon" onClick={run} disabled={!map}>
+      <button type="button" className={["rgl-button", className].filter(Boolean).join(" ")} onClick={run} disabled={!map}>
         <ImageDown size={16} aria-hidden="true" />
         {label}
       </button>

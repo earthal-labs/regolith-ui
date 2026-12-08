@@ -1,8 +1,9 @@
 import { Check, Copy } from "lucide-react";
-import { useState, type ElementType } from "react";
+import type { ElementType } from "react";
 import { downloadableAssets, formatLabel } from "../catalog/render";
 import type { PortolanAsset } from "../catalog/types";
 import { useCollection } from "../context/PortolanContext";
+import { useCopy } from "../ui/useCopy";
 
 export interface DataUrlsProps {
   collectionId: string;
@@ -21,16 +22,8 @@ function fileName(a: PortolanAsset, all: PortolanAsset[]): string {
 }
 
 function CopyRow({ name, url }: { name: string; url: string }) {
-  const [copied, setCopied] = useState(false);
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(url);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch {
-      window.prompt?.(`${name} URL`, url);
-    }
-  };
+  const { copy: copyText, copied } = useCopy();
+  const copy = () => copyText(url, `${name} URL`);
   return (
     <li className="rgl-urls__row">
       <span className="rgl-urls__name" title={url}>

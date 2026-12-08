@@ -1,21 +1,18 @@
-import type { ReactNode } from "react";
-import type { FetchLike } from "../catalog/load";
 import { FeatureInfo } from "../components/FeatureInfo";
 import { CollectionLayer } from "../components/layers";
 import { Legend } from "../components/Legend";
 import { Map } from "../components/Map";
-import { PortolanProvider, useCollection } from "../context/PortolanContext";
+import { useCollection } from "../context/PortolanContext";
 import { Chart, type ChartAggregate } from "../data/Chart";
 import { FeatureFilter } from "../data/FeatureFilter";
 import { FeatureSearch } from "../data/FeatureSearch";
 import { SummaryStats } from "../data/SummaryStats";
-import { Loader } from "../layout/feedback";
 import { Panel } from "../layout/Panel";
-import { HeaderBar, Shell } from "../layout/Shell";
+import { Shell } from "../layout/Shell";
+import { AppHeader, AppProviders, type AppBaseProps } from "./AppFrame";
 import type { BBox } from "../catalog/types";
 
-export interface DashboardAppProps {
-  catalogUrl: string;
+export interface DashboardAppProps extends AppBaseProps {
   /** The collection the dashboard summarises. */
   collectionId: string;
   /** A number column for the headline figures (total, average). */
@@ -31,17 +28,14 @@ export interface DashboardAppProps {
   /** Figures follow the map view (default) or the whole dataset. */
   followMap?: boolean;
   bounds?: BBox;
-  title?: ReactNode;
-  subtitle?: ReactNode;
-  logo?: ReactNode;
-  fetch?: FetchLike;
 }
 
 function Header({ collectionId, title, subtitle, logo, searchDetailColumn }: Pick<DashboardAppProps, "collectionId" | "title" | "subtitle" | "logo" | "searchDetailColumn">) {
   const c = useCollection(collectionId);
   return (
-    <HeaderBar
-      title={title ?? c?.title ?? <Loader variant="inline" label="Loading" />}
+    <AppHeader
+      title={title}
+      fallbackTitle={c?.title}
       subtitle={subtitle}
       logo={logo}
       actions={<FeatureSearch collectionId={collectionId} detailColumn={searchDetailColumn} label="Find a place" className="rgl-headerbar__search" />}
@@ -55,7 +49,6 @@ function Header({ collectionId, title, subtitle, logo, searchDetailColumn }: Pic
  * The pattern for an at-a-glance public or client page.
  */
 export function DashboardApp({
-  catalogUrl,
   collectionId,
   statColumn,
   statUnit,
@@ -67,10 +60,10 @@ export function DashboardApp({
   title,
   subtitle,
   logo,
-  fetch,
+  ...data
 }: DashboardAppProps) {
   return (
-    <PortolanProvider catalogUrl={catalogUrl} initialVisible={[collectionId]} fetch={fetch}>
+    <AppProviders {...data} initialVisible={[collectionId]}>
       <Shell
         header={<Header collectionId={collectionId} title={title} subtitle={subtitle} logo={logo} searchDetailColumn={searchDetailColumn} />}
         start={
@@ -95,6 +88,6 @@ export function DashboardApp({
           <FeatureInfo />
         </Map>
       </Shell>
-    </PortolanProvider>
+    </AppProviders>
   );
 }
