@@ -1,11 +1,14 @@
 import type { FilterSpecification, LayerSpecification, SourceSpecification, StyleSpecification } from "maplibre-gl";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactElement } from "react";
 import { readGeoParquetCached } from "../catalog/geoparquet";
 import { renderPath } from "../catalog/render";
 import { fallbackVectorLayers, LAYER_META_KEY, namespaceFor, prepareStyle } from "../catalog/style";
+import { autoJoinColor, joinFromCollection, type TableJoin } from "../catalog/table";
 import type { PortolanCollection } from "../catalog/types";
 import { useCollection, usePortolan } from "../context/PortolanContext";
 import { getPMTiles } from "../protocols";
+import { TimeSeriesLayer } from "./TimeSeriesLayer";
+import { applyJoin, useJoinTable, useTableJoin } from "./useTableJoin";
 import { useJson } from "./useJson";
 import { firstBasemapSymbol, useMapLayers, type LayerSet } from "./useMapLayers";
 
@@ -31,13 +34,25 @@ export interface PMTilesLayerProps extends CommonLayerProps {
   url: string;
   /** URL of a MapLibre style JSON for it (e.g. a Portolan style asset). Without one, a plain style is generated. */
   styleUrl?: string;
+  /** Colour features from a table joined on a key, following the shared time; FeatureInfo shows the joined values. */
+  join?: TableJoin;
 }
 
 /** Vector tiles from a PMTiles archive, drawn with the collection's MapLibre style or a plain fallback. */
-export function PMTilesLayer({ url, styleUrl, collectionId = url, opacity, filter }: PMTilesLayerProps) {
+export function PMTilesLayer({ url, styleUrl, collectionId = url, opacity, filter, join }: PMTilesLayerProps): null {
   const style = useJson<StyleSpecification>(styleUrl);
   const [vectorLayers, setVectorLayers] = useState<string[] | null>(null);
   const [problem, setLocalProblem] = useState<string | null>(null);
+  const joinKey = join ? JSON.stringify(join) : "";
+  // A join without a colour gets a ramp over its data, so wait for the table before drawing.
+  const { table } = useJoinTable(join && !join.color ? join : undefined);
+  const effective = useMemo(
+    () => (join && !join.color && table ? { ...join, color: autoJoinColor(join, table) } : join),
+    // join is compared by value through joinKey.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [joinKey, table],
+  );
+  const waiting = !!join && !join.color && !table;
 
   useEffect(() => {
     if (styleUrl) return;
@@ -56,17 +71,21 @@ export function PMTilesLayer({ url, styleUrl, collectionId = url, opacity, filte
 
   const set = useMemo<LayerSet | null>(() => {
     if (styleUrl) {
-      return style.data ? prepareStyle(style.data, styleUrl, collectionId) : null;
+      return style.data && !waiting ? applyJoin(prepareStyle(style.data, styleUrl, collectionId), effective) : null;
     }
-    if (!vectorLayers) return null;
+    if (!vectorLayers || waiting) return null;
     const sourceId = `${namespaceFor(collectionId)}/pmtiles`;
-    return {
-      sources: { [sourceId]: { type: "vector", url: `pmtiles://${url}` } },
-      layers: fallbackVectorLayers(sourceId, vectorLayers, collectionId),
-    };
-  }, [styleUrl, style.data, vectorLayers, url, collectionId]);
+    return applyJoin(
+      {
+        sources: { [sourceId]: { type: "vector", url: `pmtiles://${url}` } },
+        layers: fallbackVectorLayers(sourceId, vectorLayers, collectionId),
+      },
+      effective,
+    );
+  }, [styleUrl, style.data, vectorLayers, url, collectionId, effective, waiting]);
 
-  useReportProblem(collectionId, style.error ? style.error.message : problem);
+  const joinProblem = useTableJoin(collectionId, set, effective);
+  useReportProblem(collectionId, style.error ? style.error.message : (problem ?? joinProblem));
   useMapLayers(collectionId, set, opacity, filter);
   return null;
 }
@@ -142,6 +161,8 @@ export interface CollectionLayerProps {
   opacity?: number;
   /** Defaults to the filter set in the provider (FeatureFilter). */
   filter?: FilterSpecification;
+  /** For a PMTiles collection: colour features from a table joined on a key (see PMTilesLayer). */
+  join?: TableJoin;
 }
 
 /** The chosen style, else the default (styles are sorted default first). */
@@ -151,23 +172,53 @@ function chooseStyle(collection: PortolanCollection, key: string | undefined) {
 
 /**
  * Draws one collection the way the Portolan spec says: its `visual` asset if it has one, otherwise its source data,
- * with its default (or chosen) style.
+ * with its default (or chosen) style. A collection whose items are a time series (two or more dates) is drawn one
+ * step at a time with `TimeSeriesLayer`, following the provider's time.
  */
-export function CollectionLayer({ collectionId, styleKey, opacity: opacityProp, filter: filterProp }: CollectionLayerProps) {
-  const collection = useCollection(collectionId);
-  const { styleKeys, opacity: opacities, filters } = usePortolan();
+export function CollectionLayer(props: CollectionLayerProps): ReactElement | null {
+  const collection = useCollection(props.collectionId);
+  if (collection && collection.itemLinks.length > 1)
+    return <TimeSeriesLayer collectionId={props.collectionId} fallback={<StaticCollectionLayer {...props} />} />;
+  return <StaticCollectionLayer {...props} />;
+}
+
+/** CollectionLayer without the time series check: always the collection-level asset. */
+export function StaticCollectionLayer({ collectionId, styleKey, opacity: opacityProp, filter: filterProp, join }: CollectionLayerProps): ReactElement | null {
+  const own = useCollection(collectionId);
+  const { styleKeys, opacity: opacities, filters, getCollection } = usePortolan();
   const opacity = opacityProp ?? opacities[collectionId];
   const filter = filterProp ?? filters[collectionId];
+  // A catalog join (`regolith:join`) can colour another collection's tiles from this one's table.
+  const catalogJoin = useMemo(() => (own ? joinFromCollection(own) : undefined), [own]);
+  join ??= catalogJoin?.join;
+  const collection = catalogJoin && catalogJoin.tilesFrom !== collectionId ? getCollection(catalogJoin.tilesFrom) : own;
   const path = useMemo(() => (collection ? renderPath(collection) : null), [collection]);
-  useReportProblem(collectionId, path?.kind === "none" ? path.reason : null);
+  const problem = !own
+    ? null
+    : !collection
+      ? `Its join names a collection that isn't in the catalog: ${catalogJoin?.tilesFrom}.`
+      : path?.kind === "none"
+        ? path.reason
+        : null;
+  useReportProblem(collectionId, problem);
 
   if (!collection || !path || path.kind === "none") return null;
-  const key = styleKey ?? styleKeys[collectionId];
+  const key = styleKey ?? (collection === own ? styleKeys[collectionId] : undefined);
   const style = chooseStyle(collection, key);
 
   switch (path.kind) {
     case "pmtiles":
-      return <PMTilesLayer key={style?.href} url={path.asset.href} styleUrl={style?.href} collectionId={collectionId} opacity={opacity} filter={filter} />;
+      return (
+        <PMTilesLayer
+          key={style?.href}
+          url={path.asset.href}
+          styleUrl={style?.href}
+          collectionId={collectionId}
+          opacity={opacity}
+          filter={filter}
+          join={join}
+        />
+      );
     case "geoparquet":
       return <GeoParquetLayer key={style?.href} url={path.asset.href} styleUrl={style?.href} collectionId={collectionId} opacity={opacity} filter={filter} />;
     case "cog":

@@ -1,4 +1,5 @@
-import { useEffect, useId, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useState, type ReactElement } from "react";
+import { loadJoinTable, type TableJoin } from "../catalog/table";
 import { formatTime, itemTimes, nearestIndex } from "../catalog/time";
 import { useItems, usePortolan } from "../context/PortolanContext";
 
@@ -14,6 +15,8 @@ export interface TimeSliderProps {
   format?: (iso: string) => string;
   /** Called with each new time (the provider's `time` is updated too). */
   onChange?: (iso: string) => void;
+  /** Where to start when the shared time isn't one of the steps: the first step (default) or the latest. */
+  start?: "first" | "latest";
   className?: string;
 }
 
@@ -25,8 +28,9 @@ export function TimeSlider({
   interval = 1000,
   format = (t) => formatTime(t),
   onChange,
+  start = "first",
   className,
-}: TimeSliderProps) {
+}: TimeSliderProps): ReactElement {
   const { time, setTime } = usePortolan();
   const { items, loading } = useItems(given ? undefined : collectionId);
   const times = useMemo(() => (given ? [...given].sort() : itemTimes(items)), [given, items]);
@@ -35,10 +39,11 @@ export function TimeSlider({
   const index = nearestIndex(times, time);
   const current = times[index];
 
-  // Snap the shared time onto the first step once steps are known.
+  // Snap the shared time onto a step once steps are known: the nearest one, or the start when there is no time yet.
   useEffect(() => {
-    if (times.length > 0 && (!time || !times.includes(time))) setTime(times[nearestIndex(times, time)]!);
-  }, [times, time, setTime]);
+    if (times.length === 0 || (time && times.includes(time))) return;
+    setTime(!time && start === "latest" ? times[times.length - 1]! : times[nearestIndex(times, time)]!);
+  }, [times, time, setTime, start]);
 
   useEffect(() => {
     if (!playing || times.length < 2) return;
@@ -126,4 +131,46 @@ export function TimeSlider({
       </div>
     </div>
   );
+}
+
+export interface CatalogTimeSliderProps extends Omit<TimeSliderProps, "collectionId" | "times"> {
+  /** Collections to take dates from. Default the visible ones. */
+  collectionIds?: string[];
+}
+
+/**
+ * A time slider that appears only when it has something to do: over the dates of the visible collections that are
+ * time series (two or more distinct item dates, or a timed table join), merged into one list. Starts at the latest date by default.
+ */
+export function CatalogTimeSlider({ collectionIds, start = "latest", ...props }: CatalogTimeSliderProps): ReactElement | null {
+  const { visible, getCollection, getItems, joins } = usePortolan();
+  const ids = collectionIds ?? visible;
+  const candidates = ids.filter((id) => (getCollection(id)?.itemLinks.length ?? 0) > 1);
+  // Collections coloured from a timed table (TableJoin) step through the table's times.
+  const timedJoins = ids.map((id) => joins[id]).filter((j): j is TableJoin => !!j?.timeColumn);
+  const key = candidates.join("\n") + "\n" + JSON.stringify(timedJoins);
+  const [times, setTimes] = useState<string[]>([]);
+  useEffect(() => {
+    let live = true;
+    Promise.all([
+      ...candidates.map((id) => getItems(id).then(itemTimes)),
+      ...timedJoins.map((j) =>
+        loadJoinTable(j)
+          .then((t) => t.times)
+          .catch(() => [] as string[]),
+      ),
+    ]).then((lists) => {
+      if (!live) return;
+      const all = new Set<string>();
+      for (const t of lists) if (t.length > 1) t.forEach((x) => all.add(x));
+      setTimes([...all].sort());
+    });
+    return () => {
+      live = false;
+    };
+    // candidates is compared by value through key.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key, getItems]);
+  if (times.length < 2) return null;
+  return <TimeSlider {...props} times={times} start={start} />;
 }

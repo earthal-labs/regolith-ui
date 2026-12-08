@@ -1,17 +1,20 @@
 import * as maplibregl from "maplibre-gl";
 import type { MapGeoJSONFeature, MapMouseEvent } from "maplibre-gl";
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactElement, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { formatNumber } from "../catalog/legend";
 import { LAYER_META_KEY } from "../catalog/style";
 import type { PortolanCollection } from "../catalog/types";
 import { usePortolan } from "../context/PortolanContext";
+import { FeatureTimeline } from "./FeatureTimeline";
 
 export interface FeatureInfoProps {
   /** Most attributes to list. Default 20. */
   maxRows?: number;
   /** Replace the default attribute table. */
   render?: (feature: MapGeoJSONFeature, collection: PortolanCollection | undefined) => ReactNode;
+  /** Under the attributes, chart the feature's value over time when its collection has a timed table join. Default true. */
+  timeline?: boolean;
 }
 
 function collectionOf(feature: MapGeoJSONFeature): string | undefined {
@@ -26,8 +29,8 @@ function display(value: unknown): string {
 }
 
 /** Click a feature on the map to see its attributes, labelled with the catalog's column descriptions. */
-export function FeatureInfo({ maxRows = 20, render }: FeatureInfoProps) {
-  const { map, getCollection, activeTool } = usePortolan();
+export function FeatureInfo({ maxRows = 20, render, timeline = true }: FeatureInfoProps): ReactElement | null {
+  const { map, getCollection, activeTool, joins } = usePortolan();
   const [picked, setPicked] = useState<{ feature: MapGeoJSONFeature; lngLat: maplibregl.LngLat } | null>(null);
   const container = useMemo(() => (typeof document === "undefined" ? null : document.createElement("div")), []);
 
@@ -70,9 +73,15 @@ export function FeatureInfo({ maxRows = 20, render }: FeatureInfoProps) {
   }, [map, picked, container]);
 
   if (!picked || !container) return null;
-  const collection = getCollection(collectionOf(picked.feature) ?? "");
+  const collectionId = collectionOf(picked.feature) ?? "";
+  const collection = getCollection(collectionId);
+  const join = joins[collectionId];
+  const featureKey = join ? picked.feature.properties?.[join.featureKey ?? join.key] : undefined;
   const describe = new Map(collection?.columns.map((c) => [c.name, c.description]) ?? []);
-  const rows = Object.entries(picked.feature.properties ?? {}).slice(0, maxRows);
+  // Joined values (feature state, e.g. from a table join for the current time) come first: they are what the map shows.
+  const state = Object.entries(picked.feature.state ?? {});
+  const own = Object.entries(picked.feature.properties ?? {}).filter(([k]) => !(k in (picked.feature.state ?? {})));
+  const rows = [...state, ...own].slice(0, maxRows);
 
   return createPortal(
     render ? (
@@ -92,6 +101,9 @@ export function FeatureInfo({ maxRows = 20, render }: FeatureInfoProps) {
             ))}
           </tbody>
         </table>
+        {timeline && join?.timeColumn && (typeof featureKey === "string" || typeof featureKey === "number") ? (
+          <FeatureTimeline collectionId={collectionId} featureKey={featureKey} unit={collection?.columns.find((c) => c.name === join.color?.column)?.unit} />
+        ) : null}
       </div>
     ),
     container,

@@ -6,10 +6,13 @@ export { prepareStyle, fallbackVectorLayers, namespaceFor, LAYER_META_KEY } from
 export type { PreparedStyle } from "./catalog/style";
 export { legendFromLayers, legendFromColor, legendFromClasses } from "./catalog/legend";
 export type { LegendEntry, LegendSection, LegendSymbol } from "./catalog/legend";
-export { itemTimes, itemsAt, nearestIndex, formatTime } from "./catalog/time";
+export { itemTimes, itemsAt, nearestIndex, formatTime, periodKey, groupTimes, isSummaryItem, summaryItemAt, stepItems } from "./catalog/time";
+export type { TimePeriod } from "./catalog/time";
 export { resolveHref, resolveSourceUrl } from "./catalog/url";
 export type * from "./catalog/types";
 export { conditionsToFilter, evaluateFilter, filterableColumns, isNumericColumn } from "./catalog/filter";
 export type { FilterCondition } from "./catalog/filter";
 export { distance, pathLength, ringArea, formatDistance, formatArea, geometryBBox, formatLngLat, zoomToBBox, EARTH_RADIUS_M } from "./catalog/geo";
 export type { FitsBounds } from "./catalog/geo";
+export { photonGeocoder, parsePhotonFeature, PLACE_ZOOM } from "./places/geocoder";
+export type { Geocoder, GeocodeOptions, PlaceResult, PlaceKind, PhotonOptions } from "./places/geocoder";

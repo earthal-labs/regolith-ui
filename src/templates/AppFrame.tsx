@@ -3,7 +3,8 @@ import type { ReactNode } from "react";
 import { AuthProvider, useAuth, useAuthFetch, type AuthAdapter, type AuthFetchOptions } from "../auth/AuthContext";
 import { UserMenu } from "../auth/components";
 import type { FetchLike } from "../catalog/load";
-import { PortolanProvider, usePortolan } from "../context/PortolanContext";
+import { CatalogUpdateNotice } from "../components/CatalogUpdateNotice";
+import { PortolanProvider, usePortolan, type CatalogRefreshOptions } from "../context/PortolanContext";
 import { HeaderBar } from "../layout/Shell";
 
 /** Options every template shares: where the data is, how to reach it, and how the header looks. */
@@ -23,6 +24,8 @@ export interface AppBaseProps {
   auth?: AuthAdapter;
   /** How the session is sent with catalog requests when `auth` is set. */
   authFetch?: AuthFetchOptions;
+  /** Re-read the catalog while open (milliseconds, or options); the header then shows when newer data loaded. */
+  refresh?: number | CatalogRefreshOptions;
 }
 
 function DataProvider({
@@ -30,6 +33,7 @@ function DataProvider({
   fetch,
   transformRequest,
   authFetch,
+  refresh,
   initialVisible,
   children,
 }: AppBaseProps & { initialVisible?: string[]; children: ReactNode }) {
@@ -41,6 +45,7 @@ function DataProvider({
       initialVisible={initialVisible}
       fetch={fetch ?? (auth ? signedFetch : undefined)}
       transformRequest={transformRequest}
+      refresh={refresh}
     >
       {children}
     </PortolanProvider>
@@ -69,12 +74,12 @@ export function AppHeader({
 }) {
   const { catalog } = usePortolan();
   const auth = useAuth();
-  const all =
-    actions || auth ? (
-      <>
-        {actions}
-        {auth ? <UserMenu /> : null}
-      </>
-    ) : null;
+  const all = (
+    <>
+      <CatalogUpdateNotice variant="inline" />
+      {actions}
+      {auth ? <UserMenu /> : null}
+    </>
+  );
   return <HeaderBar title={title ?? fallbackTitle ?? catalog?.title ?? "Catalog"} subtitle={subtitle} logo={logo} actions={all} />;
 }
