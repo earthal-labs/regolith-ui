@@ -11,6 +11,7 @@ const external = [
   "hyparquet",
   "hyparquet-compressors",
   "@geomatico/maplibre-cog-protocol",
+  "lucide-react",
 ];
 
 export default defineConfig({

@@ -1,0 +1,70 @@
+import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+
+export interface TabItem {
+  id: string;
+  label: ReactNode;
+  content: ReactNode;
+}
+
+export interface TabsProps {
+  tabs: TabItem[];
+  defaultTab?: string;
+  /** Accessible name for the tab list. */
+  label: string;
+  className?: string;
+}
+
+/** Tabs with arrow-key navigation (WAI-ARIA tabs pattern, automatic activation). */
+export function Tabs({ tabs, defaultTab, label, className }: TabsProps) {
+  const [active, setActive] = useState(defaultTab ?? tabs[0]?.id);
+  const base = useId();
+  const refs = useRef<(HTMLButtonElement | null)[]>([]);
+
+  const onKey = (e: KeyboardEvent, i: number) => {
+    const last = tabs.length - 1;
+    const next = e.key === "ArrowRight" ? (i === last ? 0 : i + 1) : e.key === "ArrowLeft" ? (i === 0 ? last : i - 1) : e.key === "Home" ? 0 : e.key === "End" ? last : -1;
+    if (next < 0) return;
+    e.preventDefault();
+    setActive(tabs[next]!.id);
+    refs.current[next]?.focus();
+  };
+
+  return (
+    <div className={["rgl-tabs", className].filter(Boolean).join(" ")}>
+      <div role="tablist" aria-label={label} className="rgl-tabs__list">
+        {tabs.map((tab, i) => (
+          <button
+            key={tab.id}
+            ref={(el) => {
+              refs.current[i] = el;
+            }}
+            type="button"
+            role="tab"
+            id={`${base}-tab-${tab.id}`}
+            aria-selected={active === tab.id}
+            aria-controls={`${base}-panel-${tab.id}`}
+            tabIndex={active === tab.id ? 0 : -1}
+            className="rgl-tabs__tab"
+            onClick={() => setActive(tab.id)}
+            onKeyDown={(e) => onKey(e, i)}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </div>
+      {tabs.map((tab) => (
+        <div
+          key={tab.id}
+          role="tabpanel"
+          id={`${base}-panel-${tab.id}`}
+          aria-labelledby={`${base}-tab-${tab.id}`}
+          hidden={active !== tab.id}
+          tabIndex={0}
+          className="rgl-tabs__panel"
+        >
+          {active === tab.id ? tab.content : null}
+        </div>
+      ))}
+    </div>
+  );
+}

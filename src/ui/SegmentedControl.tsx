@@ -1,0 +1,28 @@
+import { useId } from "react";
+
+export interface SegmentedControlProps<T extends string> {
+  label: string;
+  options: { value: T; label: string }[];
+  value: T;
+  onChange: (value: T) => void;
+  /** Hide the visible label (it stays for screen readers). */
+  hideLabel?: boolean;
+}
+
+/** A small set of mutually exclusive options shown side by side (radio buttons underneath). */
+export function SegmentedControl<T extends string>({ label, options, value, onChange, hideLabel }: SegmentedControlProps<T>) {
+  const name = useId();
+  return (
+    <fieldset className="rgl-segmented">
+      <legend className={hideLabel ? "rgl-visually-hidden" : "rgl-segmented__legend"}>{label}</legend>
+      <div className="rgl-segmented__options">
+        {options.map((o) => (
+          <label key={o.value} className="rgl-segmented__option">
+            <input type="radio" name={name} value={o.value} checked={value === o.value} onChange={() => onChange(o.value)} />
+            <span>{o.label}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+}

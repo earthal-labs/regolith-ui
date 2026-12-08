@@ -27,19 +27,24 @@ function display(value: unknown): string {
 
 /** Click a feature on the map to see its attributes, labelled with the catalog's column descriptions. */
 export function FeatureInfo({ maxRows = 20, render }: FeatureInfoProps) {
-  const { map, getCollection } = usePortolan();
+  const { map, getCollection, activeTool } = usePortolan();
   const [picked, setPicked] = useState<{ feature: MapGeoJSONFeature; lngLat: maplibregl.LngLat } | null>(null);
   const container = useMemo(() => (typeof document === "undefined" ? null : document.createElement("div")), []);
 
   useEffect(() => {
     if (!map) return;
-    const ours = () => (map.getStyle()?.layers ?? []).filter((l) => l.id.startsWith("regolith:") && l.type !== "raster").map((l) => l.id);
+    const ours = () =>
+      (map.getStyle()?.layers ?? [])
+        .filter((l) => l.type !== "raster" && typeof (l as { metadata?: Record<string, unknown> }).metadata?.[LAYER_META_KEY] === "string")
+        .map((l) => l.id);
     const onClick = (e: MapMouseEvent) => {
+      if (activeTool) return;
       const layers = ours();
       const features = layers.length ? map.queryRenderedFeatures(e.point, { layers }) : [];
       setPicked(features[0] ? { feature: features[0], lngLat: e.lngLat } : null);
     };
     const onMove = (e: MapMouseEvent) => {
+      if (activeTool) return;
       const layers = ours();
       const hit = layers.length > 0 && map.queryRenderedFeatures(e.point, { layers }).length > 0;
       map.getCanvas().style.cursor = hit ? "pointer" : "";
@@ -50,7 +55,7 @@ export function FeatureInfo({ maxRows = 20, render }: FeatureInfoProps) {
       map.off("click", onClick);
       map.off("mousemove", onMove);
     };
-  }, [map]);
+  }, [map, activeTool]);
 
   useEffect(() => {
     if (!map || !picked || !container) return;
