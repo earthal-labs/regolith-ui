@@ -44,16 +44,17 @@ export function collectionKind(c: PortolanCollection): string {
   if (path.kind === "pmtiles" || path.kind === "geoparquet") return `Vector${rows}`;
   if (path.kind === "cog") return c.itemLinks.length ? `Raster · ${c.itemLinks.length} scenes` : "Raster";
   if (path.kind === "items") return `${c.itemLinks.length} items`;
+  if (path.kind === "join") return "Joined table";
   if (/COG/.test(path.reason)) return "Raster · download only";
   if (/table/i.test(path.reason)) return "Table · download only";
   return "Download only";
 }
 
 function CollectionRow({ collection, onDetails, showKind }: { collection: PortolanCollection; onDetails: (c: PortolanCollection) => void; showKind: boolean }) {
-  const { visible, setVisible, styleKeys, setStyleKey, map, problems } = usePortolan();
+  const { visible, setVisible, styleKeys, setStyleKey, map, problems, getCollection } = usePortolan();
   const id = useId();
   const on = visible.includes(collection.id);
-  const path = useMemo(() => renderPath(collection), [collection]);
+  const path = useMemo(() => renderPath(collection, getCollection), [collection, getCollection]);
   const drawable = path.kind !== "none";
   const currentStyle = styleKeys[collection.id] ?? collection.styles[0]?.key;
   const problem = on ? problems[collection.id] : undefined;
@@ -165,12 +166,12 @@ export function CatalogBrowser({
   onShowDetails,
   className,
 }: CatalogBrowserProps) {
-  const { catalog, collections, status, error } = usePortolan();
+  const { catalog, collections, status, error, getCollection } = usePortolan();
   const [query, setQuery] = useState("");
   const [details, setDetails] = useState<PortolanCollection | null>(null);
   const filter = useMemo(
-    () => (c: PortolanCollection) => matches(c, query.trim()) && (!hideUndrawable || renderPath(c).kind !== "none"),
-    [query, hideUndrawable],
+    () => (c: PortolanCollection) => matches(c, query.trim()) && (!hideUndrawable || renderPath(c, getCollection).kind !== "none"),
+    [query, hideUndrawable, getCollection],
   );
   const TitleHeading = `h${headingLevel}` as ElementType;
   const showSearch = searchable ?? collections.length > 6;

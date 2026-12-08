@@ -17,7 +17,7 @@ export interface DownloadPanelProps {
   className?: string;
 }
 
-function AssetList({ assets }: { assets: PortolanAsset[] }) {
+function AssetList({ assets, collection }: { assets: PortolanAsset[]; collection?: PortolanCollection }) {
   return (
     <ul className="rgl-downloads__assets">
       {assets.map((a) => (
@@ -25,7 +25,7 @@ function AssetList({ assets }: { assets: PortolanAsset[] }) {
           <a href={a.href} download className="rgl-downloads__link">
             {a.title ?? a.key}
           </a>
-          <span className="rgl-downloads__meta">{[formatLabel(a), formatBytes(a.size)].filter(Boolean).join(" · ")}</span>
+          <span className="rgl-downloads__meta">{[formatLabel(a, collection), formatBytes(a.size)].filter(Boolean).join(" · ")}</span>
         </li>
       ))}
     </ul>
@@ -86,7 +86,7 @@ export function DownloadPanel({
           <section key={c.id} className="rgl-downloads__block">
             <Heading className="rgl-downloads__title">{c.title}</Heading>
             {c.license ? <p className="rgl-muted">Licence: {c.license}</p> : null}
-            <AssetList assets={downloadableAssets(c)} />
+            <AssetList assets={downloadableAssets(c)} collection={c} />
             {includeItems ? <ItemFiles collection={c} inView={inView} maxItems={maxItems} /> : null}
           </section>
         ))

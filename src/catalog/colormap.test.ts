@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { colormapColors, itemsRamp, rampColorFunction, rampLegend, rasterRamp } from "./colormap";
-import { renderPath } from "./render";
+import { formatLabel, renderPath } from "./render";
 import type { PortolanAsset, PortolanCollection, PortolanItem } from "./types";
 
 const cog = (raw: Record<string, unknown>, roles = ["data"]): PortolanAsset => ({
@@ -57,5 +57,39 @@ describe("renderPath", () => {
   it("draws a collection with drawable files only on its items from the items", () => {
     const c = { id: "t", assets: [], columns: [], raw: {}, itemLinks: ["./a.json"] } as unknown as PortolanCollection;
     expect(renderPath(c).kind).toBe("items");
+  });
+});
+
+describe("renderPath with a table join", () => {
+  const pmtiles: PortolanAsset = { key: "tiles", href: "https://x.test/c.pmtiles", type: "application/vnd.pmtiles", roles: ["data"], raw: { href: "x" } };
+  const table: PortolanAsset = {
+    key: "values",
+    href: "https://x.test/values.parquet",
+    type: "application/vnd.apache.parquet",
+    roles: ["data"],
+    raw: { href: "x" },
+  };
+  const boundaries = { id: "b", assets: [pmtiles], columns: [], raw: {}, itemLinks: [] } as unknown as PortolanCollection;
+  const forecast = {
+    id: "f",
+    assets: [table],
+    columns: [{ name: "g" }, { name: "solar" }],
+    raw: { "regolith:join": { asset: "values", collection: "b", on: "g" } },
+    itemLinks: [],
+  } as unknown as PortolanCollection;
+
+  it("draws a geometry-free table through the tiles it is joined to", () => {
+    expect(renderPath(forecast)).toEqual({ kind: "join", tilesFrom: "b" });
+    expect(renderPath(forecast, (id) => (id === "b" ? boundaries : undefined))).toEqual({ kind: "join", tilesFrom: "b" });
+  });
+
+  it("is not drawable when the joined collection is missing or has no PMTiles", () => {
+    expect(renderPath(forecast, () => undefined).kind).toBe("none");
+    expect(renderPath(forecast, () => ({ ...boundaries, assets: [] })).kind).toBe("none");
+  });
+
+  it("labels the joined table Parquet, not GeoParquet", () => {
+    expect(formatLabel(table, forecast)).toBe("Parquet");
+    expect(formatLabel(table)).toBe("GeoParquet");
   });
 });

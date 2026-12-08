@@ -1,7 +1,7 @@
 import { Check, Copy } from "lucide-react";
 import type { ElementType } from "react";
 import { downloadableAssets, formatLabel } from "../catalog/render";
-import type { PortolanAsset } from "../catalog/types";
+import type { PortolanAsset, PortolanCollection } from "../catalog/types";
 import { useCollection } from "../context/PortolanContext";
 import { useCopy } from "../ui/useCopy";
 
@@ -15,10 +15,10 @@ export interface DataUrlsProps {
   className?: string;
 }
 
-/** "GeoParquet", or the asset's own title when two files share a format. */
-function fileName(a: PortolanAsset, all: PortolanAsset[]): string {
-  const format = formatLabel(a);
-  return all.filter((b) => formatLabel(b) === format).length > 1 ? `${a.title ?? a.key} (${format})` : format;
+/** "GeoParquet" (or "Parquet" for a table), or the asset's own title when two files share a format. */
+function fileName(a: PortolanAsset, all: PortolanAsset[], collection: PortolanCollection): string {
+  const format = formatLabel(a, collection);
+  return all.filter((b) => formatLabel(b, collection) === format).length > 1 ? `${a.title ?? a.key} (${format})` : format;
 }
 
 function CopyRow({ name, url }: { name: string; url: string }) {
@@ -55,7 +55,7 @@ export function DataUrls({ collectionId, headingLevel = 3, heading = "Use in you
       <ul className="rgl-urls__list">
         <CopyRow name="STAC collection" url={c.url} />
         {files.map((a) => (
-          <CopyRow key={a.key} name={fileName(a, files)} url={a.href} />
+          <CopyRow key={a.key} name={fileName(a, files, c)} url={a.href} />
         ))}
       </ul>
       {showHowTo ? (

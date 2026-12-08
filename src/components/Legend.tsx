@@ -80,7 +80,14 @@ export function Legend({ collectionIds, maxEntries, headingLevel = 3, className 
           const classes = path.asset.classes ?? collection.assets.find((a) => a.classes)?.classes;
           sections = classes ? [legendFromClasses(classes)] : [];
         } else {
-          sections = legendFromLayers(layers, collection.title, maxEntries);
+          // Title a section coloured by a column with the column's short description and unit, as FeatureInfo labels it.
+          sections = legendFromLayers(layers, collection.title, maxEntries).map((section) => {
+            const column = section.property ? collection.columns.find((c) => c.name === section.property) : undefined;
+            const short = column?.description && column.description.length <= 48 ? column.description : undefined;
+            if (!column || (!short && !column.unit)) return section;
+            const name = short ?? section.title ?? column.name;
+            return { ...section, title: column.unit ? `${name} (${column.unit})` : name };
+          });
         }
         return [{ id, title: collection.title, styleTitle, sections }];
       }),
