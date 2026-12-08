@@ -61,11 +61,7 @@ const FILL = "#3b6fb6";
 const LINE = "#1f4e8c";
 
 /** A plain style for vector layers when a collection publishes none: fill, line and point per layer. */
-export function fallbackVectorLayers(
-  sourceId: string,
-  sourceLayers: (string | undefined)[],
-  collectionId: string,
-): LayerSpecification[] {
+export function fallbackVectorLayers(sourceId: string, sourceLayers: (string | undefined)[], collectionId: string): LayerSpecification[] {
   const ns = namespaceFor(collectionId);
   const metadata = { [LAYER_META_KEY]: collectionId };
   return sourceLayers.flatMap((sourceLayer, i) => {

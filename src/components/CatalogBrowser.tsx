@@ -131,7 +131,19 @@ function List({ collections, onDetails, showKind }: { collections: PortolanColle
   );
 }
 
-function Groups({ catalog, level, filter, onDetails, showKind }: { catalog: PortolanCatalog; level: number; filter: (c: PortolanCollection) => boolean; onDetails: (c: PortolanCollection) => void; showKind: boolean }): ReactNode {
+function Groups({
+  catalog,
+  level,
+  filter,
+  onDetails,
+  showKind,
+}: {
+  catalog: PortolanCatalog;
+  level: number;
+  filter: (c: PortolanCollection) => boolean;
+  onDetails: (c: PortolanCollection) => void;
+  showKind: boolean;
+}): ReactNode {
   return catalog.catalogs
     .filter((g) => hasMatch(g, filter))
     .map((g) => (
@@ -143,7 +155,15 @@ function Groups({ catalog, level, filter, onDetails, showKind }: { catalog: Port
 }
 
 /** Lists a catalog's collections in collapsible groups: switch one on to map it; details, zoom and style are a click away. */
-export function CatalogBrowser({ showTitle = true, headingLevel = 2, searchable, hideUndrawable = false, showKind = false, onShowDetails, className }: CatalogBrowserProps) {
+export function CatalogBrowser({
+  showTitle = true,
+  headingLevel = 2,
+  searchable,
+  hideUndrawable = false,
+  showKind = false,
+  onShowDetails,
+  className,
+}: CatalogBrowserProps) {
   const { catalog, collections, status, error } = usePortolan();
   const [query, setQuery] = useState("");
   const [details, setDetails] = useState<PortolanCollection | null>(null);

@@ -58,13 +58,31 @@ const counties = ["reference/natural-earth-countries", "boundaries/us-counties"]
 /** Reorder, hide, change opacity and remove the layers on the map. */
 export const LayerListStory: Story = {
   name: "LayerList",
-  render: () => <WithMap visible={counties} side={<Panel heading="Layers"><LayerList /></Panel>} />,
+  render: () => (
+    <WithMap
+      visible={counties}
+      side={
+        <Panel heading="Layers">
+          <LayerList />
+        </Panel>
+      }
+    />
+  ),
 };
 
 /** Swap the basemap; data layers, filters and opacity carry over. */
 export const BasemapGalleryStory: Story = {
   name: "BasemapGallery",
-  render: () => <WithMap visible={["boundaries/us-counties"]} side={<Panel heading="Basemap"><BasemapGallery /></Panel>} />,
+  render: () => (
+    <WithMap
+      visible={["boundaries/us-counties"]}
+      side={
+        <Panel heading="Basemap">
+          <BasemapGallery />
+        </Panel>
+      }
+    />
+  ),
 };
 
 /** Filter by attributes using the catalog's column list; the legend and map follow. */
@@ -75,8 +93,12 @@ export const FeatureFilterStory: Story = {
       visible={["boundaries/us-counties"]}
       side={
         <>
-          <Panel heading="Filter"><FeatureFilter /></Panel>
-          <Panel heading="Legend"><Legend /></Panel>
+          <Panel heading="Filter">
+            <FeatureFilter />
+          </Panel>
+          <Panel heading="Legend">
+            <Legend />
+          </Panel>
         </>
       }
     />
@@ -86,7 +108,16 @@ export const FeatureFilterStory: Story = {
 /** The collection's metadata: description, licence, providers, extent, columns and links. */
 export const CollectionInfoStory: Story = {
   name: "CollectionInfo",
-  render: () => <WithMap visible={["boundaries/us-counties"]} side={<Panel heading="Details"><CollectionInfo collectionId="boundaries/us-counties" /></Panel>} />,
+  render: () => (
+    <WithMap
+      visible={["boundaries/us-counties"]}
+      side={
+        <Panel heading="Details">
+          <CollectionInfo collectionId="boundaries/us-counties" />
+        </Panel>
+      }
+    />
+  ),
 };
 
 /** Rows of the GeoParquet data: sort, search, page, only-in-view, zoom to a row. Follows the filter. */
@@ -95,7 +126,11 @@ export const AttributeTableStory: Story = {
   render: () => (
     <WithMap
       visible={["reference/natural-earth-populated-places"]}
-      side={<Panel heading="Filter"><FeatureFilter /></Panel>}
+      side={
+        <Panel heading="Filter">
+          <FeatureFilter />
+        </Panel>
+      }
       bottom={<AttributeTable collectionId="reference/natural-earth-populated-places" pageSize={10} />}
     />
   ),
@@ -108,8 +143,12 @@ export const MapTools: Story = {
       visible={["boundaries/us-counties"]}
       side={
         <>
-          <Panel heading="Measure"><Measure units="imperial" /></Panel>
-          <Panel heading="Bookmarks"><Bookmarks bookmarks={[{ name: "Washington State", bbox: [-124.8, 45.5, -116.9, 49] }]} /></Panel>
+          <Panel heading="Measure">
+            <Measure units="imperial" />
+          </Panel>
+          <Panel heading="Bookmarks">
+            <Bookmarks bookmarks={[{ name: "Washington State", bbox: [-124.8, 45.5, -116.9, 49] }]} />
+          </Panel>
           <Panel heading="Export and share">
             <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
               <ExportImage />
@@ -138,7 +177,15 @@ const boston: [number, number, number, number] = [-71.19, 42.23, -70.99, 42.4];
 export const FeatureSearchStory: Story = {
   name: "FeatureSearch",
   render: () => (
-    <WithMap visible={[openSpace]} bounds={boston} side={<Panel heading="Search"><FeatureSearch collectionId={openSpace} detailColumn="DISTRICT" label="Find an open space" /></Panel>} />
+    <WithMap
+      visible={[openSpace]}
+      bounds={boston}
+      side={
+        <Panel heading="Search">
+          <FeatureSearch collectionId={openSpace} detailColumn="DISTRICT" label="Find an open space" />
+        </Panel>
+      }
+    />
   ),
 };
 
@@ -152,7 +199,9 @@ export const SummaryStatsStory: Story = {
       side={
         <>
           <SummaryStats collectionId={openSpace} column="ACRES" unit="acres" stats={["count", "sum", "mean", "max"]} inView />
-          <Panel heading="Filter"><FeatureFilter collectionId={openSpace} /></Panel>
+          <Panel heading="Filter">
+            <FeatureFilter collectionId={openSpace} />
+          </Panel>
         </>
       }
     />

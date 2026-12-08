@@ -46,7 +46,15 @@ export function AttributeTable({ collectionId, pageSize = 25, columns: only, def
   const labelColumn = only ? guessLabelColumn(only) : guessed;
   const shown = useMemo(() => {
     const q = query.trim().toLowerCase();
-    let out = q ? data.rows.filter((r) => columns.some((c) => String(r.props[c] ?? "").toLowerCase().includes(q))) : data.rows;
+    let out = q
+      ? data.rows.filter((r) =>
+          columns.some((c) =>
+            String(r.props[c] ?? "")
+              .toLowerCase()
+              .includes(q),
+          ),
+        )
+      : data.rows;
     if (sort) {
       out = [...out].sort((a, b) => {
         const x = a.props[sort.column];
@@ -67,7 +75,12 @@ export function AttributeTable({ collectionId, pageSize = 25, columns: only, def
   const classes = ["rgl-panel rgl-attrtable", className].filter(Boolean).join(" ");
 
   if (!collection) return null;
-  if (!asset) return <div className={classes}><p className="rgl-muted">This collection has no GeoParquet data to tabulate.</p></div>;
+  if (!asset)
+    return (
+      <div className={classes}>
+        <p className="rgl-muted">This collection has no GeoParquet data to tabulate.</p>
+      </div>
+    );
   if (status === "too-big")
     return (
       <div className={classes}>
@@ -76,8 +89,20 @@ export function AttributeTable({ collectionId, pageSize = 25, columns: only, def
         </Notice>
       </div>
     );
-  if (error) return <div className={classes}><Notice kind="error" title="Couldn't read the data">{error}</Notice></div>;
-  if (status !== "ready") return <div className={classes}><Loader label={`Reading ${collection.title}`} /></div>;
+  if (error)
+    return (
+      <div className={classes}>
+        <Notice kind="error" title="Couldn't read the data">
+          {error}
+        </Notice>
+      </div>
+    );
+  if (status !== "ready")
+    return (
+      <div className={classes}>
+        <Loader label={`Reading ${collection.title}`} />
+      </div>
+    );
 
   return (
     <div className={classes}>
@@ -104,7 +129,12 @@ export function AttributeTable({ collectionId, pageSize = 25, columns: only, def
                 const dir = sort?.column === c ? sort.dir : 0;
                 return (
                   <th key={c} scope="col" aria-sort={dir === 1 ? "ascending" : dir === -1 ? "descending" : undefined}>
-                    <button type="button" className="rgl-sort" title={describe.get(c)} onClick={() => setSort(dir === 1 ? { column: c, dir: -1 } : dir === -1 ? null : { column: c, dir: 1 })}>
+                    <button
+                      type="button"
+                      className="rgl-sort"
+                      title={describe.get(c)}
+                      onClick={() => setSort(dir === 1 ? { column: c, dir: -1 } : dir === -1 ? null : { column: c, dir: 1 })}
+                    >
                       {c}
                       {dir === 1 ? <ArrowUp size={14} aria-hidden="true" /> : dir === -1 ? <ArrowDown size={14} aria-hidden="true" /> : null}
                     </button>

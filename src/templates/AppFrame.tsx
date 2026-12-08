@@ -25,11 +25,23 @@ export interface AppBaseProps {
   authFetch?: AuthFetchOptions;
 }
 
-function DataProvider({ catalogUrl, fetch, transformRequest, authFetch, initialVisible, children }: AppBaseProps & { initialVisible?: string[]; children: ReactNode }) {
+function DataProvider({
+  catalogUrl,
+  fetch,
+  transformRequest,
+  authFetch,
+  initialVisible,
+  children,
+}: AppBaseProps & { initialVisible?: string[]; children: ReactNode }) {
   const signedFetch = useAuthFetch(authFetch);
   const auth = useAuth();
   return (
-    <PortolanProvider catalogUrl={catalogUrl} initialVisible={initialVisible} fetch={fetch ?? (auth ? signedFetch : undefined)} transformRequest={transformRequest}>
+    <PortolanProvider
+      catalogUrl={catalogUrl}
+      initialVisible={initialVisible}
+      fetch={fetch ?? (auth ? signedFetch : undefined)}
+      transformRequest={transformRequest}
+    >
       {children}
     </PortolanProvider>
   );
@@ -42,7 +54,19 @@ export function AppProviders(props: AppBaseProps & { initialVisible?: string[]; 
 }
 
 /** A template's header: title (falling back to the catalog's), subtitle, logo, actions, and the user menu when signed-in is possible. */
-export function AppHeader({ title, fallbackTitle, subtitle, logo, actions }: { title?: ReactNode; fallbackTitle?: ReactNode; subtitle?: ReactNode; logo?: ReactNode; actions?: ReactNode }) {
+export function AppHeader({
+  title,
+  fallbackTitle,
+  subtitle,
+  logo,
+  actions,
+}: {
+  title?: ReactNode;
+  fallbackTitle?: ReactNode;
+  subtitle?: ReactNode;
+  logo?: ReactNode;
+  actions?: ReactNode;
+}) {
   const { catalog } = usePortolan();
   const auth = useAuth();
   const all =

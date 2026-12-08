@@ -82,9 +82,7 @@ export function COGLayer({ url, collectionId = url, opacity }: COGLayerProps) {
     const ns = namespaceFor(collectionId);
     return {
       sources: { [`${ns}/cog`]: { type: "raster", url: `cog://${url}`, tileSize: 256 } as SourceSpecification },
-      layers: [
-        { id: `${ns}/cog`, type: "raster", source: `${ns}/cog`, metadata: { [LAYER_META_KEY]: collectionId } } as LayerSpecification,
-      ],
+      layers: [{ id: `${ns}/cog`, type: "raster", source: `${ns}/cog`, metadata: { [LAYER_META_KEY]: collectionId } } as LayerSpecification],
     };
   }, [url, collectionId]);
   useMapLayers(collectionId, set, opacity);
@@ -206,4 +204,3 @@ export function CatalogLayers({ collectionIds }: CatalogLayersProps) {
     </>
   );
 }
-

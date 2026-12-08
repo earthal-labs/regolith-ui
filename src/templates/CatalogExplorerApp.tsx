@@ -35,18 +35,24 @@ export interface CatalogExplorerAppProps extends AppBaseProps {
 function LayerDetails() {
   const { visible, getCollection } = usePortolan();
   if (visible.length === 0) return <p className="rgl-muted">Turn on a layer to see its details.</p>;
-  return (
-    <div className="rgl-stack">
-      {[...visible].reverse().map((id) => (getCollection(id) ? <CollectionInfo key={id} collectionId={id} /> : null))}
-    </div>
-  );
+  return <div className="rgl-stack">{[...visible].reverse().map((id) => (getCollection(id) ? <CollectionInfo key={id} collectionId={id} /> : null))}</div>;
 }
 
 /**
  * A complete catalog explorer: an action bar of tools (catalog, layers, legend, filter, details, downloads,
  * bookmarks, basemap, measure) beside the map, with coordinates, export and share. One prop to start: the catalog URL.
  */
-export function CatalogExplorerApp({ title, subtitle, logo, initialVisible, basemaps, bookmarks, syncUrl = true, extraTools = [], ...data }: CatalogExplorerAppProps): ReactElement {
+export function CatalogExplorerApp({
+  title,
+  subtitle,
+  logo,
+  initialVisible,
+  basemaps,
+  bookmarks,
+  syncUrl = true,
+  extraTools = [],
+  ...data
+}: CatalogExplorerAppProps): ReactElement {
   const tools: ActionItem[] = [
     { id: "catalog", label: "Catalog", icon: ListTree, content: <CatalogBrowser showTitle={false} headingLevel={2} /> },
     { id: "layers", label: "Layers", icon: Layers, content: <LayerList /> },

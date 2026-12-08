@@ -112,7 +112,9 @@ export function ItemDetails({ collectionId, headingLevel = 2, onOpenInMap, actio
         ]
       : []),
     ...(hasTable ? [{ id: "data", label: "Data", content: <AttributeTable collectionId={c.id} pageSize={15} /> }] : []),
-    ...(allowed ? [{ id: "files", label: "Files", content: <DownloadPanel collectionIds={[c.id]} inView={false} headingLevel={(headingLevel + 1) as 2} /> }] : []),
+    ...(allowed
+      ? [{ id: "files", label: "Files", content: <DownloadPanel collectionIds={[c.id]} inView={false} headingLevel={(headingLevel + 1) as 2} /> }]
+      : []),
   ];
 
   return (

@@ -42,14 +42,21 @@ export function formatDistance(metres: number, units: "metric" | "imperial" = "m
 export function formatArea(sqm: number, units: "metric" | "imperial" = "metric"): string {
   if (units === "imperial") {
     const acres = sqm / 4046.8564224;
-    return acres < 640 ? `${acres.toLocaleString(undefined, { maximumFractionDigits: 1 })} acres` : `${(acres / 640).toLocaleString(undefined, { maximumFractionDigits: 2 })} sq mi`;
+    return acres < 640
+      ? `${acres.toLocaleString(undefined, { maximumFractionDigits: 1 })} acres`
+      : `${(acres / 640).toLocaleString(undefined, { maximumFractionDigits: 2 })} sq mi`;
   }
-  return sqm < 1_000_000 ? `${(sqm / 10_000).toLocaleString(undefined, { maximumFractionDigits: 2 })} ha` : `${(sqm / 1_000_000).toLocaleString(undefined, { maximumFractionDigits: 2 })} km²`;
+  return sqm < 1_000_000
+    ? `${(sqm / 10_000).toLocaleString(undefined, { maximumFractionDigits: 2 })} ha`
+    : `${(sqm / 1_000_000).toLocaleString(undefined, { maximumFractionDigits: 2 })} km²`;
 }
 
 /** Bounding box of any GeoJSON geometry. */
 export function geometryBBox(geometry: GeoJSON.Geometry): BBox | undefined {
-  let w = Infinity, s = Infinity, e = -Infinity, n = -Infinity;
+  let w = Infinity,
+    s = Infinity,
+    e = -Infinity,
+    n = -Infinity;
   const visit = (c: unknown): void => {
     if (Array.isArray(c) && typeof c[0] === "number") {
       const [x, y] = c as number[];

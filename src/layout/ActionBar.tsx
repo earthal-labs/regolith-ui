@@ -65,7 +65,13 @@ export function ActionBar({
         })}
       </ul>
       {expandToggle && orientation === "vertical" ? (
-        <button type="button" className="rgl-action rgl-action--toggle" aria-pressed={expanded} onClick={() => onExpandedChange?.(!expanded)} title={expanded ? undefined : "Show labels"}>
+        <button
+          type="button"
+          className="rgl-action rgl-action--toggle"
+          aria-pressed={expanded}
+          onClick={() => onExpandedChange?.(!expanded)}
+          title={expanded ? undefined : "Show labels"}
+        >
           {expanded ? <ChevronsLeft size={20} aria-hidden="true" /> : <ChevronsRight size={20} aria-hidden="true" />}
           <span className={expanded ? "rgl-action__label" : "rgl-visually-hidden"}>{expanded ? "Hide labels" : "Show labels"}</span>
         </button>

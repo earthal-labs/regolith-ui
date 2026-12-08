@@ -95,7 +95,15 @@ export const SegmentedControlStory: Story = {
     const [unit, setUnit] = useState<"metric" | "imperial">("metric");
     return (
       <div className="rgl-root" style={box}>
-        <SegmentedControl label="Units" value={unit} onChange={setUnit} options={[{ value: "metric", label: "Metric" }, { value: "imperial", label: "Imperial" }]} />
+        <SegmentedControl
+          label="Units"
+          value={unit}
+          onChange={setUnit}
+          options={[
+            { value: "metric", label: "Metric" },
+            { value: "imperial", label: "Imperial" },
+          ]}
+        />
       </div>
     );
   },

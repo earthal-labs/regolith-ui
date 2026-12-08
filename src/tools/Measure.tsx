@@ -24,9 +24,27 @@ export function Measure({ units: initialUnits = "metric", className }: MeasurePr
     if (!map) return;
     if (!map.getSource(SOURCE)) {
       map.addSource(SOURCE, { type: "geojson", data: { type: "FeatureCollection", features: [] } });
-      map.addLayer({ id: `${SOURCE}/fill`, type: "fill", source: SOURCE, filter: ["==", ["geometry-type"], "Polygon"], paint: { "fill-color": COLOR, "fill-opacity": 0.15 } });
-      map.addLayer({ id: `${SOURCE}/line`, type: "line", source: SOURCE, filter: ["!=", ["geometry-type"], "Point"], paint: { "line-color": COLOR, "line-width": 2, "line-dasharray": [2, 1] } });
-      map.addLayer({ id: `${SOURCE}/point`, type: "circle", source: SOURCE, filter: ["==", ["geometry-type"], "Point"], paint: { "circle-color": "#ffffff", "circle-radius": 4, "circle-stroke-color": COLOR, "circle-stroke-width": 2 } });
+      map.addLayer({
+        id: `${SOURCE}/fill`,
+        type: "fill",
+        source: SOURCE,
+        filter: ["==", ["geometry-type"], "Polygon"],
+        paint: { "fill-color": COLOR, "fill-opacity": 0.15 },
+      });
+      map.addLayer({
+        id: `${SOURCE}/line`,
+        type: "line",
+        source: SOURCE,
+        filter: ["!=", ["geometry-type"], "Point"],
+        paint: { "line-color": COLOR, "line-width": 2, "line-dasharray": [2, 1] },
+      });
+      map.addLayer({
+        id: `${SOURCE}/point`,
+        type: "circle",
+        source: SOURCE,
+        filter: ["==", ["geometry-type"], "Point"],
+        paint: { "circle-color": "#ffffff", "circle-radius": 4, "circle-stroke-color": COLOR, "circle-stroke-width": 2 },
+      });
     }
     return () => {
       try {
@@ -70,7 +88,8 @@ export function Measure({ units: initialUnits = "metric", className }: MeasurePr
   }, [map, mode, setActiveTool]);
 
   const result = useMemo(() => {
-    if (mode === "area") return points.length > 2 ? `${formatArea(ringArea(points), units)} (perimeter ${formatDistance(pathLength([...points, points[0]!]), units)})` : null;
+    if (mode === "area")
+      return points.length > 2 ? `${formatArea(ringArea(points), units)} (perimeter ${formatDistance(pathLength([...points, points[0]!]), units)})` : null;
     return points.length > 1 ? formatDistance(pathLength(points), units) : null;
   }, [points, mode, units]);
 

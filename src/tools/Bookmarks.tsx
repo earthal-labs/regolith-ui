@@ -53,7 +53,12 @@ export function Bookmarks({ bookmarks = [], allowAdd = true, storageKey, classNa
               {b.name}
             </button>
             {!b.fixed ? (
-              <button type="button" className="rgl-icon-button" aria-label={`Delete ${b.name}`} onClick={() => setSaved((s) => s.filter((x) => x !== saved[i - bookmarks.length]))}>
+              <button
+                type="button"
+                className="rgl-icon-button"
+                aria-label={`Delete ${b.name}`}
+                onClick={() => setSaved((s) => s.filter((x) => x !== saved[i - bookmarks.length]))}
+              >
                 <Trash2 size={16} aria-hidden="true" />
               </button>
             ) : null}
