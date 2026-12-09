@@ -4,6 +4,33 @@ All notable changes to this project are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.10.0] - 2026-12-10
+
+### Added
+
+- Symbology: Layers, ⋯, Symbology opens a panel (`SymbologyPanel`, also usable alone) that restyles a layer live, in the
+  manner of ArcGIS Online's Styles pane.
+  - Vector layers: one colour, a colour per value (the 24 most common, the rest as Other), classes (natural breaks,
+    equal interval, quantile, standard deviation or manual breaks, 2 to 10 classes) or a continuous ramp, by any field,
+    joined forecast columns included. Point size and line width. Nulls, blanks and text in a number field are drawn as
+    No data, never as zero.
+  - Single-band rasters, animated loops and time series: stretch (minimum to maximum, percent clip, standard deviation,
+    custom) or classes, from a sample of the current step's pixels. Animated layers restyle by swapping a colour
+    lookup, so nothing is downloaded or decoded again.
+  - Wind: streaks white, by speed, or coloured by another layer such as temperature where each streak is (the layer
+    can stay off). The coloured field can be hidden and restyled.
+  - 14 colour ramps with Reverse, a histogram coloured as drawn with the breaks marked, editable break values (checked
+    to stay ascending) and class colours, Reset, and "Copy style".
+- `regolith:symbology` on a collection sets its default symbology, in the same JSON the panel copies
+  (docs/catalog-conventions.md). Headless helpers in `/core`: `classBreaks`, `jenksBreaks`, `stretchRange`,
+  `valueStats`, `vectorColor`, `rasterSymbologyRamp`, `displayLUT`, `parseSymbology` and more.
+- `RasterRamp` takes `breaks` and `colors` for classified rasters; the legend shows them as classes.
+
+### Fixed
+
+- A frame decoder that changed while frames were loading (a new colouring layer for wind, say) was ignored by work
+  already in flight; `useFramePlayer` now always uses the latest one.
+
 ## [0.9.1] - 2026-12-10
 
 ### Fixed

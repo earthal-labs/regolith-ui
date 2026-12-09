@@ -46,7 +46,7 @@ export function formatNumber(value: unknown): string {
 
 function propertyOf(input: unknown): string | undefined {
   if (Array.isArray(input) && (input[0] === "get" || input[0] === "feature-state") && typeof input[1] === "string") return input[1];
-  if (Array.isArray(input) && input[0] === "to-number") return propertyOf(input[1]);
+  if (Array.isArray(input) && (input[0] === "to-number" || input[0] === "to-string")) return propertyOf(input[1]);
   return undefined;
 }
 

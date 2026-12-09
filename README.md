@@ -110,15 +110,16 @@ lock badges and signed catalog requests.
 
 **Map tools**
 
-| Piece                         | What it does                                                                                                                                                       |
-| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `LayerList`                   | The layers on the map, top first: drag to reorder, hide; ⋯ menu for Zoom to, Rename, Opacity, Remove; `choices` adds on/off switches that keep each layer in place |
-| `BasemapGallery`              | Switch basemap (OpenFreeMap Light, Streets, Bright, or none); data layers, filters and opacity carry over                                                          |
-| `Bookmarks`                   | Fixed named extents, plus views people save (optionally kept in localStorage)                                                                                      |
-| `Measure`                     | Distance and area by clicking the map, metric or imperial                                                                                                          |
-| `Coordinates`                 | Pointer longitude/latitude and zoom, for a map corner                                                                                                              |
-| `ExportImage`                 | Download the current map view as PNG                                                                                                                               |
-| `ShareButton`, `UrlStateSync` | Keep view, layers and time in the URL hash, and copy a link to it                                                                                                  |
+| Piece                         | What it does                                                                                                                                                                   |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `LayerList`                   | The layers on the map, top first: drag to reorder, hide; ⋯ menu for Zoom to, Rename, Symbology, Opacity, Remove; `choices` adds on/off switches that keep each layer in place  |
+| `SymbologyPanel`              | Restyle a layer live: one colour, unique values, classes (natural breaks, quantile, ...) or a ramp by field; raster stretch or classes; wind streaks by speed or another layer |
+| `BasemapGallery`              | Switch basemap (OpenFreeMap Light, Streets, Bright, or none); data layers, filters and opacity carry over                                                                      |
+| `Bookmarks`                   | Fixed named extents, plus views people save (optionally kept in localStorage)                                                                                                  |
+| `Measure`                     | Distance and area by clicking the map, metric or imperial                                                                                                                      |
+| `Coordinates`                 | Pointer longitude/latitude and zoom, for a map corner                                                                                                                          |
+| `ExportImage`                 | Download the current map view as PNG                                                                                                                                           |
+| `ShareButton`, `UrlStateSync` | Keep view, layers and time in the URL hash, and copy a link to it                                                                                                              |
 
 **Data tools**
 

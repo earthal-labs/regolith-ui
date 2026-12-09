@@ -58,6 +58,8 @@ export type { NoticeProps, LoaderProps } from "./layout/feedback";
 // Map tools
 export { LayerList } from "./tools/LayerList";
 export type { LayerListProps } from "./tools/LayerList";
+export { SymbologyPanel } from "./tools/SymbologyPanel";
+export type { SymbologyPanelProps } from "./tools/SymbologyPanel";
 export { BasemapGallery, DEFAULT_BASEMAPS } from "./tools/BasemapGallery";
 export type { BasemapGalleryProps, BasemapOption } from "./tools/BasemapGallery";
 export { Bookmarks } from "./tools/Bookmarks";
