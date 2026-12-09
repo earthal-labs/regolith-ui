@@ -10,6 +10,7 @@ export {
   toInstant,
   instantMs,
   canonicalTimes,
+  mergeTimeLists,
   stepDay,
   needsMonth,
   fitTicks,
