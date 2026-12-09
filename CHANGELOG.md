@@ -4,6 +4,14 @@ All notable changes to this project are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.6.2] - 2026-12-10
+
+### Changed
+
+- Wind looks clearer on the live map: the coloured gust field is drawn at 60% so a layer underneath (temperature, say)
+  still shows, and the streaks are wider (2.2 px), brighter and have a stronger shadow, so they read over orange and red
+  gusts. The layer's opacity slider still scales both.
+
 ## [0.6.1] - 2026-12-10
 
 ### Fixed

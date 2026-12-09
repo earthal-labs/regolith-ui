@@ -173,7 +173,7 @@ export function buildStrips(
     }
     if (!ok || (sx[0] === sx[TRAIL - 1] && sy[0] === sy[TRAIL - 1])) continue;
     const level = Math.max(0, Math.min(1, (speed - lo) / (hi - lo || 1)));
-    const bright = 0.35 + 0.65 * Math.min(1, level * 1.6);
+    const bright = 0.5 + 0.5 * Math.min(1, level * 1.6);
     const start = n;
     for (let k = 0; k < TRAIL; k++) {
       const a = Math.max(0, k - 1);
@@ -259,7 +259,7 @@ export class WindParticlesGL implements CustomLayerInterface {
   density = coarse() ? 900 : 450;
   maxParticles = coarse() ? 1200 : 3500;
   /** Streak width in CSS pixels. */
-  width = 1.6;
+  width = 2.2;
 
   private map: MapLibreMap | null = null;
   private gl: WebGLRenderingContext | WebGL2RenderingContext | null = null;
@@ -488,11 +488,11 @@ export class WindParticlesGL implements CustomLayerInterface {
       // A soft dark shadow one pixel down-right keeps white streaks readable over pale colours.
       gl.uniform2f(offset, (2 * dpr) / viewport[0], (-2 * dpr) / viewport[1]);
       gl.uniform1f(shadow, 1);
-      gl.uniform1f(alpha, fade * 0.35);
+      gl.uniform1f(alpha, fade * 0.55);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, verts);
       gl.uniform2f(offset, 0, 0);
       gl.uniform1f(shadow, 0);
-      gl.uniform1f(alpha, fade * (this.options.white ? 0.9 : 1));
+      gl.uniform1f(alpha, fade);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, verts);
     }
     if (!still || p < 1) this.next();
