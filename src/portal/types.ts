@@ -1,0 +1,203 @@
+// The portal model: who someone is in an organization, what they may do, the groups they belong to, who an item is
+// shared with, and what the home page features. Modelled on ArcGIS Online's organization, roles, groups and sharing,
+// kept small and provider-neutral: a backend implements PortalAdapter, and every portal component reads it.
+
+/**
+ * Something a role allows. Built-in privileges are below; a backend may add its own strings, and components ignore
+ * the ones they don't know.
+ */
+export type Privilege =
+  /** Add items (datasets) to the catalog. */
+  | "content:create"
+  /** Edit, share and delete one's own items. */
+  | "content:edit-own"
+  /** Edit, share and delete anyone's items. */
+  | "content:edit-any"
+  /** Share items with groups one belongs to. */
+  | "share:groups"
+  /** Share items with the whole organization (everyone signed in). */
+  | "share:org"
+  /** Share items with everyone, signed in or not. */
+  | "share:public"
+  /** Join groups that are open, and see groups shared with the organization. */
+  | "groups:join"
+  /** Create groups. */
+  | "groups:create"
+  /** Change or delete any group, and see every group. */
+  | "groups:manage-any"
+  /** See the organization's members. */
+  | "members:view"
+  /** Invite members, change their roles, disable or remove them. */
+  | "members:manage"
+  /** Change organization settings: featured items and groups, the home page. */
+  | "portal:configure"
+  // Any other string a backend defines.
+  | (string & {});
+
+export interface PortalRole {
+  /** Stable id, e.g. "viewer", "publisher". */
+  id: string;
+  title: string;
+  description?: string;
+  privileges: Privilege[];
+}
+
+export type MemberStatus = "active" | "invited" | "disabled";
+
+/** A member of the organization. */
+export interface PortalUser {
+  id: string;
+  name?: string;
+  email?: string;
+  imageUrl?: string;
+  /** A PortalRole id. */
+  role: string;
+  status: MemberStatus;
+  /** ISO time the person joined (or was invited). */
+  created?: string;
+  /** ISO time of the last sign-in, if the backend knows it. */
+  lastSeen?: string;
+}
+
+/** The signed-in person as the portal sees them: their membership, what they may do, and their groups. */
+export interface PortalSelf extends PortalUser {
+  privileges: Privilege[];
+  /** Ids of the groups they belong to. */
+  groups: string[];
+}
+
+/**
+ * Who can see something, from narrowest to widest. "private" is only its owner (an item) or only its members (a
+ * group); "org" is everyone signed in to the organization; "public" is everyone.
+ */
+export type Access = "private" | "org" | "public";
+
+/** How people get into a group. */
+export type JoinPolicy = "invite" | "open";
+
+export interface PortalGroup {
+  id: string;
+  title: string;
+  /** One line for cards. */
+  summary?: string;
+  /** Longer text for the group page. Plain text: render it as text. */
+  description?: string;
+  thumbnailUrl?: string;
+  /** User id of the owner. */
+  owner: string;
+  /** Who can find the group. Members always can. */
+  access: Access;
+  join: JoinPolicy;
+  tags?: string[];
+  created?: string;
+  memberCount?: number;
+  /** Items shared with the group that the current user can see. */
+  itemCount?: number;
+}
+
+export type GroupRole = "owner" | "manager" | "member";
+
+export interface GroupMember {
+  user: Pick<PortalUser, "id" | "name" | "email" | "imageUrl">;
+  role: GroupRole;
+}
+
+/** Who an item is shared with. Groups add to the access level: "private" plus two groups means those groups only. */
+export interface ItemSharing {
+  /** User id of the owner. */
+  owner: string;
+  access: Access;
+  /** Group ids. Only the groups the current user can see are listed. */
+  groups: string[];
+}
+
+/** What the home page features, in order. */
+export interface FeaturedContent {
+  /** Item (collection) ids. */
+  items: string[];
+  /** Group ids. */
+  groups: string[];
+}
+
+export interface UserQuery {
+  /** Matches name or email. */
+  query?: string;
+  role?: string;
+  status?: MemberStatus;
+}
+
+export interface GroupQuery {
+  query?: string;
+  /** Only groups the current user belongs to. */
+  member?: boolean;
+}
+
+export interface NewGroup {
+  title: string;
+  summary?: string;
+  description?: string;
+  thumbnailUrl?: string;
+  access: Access;
+  join: JoinPolicy;
+  tags?: string[];
+}
+
+export interface Invitation {
+  email: string;
+  name?: string;
+  role: string;
+}
+
+/**
+ * What a portal backend provides. Every list it returns holds only what the current user may see: a group or item
+ * someone can't see is left out entirely, never returned with a flag. The library's components decide what to show;
+ * the backend decides what is allowed and must check every call itself.
+ *
+ * Methods reject with a PortalError (or any Error) whose message is fit to show to the person.
+ */
+export interface PortalAdapter {
+  /** The signed-in person, or null when nobody is (or they aren't a member). */
+  me(): Promise<PortalSelf | null>;
+  roles(): Promise<PortalRole[]>;
+
+  listUsers(query?: UserQuery): Promise<PortalUser[]>;
+  inviteUser(invitation: Invitation): Promise<PortalUser>;
+  updateUser(id: string, patch: { role?: string; status?: Exclude<MemberStatus, "invited"> }): Promise<PortalUser>;
+  removeUser(id: string): Promise<void>;
+
+  listGroups(query?: GroupQuery): Promise<PortalGroup[]>;
+  /** Null when it doesn't exist or the user can't see it: the two must look the same. */
+  getGroup(id: string): Promise<PortalGroup | null>;
+  createGroup(group: NewGroup): Promise<PortalGroup>;
+  updateGroup(id: string, patch: Partial<NewGroup>): Promise<PortalGroup>;
+  deleteGroup(id: string): Promise<void>;
+  groupMembers(id: string): Promise<GroupMember[]>;
+  addGroupMembers(id: string, userIds: string[]): Promise<GroupMember[]>;
+  setGroupMemberRole(id: string, userId: string, role: Exclude<GroupRole, "owner">): Promise<GroupMember[]>;
+  removeGroupMember(id: string, userId: string): Promise<GroupMember[]>;
+  /** Join an open group. */
+  joinGroup(id: string): Promise<void>;
+  leaveGroup(id: string): Promise<void>;
+  /** Ids of the items shared with a group that the user can see. */
+  groupItems(id: string): Promise<string[]>;
+
+  /** Null when the item doesn't exist or the user may not see its sharing. */
+  getSharing(itemId: string): Promise<ItemSharing | null>;
+  setSharing(itemId: string, sharing: Pick<ItemSharing, "access" | "groups">): Promise<ItemSharing>;
+  /** Ids of the items the current user owns. */
+  myItems(): Promise<string[]>;
+
+  getFeatured(): Promise<FeaturedContent>;
+  setFeatured(featured: FeaturedContent): Promise<FeaturedContent>;
+}
+
+/** An error with a message fit to show, and the HTTP-like status that caused it. */
+export class PortalError extends Error {
+  constructor(
+    message: string,
+    readonly status: number = 400,
+  ) {
+    super(message);
+    this.name = "PortalError";
+  }
+}

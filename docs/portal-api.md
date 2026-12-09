@@ -1,0 +1,113 @@
+# Portal API
+
+regolith-ui's portal components (sharing, groups, members, featured content) talk to a backend through one interface,
+`PortalAdapter` ([`src/portal/types.ts`](../src/portal/types.ts)). You can implement it in the browser however you like,
+or implement the REST routes below once and use `createHttpPortal`. The model follows ArcGIS Online: one organization,
+members with roles, groups with owners and managers, and items shared with their owner only, groups, the organization or
+everyone.
+
+```tsx
+const auth = useOidcAdapter({ issuer, clientId }); // or useClerkAdapter(), or your own AuthAdapter
+const authFetch = useAuthFetch();
+const portal = useMemo(() => createHttpPortal({ baseUrl: "/api/portal", fetch: authFetch }), [authFetch]);
+
+<AuthProvider adapter={auth}>
+  <PortalProvider adapter={portal}>
+    <GroupsBrowser /> <MembersTable /> <ShareDialog … />
+  </PortalProvider>
+</AuthProvider>;
+```
+
+`createMemoryPortal(seed)` is an in-memory implementation for Storybook, tests and demos. It applies every rule on this
+page, and its tests (`src/portal/portal.test.ts`) are the reference for a real backend.
+
+## Rules a backend must keep
+
+The components only decide what to show. **The backend checks every request**: who is asking (from the session or
+bearer token), what their role allows, and whether they can see the thing they named.
+
+1. **Nothing restricted leaks.** A list holds only what the caller can see. A group or item the caller can't see is
+   answered exactly like one that doesn't exist (404, or `null` from the adapter), and is never counted, named or
+   listed with a flag. Featured content, group item counts and an item's group list are filtered the same way.
+2. **Only public things can be featured.** The home page is for everyone.
+3. **Saving sharing never removes a share the caller couldn't see.** If an administrator shared an item with a group
+   the owner can't see, the owner's save keeps that group.
+4. **The organization always has an active administrator.** Refuse changes that would leave none.
+5. **The sign-in provider proves identity only.** Roles, groups and memberships are the portal's own data, so swapping
+   providers (Cognito, Keycloak, Clerk) loses nothing. Members are matched by the token's `sub`, invitations by email.
+6. **A disabled member is signed out**: `/me` answers 401 for them and every other call refuses them.
+
+## Roles and privileges
+
+Components look only at privileges, so a backend can define its own roles. The built-ins (`BUILT_IN_ROLES`):
+
+| Privilege           | Viewer | Contributor | Publisher | Administrator |
+| ------------------- | :----: | :---------: | :-------: | :-----------: |
+| `groups:join`       |   ✓    |      ✓      |     ✓     |       ✓       |
+| `members:view`      |   ✓    |      ✓      |     ✓     |       ✓       |
+| `groups:create`     |        |      ✓      |     ✓     |       ✓       |
+| `share:groups`      |        |      ✓      |     ✓     |       ✓       |
+| `share:org`         |        |      ✓      |     ✓     |       ✓       |
+| `content:edit-own`  |        |      ✓      |     ✓     |       ✓       |
+| `share:public`      |        |             |     ✓     |       ✓       |
+| `content:create`    |        |             |     ✓     |       ✓       |
+| `content:edit-any`  |        |             |           |       ✓       |
+| `groups:manage-any` |        |             |           |       ✓       |
+| `members:manage`    |        |             |           |       ✓       |
+| `portal:configure`  |        |             |           |       ✓       |
+
+Who may see what:
+
+- **A group** is visible to its members, to everyone signed in when its access is `org`, to everyone when `public`,
+  and to holders of `groups:manage-any`.
+- **An item** is visible to everyone when `public`, to everyone signed in when `org`, otherwise to its owner, members
+  of a group it is shared with, and holders of `content:edit-any`. An item the backend has no sharing record for is an
+  ordinary public catalog item.
+- **An item's sharing** is shown and changed by its owner (with `content:edit-own`) and holders of `content:edit-any`.
+  Its access may be at most what `share:org` / `share:public` allow, and new groups must be ones the caller belongs to
+  (or any group, with `groups:manage-any`).
+- **A group's members** are changed by its owner, its managers and holders of `groups:manage-any`. Members may leave;
+  the owner can't leave or be removed.
+- **Members' emails and last sign-in** go only to holders of `members:manage`; others see names and roles of active
+  members.
+
+## Routes
+
+All JSON. Errors answer `{ "message": "…" }` with a message fit to show to the person, and the status below.
+Item ids are collection ids, URL-encoded (they may contain `/`).
+
+| Method and path                      | Body                                         | Answer                                                   |
+| ------------------------------------ | -------------------------------------------- | -------------------------------------------------------- |
+| `GET /me`                            |                                              | `PortalSelf`, or 401 when nobody is signed in            |
+| `GET /roles`                         |                                              | `PortalRole[]`                                           |
+| `GET /users?query=&role=&status=`    |                                              | `PortalUser[]`                                           |
+| `POST /users`                        | `{ email, name?, role }`                     | the invited `PortalUser` (status `invited`)              |
+| `PATCH /users/:id`                   | `{ role?, status?: "active" \| "disabled" }` | `PortalUser`                                             |
+| `DELETE /users/:id`                  |                                              | 204                                                      |
+| `GET /groups?query=&member=true`     |                                              | `PortalGroup[]` with `memberCount`, `itemCount`          |
+| `GET /groups/:id`                    |                                              | `PortalGroup`, or 404                                    |
+| `POST /groups`                       | `NewGroup`                                   | `PortalGroup` (caller is owner)                          |
+| `PATCH /groups/:id`                  | part of `NewGroup`                           | `PortalGroup`                                            |
+| `DELETE /groups/:id`                 |                                              | 204; also removes it from items and featured content     |
+| `GET /groups/:id/members`            |                                              | `GroupMember[]`                                          |
+| `POST /groups/:id/members`           | `{ userIds: string[] }`                      | `GroupMember[]`                                          |
+| `PATCH /groups/:id/members/:userId`  | `{ role: "manager" \| "member" }`            | `GroupMember[]`                                          |
+| `DELETE /groups/:id/members/:userId` |                                              | `GroupMember[]`                                          |
+| `POST /groups/:id/join`              |                                              | 204; only for `join: "open"` groups                      |
+| `POST /groups/:id/leave`             |                                              | 204                                                      |
+| `GET /groups/:id/items`              |                                              | item ids (`string[]`)                                    |
+| `GET /items/:id/sharing`             |                                              | `ItemSharing`, or 404/403 when the caller may not see it |
+| `PUT /items/:id/sharing`             | `{ access, groups }`                         | `ItemSharing`                                            |
+| `GET /items/mine`                    |                                              | item ids the caller owns                                 |
+| `GET /featured`                      |                                              | `FeaturedContent`                                        |
+| `PUT /featured`                      | `FeaturedContent`                            | `FeaturedContent`                                        |
+
+Statuses: 400 bad input, 401 not signed in, 403 not allowed, 404 missing or not visible, 409 a clash (duplicate email,
+last administrator, owner leaving).
+
+## What this does not do
+
+- **It doesn't protect data files.** Changing an item's sharing here must also change what the data host serves. In
+  Regolith, public items stay in the public catalog and restricted ones move behind signed cookies; a catalog JSON the
+  caller can read never mentions an item they can't.
+- **It doesn't send email.** How an invitation reaches someone (Cognito's invite email, your own) is the backend's job.
