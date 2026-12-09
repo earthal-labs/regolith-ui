@@ -4,7 +4,7 @@ All notable changes to this project are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
-## [0.6.2] - 2026-12-10
+## [0.6.3] - 2026-12-10
 
 ### Changed
 
@@ -14,6 +14,10 @@ All notable changes to this project are listed here. The format follows
 - Layers panel: ⋯ opens a menu (Zoom to, Rename, Opacity, Remove from map) instead of showing the opacity slider at
   once. Opacity shows the slider under the row. Rename names the layer for this session, in the Layers panel and the
   legend. New on the context: `setVisibleOrder`, `layerOrder`/`setLayerOrder`, `layerTitles`/`setLayerTitle`, `titleOf`.
+
+## [0.6.2] - 2026-12-10
+
+### Changed
 
 - Wind looks clearer on the live map: the coloured gust field is drawn at 60% so a layer underneath (temperature, say)
   still shows, and the streaks are wider (2.2 px), brighter and have a stronger shadow, so they read over orange and red
