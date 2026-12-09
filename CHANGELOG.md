@@ -4,6 +4,26 @@ All notable changes to this project are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.11.0] - 2026-12-10
+
+### Added
+
+- **Portal: members, roles, groups and sharing**, after ArcGIS Online, against a provider-neutral `PortalAdapter`
+  ([docs/portal-api.md](docs/portal-api.md)). `PortalProvider`, `usePortal`, `usePortalQuery`; `ShareDialog` (owner
+  only, organization or everyone, plus groups; levels the role can't use are off with the reason); `GroupsBrowser`,
+  `GroupCard`, `GroupFormDialog`, `GroupMembers` (add, make manager, remove, join open groups, leave); `MembersTable`,
+  `InviteDialog`, `RoleSelect` (administrators see emails and change roles, others see names). Roles are privilege
+  lists: Viewer, Contributor, Publisher, Administrator built in (`BUILT_IN_ROLES`, `can`, `canEditItem`,
+  `shareLevels`, `canManageGroup`).
+- `createHttpPortal({ baseUrl, fetch })` for a backend that implements the REST routes, and `createMemoryPortal(seed)`,
+  an in-memory implementation whose tests are the reference for the visibility rules: a private group or item is
+  never listed, counted or named to someone outside it, saving sharing keeps groups the saver can't see, only public
+  things can be featured, and the organization always keeps an administrator.
+- `<Can privilege="...">` beside `role`.
+- `@earthal-labs/regolith-ui/oidc`: `useOidcAdapter` signs in with any OpenID Connect provider (PKCE, no
+  dependencies), moved from Regolith's Add Data (#52). `roleClaim` reads roles from a claim.
+- `Stepper` and `FileDrop` (with `acceptsFile`) for multistep forms, moved from Regolith's Add Data (#53).
+
 ## [0.9.0] - 2026-12-10
 
 ### Fixed

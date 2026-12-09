@@ -1,0 +1,238 @@
+import type { Meta, StoryObj } from "@storybook/react-vite";
+import { Share2 } from "lucide-react";
+import { useMemo, useState, type ReactNode } from "react";
+import {
+  Can,
+  FileDrop,
+  GroupMembers,
+  GroupsBrowser,
+  MembersTable,
+  Notice,
+  PortalProvider,
+  ProgressBar,
+  SegmentedControl,
+  ShareDialog,
+  Stepper,
+  createMemoryPortal,
+  usePortal,
+  type MemoryPortal,
+  type MemoryPortalSeed,
+  type PortalGroup,
+} from "../src";
+import { CapIcon } from "../src/ui/CapIcon";
+
+const meta = { title: "Portal", parameters: { layout: "padded" } } satisfies Meta;
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+const days = (n: number) => new Date(Date.now() - n * 86_400_000).toISOString();
+
+/** A small organization: one of each role, groups of every kind, and items shared in different ways. */
+function sampleSeed(): MemoryPortalSeed {
+  return {
+    signedIn: "ada",
+    latency: 250,
+    users: [
+      { id: "ada", name: "Ada Okafor", email: "ada@example.org", role: "administrator", status: "active", lastSeen: days(0) },
+      { id: "pat", name: "Pat Lindqvist", email: "pat@example.org", role: "publisher", status: "active", lastSeen: days(1) },
+      { id: "cora", name: "Cora Mendes", email: "cora@example.org", role: "contributor", status: "active", lastSeen: days(6) },
+      { id: "vic", name: "Vic Tran", email: "vic@example.org", role: "viewer", status: "active", lastSeen: days(41) },
+      { id: "sam", email: "sam@example.org", role: "viewer", status: "invited", created: days(2) },
+      { id: "dee", name: "Dee Harper", email: "dee@example.org", role: "publisher", status: "disabled", lastSeen: days(200) },
+    ],
+    groups: [
+      {
+        id: "planning",
+        title: "Planning department",
+        summary: "Zoning, parcels and permits for the planning team.",
+        owner: "pat",
+        access: "org",
+        join: "invite",
+        tags: ["planning", "parcels"],
+        members: [
+          { userId: "cora", role: "manager" },
+          { userId: "vic", role: "member" },
+        ],
+      },
+      {
+        id: "heat",
+        title: "Heat response",
+        summary: "Summer heat forecasts and cooling-centre maps.",
+        owner: "ada",
+        access: "public",
+        join: "open",
+        tags: ["weather", "health"],
+        members: [{ userId: "pat", role: "member" }],
+      },
+      {
+        id: "board",
+        title: "Board drafts",
+        summary: "Work in progress before it goes public.",
+        owner: "ada",
+        access: "private",
+        join: "invite",
+      },
+    ],
+    items: {
+      "us-counties": { owner: "pat", access: "public", groups: ["heat"] },
+      parcels: { owner: "pat", access: "private", groups: ["planning"] },
+      "heat-index": { owner: "ada", access: "org", groups: ["heat", "board"] },
+    },
+    featured: { items: ["us-counties"], groups: ["heat"] },
+  };
+}
+
+function usePortalDemo(): MemoryPortal {
+  return useMemo(() => createMemoryPortal(sampleSeed()), []);
+}
+
+const PEOPLE = [
+  { value: "ada", label: "Administrator" },
+  { value: "pat", label: "Publisher" },
+  { value: "cora", label: "Contributor" },
+  { value: "vic", label: "Viewer" },
+  { value: "none", label: "Signed out" },
+];
+
+/** Switch who is signed in, to see what each role gets. */
+function SignedInAs({ portal }: { portal: MemoryPortal }) {
+  const { refresh } = usePortal();
+  const [who, setWho] = useState("ada");
+  return (
+    <SegmentedControl
+      label="Signed in as"
+      options={PEOPLE}
+      value={who}
+      onChange={(v) => {
+        setWho(v);
+        portal.signInAs(v === "none" ? null : v);
+        refresh();
+      }}
+    />
+  );
+}
+
+function Frame({ portal, children }: { portal: MemoryPortal; children: ReactNode }) {
+  return (
+    <PortalProvider adapter={portal}>
+      <div style={{ display: "grid", gap: 24, maxWidth: 1040, fontFamily: "system-ui, sans-serif" }}>
+        <SignedInAs portal={portal} />
+        {children}
+      </div>
+    </PortalProvider>
+  );
+}
+
+/**
+ * ArcGIS Online's Groups page: My groups or all groups, search, and Create group for roles that may. Switch to the
+ * Viewer: "Board drafts" (members only) disappears entirely, and so does the Create button.
+ */
+export const Groups: Story = {
+  render: function Render() {
+    const portal = usePortalDemo();
+    const [open, setOpen] = useState<PortalGroup | null>(null);
+    return (
+      <Frame portal={portal}>
+        {open ? (
+          <div style={{ display: "grid", gap: 16 }}>
+            <button type="button" className="rgl-button" style={{ justifySelf: "start" }} onClick={() => setOpen(null)}>
+              Back to groups
+            </button>
+            <h2 style={{ margin: 0 }}>{open.title}</h2>
+            <GroupMembers groupId={open.id} />
+          </div>
+        ) : (
+          <GroupsBrowser onOpenGroup={setOpen} />
+        )}
+      </Frame>
+    );
+  },
+};
+
+/** A group's members. Owners and managers add people, make managers and remove; members can leave; open groups can be joined. */
+export const GroupMembersList: Story = {
+  name: "Group members",
+  render: function Render() {
+    const portal = usePortalDemo();
+    return (
+      <Frame portal={portal}>
+        <div style={{ maxWidth: 560 }}>
+          <GroupMembers groupId="planning" />
+        </div>
+      </Frame>
+    );
+  },
+};
+
+/** The organization's members. Administrators see emails, change roles, invite, disable and remove; others see names and roles. */
+export const Members: Story = {
+  render: function Render() {
+    const portal = usePortalDemo();
+    return (
+      <Frame portal={portal}>
+        <MembersTable />
+        <Can privilege="members:view" fallback={<Notice>Sign in to see the organization's members.</Notice>} />
+      </Frame>
+    );
+  },
+};
+
+/**
+ * Who an item is shared with. A Contributor can't share with everyone, so that option is off with the reason. Groups
+ * the person can't see are never listed, and saving keeps any shares with them.
+ */
+export const Sharing: Story = {
+  render: function Render() {
+    const portal = usePortalDemo();
+    const [open, setOpen] = useState(true);
+    return (
+      <Frame portal={portal}>
+        <div>
+          <button type="button" className="rgl-button" onClick={() => setOpen(true)}>
+            <CapIcon>
+              <Share2 size={16} aria-hidden="true" />
+            </CapIcon>
+            <span className="rgl-trim">Share Parcels</span>
+          </button>
+        </div>
+        <ShareDialog open={open} onClose={() => setOpen(false)} itemId="parcels" itemTitle="Parcels" />
+      </Frame>
+    );
+  },
+};
+
+/** Stepper and FileDrop, the pieces of a multistep upload like Regolith's Add Data. */
+export const MultistepUpload: Story = {
+  name: "Stepper and FileDrop",
+  render: function Render() {
+    const [step, setStep] = useState(0);
+    const [files, setFiles] = useState<File[]>([new File([new Uint8Array(4_200_000)], "parcels.zip"), new File([new Uint8Array(820_000)], "zoning.parquet")]);
+    const steps = [
+      { id: "source", label: "Source" },
+      { id: "check", label: "Check" },
+      { id: "details", label: "Details" },
+      { id: "add", label: "Add" },
+    ];
+    return (
+      <div style={{ display: "grid", gap: 24, maxWidth: 760, fontFamily: "system-ui, sans-serif" }}>
+        <Stepper steps={steps} current={step} onStepClick={setStep} />
+        <FileDrop
+          files={files}
+          onChange={setFiles}
+          accept=".zip,.parquet,.geojson,.gpkg,.tif,.tiff,.csv"
+          maxSize={5 * 1024 ** 3}
+          hint="GeoParquet, GeoJSON, GeoPackage, zipped shapefiles, GeoTIFF or CSV. Up to 5 GB a file."
+          renderFileStatus={(f) => (f.name === "parcels.zip" ? <ProgressBar label={`Uploading ${f.name}`} value={0.62} size="sm" hideLabel /> : null)}
+        />
+        <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>
+          <button type="button" className="rgl-button" disabled={step === 0} onClick={() => setStep((s) => Math.max(0, s - 1))}>
+            Back
+          </button>
+          <button type="button" className="rgl-button rgl-button--primary" disabled={step === steps.length - 1} onClick={() => setStep((s) => s + 1)}>
+            Next
+          </button>
+        </div>
+      </div>
+    );
+  },
+};

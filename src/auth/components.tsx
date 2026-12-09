@@ -4,6 +4,8 @@ import type { PortolanCollection } from "../catalog/types";
 import { Dropdown } from "../ui/Dropdown";
 import { canAccess, collectionAccess, hasRole, useAuth } from "./AuthContext";
 import { Thumbnail } from "../ui/Thumbnail";
+import { useOptionalPortal } from "../portal/PortalContext";
+import type { Privilege } from "../portal/types";
 
 /** Shows its children only to a signed-in user. */
 export function SignedIn({ children }: { children?: ReactNode }) {
@@ -16,17 +18,27 @@ export function SignedOut({ children }: { children?: ReactNode }) {
 }
 
 export interface CanProps {
-  /** One role, or any of several. */
-  role: string | string[];
+  /** One role, or any of several, from the sign-in provider. */
+  role?: string | string[];
+  /**
+   * One portal privilege, or any of several (e.g. "members:manage"), from the <PortalProvider>'s member. When both
+   * role and privilege are given, either is enough.
+   */
+  privilege?: Privilege | Privilege[];
   /** Shown instead when the user lacks the role. */
   fallback?: ReactNode;
   children?: ReactNode;
 }
 
-/** Shows its children only to users with a role, e.g. editing tools for "editor". UI only: enforce on the server too. */
-export function Can({ role, fallback = null, children }: CanProps) {
+/**
+ * Shows its children only to users with a role or a portal privilege, e.g. the Invite button for "members:manage".
+ * UI only: the server must check every request too.
+ */
+export function Can({ role, privilege, fallback = null, children }: CanProps) {
   const auth = useAuth();
-  return <>{hasRole(auth?.user, role) ? children : fallback}</>;
+  const portal = useOptionalPortal();
+  const allowed = (role !== undefined && hasRole(auth?.user, role)) || (privilege !== undefined && !!portal?.can(privilege));
+  return <>{allowed ? children : fallback}</>;
 }
 
 function initials(name: string | undefined, email: string | undefined): string {

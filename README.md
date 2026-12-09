@@ -62,8 +62,8 @@ import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
 setWorkerUrl(workerUrl);
 ```
 
-Entry points: `@earthal-labs/regolith-ui` (components), `/core` (headless helpers, no React), `/clerk` (Clerk adapter)
-and `/style.css`.
+Entry points: `@earthal-labs/regolith-ui` (components), `/core` (headless helpers, no React), `/clerk` (Clerk adapter),
+`/oidc` (any OpenID Connect provider) and `/style.css`.
 
 ## What's in it
 
@@ -183,6 +183,19 @@ catalog requests: same-origin cookies, and a bearer token (if the adapter has on
 
 For Clerk, `@earthal-labs/regolith-ui/clerk` has `useClerkAdapter()` (needs `@clerk/react` 6+). Roles come from the
 user's Clerk organization role plus a `roles` array in their public metadata; pass `roles` to change that.
+
+For any OpenID Connect provider (Cognito, Keycloak, Auth0, Entra ID, Okta, Clerk), `@earthal-labs/regolith-ui/oidc` has
+`useOidcAdapter({ issuer, clientId, roleClaim? })`: authorization code with PKCE in the browser, no client secret and no
+dependencies. Tokens stay in the tab's sessionStorage. `roleClaim` (dotted for nested claims, e.g. `realm_access.roles`)
+turns a claim into roles.
+
+**Portal: members, roles, groups and sharing.** After ArcGIS Online. Wrap the app in `<PortalProvider adapter={...}>`
+and use `GroupsBrowser`, `GroupCard`, `GroupFormDialog`, `GroupMembers`, `MembersTable`, `InviteDialog`, `RoleSelect`
+and `ShareDialog`, and `<Can privilege="members:manage">`. Roles are lists of privileges (Viewer, Contributor,
+Publisher, Administrator built in). The backend is a `PortalAdapter`: `createHttpPortal({ baseUrl })` speaks the REST
+routes in [docs/portal-api.md](docs/portal-api.md), which also lists the rules a backend must keep (nothing restricted
+leaks, not even its name). `createMemoryPortal(seed)` is the in-memory reference for demos and tests. `Stepper` and
+`FileDrop` build multistep forms such as an Add Data wizard.
 
 These components only decide what to show. **They do not protect data**: files in a public bucket stay public to
 anyone with the URL. Keep restricted data private and have the server that serves it check the user (for example,

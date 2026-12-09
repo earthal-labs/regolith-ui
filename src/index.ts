@@ -176,3 +176,26 @@ export type { ReadGeoParquetOptions } from "./catalog/geoparquet";
 export { registerProtocols, getPMTiles, colorCog } from "./protocols";
 export { readTable, loadJoinTable, joinFromCollection, autoJoinColor, groupByTime, joinColumns, joinColorExpression } from "./catalog/table";
 export type { TableJoin, CatalogJoinSpec, JoinColor, JoinedTable, TableRow } from "./catalog/table";
+
+// Portal: roles, members, groups and sharing, after ArcGIS Online (backend through a PortalAdapter)
+export { PortalProvider, usePortal, useOptionalPortal, usePortalQuery } from "./portal/PortalContext";
+export type { PortalContextValue, PortalProviderProps, PortalQuery } from "./portal/PortalContext";
+export { ShareDialog } from "./portal/ShareDialog";
+export type { ShareDialogProps } from "./portal/ShareDialog";
+export { GroupCard, GroupsBrowser, GroupFormDialog, GroupMembers } from "./portal/groups";
+export type { GroupCardProps, GroupsBrowserProps, GroupFormDialogProps, GroupMembersProps } from "./portal/groups";
+export { MembersTable, InviteDialog, RoleSelect } from "./portal/members";
+export type { MembersTableProps, InviteDialogProps, RoleSelectProps } from "./portal/members";
+export { BUILT_IN_ROLES, privilegesOf, can, canEditItem, canManageGroup, shareLevels, widerAccess, accessLabel } from "./portal/privileges";
+export { createMemoryPortal } from "./portal/memory";
+export type { MemoryPortal, MemoryPortalSeed } from "./portal/memory";
+export { createHttpPortal } from "./portal/http";
+export type { HttpPortalOptions } from "./portal/http";
+export { PortalError } from "./portal/types";
+export type * from "./portal/types";
+
+// Multistep forms
+export { Stepper } from "./ui/Stepper";
+export type { StepperProps, StepperStep } from "./ui/Stepper";
+export { FileDrop, acceptsFile } from "./ui/FileDrop";
+export type { FileDropProps } from "./ui/FileDrop";
