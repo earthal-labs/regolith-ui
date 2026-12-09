@@ -96,10 +96,15 @@ describe("LayerList choices", () => {
     const titles = () => [...document.querySelectorAll(".rgl-layerrow__title")].map((e) => e.textContent);
     expect(titles()).toEqual(["County forecast", "Temperature grid", "Roads"]);
     expect(screen.queryByRole("button", { name: /Remove/ })).toBeNull();
+    // Switching layers on and off never moves them in the list (Cole, 2026-12-09).
     fireEvent.click(roads);
-    await waitFor(() => expect(titles()).toEqual(["Roads", "County forecast", "Temperature grid"]));
+    await waitFor(() => expect(document.querySelectorAll(".rgl-layerrow[data-off]").length).toBe(0));
+    expect(titles()).toEqual(["County forecast", "Temperature grid", "Roads"]);
     fireEvent.click(screen.getByRole("switch", { name: "Show Temperature grid on the map" }));
-    await waitFor(() => expect(titles()).toEqual(["Roads", "County forecast", "Temperature grid"]));
-    expect(document.querySelectorAll(".rgl-layerrow[data-off]").length).toBe(1);
+    await waitFor(() => expect(document.querySelectorAll(".rgl-layerrow[data-off]").length).toBe(1));
+    expect(titles()).toEqual(["County forecast", "Temperature grid", "Roads"]);
+    fireEvent.click(screen.getByRole("switch", { name: "Show Temperature grid on the map" }));
+    await waitFor(() => expect(document.querySelectorAll(".rgl-layerrow[data-off]").length).toBe(0));
+    expect(titles()).toEqual(["County forecast", "Temperature grid", "Roads"]);
   });
 });

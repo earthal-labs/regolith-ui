@@ -23,6 +23,21 @@ export interface PortolanContextValue {
 
   /** Move a visible collection up (+1, drawn above more layers) or down (-1) in the draw order. */
   moveVisible: (id: string, delta: number) => void;
+  /** Replace the whole draw order (bottom first). Ids not listed are switched off. */
+  setVisibleOrder: (ids: string[]) => void;
+
+  /**
+   * The Layers panel's own order, top first, including layers that are switched off, so switching one on or off keeps
+   * its place. Kept here so it survives the panel closing.
+   */
+  layerOrder: string[];
+  setLayerOrder: (ids: string[]) => void;
+
+  /** Names people gave layers in this session (Layers panel, Rename), by collection id. */
+  layerTitles: Record<string, string>;
+  setLayerTitle: (id: string, title: string | null) => void;
+  /** A layer's name: the one given in this session, else its collection's title, else its id. */
+  titleOf: (id: string) => string;
 
   /** Opacity per collection, 0 to 1 (default 1), multiplied with the style's own opacity. */
   opacity: Record<string, number>;
@@ -284,6 +299,21 @@ export function PortolanProvider({
       return next;
     });
   }, []);
+  const setVisibleOrder = useCallback((ids: string[]) => {
+    setVisibleList((list) => {
+      const next = [...new Set(ids)];
+      return next.length === list.length && next.every((id, i) => list[i] === id) ? list : next;
+    });
+  }, []);
+  const [layerOrder, setLayerOrderState] = useState<string[]>([]);
+  const setLayerOrder = useCallback((ids: string[]) => {
+    setLayerOrderState((prev) => (prev.length === ids.length && prev.every((id, i) => ids[i] === id) ? prev : ids));
+  }, []);
+  const [layerTitles, setLayerTitles] = useState<Record<string, string>>({});
+  const setLayerTitle = useCallback((id: string, title: string | null) => {
+    setLayerTitles((t) => (title?.trim() ? { ...t, [id]: title.trim() } : omit(t, id)));
+  }, []);
+  const titleOf = useCallback((id: string) => layerTitles[id] ?? byId.get(id)?.title ?? id, [layerTitles, byId]);
   const setOpacity = useCallback((id: string, value: number) => setOpacities((o) => ({ ...o, [id]: Math.max(0, Math.min(1, value)) })), []);
   const setFilter = useCallback(
     (id: string, filter: FilterSpecification | undefined) => setFilters((f) => (filter ? { ...f, [id]: filter } : omit(f, id))),
@@ -328,6 +358,12 @@ export function PortolanProvider({
       visible,
       setVisible,
       moveVisible,
+      setVisibleOrder,
+      layerOrder,
+      setLayerOrder,
+      layerTitles,
+      setLayerTitle,
+      titleOf,
       opacity,
       setOpacity,
       filters,
@@ -375,6 +411,12 @@ export function PortolanProvider({
       visible,
       setVisible,
       moveVisible,
+      setVisibleOrder,
+      layerOrder,
+      setLayerOrder,
+      layerTitles,
+      setLayerTitle,
+      titleOf,
       opacity,
       setOpacity,
       filters,

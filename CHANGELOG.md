@@ -8,6 +8,13 @@ All notable changes to this project are listed here. The format follows
 
 ### Changed
 
+- Layers panel: switching a layer on or off no longer moves it in the list (with `layerChoices`, every choice keeps
+  its place, and a layer switched on is drawn where its row is). Off layers stay in the list, greyed, and can be
+  dragged too.
+- Layers panel: ⋯ opens a menu (Zoom to, Rename, Opacity, Remove from map) instead of showing the opacity slider at
+  once. Opacity shows the slider under the row. Rename names the layer for this session, in the Layers panel and the
+  legend. New on the context: `setVisibleOrder`, `layerOrder`/`setLayerOrder`, `layerTitles`/`setLayerTitle`, `titleOf`.
+
 - Wind looks clearer on the live map: the coloured gust field is drawn at 60% so a layer underneath (temperature, say)
   still shows, and the streaks are wider (2.2 px), brighter and have a stronger shadow, so they read over orange and red
   gusts. The layer's opacity slider still scales both.

@@ -51,7 +51,7 @@ function Section({ section }: { section: LegendSection }) {
 
 /** A legend for the collections on the map, built from the styles actually drawn and the catalog's metadata. */
 export function Legend({ collectionIds, maxEntries, headingLevel = 3, className }: LegendProps) {
-  const { visible, getCollection, renderedLayers, styleKeys } = usePortolan();
+  const { visible, getCollection, renderedLayers, styleKeys, titleOf } = usePortolan();
   const ids = collectionIds ?? visible;
   const Heading = `h${headingLevel}` as ElementType;
 
@@ -89,9 +89,9 @@ export function Legend({ collectionIds, maxEntries, headingLevel = 3, className 
             return { ...section, title: column.unit ? `${name} (${column.unit})` : name };
           });
         }
-        return [{ id, title: collection.title, styleTitle, sections }];
+        return [{ id, title: titleOf(id), styleTitle, sections }];
       }),
-    [ids, getCollection, renderedLayers, styleKeys, maxEntries],
+    [ids, getCollection, renderedLayers, styleKeys, maxEntries, titleOf],
   );
 
   if (blocks.length === 0) return null;
