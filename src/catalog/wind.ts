@@ -1,6 +1,6 @@
 import type { FetchLike } from "./load";
 import { colormapColors, type RasterRamp } from "./colormap";
-import { frameLevels, type RasterFrame } from "./rasterFrames";
+import { frameLevels, overviewFor, type RasterFrame } from "./rasterFrames";
 import type { PortolanAsset, PortolanItem } from "./types";
 
 /** One band of one asset on each item: `{ asset, band }`, band 1-based. A plain string is an asset key, band 1. */
@@ -181,6 +181,51 @@ export function windAt(grid: WindGrid, i: number): [number, number] | undefined 
 const HALF = 20037508.342789244;
 
 /**
+ * `sampleWind` without allocating: writes u and v (m/s) into `out` and returns true, or false outside the grid or next
+ * to nodata. The particle loop calls this thousands of times a frame, so it makes no arrays.
+ */
+export function sampleWindInto(grid: WindGrid, mx: number, my: number, out: [number, number]): boolean {
+  const [w, s, e, n] = grid.bounds;
+  const fx = ((mx * 2 * HALF - HALF - w) / (e - w)) * grid.width - 0.5;
+  const fy = ((n - (HALF - my * 2 * HALF)) / (n - s)) * grid.height - 0.5;
+  const W = grid.width;
+  const H = grid.height;
+  if (fx < -0.5 || fy < -0.5 || fx > W - 0.5 || fy > H - 0.5) return false;
+  const x0 = Math.max(0, Math.min(W - 1, Math.floor(fx)));
+  const y0 = Math.max(0, Math.min(H - 1, Math.floor(fy)));
+  const x1 = Math.min(W - 1, x0 + 1);
+  const y1 = Math.min(H - 1, y0 + 1);
+  const tx = Math.max(0, Math.min(1, fx - x0));
+  const ty = Math.max(0, Math.min(1, fy - y0));
+  const { u, v } = grid;
+  const uv = u.values;
+  const vv = v.values;
+  const i00 = y0 * W + x0;
+  const i01 = y0 * W + x1;
+  const i10 = y1 * W + x0;
+  const i11 = y1 * W + x1;
+  const a = uv[i00]!,
+    b = uv[i01]!,
+    c = uv[i10]!,
+    d = uv[i11]!;
+  const p = vv[i00]!,
+    q = vv[i01]!,
+    r = vv[i10]!,
+    t = vv[i11]!;
+  // NaN or nodata anywhere in the four corners: nothing to follow here.
+  if (a !== a || b !== b || c !== c || d !== d || p !== p || q !== q || r !== r || t !== t) return false;
+  const un = u.nodata;
+  const vn = v.nodata;
+  if (un !== undefined && (a === un || b === un || c === un || d === un)) return false;
+  if (vn !== undefined && (p === vn || q === vn || r === vn || t === vn)) return false;
+  const ru = a + (b - a) * tx + (c + (d - c) * tx - (a + (b - a) * tx)) * ty;
+  const rv = p + (q - p) * tx + (r + (t - r) * tx - (p + (q - p) * tx)) * ty;
+  out[0] = (ru * u.scale + u.offset) * grid.toMps;
+  out[1] = (rv * v.scale + v.offset) * grid.toMps;
+  return true;
+}
+
+/**
  * Wind (m/s, east and north) at a point in MapLibre's 0-1 Mercator coordinates, bilinearly interpolated, or undefined
  * outside the grid or next to nodata.
  */
@@ -215,6 +260,12 @@ export interface WindFrame {
 const MERCATOR_CODES = new Set([3857, 900913, 3785, 102100]);
 
 /**
+ * Pixels across that the streaks need. Particles follow the wind smoothly at any grid size, so finer grids (Earth-2's
+ * 2 km) only cost decoding time and memory: they are read from the file's smallest overview at least this wide.
+ */
+export const WIND_MAX_WIDTH = 1024;
+
+/**
  * Fetch one step's u, v (and colour) bands and decode them. Each asset is fetched once however many bands it holds,
  * so one multi-band COG per step is one request. Every band must be on the same Web Mercator grid.
  */
@@ -238,19 +289,20 @@ export async function decodeWindFrame(
       const response = await fetchFn(asset.href, { signal });
       if (!response.ok) throw new Error(`HTTP ${response.status} for ${asset.href}`);
       const tiff = await fromArrayBuffer(await response.arrayBuffer(), signal);
-      const image = await tiff.getImage(0);
-      const code = Number(image.getGeoKeys()?.ProjectedCSTypeGeoKey ?? 0);
+      const full = await tiff.getImage(0);
+      const code = Number(full.getGeoKeys()?.ProjectedCSTypeGeoKey ?? 0);
       if (!MERCATOR_CODES.has(code)) throw new Error(`${asset.href} is not in Web Mercator (EPSG:3857)`);
-      const [w, s, e, n] = image.getBoundingBox();
+      const image = await overviewFor(tiff, full, WIND_MAX_WIDTH);
+      const [w, s, e, n] = full.getBoundingBox();
       const here = { width: image.getWidth(), height: image.getHeight(), bounds: [w!, s!, e!, n!] as [number, number, number, number] };
       if (shape && (shape.width !== here.width || shape.height !== here.height)) throw new Error("the wind bands are on different grids");
       shape ??= here;
       const list = [...numbers].sort((a, b) => a - b);
-      if (list.at(-1)! > image.getSamplesPerPixel()) throw new Error(`${asset.href} has no band ${list.at(-1)}`);
+      if (list.at(-1)! > full.getSamplesPerPixel()) throw new Error(`${asset.href} has no band ${list.at(-1)}`);
       const read = (await image.readRasters({ samples: list.map((b) => b - 1), signal })) as unknown as ArrayLike<number>[];
       list.forEach((b, k) => bands.set(`${key}#${b}`, read[k]!));
       // The file's own nodata, for bands whose metadata doesn't say.
-      bands.set(`${key}#nodata`, [image.getGDALNoData() ?? NaN]);
+      bands.set(`${key}#nodata`, [full.getGDALNoData() ?? NaN]);
     }),
   );
   const component = (r: WindBandRef): WindComponent => {
