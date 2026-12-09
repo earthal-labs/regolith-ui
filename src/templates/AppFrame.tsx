@@ -1,5 +1,5 @@
 import type { RequestTransformFunction } from "maplibre-gl";
-import type { ReactNode } from "react";
+import type { ReactElement, ReactNode } from "react";
 import { AuthProvider, useAuth, useAuthFetch, type AuthAdapter, type AuthFetchOptions } from "../auth/AuthContext";
 import { UserMenu } from "../auth/components";
 import type { FetchLike } from "../catalog/load";
@@ -8,6 +8,7 @@ import { PortolanProvider, usePortolan, type CatalogRefreshOptions } from "../co
 import { HeaderBar } from "../layout/Shell";
 import { Notice } from "../layout/feedback";
 import { ErrorBoundary } from "../ui/ErrorBoundary";
+import { safeHref } from "../catalog/url";
 
 /** Options every template shares: where the data is, how to reach it, and how the header looks. */
 export interface AppBaseProps {
@@ -99,4 +100,79 @@ export function AppHeader({
     </>
   );
   return <HeaderBar title={title ?? fallbackTitle ?? catalog?.title ?? "Catalog"} subtitle={subtitle} logo={logo} actions={all} />;
+}
+
+/** A tab in the site bar: a page of your app. */
+export interface SiteLink {
+  label: string;
+  href: string;
+  /** This page (`aria-current="page"`), or `"section"` for a page inside it (an item page under Datasets). */
+  current?: boolean | "section";
+  /** Handle the click in the app instead of following the link (the link still works in a new tab). */
+  onClick?: () => void;
+}
+
+/**
+ * The app's top bar, after ArcGIS Online: the site's name, then tabs for its pages, then the catalog update notice,
+ * `actions` and sign-in on the right. One line, the full width. The portal and the map explorer share it, so moving
+ * between them keeps the same header.
+ */
+export function SiteBar({
+  title,
+  subtitle,
+  logo,
+  links,
+  actions,
+}: {
+  title?: ReactNode;
+  subtitle?: ReactNode;
+  logo?: ReactNode;
+  links: SiteLink[];
+  actions?: ReactNode;
+}): ReactElement {
+  const { catalog } = usePortolan();
+  const auth = useAuth();
+  const name = title ?? catalog?.title ?? "Catalog";
+  return (
+    <header className="rgl-portalbar">
+      <div className="rgl-portalbar__inner">
+        <p className="rgl-portalbar__brand">
+          {logo ? <span className="rgl-portalbar__logo">{logo}</span> : null}
+          <span className="rgl-trim">{name}</span>
+          {subtitle ? <span className="rgl-portalbar__subtitle rgl-trim">{subtitle}</span> : null}
+        </p>
+        {links.length ? (
+          <nav className="rgl-portalbar__nav" aria-label="Site">
+            <ul className="rgl-portalbar__tabs">
+              {links.map((l) => (
+                <li key={l.href + l.label}>
+                  <a
+                    className="rgl-portalbar__tab"
+                    href={safeHref(l.href)}
+                    aria-current={l.current === "section" ? "true" : l.current ? "page" : undefined}
+                    onClick={
+                      l.onClick
+                        ? (e) => {
+                            if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+                            e.preventDefault();
+                            l.onClick!();
+                          }
+                        : undefined
+                    }
+                  >
+                    <span className="rgl-trim">{l.label}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ) : null}
+        <div className="rgl-portalbar__actions">
+          <CatalogUpdateNotice variant="inline" />
+          {actions}
+          {auth ? <UserMenu /> : null}
+        </div>
+      </div>
+    </header>
+  );
 }

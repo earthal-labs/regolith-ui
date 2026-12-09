@@ -39,7 +39,7 @@ describe("LayerList", () => {
     // The options button opens a menu; Opacity in it shows the slider.
     expect(screen.queryByRole("slider", { name: "Opacity" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: /Options for United States Counties/ }));
-    expect(screen.getAllByRole("menuitem").map((m) => m.textContent)).toEqual(["Zoom to", "Rename", "Opacity", "Remove from map"]);
+    expect(screen.getAllByRole("menuitem").map((m) => m.textContent)).toEqual(["Zoom to", "Rename", "Symbology", "Opacity", "Remove from map"]);
     expect(screen.queryByRole("slider", { name: "Opacity" })).toBeNull();
     fireEvent.click(screen.getByRole("menuitem", { name: "Opacity" }));
     fireEvent.change(screen.getAllByRole("slider", { name: "Opacity" })[0]!, { target: { value: "40" } });

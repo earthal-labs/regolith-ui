@@ -11,6 +11,8 @@ import { narrowLayerZoom, zoomRange } from "../catalog/zoom";
 import { colorCog, getPMTiles } from "../protocols";
 import { itemsRamp, rasterRamp, type RasterRamp } from "../catalog/colormap";
 import { cogLayerSet } from "./cogLayerSet";
+import { rasterSymbologyRamp } from "../catalog/symbology";
+import { useRasterSymbologyTarget } from "./useSymbology";
 import { useJson } from "./useJson";
 import { firstBasemapSymbol, type LayerSet } from "./useMapLayers";
 
@@ -168,7 +170,7 @@ export function TimeSeriesLayer({
   drawSingle = false,
 }: TimeSeriesLayerProps): ReactElement | null {
   const collection = useCollection(collectionId);
-  const { map, time, timeSummary, opacity: opacities, filters, styleKeys, setRenderedLayers, setProblem } = usePortolan();
+  const { map, time, timeSummary, opacity: opacities, filters, styleKeys, setRenderedLayers, setProblem, symbologyFor } = usePortolan();
   const { items, loading } = useItems(collectionId);
   const period = timeSummary?.period ?? "day";
   // Items that cover a whole period (a daily summary) aren't steps when there are finer items to step through.
@@ -193,7 +195,21 @@ export function TimeSeriesLayer({
   // "all" draws every item at once: a single-step collection whose items have no time.
   const step = !series ? null : times.length > 0 ? times[stepIndexAt(times, time)]! : "all";
   // One colour range for every step of a single-band COG series, so steps are comparable.
-  const ramp = useMemo(() => itemsRamp(items), [items]);
+  const base = useMemo(() => itemsRamp(items), [items]);
+  // The symbology in effect (Symbology panel or catalog) recolours single-band COGs; steps are redrawn with it.
+  const sym = symbologyFor(collectionId);
+  const symKey = JSON.stringify(sym ?? null);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const ramp = useMemo(() => (base ? rasterSymbologyRamp(base, sym) : undefined), [base, symKey]);
+  const stepCog = useMemo(() => {
+    const at = step && step !== "all" ? itemsAt(steps, step) : items;
+    for (const item of at) {
+      const p = renderPath({ assets: item.assets, columns: [], raw: {} } as unknown as PortolanCollection);
+      if (p.kind === "cog") return p.asset.href;
+    }
+    return undefined;
+  }, [step, steps, items]);
+  useRasterSymbologyTarget(collectionId, base, stepCog);
   const summaryItem = step && timeSummary ? summaryItemAt(items, step, timeSummary.period, timeSummary.timeZone) : undefined;
   // Frames are keyed by time, or "summary:<item id>" for a whole-period summary.
   const current = summaryItem ? `summary:${summaryItem.id}` : step;
@@ -207,7 +223,7 @@ export function TimeSeriesLayer({
       shown.current = null;
       setRenderedLayers(collectionId, null);
     };
-  }, [map, items, style.data, collectionId, setRenderedLayers]);
+  }, [map, items, style.data, collectionId, setRenderedLayers, ramp]);
 
   useEffect(() => {
     if (!map || !current || !styleReady) return;

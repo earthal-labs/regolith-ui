@@ -1,5 +1,5 @@
 import { ArrowLeft } from "lucide-react";
-import { useEffect, useState, type ReactElement, type ReactNode } from "react";
+import { useEffect, useState } from "react";
 import { FeatureInfo } from "../components/FeatureInfo";
 import { CollectionLayer } from "../components/layers";
 import { Legend } from "../components/Legend";
@@ -11,11 +11,7 @@ import { MapOverlay } from "../layout/MapOverlay";
 import { Shell } from "../layout/Shell";
 import { CapIcon } from "../ui/CapIcon";
 import { EmptyState } from "../ui/Skeleton";
-import { useAuth } from "../auth/AuthContext";
-import { UserMenu } from "../auth/components";
-import { safeHref } from "../catalog/url";
-import { CatalogUpdateNotice } from "../components/CatalogUpdateNotice";
-import { AppHeader, AppProviders, type AppBaseProps } from "./AppFrame";
+import { AppProviders, SiteBar, type AppBaseProps, type SiteLink } from "./AppFrame";
 
 export interface CatalogPortalAppProps extends AppBaseProps {
   /** Open on this collection's item page instead of the gallery. */
@@ -29,7 +25,7 @@ export interface CatalogPortalAppProps extends AppBaseProps {
    * More tabs in the portal's top bar, after "Datasets": other pages of your app, such as `{ label: "Map", href: "./" }`.
    * Plain links, so they work without this app.
    */
-  links?: { label: string; href: string }[];
+  links?: SiteLink[];
 }
 
 function viewFromHash(hash: string): View | null {
@@ -94,9 +90,19 @@ function Portal({
       <span className="rgl-trim">{label}</span>
     </button>
   );
+  const here = typeof location === "undefined" ? "#" : location.pathname + location.search;
   const header = (
-    // The full-screen map keeps the compact app header.
-    <AppHeader title={title} subtitle={subtitle} logo={logo} actions={view.page === "map" ? back("Item details", { page: "item", id: view.id }) : null} />
+    <SiteBar
+      title={title}
+      subtitle={subtitle}
+      logo={logo}
+      links={[
+        // Item pages and their maps belong to Datasets: the tab stays marked, and takes you back to the list.
+        { label: "Datasets", href: here, current: view.page === "gallery" ? true : "section", onClick: () => go({ page: "gallery" }) },
+        ...links,
+      ]}
+      actions={view.page === "map" ? back("Item details", { page: "item", id: view.id }) : null}
+    />
   );
 
   if (view.page === "map") {
@@ -114,7 +120,7 @@ function Portal({
   }
   return (
     <div className="rgl-portal">
-      <PortalBar title={title} subtitle={subtitle} logo={logo} links={links} onHome={view.page === "gallery" ? undefined : () => go({ page: "gallery" })} />
+      {header}
       <main className={view.page === "gallery" ? "rgl-portal__main rgl-portal__main--catalog" : "rgl-portal__main"}>
         {view.page === "gallery" ? (
           <DataCatalog hero={{ title: "Find data", headingLevel: 1 }} onOpen={(c) => go({ page: "item", id: c.id })} />
@@ -145,74 +151,5 @@ export function CatalogPortalApp({ title, subtitle, logo, initialItem, syncUrl, 
     <AppProviders {...data}>
       <Portal title={title} subtitle={subtitle} logo={logo} initialItem={initialItem} syncUrl={syncUrl} links={links} />
     </AppProviders>
-  );
-}
-
-/**
- * The portal's top bar, after ArcGIS Online: the site's name, then tabs ("Datasets" and your links), with the catalog
- * update notice and sign-in on the right. One line, the full width, its content on the page's container.
- */
-function PortalBar({
-  title,
-  subtitle,
-  logo,
-  links,
-  onHome,
-}: {
-  title?: ReactNode;
-  subtitle?: ReactNode;
-  logo?: ReactNode;
-  links: { label: string; href: string }[];
-  /** Back to the catalog; undefined when already there. */
-  onHome?: () => void;
-}): ReactElement {
-  const { catalog } = usePortolan();
-  const auth = useAuth();
-  const name = title ?? catalog?.title ?? "Catalog";
-  return (
-    <header className="rgl-portalbar">
-      <div className="rgl-portalbar__inner">
-        <p className="rgl-portalbar__brand">
-          {logo ? <span className="rgl-portalbar__logo">{logo}</span> : null}
-          <span className="rgl-trim">{name}</span>
-          {subtitle ? <span className="rgl-portalbar__subtitle rgl-trim">{subtitle}</span> : null}
-        </p>
-        <nav className="rgl-portalbar__nav" aria-label="Site">
-          <ul className="rgl-portalbar__tabs">
-            <li>
-              {onHome ? (
-                <a
-                  className="rgl-portalbar__tab"
-                  // Item pages belong to Datasets: the tab stays marked, and takes you back to the list.
-                  aria-current="true"
-                  href={typeof location === "undefined" ? "#" : location.pathname + location.search}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    onHome();
-                  }}
-                >
-                  <span className="rgl-trim">Datasets</span>
-                </a>
-              ) : (
-                <a className="rgl-portalbar__tab" aria-current="page" href={typeof location === "undefined" ? "#" : location.pathname + location.search}>
-                  <span className="rgl-trim">Datasets</span>
-                </a>
-              )}
-            </li>
-            {links.map((l) => (
-              <li key={l.href + l.label}>
-                <a className="rgl-portalbar__tab" href={safeHref(l.href)}>
-                  <span className="rgl-trim">{l.label}</span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
-        <div className="rgl-portalbar__actions">
-          <CatalogUpdateNotice variant="inline" />
-          {auth ? <UserMenu /> : null}
-        </div>
-      </div>
-    </header>
   );
 }

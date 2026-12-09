@@ -24,6 +24,56 @@ All notable changes to this project are listed here. The format follows
   dependencies), moved from Regolith's Add Data (#52). `roleClaim` reads roles from a claim.
 - `Stepper` and `FileDrop` (with `acceptsFile`) for multistep forms, moved from Regolith's Add Data (#53).
 
+## [0.10.0] - 2026-12-10
+
+### Added
+
+- Symbology: Layers, ⋯, Symbology opens a panel (`SymbologyPanel`, also usable alone) that restyles a layer live, in the
+  manner of ArcGIS Online's Styles pane.
+  - Vector layers: one colour, a colour per value (the 24 most common, the rest as Other), classes (natural breaks,
+    equal interval, quantile, standard deviation or manual breaks, 2 to 10 classes) or a continuous ramp, by any field,
+    joined forecast columns included. Point size and line width. Nulls, blanks and text in a number field are drawn as
+    No data, never as zero.
+  - Single-band rasters, animated loops and time series: stretch (minimum to maximum, percent clip, standard deviation,
+    custom) or classes, from a sample of the current step's pixels. Animated layers restyle by swapping a colour
+    lookup, so nothing is downloaded or decoded again.
+  - Wind: streaks white, by speed, or coloured by another layer such as temperature where each streak is (the layer
+    can stay off). The coloured field can be hidden and restyled.
+  - 14 colour ramps with Reverse, a histogram coloured as drawn with the breaks marked, editable break values (checked
+    to stay ascending) and class colours, Reset, and "Copy style".
+- `regolith:symbology` on a collection sets its default symbology, in the same JSON the panel copies
+  (docs/catalog-conventions.md). Headless helpers in `/core`: `classBreaks`, `jenksBreaks`, `stretchRange`,
+  `valueStats`, `vectorColor`, `rasterSymbologyRamp`, `displayLUT`, `parseSymbology` and more.
+- `RasterRamp` takes `breaks` and `colors` for classified rasters; the legend shows them as classes.
+
+### Fixed
+
+- A frame decoder that changed while frames were loading (a new colouring layer for wind, say) was ignored by work
+  already in flight; `useFramePlayer` now always uses the latest one.
+
+## [0.9.1] - 2026-12-10
+
+### Fixed
+
+- Switching the wind layer off blanked the temperature layer under it until wind came back on, with "no buffer is
+  bound to enabled attribute" WebGL errors. The wind layer left a vertex attribute array enabled after deleting its
+  buffer. Both custom GL layers now enable only their own attributes, reset instancing divisors, and disable what
+  they enabled after drawing (`src/components/glAttribs.ts`).
+
+### Changed
+
+- Smoother playback: animated rasters, wind and data thumbnails decode their GeoTIFFs in a background worker (two at
+  a time) instead of on the main thread, where each step took about 80 ms. In software GL, playback of temperature
+  under wind went from 14 long tasks in 5 seconds to none. The worker is inlined (a `blob:` worker with geotiff in
+  it, loaded only when an animated layer first decodes), so apps need no setup; a page whose CSP refuses `blob:`
+  workers decodes on the main thread as before.
+
+### Added
+
+- `CatalogExplorerApp` takes `links` and then shows the portal's top bar (`SiteBar`, now exported) instead of the
+  compact header, so the map and the portal share one header. `SiteLink` has `current` (true, or `"section"` for a
+  page inside it) and an optional `onClick`. The portal's own map page uses the same bar.
+
 ## [0.9.0] - 2026-12-10
 
 ### Fixed
