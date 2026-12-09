@@ -18,9 +18,15 @@ export interface WindSpec {
   /** Range for the speed field when there is no `color` band. */
   rescale?: [number, number];
   colormap?: string;
-  /** "field": a coloured field with white streaks over it. "streaks": coloured streaks only. */
-  style: "field" | "streaks";
+  /**
+   * "field": a coloured field with white streaks over it. "streaks": streaks coloured by speed. "overlay": white
+   * streaks alone, to lay over another layer (the `color` band is ignored and never fetched).
+   */
+  style: WindStyle;
 }
+
+export type WindStyle = "field" | "streaks" | "overlay";
+const STYLES: readonly WindStyle[] = ["field", "streaks", "overlay"];
 
 const num = (v: unknown): number | undefined => (typeof v === "number" && Number.isFinite(v) ? v : undefined);
 
@@ -44,13 +50,14 @@ export function windOf(collection: { raw: Record<string, unknown> } | undefined)
   const v = bandRef(r.v);
   if (!u || !v) return undefined;
   const rescale = Array.isArray(r.rescale) && num(r.rescale[0]) !== undefined && num(r.rescale[1]) !== undefined ? (r.rescale as [number, number]) : undefined;
+  const style = STYLES.includes(r.style as WindStyle) ? (r.style as WindStyle) : "field";
   return {
     u,
     v,
-    color: bandRef(r.color),
+    color: style === "overlay" ? undefined : bandRef(r.color),
     rescale,
     colormap: typeof r.colormap === "string" && colormapColors(r.colormap) ? r.colormap : undefined,
-    style: r.style === "streaks" ? "streaks" : "field",
+    style,
   };
 }
 
@@ -199,7 +206,7 @@ export function sampleWind(grid: WindGrid, mx: number, my: number): [number, num
   return [lerp(lerp(a[0], b[0], tx), lerp(c[0], d[0], tx), ty), lerp(lerp(a[1], b[1], tx), lerp(c[1], d[1], tx), ty)];
 }
 
-/** A decoded step: the grid the particles follow, and the coloured field under them (none for "streaks"). */
+/** A decoded step: the grid the particles follow, and the coloured field under them (only for "field"). */
 export interface WindFrame {
   grid: WindGrid;
   field?: RasterFrame;
@@ -258,7 +265,7 @@ export async function decodeWindFrame(
   };
   const uInfo = bandInfo(assetOf(item, spec.u.asset)!, spec.u.band);
   const grid: WindGrid = { ...shape!, u: component(spec.u), v: component(spec.v), toMps: toMetresPerSecond(uInfo.unit) };
-  if (spec.style === "streaks") return { grid };
+  if (spec.style !== "field") return { grid };
 
   let data: Uint8Array;
   if (spec.color) {
