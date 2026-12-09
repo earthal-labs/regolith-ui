@@ -1,0 +1,125 @@
+# Catalog conventions
+
+regolith-ui reads standard STAC and Portolan metadata first. On top of that it understands a few optional fields, all
+prefixed `regolith:`, that a catalog can add to say how it should be shown. Every field is optional. A catalog without
+them still works, and a reader that doesn't know them ignores them. This page lists every one in one place. The code
+that reads each field is named in brackets.
+
+| Field                                                   | Where                 | What it does                                                         |
+| ------------------------------------------------------- | --------------------- | -------------------------------------------------------------------- |
+| [`regolith:viewer`](#regolithviewer)                    | root `catalog.json`   | How the stock explorer opens: layers, tools, header, bookmarks       |
+| [`regolith:join`](#regolithjoin)                        | collection            | Colour fixed boundaries from a table that changes (forecasts, years) |
+| [`regolith:animate`](#regolithanimate-and-regolithzoom) | collection            | Play a series of small single-band COGs as a smooth loop             |
+| [`regolith:zoom`](#regolithanimate-and-regolithzoom)    | collection            | The zooms a collection draws at, for hand-offs between layers        |
+| [`regolith:access`](#regolithaccess)                    | collection            | Which signed-in users the app shows the collection to                |
+| [`title` and `unit`](#column-titles-and-units)          | `table:columns` entry | Readable column labels and units in popups, charts and the legend    |
+
+## Things the library reads from standard metadata
+
+These need no `regolith:` field. They are listed so you know what to publish.
+
+- **Time series.** A collection with two or more items at distinct dates is a time series. `CollectionLayer` steps
+  through it (PMTiles, Web Mercator COG or small GeoParquet per item), and the explorer shows a time slider for it,
+  starting at the latest date. Items whose time range covers a whole day (or month, year) are that period's summary for
+  `PeriodTimeSlider`'s "All day" view. Times are read from `datetime`, or `start_datetime`; a time without an offset is
+  UTC.
+- **Many items, one request.** A collection that publishes Portolan's stac-geoparquet mirror of its items
+  (`items.parquet`, asset role `collection-mirror`) has its items read from that one file instead of one JSON per item.
+  This matters for animations with hundreds of steps. [`src/catalog/items.ts`]
+- **Raster colours.** A single-band data COG is coloured from its band `statistics` (or `render:rescale`), `nodata` and
+  `render:colormap_name` (viridis by default; matplotlib names, `_r` reverses), with one range across a time series.
+  [`src/catalog/colormap.ts`]
+- **Thumbnails.** A `thumbnail` asset is used when there is one. Without it, a thumbnail is drawn from the data when its
+  card or row scrolls into view. [`src/catalog/thumbnails.ts`]
+- **Styles.** A `style` asset (MapLibre style JSON) is used for vector data, and `classification:classes` for classified
+  rasters. The legend is built from the style actually drawn.
+
+## `regolith:viewer`
+
+On the root catalog.json. It sets how the stock `CatalogExplorerApp` opens (for example a Regolith deploy), with no
+code. [`src/catalog/viewer.ts`]
+
+```json
+"regolith:viewer": {
+  "visible": ["grid/temp_f-hourly", "forecast/counties"],
+  "layers": ["grid/temp_f-hourly", "forecast/counties", "forecast/tracts"],
+  "tools": ["layers", "legend", "bookmarks"],
+  "header": { "export": false, "share": false },
+  "bookmarks": [{ "name": "Austin", "bbox": [-97.94, 30.13, -97.56, 30.52] }]
+}
+```
+
+- `visible`: the collections on at load, in draw order (bottom first).
+- `layers`: the collections people can switch on and off in the Layers panel, for apps without the Data panel.
+- `tools`: the action-bar panels, in order, from `catalog` (the Data panel), `legend`, `layers`, `details`, `filter`,
+  `downloads`, `bookmarks`, `basemap` and `measure`.
+- `header`: set `export` or `share` to `false` to hide those buttons.
+- `bookmarks`: fixed places in the Bookmarks panel, as `[west, south, east, north]`.
+
+Ids are collection ids. Unknown values are dropped, never thrown. The app's props win over the catalog (`initialVisible`,
+`tools`, `layerChoices`, `headerActions`, `bookmarks`), and a shared link with layers in its URL wins over `visible`.
+
+## `regolith:join`
+
+On the collection that holds a table (Parquet, no geometry needed). It colours another collection's vector tiles by a
+key, so boundaries never need rebuilding when the numbers change. [`src/catalog/table.ts`]
+
+```json
+"regolith:join": {
+  "asset": "values",
+  "collection": "boundaries/us-counties",
+  "on": "GEOID",
+  "sourceLayer": "us-counties",
+  "timeColumn": "time",
+  "label": "NAME",
+  "color": { "column": "temp", "stops": [[-10, "#2c7bb6"], [10, "#ffffbf"], [30, "#d7191c"]] }
+}
+```
+
+| Key           | Required | Meaning                                                                                      |
+| ------------- | -------- | -------------------------------------------------------------------------------------------- |
+| `asset`       | yes      | The table asset on this collection                                                           |
+| `on`          | yes      | The key column in the table                                                                  |
+| `collection`  |          | The collection whose PMTiles get coloured. Default this one                                  |
+| `featureKey`  |          | The tile property holding the key, when it isn't named like `on`. Same values and type       |
+| `sourceLayer` |          | The vector tile layer to colour. Default every layer                                         |
+| `timeColumn`  |          | A time column, when the table holds one row per key per time; colours follow the shared time |
+| `label`       |          | The tile property that names a feature. Popups use it as their heading                       |
+| `columns`     |          | Value columns to read. Default the colour column, or every column without `color`            |
+| `color`       |          | `{ column, stops, kind? ("interpolate" or "step"), noData? }`. Default a light-to-dark ramp  |
+
+Only the key, time and value columns are read, once per page. A table of a few hundred thousand rows is fine; tens of
+millions is not. In code, pass the same as `join` to `PMTilesLayer` or `CollectionLayer` (`TableJoin`, with `url` and
+`key`).
+
+## `regolith:animate` and `regolith:zoom`
+
+[`src/catalog/zoom.ts`]
+
+`"regolith:animate": true` (or `{ "interval": 250 }`, in ms per step) marks a time series of small single-band Web
+Mercator COGs, one item per step on one grid. It plays like a weather radar loop: frames are decoded whole, kept on the
+GPU and blended between steps, coloured by the same ramp rules as any single-band COG. The time slider starts playing on
+its own while one is in view, except with reduced motion.
+
+`"regolith:zoom": { "min": 5.2, "max": 6 }` limits the zooms a collection draws at (`min` inclusive, `max` exclusive).
+An animated layer fades out over the last 0.8 of a zoom level below its `max`, so give the finer layer a `min` that much
+lower and the two cross-fade.
+
+## `regolith:access`
+
+[`src/auth/AuthContext.tsx`]
+
+`"restricted"` (any signed-in user) or `{ "level": "restricted", "roles": ["staff"] }`. Collections without it are
+public. This only decides what the app shows. It does not protect the files: keep restricted data private and have the
+server that serves it check the user (the Regolith deploy does this with CloudFront signed cookies).
+
+## Column titles and units
+
+On a `table:columns` entry, next to the STAC table extension's `name`, `type` and `description`:
+
+```json
+{ "name": "solar_kwh_kw", "title": "Solar output", "unit": "kWh/kW", "description": "Daily PV yield per kW installed" }
+```
+
+`title` labels the column in popups, "… over time" charts and the legend, falling back to `name`. `unit` follows values.
+`description` shows as a hint on the label.
