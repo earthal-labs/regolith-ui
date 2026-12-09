@@ -28,6 +28,19 @@ function itemCog(item: PortolanItem) {
 }
 
 /**
+ * Each step's COG href, keyed by the step's time in the same normalised ISO form as `itemTimes` (so
+ * "2026-12-08T19:00:00Z" and "2026-12-08T19:00:00.000Z" match).
+ */
+export function frameHrefs(steps: PortolanItem[]): Map<string, string> {
+  const m = new Map<string, string>();
+  for (const item of steps) {
+    const cog = itemCog(item);
+    if (item.start && cog) m.set(new Date(item.start).toISOString(), cog.href);
+  }
+  return m;
+}
+
+/**
  * A time series of small single-band COGs drawn as one smooth animation: frames are decoded whole, kept on the GPU,
  * and blended between steps while playing (an eased cross-fade on a jump), like a weather radar loop. It fades out over
  * the last zoom level below the collection's `regolith:zoom` max, so finer layers can take over.
@@ -41,14 +54,7 @@ export function AnimatedRasterLayer({ collectionId, fallback = null, prefetch = 
   const { items, loading } = useItems(collectionId);
   const steps = useMemo(() => stepItems(items, timeSummary?.period ?? "day"), [items, timeSummary]);
   const times = useMemo(() => itemTimes(steps), [steps]);
-  const byTime = useMemo(() => {
-    const m = new Map<string, string>();
-    for (const item of steps) {
-      const cog = itemCog(item);
-      if (item.start && cog) m.set(item.start, cog.href);
-    }
-    return m;
-  }, [steps]);
+  const byTime = useMemo(() => frameHrefs(steps), [steps]);
   const ramp = useMemo<RasterRamp | undefined>(() => itemsRamp(steps), [steps]);
   const drawable = !loading && ramp !== undefined && byTime.size > 0 && byTime.size === steps.length;
   const [failed, setFailed] = useState<string | null>(null);

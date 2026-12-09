@@ -77,3 +77,28 @@ describe("raster frames", () => {
     expect([...out]).toEqual([0, 255, 128, 255, 255, 255, 0, 0, 0, 0]);
   });
 });
+
+describe("animated frames", () => {
+  it("keys frames by normalised time, so item datetimes without milliseconds still match the slider", async () => {
+    const { frameHrefs } = await import("../components/AnimatedRasterLayer");
+    const { itemTimes } = await import("./time");
+    const item = {
+      id: "t",
+      start: "2026-12-08T19:00:00Z",
+      raw: {},
+      assets: [
+        { key: "thumbnail", href: "https://x.test/t.jpg", type: "image/jpeg", roles: ["thumbnail"], raw: { href: "x" } },
+        {
+          key: "data",
+          href: "https://x.test/t.tif",
+          type: "image/tiff; application=geotiff; profile=cloud-optimized",
+          roles: ["data"],
+          projCode: "EPSG:3857",
+          raw: { href: "x", bands: [{ nodata: 255, statistics: { minimum: 0, maximum: 100 } }] },
+        },
+      ],
+    } as unknown as import("./types").PortolanItem;
+    const hrefs = frameHrefs([item]);
+    expect(hrefs.get(itemTimes([item])[0]!)).toBe("https://x.test/t.tif");
+  });
+});
