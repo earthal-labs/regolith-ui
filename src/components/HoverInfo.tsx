@@ -7,6 +7,7 @@ import { LAYER_META_KEY } from "../catalog/style";
 import type { PortolanCollection } from "../catalog/types";
 import { usePortolan } from "../context/PortolanContext";
 import { guessLabelColumn } from "../data/useFeatureRows";
+import { joinedValuesAt, useJoinTable } from "./useTableJoin";
 
 export interface HoverInfoProps {
   /** Column to show as the feature's name, per collection id. Default a name-like column. */
@@ -19,8 +20,8 @@ export interface HoverInfoProps {
   render?: (feature: MapGeoJSONFeature, collection: PortolanCollection | undefined) => ReactNode;
 }
 
-function value(feature: MapGeoJSONFeature, column: string): unknown {
-  return (feature.state as Record<string, unknown> | undefined)?.[column] ?? feature.properties?.[column];
+function value(feature: MapGeoJSONFeature, column: string, live?: Record<string, unknown>): unknown {
+  return live?.[column] ?? (feature.state as Record<string, unknown> | undefined)?.[column] ?? feature.properties?.[column];
 }
 
 /**
@@ -28,7 +29,7 @@ function value(feature: MapGeoJSONFeature, column: string): unknown {
  * current time. Mouse only, and hidden from assistive technology: clicking (FeatureInfo) stays the accessible path.
  */
 export function HoverInfo({ nameColumns = {}, valueColumns = {}, units = {}, render }: HoverInfoProps): ReactElement | null {
-  const { map, getCollection, renderedLayers, activeTool } = usePortolan();
+  const { map, getCollection, renderedLayers, activeTool, joins, time } = usePortolan();
   const [hover, setHover] = useState<{ feature: MapGeoJSONFeature; x: number; y: number } | null>(null);
 
   useEffect(() => {
@@ -59,6 +60,11 @@ export function HoverInfo({ nameColumns = {}, valueColumns = {}, units = {}, ren
     () => (collectionId ? legendFromLayers(renderedLayers[collectionId] ?? []).find((s) => s.property)?.property : undefined),
     [collectionId, renderedLayers],
   );
+  // A timed join's value follows the slider while the mouse rests, instead of the value when it last moved.
+  const join = collectionId ? joins[collectionId] : undefined;
+  const { table } = useJoinTable(join?.timeColumn ? join : undefined);
+  const key = join ? hover?.feature.properties?.[join.featureKey ?? join.key] : undefined;
+  const live = join?.timeColumn && table && (typeof key === "string" || typeof key === "number") ? joinedValuesAt(join, table, key, time) : undefined;
   if (!map || !hover) return null;
 
   let content: ReactNode;
@@ -67,8 +73,8 @@ export function HoverInfo({ nameColumns = {}, valueColumns = {}, units = {}, ren
     const props = Object.keys(hover.feature.properties ?? {});
     const nameColumn = (collectionId && nameColumns[collectionId]) || guessLabelColumn(props);
     const valueColumn = (collectionId && valueColumns[collectionId]) || styled;
-    const name = nameColumn ? value(hover.feature, nameColumn) : undefined;
-    const v = valueColumn ? value(hover.feature, valueColumn) : undefined;
+    const name = nameColumn ? value(hover.feature, nameColumn, live) : undefined;
+    const v = valueColumn ? value(hover.feature, valueColumn, live) : undefined;
     const unit = valueColumn ? (units[valueColumn] ?? collection?.columns.find((c) => c.name === valueColumn)?.unit) : undefined;
     if ((name === undefined || name === null) && (v === undefined || v === null)) return null;
     content = (
