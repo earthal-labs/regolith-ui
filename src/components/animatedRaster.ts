@@ -1,4 +1,5 @@
 import type { CustomLayerInterface, CustomRenderMethodInput, Map as MapLibreMap } from "maplibre-gl";
+import { matches } from "../ui/media";
 import type { RasterFrame } from "../catalog/rasterFrames";
 import type { ZoomRange } from "../catalog/zoom";
 
@@ -41,7 +42,7 @@ const toMercX = (x: number) => (x + HALF) / (2 * HALF);
 const toMercY = (y: number) => (HALF - y) / (2 * HALF);
 
 /** Zooms over which the layer fades out below its `max` (and in above its `min`). */
-export const ZOOM_FADE = 0.8;
+const ZOOM_FADE = 0.8;
 
 /** 1 inside the zoom range, easing to 0 over ZOOM_FADE below `max` and above `min`. */
 export function zoomFade(zoom: number, range: ZoomRange): number {
@@ -52,7 +53,7 @@ export function zoomFade(zoom: number, range: ZoomRange): number {
 }
 
 function defaultMaxFrames(): number {
-  const phone = typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches;
+  const phone = matches("(pointer: coarse)");
   return phone ? 16 : 40;
 }
 

@@ -3,7 +3,7 @@ import type { ElementType, ReactNode } from "react";
 import { downloadableAssets, formatBytes, formatLabel, isGeoParquet, renderPath } from "../catalog/render";
 import { formatTime } from "../catalog/time";
 import type { StacLink } from "../catalog/types";
-import { resolveHref } from "../catalog/url";
+import { resolveHref, safeHref } from "../catalog/url";
 import { collectionKind } from "../components/CatalogBrowser";
 import { DownloadPanel } from "../components/DownloadPanel";
 import { FieldsTable } from "./FieldsTable";
@@ -87,7 +87,7 @@ export function ItemDetails({ collectionId, headingLevel = 2, onOpenInMap, actio
             <ul className="rgl-plain-list rgl-item__links">
               {links.map((l) => (
                 <li key={l.href}>
-                  <a href={resolveHref(l.href, c.url)}>
+                  <a href={safeHref(resolveHref(l.href, c.url))}>
                     {LINK_LABELS[l.rel]}
                     <ExternalLink size={14} aria-hidden="true" />
                   </a>

@@ -75,6 +75,9 @@ importers:
       globals:
         specifier: ^17.15.0
         version: 17.15.0
+      hyparquet-writer:
+        specifier: ^0.18.6
+        version: 0.18.6
       jsdom:
         specifier: ^31.0.1
         version: 31.0.1
@@ -1379,6 +1382,9 @@ packages:
 
   hyparquet-compressors@1.1.4:
     resolution: {integrity: sha512-o2MxfRQi7KUMOoaCk4vKsn45bki0Qnmt+qhQ5gwG6/2bOp86JttjulhQ7XFxu0qeMRdluqFGWjeuKDht0xuO9g==}
+
+  hyparquet-writer@0.18.6:
+    resolution: {integrity: sha512-Yjs73pkYze0npMkZEFj85mwm2F/AoAabGhU7PnUu8AbWwVOsKqniAfitcEE72PC7D7An1ajNIy+wzqIANvjRdw==}
 
   hyparquet@1.34.3:
     resolution: {integrity: sha512-Sxq16XJzbvlPSnbaPRfyKUzWobHMo2rhsqeXTGZFV7ck6Ll3TGxpC+py6swsycWruldeHOXqghoBGXEvhCWawg==}
@@ -3141,6 +3147,10 @@ snapshots:
     dependencies:
       fzstd: 0.1.1
       hysnappy: 1.1.1
+
+  hyparquet-writer@0.18.6:
+    dependencies:
+      hyparquet: 1.34.3
 
   hyparquet@1.34.3: {}
 

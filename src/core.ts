@@ -40,7 +40,7 @@ export type { ViewerConfig, ViewerTool, ViewerBookmark } from "./catalog/viewer"
 export { decodeRasterFrame, frameLevels, rampRGBA } from "./catalog/rasterFrames";
 export type { RasterFrame } from "./catalog/rasterFrames";
 export type { TimePeriod } from "./catalog/time";
-export { resolveHref, resolveSourceUrl } from "./catalog/url";
+export { resolveHref, resolveSourceUrl, safeHref } from "./catalog/url";
 export type * from "./catalog/types";
 export { columnLabel } from "./catalog/types";
 export { conditionsToFilter, evaluateFilter, filterableColumns, isNumericColumn } from "./catalog/filter";

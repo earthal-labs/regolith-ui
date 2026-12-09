@@ -44,7 +44,7 @@ function parsed(value: unknown): unknown {
  * Where an item's own JSON lives, which its relative asset hrefs are resolved against: the collection's `item` link
  * whose title (or file name) is the item id, else Portolan's layout `<collection dir>/<id>/<id>.json`.
  */
-export function itemJsonUrl(collection: PortolanCollection, id: string): string {
+function itemJsonUrl(collection: PortolanCollection, id: string): string {
   const links = Array.isArray(collection.raw.links) ? (collection.raw.links as Json[]) : [];
   const link = links.find(
     (l) =>

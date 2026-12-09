@@ -8,6 +8,6 @@ export const CATALOG_URL: string =
 
 /**
  * A dated catalog for the time-series stories (items per time step, a joined per-time table). Unset by default:
- * set STORYBOOK_TS_CATALOG_URL to one, such as the sample catalog in earthal-labs/regolith.
+ * set STORYBOOK_TS_CATALOG_URL to one. `node scripts/make-time-catalog.mjs` builds a synthetic one (see README, Develop).
  */
 export const TS_CATALOG_URL: string | undefined = (import.meta as unknown as { env: Record<string, string | undefined> }).env.STORYBOOK_TS_CATALOG_URL;
