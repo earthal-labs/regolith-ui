@@ -4,6 +4,37 @@ All notable changes to this project are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.4.0] - 2026-12-09
+
+### Added
+
+- `"regolith:viewer"` on a root catalog sets how the stock explorer opens, with no code: `visible` (layers on at load),
+  `layers` (what the Layers panel can switch on), `tools` (which panels, in order; leave out `catalog` to drop the Data
+  panel), `header` (`export` / `share` buttons) and `bookmarks`. Read by `viewerConfig` in the core; malformed values are
+  dropped. `PortolanProvider` uses `visible` when `initialVisible` isn't given; URL state still wins.
+- `CatalogExplorerApp` props `tools`, `headerActions` and `layerChoices` (props win over the catalog). With five tools
+  or fewer, phones show them all as tabs without a More menu.
+- `LayerList` `choices`: layers on the map get an on/off switch (in place of hide and remove), followed by the other
+  choices switched off.
+
+- `MapLoading`: a small "Loading map data…" pill over the map while tiles or animation frames are still loading (after
+  400 ms, so quick loads never flash it). `CatalogExplorerApp` shows it. Layers report work through `setLayerLoading`.
+- `ErrorBoundary`, exported for apps.
+
+### Fixed
+
+- An error in one map layer no longer blanks the whole app: each layer in `CatalogLayers` sits in its own error
+  boundary (the layer hides, notes why in the layer list, and retries at the next time step), and every template has an
+  app-level boundary with a "Try again" button instead of a white page.
+- Scrubbing the slider no longer queues a decode for every step passed: animation frames decode two at a time, newest
+  first, and steps the slider has left are dropped before they start. This bounds memory on phones.
+- Slider ticks keep an even rhythm on narrow screens (every day, else every 2nd, 3rd...) instead of greedy gaps like
+  "Thu 10" then "Tue 15", and a short first or last day is labelled at the edge when there is room.
+
+### Changed
+
+- `PortolanProvider` `initialVisible` now defaults to the catalog's choice instead of `[]`. Pass `[]` to start empty.
+
 ## [0.3.2] - 2026-12-09
 
 ### Fixed

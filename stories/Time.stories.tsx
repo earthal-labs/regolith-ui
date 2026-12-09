@@ -51,6 +51,26 @@ export const NationalLoop: Story = {
 };
 
 /** `PeriodTimeSlider`: days as a toggle group, then the hours of the chosen day, with an "All day" summary view. */
+/** A pared-down viewer from props: layers on at load, no Data panel (switch layers in Layers), no Export or Share. */
+export const SimpleViewer: Story = {
+  render: () =>
+    needsCatalog(() => (
+      <CatalogExplorerApp
+        catalogUrl={TS_CATALOG_URL!}
+        initialVisible={["grid-temp", "forecast"]}
+        tools={["layers", "legend", "downloads", "bookmarks", "measure"]}
+        layerChoices={["grid-temp", "forecast", "loop"]}
+        headerActions={{ export: false, share: false }}
+        syncUrl={false}
+      />
+    )),
+};
+
+/** No props beyond the URL: the catalog's `"regolith:viewer"` field picks the opening layers, tools and header buttons. */
+export const CatalogChosenViewer: Story = {
+  render: () => needsCatalog(() => <CatalogExplorerApp catalogUrl={TS_CATALOG_URL!} syncUrl={false} />),
+};
+
 export const DaysThenHours: Story = {
   render: () =>
     needsCatalog(() => (

@@ -19,7 +19,7 @@ Install a release tag from git in your `package.json`. With pnpm 10, allow the p
 ```json
 {
   "dependencies": {
-    "@earthal-labs/regolith-ui": "git+https://github.com/earthal-labs/regolith-ui.git#v0.3.2",
+    "@earthal-labs/regolith-ui": "git+https://github.com/earthal-labs/regolith-ui.git#v0.4.0",
     "maplibre-gl": "^6",
     "react": "^19",
     "react-dom": "^19"
@@ -107,7 +107,7 @@ lock badges and signed catalog requests.
 
 | Piece                         | What it does                                                                                              |
 | ----------------------------- | --------------------------------------------------------------------------------------------------------- |
-| `LayerList`                   | The layers on the map, top first: hide, reorder, opacity, remove                                          |
+| `LayerList`                   | The layers on the map, top first: hide, reorder, opacity, remove; `choices` adds on/off switches          |
 | `BasemapGallery`              | Switch basemap (OpenFreeMap Light, Streets, Bright, or none); data layers, filters and opacity carry over |
 | `Bookmarks`                   | Fixed named extents, plus views people save (optionally kept in localStorage)                             |
 | `Measure`                     | Distance and area by clicking the map, metric or imperial                                                 |
@@ -179,6 +179,26 @@ rules as any single-band COG. `CatalogTimeSlider` starts playing on its own whil
 motion). `"regolith:zoom": { "min": 5.2, "max": 6 }` on any collection limits the zooms it draws at (`max` exclusive);
 an animated layer fades out over the last 0.8 of a zoom level below its `max`, so give the finer layer a `min` that
 much lower and the two cross-fade.
+
+**How the explorer opens.** A catalog shown in the stock `CatalogExplorerApp` (for example a Regolith deploy) can set
+its own opening view, with no code, through `"regolith:viewer"` on the root catalog.json:
+
+```json
+"regolith:viewer": {
+  "visible": ["grid/temp_f-hourly", "forecast/counties"],
+  "layers": ["grid/temp_f-hourly", "forecast/counties", "forecast/tracts"],
+  "tools": ["layers", "legend", "downloads", "bookmarks", "measure"],
+  "header": { "export": false, "share": false },
+  "bookmarks": [{ "name": "Austin", "bbox": [-97.94, 30.13, -97.56, 30.52] }]
+}
+```
+
+`visible` is the collections on at load, in draw order (bottom first). `tools` picks the action-bar panels, in order,
+from `catalog` (the Data panel), `legend`, `layers`, `details`, `filter`, `downloads`, `bookmarks`, `basemap`, `measure`;
+leave `catalog` out and people switch the `layers` choices on and off in the Layers panel instead. `header` hides the
+Export and Share buttons. Every field is optional, ids are collection ids, and unknown values are ignored. Props win:
+`initialVisible`, `tools`, `layerChoices`, `headerActions`, `bookmarks`; a link with layers in its URL wins over
+`visible`.
 
 **Thumbnails.** A collection without a `thumbnail` asset gets one drawn from its data when its card or row scrolls into
 view: a raster series' latest frame in its colours, or its vector tiles (coloured by its `regolith:join`) fitted to their
