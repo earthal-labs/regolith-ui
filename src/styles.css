@@ -2159,11 +2159,6 @@ fieldset.rgl-segmented {
   gap: 0.75rem;
   margin-top: 0.35rem;
 }
-.rgl-item__locked {
-  margin: 0;
-  color: var(--rgl-muted);
-  font-size: var(--rgl-font-md);
-}
 .rgl-item__body {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 17rem;
@@ -2382,9 +2377,6 @@ fieldset.rgl-segmented {
   border: 1px solid var(--rgl-border);
   color: var(--rgl-muted);
   vertical-align: middle;
-}
-.rgl-badge--locked {
-  color: var(--rgl-text);
 }
 
 /* HoverInfo: a readout that follows the mouse */
@@ -4245,4 +4237,101 @@ fieldset.rgl-segmented {
   .rgl-item__main {
     padding-inline: 1rem;
   }
+}
+
+/* ---------- Portal container (v0.8): header, hero, catalog and item page share one width and gutter ---------- */
+.rgl-portal .rgl-shell__header .rgl-headerbar {
+  max-inline-size: 80rem;
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+  min-height: 3.5rem;
+}
+.rgl-portal__main {
+  max-width: 80rem;
+  padding: 1.25rem 1.25rem 3rem;
+}
+.rgl-portal__back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: var(--rgl-font-sm);
+  color: var(--rgl-accent);
+  cursor: pointer;
+}
+.rgl-portal__back:hover {
+  color: var(--rgl-accent-hover);
+  text-decoration: underline;
+}
+.rgl-portal__back:focus-visible {
+  outline: 2px solid var(--rgl-accent);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+.rgl-portal__back + .rgl-item .rgl-item__header {
+  padding-top: 1.25rem;
+}
+@media (max-width: 720px) {
+  .rgl-portal .rgl-shell__header .rgl-headerbar,
+  .rgl-portal__main:not(.rgl-portal__main--catalog) {
+    padding-inline: 0.75rem;
+  }
+}
+
+/* List view: one column. The publisher and freshness are a quiet line under the tags, no side panel. */
+.rgl-dcard--list .rgl-dcard__main {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-inline-size: 0;
+}
+.rgl-dcard--list .rgl-dcard__footer {
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  inline-size: auto;
+  border: 0;
+  padding-top: 0;
+  margin-top: 0;
+}
+.rgl-dcard__main {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-inline-size: 0;
+}
+.rgl-dcard--list .rgl-dcard__body {
+  padding-bottom: 0.6rem;
+}
+.rgl-dcard--list .rgl-dcard__footer {
+  gap: 0.5rem;
+  padding: 0 1rem 1rem;
+  color: var(--rgl-muted);
+}
+.rgl-dcard--list .rgl-dcard__publisher + .rgl-dcard__meta li:first-child::before {
+  content: "·";
+  margin-inline-end: 0.5rem;
+}
+
+/* "Use in your GIS": the copy action is an icon; the row's name says what it copies. */
+.rgl-urls__copy {
+  color: var(--rgl-muted);
+  margin-block: -0.25rem;
+}
+.rgl-urls__copy:hover:not(:disabled) {
+  color: var(--rgl-text);
+}
+.rgl-urls__copy:focus-visible {
+  outline: 2px solid var(--rgl-focus);
+  outline-offset: 1px;
+}
+/* The copy button sits at the card's right edge: open its tooltip leftwards so it stays inside. */
+.rgl-urls__row .rgl-tooltip {
+  left: auto;
+  right: 0;
+  transform: none;
 }

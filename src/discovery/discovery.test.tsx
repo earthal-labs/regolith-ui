@@ -1,17 +1,23 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { SAMPLE_CATALOG_URL, sampleFetch } from "../../stories/sampleCatalog";
+import { AuthProvider, type AuthAdapter } from "../auth/AuthContext";
 import { PortolanProvider } from "../context/PortolanContext";
 import { DataCatalog } from "./DataCatalog";
 import { DatasetCard } from "./DatasetCard";
 
 afterEach(cleanup);
 
-function setup(onOpen = vi.fn()) {
+// The sample catalog restricts "Solar irradiance forecast" to the "subscriber" role; this user may open it.
+const subscriber: AuthAdapter = { status: "signed-in", user: { id: "1", name: "Sam", roles: ["subscriber"] }, signIn() {}, signOut() {} };
+
+function setup(onOpen = vi.fn(), auth: AuthAdapter = subscriber) {
   render(
-    <PortolanProvider catalogUrl={SAMPLE_CATALOG_URL} fetch={sampleFetch}>
-      <DataCatalog hero onOpen={onOpen} />
-    </PortolanProvider>,
+    <AuthProvider adapter={auth}>
+      <PortolanProvider catalogUrl={SAMPLE_CATALOG_URL} fetch={sampleFetch}>
+        <DataCatalog hero onOpen={onOpen} />
+      </PortolanProvider>
+    </AuthProvider>,
   );
   return onOpen;
 }
@@ -19,6 +25,18 @@ function setup(onOpen = vi.fn()) {
 const cards = () => screen.getAllByRole("article");
 
 describe("DataCatalog", () => {
+  it("leaves out a dataset the user can't open: no card, no search hit, no count, no filter option", async () => {
+    setup(vi.fn(), { status: "signed-out", user: null, signIn() {}, signOut() {} });
+    await waitFor(() => expect(screen.getByRole("status", { name: "" }).textContent).toMatch(/^11 datasets/), { timeout: 5000 });
+    expect(cards()).toHaveLength(11);
+    expect(screen.queryByText("Solar irradiance forecast")).toBeNull();
+    expect(screen.queryByText(/No access|Restricted/)).toBeNull();
+    // Its only licence and its keyword "solar" were the dataset's alone, so the filters don't offer them either.
+    expect(within(screen.getByRole("group", { name: "License" })).queryByRole("checkbox", { name: /proprietary/ })).toBeNull();
+    fireEvent.change(screen.getByRole("searchbox", { name: "Search datasets" }), { target: { value: "solar irradiance" } });
+    expect(screen.queryAllByRole("article")).toHaveLength(0);
+  });
+
   it("lists every dataset with filters and counts, and narrows by search, filter and topic", async () => {
     const onOpen = setup();
     await waitFor(() => expect(screen.getByRole("status", { name: "" }).textContent).toMatch(/^12 datasets/), { timeout: 5000 });

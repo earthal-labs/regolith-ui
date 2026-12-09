@@ -87,48 +87,50 @@ export function DatasetCard({
           </span>
         ) : null}
       </div>
-      <div className="rgl-dcard__body">
-        <Title className="rgl-dcard__title">
-          {link ? (
-            <a className="rgl-dcard__link" href={link}>
-              {title}
-            </a>
-          ) : (
-            <button type="button" className="rgl-dcard__link" onClick={onOpen}>
-              {title}
-            </button>
-          )}
-        </Title>
-        {description ? <p className="rgl-dcard__text">{description}</p> : null}
-        {shownTags.length ? (
-          <ul className="rgl-dcard__tags" aria-label="Tags">
-            {shownTags.map((t) => (
-              <li key={t}>
-                <Chip size="sm">{t}</Chip>
-              </li>
-            ))}
-          </ul>
-        ) : null}
-      </div>
-      {publisher || facts.length ? (
-        <footer className="rgl-dcard__footer">
-          {publisher ? (
-            <p className="rgl-dcard__publisher">
-              <Avatar name={publisher.name} src={publisher.image} size="xs" decorative />
-              <span className="rgl-trim">{publisher.name}</span>
-            </p>
-          ) : null}
-          {facts.length ? (
-            <ul className="rgl-dcard__meta">
-              {facts.map((m, i) => (
-                <li key={i} className="rgl-trim">
-                  {m}
+      <div className="rgl-dcard__main">
+        <div className="rgl-dcard__body">
+          <Title className="rgl-dcard__title">
+            {link ? (
+              <a className="rgl-dcard__link" href={link}>
+                {title}
+              </a>
+            ) : (
+              <button type="button" className="rgl-dcard__link" onClick={onOpen}>
+                {title}
+              </button>
+            )}
+          </Title>
+          {description ? <p className="rgl-dcard__text">{description}</p> : null}
+          {shownTags.length ? (
+            <ul className="rgl-dcard__tags" aria-label="Tags">
+              {shownTags.map((t) => (
+                <li key={t}>
+                  <Chip size="sm">{t}</Chip>
                 </li>
               ))}
             </ul>
           ) : null}
-        </footer>
-      ) : null}
+        </div>
+        {publisher || facts.length ? (
+          <footer className="rgl-dcard__footer">
+            {publisher ? (
+              <p className="rgl-dcard__publisher">
+                <Avatar name={publisher.name} src={publisher.image} size="xs" decorative />
+                <span className="rgl-trim">{publisher.name}</span>
+              </p>
+            ) : null}
+            {facts.length ? (
+              <ul className="rgl-dcard__meta">
+                {facts.map((m, i) => (
+                  <li key={i} className="rgl-trim">
+                    {m}
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </footer>
+        ) : null}
+      </div>
     </article>
   );
 }

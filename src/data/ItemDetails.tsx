@@ -9,7 +9,6 @@ import { FieldsTable } from "./FieldsTable";
 import { useCollection } from "../context/PortolanContext";
 import { Tabs } from "../layout/Tabs";
 import { AttributeTable } from "./AttributeTable";
-import { canAccess, useAuth } from "../auth/AuthContext";
 import { AccessBadge } from "../auth/components";
 import { DataUrls } from "./DataUrls";
 import { Avatar } from "../ui/Avatar";
@@ -60,9 +59,8 @@ const LINK_LABELS: Record<string, string> = {
  */
 export function ItemDetails({ collectionId, headingLevel = 2, onOpenInMap, actions, showData = true, className }: ItemDetailsProps) {
   const c = useCollection(collectionId);
-  const auth = useAuth();
+  // Collections the user can't open never reach here: the provider leaves them out, so this is null for them.
   if (!c) return null;
-  const allowed = canAccess(c, auth?.user);
   const mappable = renderPath(c).kind !== "none";
   const Heading = `h${headingLevel}` as ElementType;
   const Sub = `h${headingLevel + 1}` as ElementType;
@@ -87,7 +85,7 @@ export function ItemDetails({ collectionId, headingLevel = 2, onOpenInMap, actio
     ...(rows !== undefined ? [["Records", rows.toLocaleString()] as [string, string]] : []),
     ...(c.license ? [["Licence", c.license] as [string, string]] : []),
   ];
-  const hasTable = allowed && showData && c.assets.some((a) => a.roles.includes("data") && isGeoParquet(a));
+  const hasTable = showData && c.assets.some((a) => a.roles.includes("data") && isGeoParquet(a));
 
   const tabs = [
     {
@@ -125,9 +123,7 @@ export function ItemDetails({ collectionId, headingLevel = 2, onOpenInMap, actio
         ]
       : []),
     ...(hasTable ? [{ id: "data", label: "Data", content: <AttributeTable collectionId={c.id} pageSize={15} /> }] : []),
-    ...(allowed
-      ? [{ id: "files", label: "Files", content: <DownloadPanel collectionIds={[c.id]} inView={false} headingLevel={(headingLevel + 1) as 2} /> }]
-      : []),
+    { id: "files", label: "Files", content: <DownloadPanel collectionIds={[c.id]} inView={false} headingLevel={(headingLevel + 1) as 2} /> },
   ];
 
   return (
@@ -159,20 +155,9 @@ export function ItemDetails({ collectionId, headingLevel = 2, onOpenInMap, actio
               {freshness ? <span className="rgl-trim">{freshness}</span> : null}
             </p>
           ) : null}
-          {!allowed || (onOpenInMap && allowed && mappable) || actions ? (
+          {(onOpenInMap && mappable) || actions ? (
             <div className="rgl-item__actions">
-              {!allowed ? (
-                <>
-                  {auth && !auth.user ? (
-                    <button type="button" className="rgl-button rgl-button--primary" onClick={auth.signIn}>
-                      Sign in to use this data
-                    </button>
-                  ) : (
-                    <p className="rgl-item__locked">{auth?.user ? "Your account doesn't have access to this data." : "This data needs sign-in."}</p>
-                  )}
-                </>
-              ) : null}
-              {onOpenInMap && allowed && mappable ? (
+              {onOpenInMap && mappable ? (
                 <button type="button" className="rgl-button rgl-button--primary" onClick={onOpenInMap}>
                   <MapIcon size={16} aria-hidden="true" /> Open in map
                 </button>
@@ -211,11 +196,9 @@ export function ItemDetails({ collectionId, headingLevel = 2, onOpenInMap, actio
               </ul>
             </section>
           ) : null}
-          {allowed ? (
-            <div className="rgl-item__card">
-              <DataUrls collectionId={c.id} headingLevel={(headingLevel + 1) as 2} />
-            </div>
-          ) : null}
+          <div className="rgl-item__card">
+            <DataUrls collectionId={c.id} headingLevel={(headingLevel + 1) as 2} />
+          </div>
         </aside>
       </div>
     </article>
