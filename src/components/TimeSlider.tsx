@@ -2,7 +2,19 @@ import { Pause, Play } from "lucide-react";
 import type { Map as MapLibreMap } from "maplibre-gl";
 import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type ReactElement } from "react";
 import { loadJoinTable, type TableJoin } from "../catalog/table";
-import { canonicalTimes, fitTicks, itemTimes, mergeTimeLists, nearestIndex, needsMonth, shortTime, timeScale, timeTicks, type TimeTick } from "../catalog/time";
+import {
+  canonicalTimes,
+  fitTicks,
+  itemTimes,
+  mergeTimeLists,
+  nearestIndex,
+  timePositions,
+  needsMonth,
+  shortTime,
+  timeScale,
+  timeTicks,
+  type TimeTick,
+} from "../catalog/time";
 import { animationOf, inZoomRange, zoomRange } from "../catalog/zoom";
 import { useItems, usePortolan } from "../context/PortolanContext";
 
@@ -35,7 +47,7 @@ export interface TimeSliderProps {
  * Labels under a time slider, thinned to what fits its width so they never overlap; the one covering the current step
  * is emphasised.
  */
-export function TimeTicks({ ticks, steps, current }: { ticks: TimeTick[]; steps: number; current: number }): ReactElement {
+export function TimeTicks({ ticks, steps, current }: { ticks: TimeTick[]; steps: number | number[]; current: number }): ReactElement {
   const ref = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
   useEffect(() => {
@@ -148,8 +160,28 @@ export function TimeSlider({
     );
   }
 
-  const last = times.length - 1;
-  const at = (i: number) => (i / last) * 100;
+  // The track is laid out by time, not by step, so a day is as wide with four steps as with twenty-four. The range
+  // input runs 0 to 1000 along it; a drag snaps to the nearest step, and keys move a whole step.
+  const SCALE = 1000;
+  const positions = timePositions(times);
+  const at = (i: number) => (positions[i] ?? 0) * 100;
+  const nearestStep = (value: number) => {
+    let best = 0;
+    positions.forEach((p, i) => {
+      if (Math.abs(p * SCALE - value) < Math.abs(positions[best]! * SCALE - value)) best = i;
+    });
+    return best;
+  };
+  const keys: Record<string, (i: number) => number> = {
+    ArrowRight: (i) => i + 1,
+    ArrowUp: (i) => i + 1,
+    ArrowLeft: (i) => i - 1,
+    ArrowDown: (i) => i - 1,
+    PageUp: (i) => i + 10,
+    PageDown: (i) => i - 10,
+    Home: () => 0,
+    End: () => times.length - 1,
+  };
   return (
     <div className={classes} data-playing={playing || undefined}>
       <button
@@ -171,14 +203,20 @@ export function TimeSlider({
           className="rgl-time__range"
           type="range"
           min={0}
-          max={last}
+          max={SCALE}
           step={1}
-          value={index}
+          value={Math.round((positions[index] ?? 0) * SCALE)}
           aria-label={label}
           aria-valuetext={current ? format(current) : undefined}
-          onChange={(e) => go(Number(e.target.value))}
+          onChange={(e) => go(nearestStep(Number(e.target.value)))}
+          onKeyDown={(e) => {
+            const move = keys[e.key];
+            if (!move) return;
+            e.preventDefault();
+            go(move(index));
+          }}
         />
-        <TimeTicks ticks={ticks} steps={times.length} current={index} />
+        <TimeTicks ticks={ticks} steps={positions} current={index} />
       </div>
     </div>
   );

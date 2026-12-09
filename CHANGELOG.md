@@ -4,6 +4,20 @@ All notable changes to this project are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.4.2] - 2026-12-09
+
+### Fixed
+
+- The time slider's track is laid out by time, not by step: a day is as wide when its data is 6-hourly as when it is
+  hourly, so ticks stay evenly spaced on series that coarsen later (NOAA's blend). Dragging snaps to the nearest step;
+  arrow keys, Page Up/Down, Home and End still move by step.
+- Day ticks are only treated as partial when the day has clearly fewer hours than a typical one, not whenever a narrow
+  phone slider makes the day narrower than its label (which dropped nearly every label).
+
+### Added
+
+- `timePositions(times)`; `fitTicks` and `TimeTicks` take step positions (0 to 1) in place of a step count.
+
 ## [0.4.1] - 2026-12-09
 
 ### Fixed

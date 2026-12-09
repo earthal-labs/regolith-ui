@@ -11,6 +11,7 @@ export {
   instantMs,
   canonicalTimes,
   mergeTimeLists,
+  timePositions,
   stepDay,
   needsMonth,
   fitTicks,

@@ -132,13 +132,14 @@ describe("TimeSlider", () => {
     const slider = await screen.findByRole("slider", { name: "Forecast hour" });
     await waitFor(() => expect(time).toBe(times[0]));
     act(() => {
-      fireEvent.change(slider, { target: { value: "1" } });
+      // The track is laid out by time: 6 AM sits halfway along a 12-hour range.
+      fireEvent.change(slider, { target: { value: "480" } });
     });
     expect(time).toBe(times[1]);
     // Short labels: the day, then the hour.
     expect(slider.getAttribute("aria-valuetext")).toBe("Wed 1, 6 AM");
     act(() => {
-      fireEvent.change(slider, { target: { value: "2" } });
+      fireEvent.keyDown(slider, { key: "ArrowRight" });
     });
     expect(time).toBe(times[2]);
     expect(slider.getAttribute("aria-valuetext")).toMatch(/12 PM$/);

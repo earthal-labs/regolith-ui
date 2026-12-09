@@ -187,3 +187,26 @@ describe("AnimatedRasterGL memory", () => {
     expect(["a", "b", "c", "d", "e"].filter((k) => gl.hasFrame(k))).toEqual(["c", "d", "e"]);
   });
 });
+
+describe("time-proportional ticks", () => {
+  it("gives each day the same width when later days have fewer steps", async () => {
+    const { timePositions } = await import("./time");
+    // Hourly for two days, then 6-hourly for five more, as NOAA's blend publishes.
+    const t0 = Date.UTC(2026, 11, 9);
+    const hours = [
+      ...Array.from({ length: 48 }, (_, h) => t0 + h * 3_600_000),
+      ...Array.from({ length: 21 }, (_, k) => t0 + 48 * 3_600_000 + k * 6 * 3_600_000),
+    ].map((ms) => new Date(ms).toISOString());
+    const ticks = timeTicks(hours, { now, timeZone: "UTC" });
+    const byTime = fitTicks(ticks, timePositions(hours), 300).map((t) => t.label);
+    expect(byTime).toEqual(["Wed 9", "Fri 11", "Sun 13", "Tue 15"]);
+  });
+});
+
+describe("narrow sliders", () => {
+  it("keeps labelling whole days when a day is narrower than its label", () => {
+    const hours = Array.from({ length: 168 }, (_, h) => new Date(Date.UTC(2026, 11, 8, h)).toISOString());
+    const labels = fitTicks(timeTicks(hours, { now, timeZone: "UTC" }), hours.length, 240).map((t) => t.label);
+    expect(labels).toEqual(["Tue 8", "Thu 10", "Sat 12", "Mon 14"]);
+  });
+});
