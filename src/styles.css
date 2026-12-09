@@ -2671,7 +2671,7 @@ fieldset.rgl-segmented {
 }
 
 /* ==========================================================================
-   Feedback and input states (v0.7): spinner, progress, avatar, toast, confirm,
+   Feedback and input states (v0.8): spinner, progress, avatar, toast, confirm,
    text field, action button, tag chip, skeleton, empty state
    ========================================================================== */
 :root {
@@ -3294,7 +3294,7 @@ fieldset.rgl-segmented {
 }
 
 /* ==========================================================================
-   Data discovery (v0.7): hero, filters, dataset cards, DataCatalog
+   Data discovery (v0.8): hero, filters, dataset cards, DataCatalog
    ========================================================================== */
 .rgl-hero {
   position: relative;

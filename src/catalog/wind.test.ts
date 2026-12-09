@@ -80,6 +80,18 @@ describe("regolith:wind", () => {
     expect(fixed).toMatchObject({ colormap: "viridis", min: 0, max: 45 });
     expect(windDrawable(windOf({ raw: { "regolith:wind": { u: "u", v: "v" } } })!, steps)).toBe(false);
   });
+
+  it("overlay style ignores the colour band, so streaks need only u and v", () => {
+    const overlay = windOf({ raw: { "regolith:wind": { ...spec3, color: { asset: "gust", band: 1 }, style: "overlay" } } })!;
+    expect(overlay.style).toBe("overlay");
+    expect(overlay.color).toBeUndefined();
+    // The items have no "gust" asset, which would stop a "field" layer drawing.
+    const steps = [item("a", [windAsset])];
+    expect(windDrawable(overlay, steps)).toBe(true);
+    expect(windDrawable({ ...overlay, style: "field", color: { asset: "gust", band: 1 } }, steps)).toBe(false);
+    expect(windRamp(overlay, steps)).toMatchObject({ min: 0, max: 60 });
+    expect(windOf({ raw: { "regolith:wind": { ...spec3, style: "nope" } } })!.style).toBe("field");
+  });
 });
 
 const HALF = 20037508.342789244;
@@ -146,6 +158,9 @@ describe("sampling wind", () => {
     // Streaks style skips the field.
     const streaks = await decodeWindFrame(steps[0]!, { ...spec, style: "streaks" }, windRamp(spec, steps)!, fetchFn);
     expect(streaks.field).toBeUndefined();
+    const overlay = await decodeWindFrame(steps[0]!, { ...spec, color: undefined, style: "overlay" }, windRamp(spec, steps)!, fetchFn);
+    expect(overlay.field).toBeUndefined();
+    expect(overlay.grid.width).toBe(frame.grid.width);
   });
 });
 
