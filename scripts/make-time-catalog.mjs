@@ -98,6 +98,110 @@ const children = [];
   children.push("./grid/collection.json");
 }
 
+// Wind: 48 hourly 3-band uint8 COGs (u, v, gust in mph, nodata 255), the weather app's grid/wind-hourly shape, marked
+// regolith:wind.
+// A westerly jet that meanders over the north, and a slow storm drifting east across the middle of the country.
+{
+  mkdirSync(`${out}/wind`, { recursive: true });
+  const R = 6378137;
+  const merc = (lon, lat) => [(R * lon * Math.PI) / 180, R * Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360))];
+  const [w, s] = merc(-125, 24);
+  const [e, n] = merc(-66.5, 49.6);
+  const W = 480;
+  const H = Math.round((W * (n - s)) / (e - w));
+  const times = Array.from({ length: 48 }, (_, k) => start + k * HOUR);
+  const level = (mph) => Math.max(0, Math.min(254, Math.round(((mph + 60) / 120) * 254)));
+  const band = (name, min, max, extra = {}) => ({
+    name,
+    nodata: 255,
+    data_type: "uint8",
+    scale: (max - min) / 254,
+    offset: min,
+    unit: "mph",
+    statistics: { minimum: min, maximum: max },
+    ...extra,
+  });
+  times.forEach((t, k) => {
+    const px = new Uint8Array(W * H * 3);
+    const cx = -104 + k * 0.45;
+    const cy = 38 + 3 * Math.sin(k / 10);
+    for (let y = 0; y < H; y++)
+      for (let x = 0; x < W; x++) {
+        const lat = 24 + (1 - y / H) * 25.6;
+        const lon = -125 + (x / W) * 58.5;
+        const o = (y * W + x) * 3;
+        // Jet: strongest near a wavy line around 45N.
+        const jetLat = 45 + 3 * Math.sin(lon / 6 + k / 8);
+        const jet = 38 * Math.exp(-(((lat - jetLat) / 3.5) ** 2));
+        let u = 6 + jet;
+        let v = jet * 0.25 * Math.cos(lon / 6 + k / 8);
+        // Storm: counter-clockwise, strongest 3 degrees from its centre.
+        const dx = (lon - cx) * Math.cos((lat * Math.PI) / 180);
+        const dy = lat - cy;
+        const r = Math.hypot(dx, dy) || 1e-6;
+        const spin = 34 * (r / 3) * Math.exp(1 - r / 3);
+        u += (-dy / r) * spin;
+        v += (dx / r) * spin;
+        const speed = Math.hypot(u, v);
+        const gust = Math.min(80, speed * (1.3 + 0.15 * Math.sin(lon / 7 + k / 5)));
+        px[o] = level(u);
+        px[o + 1] = level(v);
+        px[o + 2] = Math.max(0, Math.min(254, Math.round((gust / 80) * 254)));
+      }
+    const tiff = writeArrayBuffer(Array.from(px), {
+      width: W,
+      height: H,
+      BitsPerSample: [8, 8, 8],
+      SampleFormat: [1, 1, 1],
+      PhotometricInterpretation: 1,
+      ExtraSamples: [0, 0],
+      ModelPixelScale: [(e - w) / W, (n - s) / H, 0],
+      ModelTiepoint: [0, 0, 0, w, n, 0],
+      GTModelTypeGeoKey: 1,
+      GTRasterTypeGeoKey: 1,
+      ProjectedCSTypeGeoKey: 3857,
+      GDAL_NODATA: "255",
+    });
+    writeFileSync(`${out}/wind/w${k}.tif`, Buffer.from(tiff));
+    json(`wind/w${k}.json`, {
+      type: "Feature",
+      stac_version: "1.1.0",
+      id: `w${k}`,
+      bbox: [-125, 24, -66.5, 49.6],
+      geometry: null,
+      properties: { datetime: iso(t) },
+      links: [],
+      assets: {
+        data: {
+          href: `./w${k}.tif`,
+          type: "image/tiff; application=geotiff",
+          roles: ["data"],
+          "proj:code": "EPSG:3857",
+          "raster:bands": [
+            band("u_mph", -60, 60),
+            band("v_mph", -60, 60),
+            band("gust_mph", 0, 80, { "render:colormap_name": "ylorrd", "render:rescale": [0, 60] }),
+          ],
+        },
+      },
+    });
+  });
+  json("wind/collection.json", {
+    type: "Collection",
+    stac_version: "1.1.0",
+    id: "wind",
+    title: "Wind gusts",
+    description: "Synthetic hourly wind: u, v and gust in one COG per hour.",
+    license: "CC0-1.0",
+    extent: { spatial: { bbox: [[-125, 24, -66.5, 49.6]] }, temporal: { interval: [[iso(times[0]), iso(times.at(-1))]] } },
+    "regolith:wind": { u: { asset: "data", band: 1 }, v: { asset: "data", band: 2 }, color: { asset: "data", band: 3 } },
+    "regolith:animate": { interval: 400 },
+    links: times.map((_, k) => ({ rel: "item", href: `./w${k}.json` })),
+    assets: {},
+  });
+  children.push("./wind/collection.json");
+}
+
 if (reference) {
   if (!existsSync(`${out}/ref`)) symlinkSync(reference, `${out}/ref`);
   const countiesDir = `${reference}/boundaries/us-counties`;

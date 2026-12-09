@@ -4,6 +4,25 @@ All notable changes to this project are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.6.0] - 2026-12-10
+
+### Added
+
+- Animated wind. A collection with `"regolith:wind"` names the u and v bands of its items (asset keys, or bands of one
+  multi-band COG per step) and, optionally, a band to colour by, such as gusts. `CollectionLayer` draws it with the new
+  `WindLayer`: white streaks carried by the wind over a field coloured by gusts (or wind speed), or coloured streaks
+  alone with `"style": "streaks"`. Steps blend into each other as the time slider plays, and the streaks keep flowing
+  while it is paused. Phones get fewer particles at 30 frames a second; with reduced motion the streaks are drawn once
+  and stay still. Units are read per band (m/s, kt, mph, km/h). See
+  [docs/catalog-conventions.md](docs/catalog-conventions.md#regolithwind).
+- The `turbo` colour ramp (the default for wind speed).
+- `pnpm time-catalog` also writes a synthetic hourly wind collection, and Storybook has a "Wind flow" story.
+
+### Changed
+
+- Internal: `AnimatedRasterLayer` and `WindLayer` share one frame player (`useFramePlayer`): decode two at a time,
+  newest wish first, drop steps the slider has left.
+
 ## [0.5.2] - 2026-12-10
 
 ### Fixed
