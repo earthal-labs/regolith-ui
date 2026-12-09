@@ -4,7 +4,9 @@ import { readGeoParquetCached } from "../catalog/geoparquet";
 import { renderPath } from "../catalog/render";
 import { fallbackVectorLayers, namespaceFor, prepareStyle } from "../catalog/style";
 import { autoJoinColor, joinFromCollection, type TableJoin } from "../catalog/table";
-import type { PortolanCollection } from "../catalog/types";
+import type { PortolanCollection, TableColumn } from "../catalog/types";
+import { useRasterSymbologyTarget, useVectorSymbology } from "./useSymbology";
+import { rasterSymbologyRamp } from "../catalog/symbology";
 import { useCollection, usePortolan } from "../context/PortolanContext";
 import { colorCog, getPMTiles } from "../protocols";
 import { rasterRamp, type RasterRamp } from "../catalog/colormap";
@@ -28,6 +30,15 @@ interface CommonLayerProps {
   filter?: FilterSpecification;
 }
 
+/** Catalog columns describing a layer's fields: its own collection's, plus the tiles' collection's for a join. */
+function useColumns(collectionId: string): TableColumn[] | undefined {
+  const { getCollection } = usePortolan();
+  const own = getCollection(collectionId);
+  const tilesFrom = own ? joinFromCollection(own)?.tilesFrom : undefined;
+  const tiles = tilesFrom && tilesFrom !== collectionId ? getCollection(tilesFrom) : undefined;
+  return useMemo(() => [...(own?.columns ?? []), ...(tiles?.columns ?? [])], [own, tiles]);
+}
+
 function useReportProblem(id: string, problem: string | null) {
   const { setProblem } = usePortolan();
   useEffect(() => {
@@ -49,10 +60,12 @@ export interface PMTilesLayerProps extends CommonLayerProps {
 export function PMTilesLayer({ url, styleUrl, collectionId = url, opacity, filter, join }: PMTilesLayerProps): null {
   const style = useJson<StyleSpecification>(styleUrl);
   const [vectorLayers, setVectorLayers] = useState<string[] | null>(null);
+  const [tileFields, setTileFields] = useState<Record<string, string> | undefined>(undefined);
   const [problem, setLocalProblem] = useState<string | null>(null);
   const joinKey = join ? JSON.stringify(join) : "";
-  // A join without a colour gets a ramp over its data, so wait for the table before drawing.
-  const { table } = useJoinTable(join && !join.color ? join : undefined);
+  // A join without a colour gets a ramp over its data, so wait for the table before drawing. (The table is cached,
+  // so reading it here too for the Symbology panel costs nothing extra.)
+  const { table } = useJoinTable(join);
   const effective = useMemo(
     () => (join && !join.color && table ? { ...join, color: autoJoinColor(join, table) } : join),
     // join is compared by value through joinKey.
@@ -62,15 +75,18 @@ export function PMTilesLayer({ url, styleUrl, collectionId = url, opacity, filte
   const waiting = !!join && !join.color && !table;
 
   useEffect(() => {
-    if (styleUrl) return;
     let live = true;
     getPMTiles(url)
       .getMetadata()
       .then((meta) => {
-        const ids = ((meta as { vector_layers?: { id: string }[] }).vector_layers ?? []).map((l) => l.id);
-        if (live) setVectorLayers(ids);
+        const layers = (meta as { vector_layers?: { id: string; fields?: Record<string, string> }[] }).vector_layers ?? [];
+        if (!live) return;
+        setVectorLayers(layers.map((l) => l.id));
+        // The tiles' own field list, for the Symbology panel.
+        setTileFields(Object.assign({}, ...layers.map((l) => l.fields ?? {})) as Record<string, string>);
       })
-      .catch((e: unknown) => live && setLocalProblem(`Could not read ${url}: ${String(e)}`));
+      // With a style the layers are known anyway: a metadata failure only costs the field list.
+      .catch((e: unknown) => live && !styleUrl && setLocalProblem(`Could not read ${url}: ${String(e)}`));
     return () => {
       live = false;
     };
@@ -93,7 +109,8 @@ export function PMTilesLayer({ url, styleUrl, collectionId = url, opacity, filte
 
   const joinProblem = useTableJoin(collectionId, set, effective);
   useReportProblem(collectionId, style.error ? style.error.message : (problem ?? joinProblem));
-  useMapLayers(collectionId, set, opacity, filter);
+  const vector = useVectorSymbology(collectionId, set, { columns: useColumns(collectionId), tileFields, join, table });
+  useMapLayers(collectionId, set, opacity, filter, vector);
   return null;
 }
 
@@ -125,6 +142,15 @@ export function COGLayer({ url, collectionId = url, opacity, ramp }: COGLayerPro
   );
   useMapLayers(collectionId, set, opacity);
   return null;
+}
+
+/** A collection's COG with the symbology in effect, registered with the Symbology panel. */
+function StaticCOG({ url, collectionId, opacity, base }: { url: string; collectionId: string; opacity?: number; base: RasterRamp | undefined }) {
+  const { symbologyFor } = usePortolan();
+  useRasterSymbologyTarget(collectionId, base, url);
+  const sym = symbologyFor(collectionId);
+  const ramp = useMemo(() => (base ? rasterSymbologyRamp(base, sym) : undefined), [base, sym]);
+  return <COGLayer url={url} collectionId={collectionId} opacity={opacity} ramp={ramp} />;
 }
 
 export interface GeoParquetLayerProps extends CommonLayerProps {
@@ -167,7 +193,8 @@ export function GeoParquetLayer({ url, styleUrl, collectionId = url, opacity, fi
   }, [data, styleUrl, style.data, collectionId]);
 
   useReportProblem(collectionId, style.error ? style.error.message : problem);
-  useMapLayers(collectionId, set, opacity, filter);
+  const vector = useVectorSymbology(collectionId, set, { columns: useColumns(collectionId), features: data?.features });
+  useMapLayers(collectionId, set, opacity, filter, vector);
   return null;
 }
 
@@ -253,7 +280,7 @@ export function StaticCollectionLayer({ collectionId, styleKey, opacity: opacity
     case "geoparquet":
       return <GeoParquetLayer key={style?.href} url={path.asset.href} styleUrl={style?.href} collectionId={collectionId} opacity={opacity} filter={filter} />;
     case "cog":
-      return <COGLayer url={path.asset.href} collectionId={collectionId} opacity={opacity} ramp={rasterRamp(path.asset)} />;
+      return <StaticCOG url={path.asset.href} collectionId={collectionId} opacity={opacity} base={rasterRamp(path.asset)} />;
     case "items":
       // Only reached for a single item (CollectionLayer sends two or more to TimeSeriesLayer): draw it as one step.
       return <TimeSeriesLayer collectionId={collectionId} drawSingle />;

@@ -4,6 +4,8 @@ import { zoomToBBox } from "../catalog/geo";
 import { usePortolan } from "../context/PortolanContext";
 import { Dropdown, type MenuItem } from "../ui/Dropdown";
 import { Switch } from "../ui/Switch";
+import { Flow } from "../ui/Flow";
+import { SymbologyPanel } from "./SymbologyPanel";
 import { drawOrderFor, moveTo, reconcileOrder } from "./layerOrder";
 
 export interface LayerListProps {
@@ -11,6 +13,8 @@ export interface LayerListProps {
   opacity?: boolean;
   /** Offer "Remove from map" in each layer's ⋯ menu. Default true. Ignored with `choices`, which use a switch instead. */
   removable?: boolean;
+  /** Offer Symbology in each layer's ⋯ menu, which opens the Symbology panel in place. Default true. */
+  symbology?: boolean;
   /**
    * Collection ids people can switch on and off here, for apps without a catalog browser. Each row gets a switch, and
    * switching a layer on or off keeps its place in the list.
@@ -34,6 +38,7 @@ interface RowProps {
   count: number;
   showOpacity: boolean;
   removable: boolean;
+  onSymbology?: () => void;
   toggle: boolean;
   drag: Drag | null;
   onSwitch: (on: boolean) => void;
@@ -43,7 +48,22 @@ interface RowProps {
   move: (to: number) => void;
 }
 
-function LayerRow({ id, on, index, count, showOpacity, removable, toggle, drag, onSwitch, onHandleDown, onHandleMove, onHandleUp, move }: RowProps) {
+function LayerRow({
+  id,
+  on,
+  index,
+  count,
+  showOpacity,
+  removable,
+  onSymbology,
+  toggle,
+  drag,
+  onSwitch,
+  onHandleDown,
+  onHandleMove,
+  onHandleUp,
+  move,
+}: RowProps) {
   const { getCollection, opacity, setOpacity, setVisible, problems, map, titleOf, setLayerTitle } = usePortolan();
   const collection = getCollection(id);
   const sliderId = useId();
@@ -67,6 +87,7 @@ function LayerRow({ id, on, index, count, showOpacity, removable, toggle, drag, 
   const items: MenuItem[] = [
     { label: "Zoom to", onSelect: () => zoomToBBox(map, bbox, { padding: 40 }), disabled: !map || !bbox },
     { label: "Rename", onSelect: () => setRenaming(true) },
+    ...(onSymbology ? [{ label: "Symbology", onSelect: onSymbology, disabled: !on }] : []),
     ...(showOpacity ? [{ label: showSlider ? "Hide opacity" : "Opacity", onSelect: () => setShowSlider(!showSlider), disabled: !on }] : []),
     ...(removable && !toggle ? [{ label: "Remove from map", onSelect: () => setVisible(id, false) }] : []),
   ];
@@ -187,7 +208,8 @@ function RenameField({ initial, onDone }: { initial: string; onDone: (name: stri
  * Opacity and Remove. With `choices`, every choice is listed with a switch, and a layer keeps its place in the list
  * when it is switched on or off.
  */
-export function LayerList({ opacity = true, removable = true, choices, className }: LayerListProps) {
+export function LayerList({ opacity = true, removable = true, symbology = true, choices, className }: LayerListProps) {
+  const [styling, setStyling] = useState<string | null>(null);
   const { visible, getCollection, setVisible, setVisibleOrder, layerOrder, setLayerOrder } = usePortolan();
   // The provider lists draw order bottom first; people expect the top layer first.
   const topFirst = useMemo(() => [...visible].reverse(), [visible]);
@@ -248,29 +270,41 @@ export function LayerList({ opacity = true, removable = true, choices, className
     move: (to: number) => move(id, index, to),
   });
 
+  // A layer switched off or removed while its symbology is open closes the panel.
+  const stylingId = styling && onSet.has(styling) ? styling : null;
+  const { titleOf } = usePortolan();
+
   return (
     <div className={["rgl-panel rgl-layerlist", className].filter(Boolean).join(" ")}>
-      {order.length === 0 ? (
-        <p className="rgl-muted">No layers on the map yet.</p>
-      ) : (
-        <ol className="rgl-layerlist__list" ref={list} data-dragging={drag ? "" : undefined}>
-          {order.map((id, i) => (
-            <LayerRow
-              key={id}
-              id={id}
-              on={onSet.has(id)}
-              index={i}
-              count={order.length}
-              showOpacity={opacity}
-              removable={removable}
-              toggle={toggle}
-              drag={drag}
-              onSwitch={(v) => switchLayer(id, v)}
-              {...handlers(id, i)}
-            />
-          ))}
-        </ol>
-      )}
+      <Flow
+        onBack={() => setStyling(null)}
+        backLabel="Layers"
+        detailTitle={stylingId ? `Symbology: ${titleOf(stylingId)}` : undefined}
+        detail={stylingId ? <SymbologyPanel collectionId={stylingId} /> : undefined}
+      >
+        {order.length === 0 ? (
+          <p className="rgl-muted">No layers on the map yet.</p>
+        ) : (
+          <ol className="rgl-layerlist__list" ref={list} data-dragging={drag ? "" : undefined}>
+            {order.map((id, i) => (
+              <LayerRow
+                key={id}
+                id={id}
+                on={onSet.has(id)}
+                index={i}
+                count={order.length}
+                showOpacity={opacity}
+                removable={removable}
+                onSymbology={symbology ? () => setStyling(id) : undefined}
+                toggle={toggle}
+                drag={drag}
+                onSwitch={(v) => switchLayer(id, v)}
+                {...handlers(id, i)}
+              />
+            ))}
+          </ol>
+        )}
+      </Flow>
     </div>
   );
 }

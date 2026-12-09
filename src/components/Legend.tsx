@@ -2,7 +2,7 @@ import { useMemo, type ElementType } from "react";
 import { rampLegend, type RasterRamp } from "../catalog/colormap";
 import { formatNumber, legendFromClasses, legendFromLayers, type LegendSection } from "../catalog/legend";
 import { renderPath } from "../catalog/render";
-import { RAMP_META_KEY } from "../catalog/style";
+import { RAMP_META_KEY, RAMP_TITLE_META_KEY } from "../catalog/style";
 import { usePortolan } from "../context/PortolanContext";
 
 export interface LegendProps {
@@ -49,6 +49,21 @@ function Section({ section }: { section: LegendSection }) {
   );
 }
 
+/** A raster ramp's legend: classes for a classified ramp, else a ramp from its min to max. */
+function rasterSection(ramp: RasterRamp, title?: string): LegendSection {
+  const heading = title ? (ramp.unit ? `${title} (${ramp.unit})` : title) : ramp.unit;
+  if (ramp.breaks?.length && ramp.colors?.length === ramp.breaks.length + 1) {
+    const b = ramp.breaks;
+    const entries = ramp.colors.map((color, i) => ({
+      color,
+      label:
+        i === 0 ? `Under ${formatNumber(b[0])}` : i === b.length ? `${formatNumber(b[i - 1])} and over` : `${formatNumber(b[i - 1])} to ${formatNumber(b[i])}`,
+    }));
+    return { title: heading, kind: "classes", symbol: "raster", entries, more: 0 };
+  }
+  return { title: heading, kind: "ramp", symbol: "raster", entries: rampLegend(ramp).map((s) => ({ label: formatNumber(s.value), color: s.color })), more: 0 };
+}
+
 /** A legend for the collections on the map, built from the styles actually drawn and the catalog's metadata. */
 export function Legend({ collectionIds, maxEntries, headingLevel = 3, className }: LegendProps) {
   const { visible, getCollection, renderedLayers, styleKeys, titleOf } = usePortolan();
@@ -66,16 +81,14 @@ export function Legend({ collectionIds, maxEntries, headingLevel = 3, className 
         const styleTitle = collection.styles.find((s) => s.key === styleKey)?.title;
         let sections: LegendSection[];
         const ramp = layers.map((l) => (l as { metadata?: Record<string, unknown> }).metadata?.[RAMP_META_KEY] as RasterRamp | undefined).find(Boolean);
+        const rampSections = layers
+          .map((l) => (l as { metadata?: Record<string, unknown> }).metadata)
+          .flatMap((m) => {
+            const r = m?.[RAMP_META_KEY] as RasterRamp | undefined;
+            return r ? [rasterSection(r, m?.[RAMP_TITLE_META_KEY] as string | undefined)] : [];
+          });
         if (ramp) {
-          sections = [
-            {
-              title: ramp.unit,
-              kind: "ramp",
-              symbol: "raster",
-              entries: rampLegend(ramp).map((s) => ({ label: formatNumber(s.value), color: s.color })),
-              more: 0,
-            },
-          ];
+          sections = rampSections;
         } else if (path.kind === "cog") {
           const classes = path.asset.classes ?? collection.assets.find((a) => a.classes)?.classes;
           sections = classes ? [legendFromClasses(classes)] : [];

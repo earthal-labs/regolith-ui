@@ -16,7 +16,11 @@ import {
   PortolanProvider,
   Shell,
   type Geocoder,
+  LayerList,
+  usePortolan,
+  type Symbology,
 } from "../src";
+import { useEffect } from "react";
 import { CATALOG_URL, TS_CATALOG_URL } from "./catalog";
 
 const meta = { title: "Time and places", parameters: { layout: "fullscreen" } } satisfies Meta;
@@ -186,6 +190,44 @@ export const CatalogTimeSliderStory: Story = {
             <CatalogLayers />
           </Map>
         </Shell>
+      </PortolanProvider>
+    )),
+};
+
+/** Applies a symbology once the catalog is in, as a person would in the Symbology panel. */
+function StartWith({ styles }: { styles: Record<string, Symbology> }) {
+  const { status, setSymbology } = usePortolan();
+  useEffect(() => {
+    if (status === "ready") for (const [id, s] of Object.entries(styles)) setSymbology(id, s);
+  }, [status, styles, setSymbology]);
+  return null;
+}
+
+const windByTemperature: Record<string, Symbology> = { wind: { type: "stretch", wind: { streaks: "layer", layer: "grid-temp" } } };
+
+/**
+ * Wind streaks coloured by temperature where each one is (Layers, ⋯, Symbology, Streak colour: Another layer), with the
+ * temperature layer itself off. Its own symbology sets the streak colours, so restyling it recolours the streaks too.
+ */
+export const WindColouredByTemperature: Story = {
+  render: () =>
+    needsCatalog(() => (
+      <PortolanProvider catalogUrl={TS_CATALOG_URL!} initialVisible={["wind"]}>
+        <StartWith styles={windByTemperature} />
+        <div style={{ display: "grid", gridTemplateColumns: "320px 1fr", height: "100vh", fontFamily: "system-ui, sans-serif" }}>
+          <aside style={{ overflow: "auto", padding: 12, background: "#e4e8ee", display: "grid", gap: 12, alignContent: "start" }}>
+            <LayerList />
+            <Legend />
+          </aside>
+          <main style={{ position: "relative" }}>
+            <Map bounds={[-125, 24, -66, 50]}>
+              <CatalogLayers />
+            </Map>
+            <MapOverlay position="bottom-left">
+              <CatalogTimeSlider />
+            </MapOverlay>
+          </main>
+        </div>
       </PortolanProvider>
     )),
 };

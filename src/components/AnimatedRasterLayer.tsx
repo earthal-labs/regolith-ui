@@ -4,7 +4,9 @@ import { itemsRamp, rasterRamp, type RasterRamp } from "../catalog/colormap";
 import { decodeRasterFrame, rampRGBA, type RasterFrame } from "../catalog/rasterFrames";
 import { isCOG, renderPath } from "../catalog/render";
 import { LAYER_META_KEY, namespaceFor, RAMP_META_KEY } from "../catalog/style";
-import { itemTimes, stepItems, toInstant } from "../catalog/time";
+import { itemTimes, stepIndexAt, stepItems, toInstant } from "../catalog/time";
+import { displayLUT, rasterSymbologyRamp } from "../catalog/symbology";
+import { useRasterSymbologyTarget } from "./useSymbology";
 import type { PortolanCollection, PortolanItem } from "../catalog/types";
 import { zoomRange } from "../catalog/zoom";
 import { useCollection, useItems, usePortolan } from "../context/PortolanContext";
@@ -61,13 +63,18 @@ export function frameHrefs(steps: PortolanItem[]): Map<string, string> {
  */
 export function AnimatedRasterLayer({ collectionId, fallback = null, prefetch = 8, jumpDuration = 280 }: AnimatedRasterLayerProps): ReactElement | null {
   const collection = useCollection(collectionId);
-  const { map, timeSummary, opacity, fetch, setRenderedLayers, setLayerLoading } = usePortolan();
+  const { map, timeSummary, opacity, fetch, setRenderedLayers, setLayerLoading, symbologyFor, time } = usePortolan();
   const { items, loading } = useItems(collectionId);
   const steps = useMemo(() => stepItems(items, timeSummary?.period ?? "day"), [items, timeSummary]);
   const times = useMemo(() => itemTimes(steps), [steps]);
   const byTime = useMemo(() => frameHrefs(steps), [steps]);
   const ramp = useMemo<RasterRamp | undefined>(() => itemsRamp(steps), [steps]);
   const drawable = !loading && ramp !== undefined && byTime.size > 0 && byTime.size === steps.length;
+  // Frames are decoded against the catalog's ramp; the symbology only changes the colour lookup, so restyling is instant.
+  const sym = symbologyFor(collectionId);
+  const display = useMemo(() => (ramp ? rasterSymbologyRamp(ramp, sym) : undefined), [ramp, sym]);
+  const displayKey = display ? JSON.stringify(display) : "";
+  useRasterSymbologyTarget(collectionId, drawable ? ramp : undefined, times.length ? byTime.get(times[stepIndexAt(times, time)]!) : undefined);
   const [failed, setFailed] = useState<string | null>(null);
   const layer = useRef<AnimatedRasterGL | null>(null);
   const id = `${namespaceFor(collectionId)}/animated`;
@@ -105,6 +112,7 @@ export function AnimatedRasterLayer({ collectionId, fallback = null, prefetch = 
   useEffect(() => {
     if (!map || !drawable || !ramp || failed) return;
     const gl = new AnimatedRasterGL(id, rampRGBA(ramp));
+    layer.current = gl;
     gl.range = zoomRange(collection);
     gl.detail = detail;
     map.addLayer(gl, firstBasemapSymbol(map));
@@ -116,6 +124,7 @@ export function AnimatedRasterLayer({ collectionId, fallback = null, prefetch = 
     return () => {
       setRenderedLayers(collectionId, null);
       player.attach(null);
+      if (layer.current === gl) layer.current = null;
       try {
         if (map.getLayer(id)) map.removeLayer(id);
       } catch {
@@ -127,6 +136,18 @@ export function AnimatedRasterLayer({ collectionId, fallback = null, prefetch = 
   }, [map, drawable, ramp, failed, id, collection, collectionId, setRenderedLayers]);
 
   useEffect(() => layer.current?.setOpacity(opacity[collectionId] ?? 1), [opacity, collectionId, drawable, map]);
+
+  // Follow the symbology: swap the colour lookup and tell the legend.
+  useEffect(() => {
+    const gl = layer.current;
+    if (!gl || !ramp || !display) return;
+    gl.setRamp(displayLUT(display, ramp));
+    setRenderedLayers(collectionId, [
+      { id, type: "raster", source: id, metadata: { [LAYER_META_KEY]: collectionId, [RAMP_META_KEY]: display } } as LayerSpecification,
+    ]);
+    // display is compared by value through displayKey.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [displayKey, ramp, drawable, failed, map, id, collection, collectionId, setRenderedLayers]);
 
   // Loading until the items are in.
   useEffect(() => {
