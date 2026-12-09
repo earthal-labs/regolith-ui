@@ -34,15 +34,28 @@ describe("short time labels", () => {
     const hours = Array.from({ length: 51 }, (_, h) => new Date(Date.UTC(2026, 11, 8, 21 + h)).toISOString());
     const ticks = timeTicks(hours, { now, timeZone: "UTC" });
     expect(ticks.map((t) => t.label)).toEqual(["Tue 8", "Wed 9", "Thu 10"]);
-    // The partial first day is too short for its label, so it is skipped rather than overlapping "Wed 9".
+    // The partial first day is shorter than its label: it sits at the left edge because there is room beside "Wed 9".
     const fitted = fitTicks(ticks, hours.length, 280);
-    expect(fitted.map((t) => t.label)).toEqual(["Wed 9", "Thu 10"]);
+    expect(fitted.map((t) => t.label)).toEqual(["Tue 8", "Wed 9", "Thu 10"]);
+    expect(fitted[0]!.at).toBe(0);
     // Many daily steps on a narrow slider: labels thin out and never overlap.
     const days = Array.from({ length: 16 }, (_, d) => new Date(Date.UTC(2026, 11, 8 + d)).toISOString());
     const thin = fitTicks(timeTicks(days, { now }), days.length, 280);
     const px = thin.map((t) => (t.at / 100) * 280);
     for (let i = 1; i < px.length; i++) expect(px[i]! - px[i - 1]!).toBeGreaterThanOrEqual(thin[i - 1]!.label.length * 6.5 + 12);
     expect(thin.length).toBeGreaterThan(2);
+  });
+
+  it("thins day labels to an even rhythm on a phone, keeping a partial last day when it fits", () => {
+    // A week of hours from 7 PM on the 8th to 6 AM on the 15th, as the weather forecast publishes.
+    const hours = Array.from({ length: 156 }, (_, h) => new Date(Date.UTC(2026, 11, 8, 19 + h)).toISOString());
+    const ticks = timeTicks(hours, { now, timeZone: "UTC" });
+    expect(ticks[ticks.length - 1]!.label).toBe("Tue 15");
+    const phone = fitTicks(ticks, hours.length, 290).map((t) => t.label);
+    // Every other whole day, never "Thu 10" then a jump to "Tue 15".
+    expect(phone).toEqual(["Wed 9", "Fri 11", "Sun 13", "Tue 15"]);
+    const desktop = fitTicks(ticks, hours.length, 800).map((t) => t.label);
+    expect(desktop).toEqual(["Tue 8", "Wed 9", "Thu 10", "Fri 11", "Sat 12", "Sun 13", "Mon 14", "Tue 15"]);
   });
 
   it("reads any common spelling of a time as one canonical instant", () => {
