@@ -230,3 +230,51 @@ describe("wind particles", () => {
     expect(gridBox([-HALF, -HALF, HALF, HALF])).toEqual([0, 0, 1, 1]);
   });
 });
+
+describe("wind at Earth-2 size", () => {
+  it("samples without allocating, matching sampleWind", async () => {
+    const { sampleWind, sampleWindInto } = await import("./wind");
+    const W = 64;
+    const H = 32;
+    const u = new Uint8Array(W * H).map((_, i) => (i * 7) % 250);
+    const v = new Uint8Array(W * H).map((_, i) => (i * 13) % 250);
+    u[5 * W + 5] = 255;
+    const grid = {
+      width: W,
+      height: H,
+      bounds: [-1e6, -5e5, 1e6, 5e5] as [number, number, number, number],
+      toMps: 0.44704,
+      u: { values: u, scale: 0.5, offset: -60, nodata: 255 },
+      v: { values: v, scale: 0.5, offset: -60, nodata: 255 },
+    };
+    const out: [number, number] = [0, 0];
+    for (let k = 0; k < 400; k++) {
+      const x = 0.47 + (k % 20) * 0.003;
+      const y = 0.485 + Math.floor(k / 20) * 0.0015;
+      const want = sampleWind(grid, x, y);
+      const got = sampleWindInto(grid, x, y, out);
+      expect(got).toBe(!!want);
+      if (want) {
+        expect(out[0]).toBeCloseTo(want[0], 9);
+        expect(out[1]).toBeCloseTo(want[1], 9);
+      }
+    }
+  });
+
+  it("reads the overview nearest 1024 px across, so a 2400 px grid isn't decoded whole", async () => {
+    const { WIND_MAX_WIDTH } = await import("./wind");
+    const { overviewFor } = await import("./rasterFrames");
+    const windImage = <I extends { getWidth(): number; getSamplesPerPixel(): number }>(
+      t: { getImageCount(): Promise<number>; getImage(i: number): Promise<I> },
+      f: I,
+    ) => overviewFor(t, f, WIND_MAX_WIDTH);
+    const image = (w: number, bands = 2) => ({ getWidth: () => w, getHeight: () => Math.round(w / 1.8), getSamplesPerPixel: () => bands });
+    const tiff = (widths: number[]) => ({ getImageCount: async () => widths.length, getImage: async (i: number) => image(widths[i]!) });
+    expect(WIND_MAX_WIDTH).toBe(1024);
+    const full = image(2400);
+    expect((await windImage(tiff([2400, 1200, 600, 300]), full)).getWidth()).toBe(1200);
+    // No overviews, or none wide enough: the full image.
+    expect((await windImage(tiff([2400]), full)).getWidth()).toBe(2400);
+    expect((await windImage(tiff([960, 480]), image(960))).getWidth()).toBe(960);
+  });
+});

@@ -3795,7 +3795,7 @@ fieldset.rgl-segmented {
 
 @media (max-width: 720px) {
   .rgl-hero__inner {
-    padding: 1.75rem 1rem 1.5rem;
+    padding: 1.75rem 0.75rem 1.5rem;
   }
   .rgl-hero__stats {
     gap: 1.5rem;
@@ -4246,7 +4246,8 @@ fieldset.rgl-segmented {
   padding-inline: 1.25rem;
   min-height: 3.5rem;
 }
-.rgl-portal__main {
+/* The catalog page runs edge to edge (its hero and layout carry their own container); the others sit in this one. */
+.rgl-portal__main:not(.rgl-portal__main--catalog) {
   max-width: 80rem;
   padding: 1.25rem 1.25rem 3rem;
 }
@@ -4334,4 +4335,120 @@ fieldset.rgl-segmented {
   left: auto;
   right: 0;
   transform: none;
+}
+
+/* ---------- Portal top bar (v0.8.1), after ArcGIS Online: name, tabs, sign-in; one line across the full width ---------- */
+.rgl-portalbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--rgl-bg);
+  border-bottom: 1px solid var(--rgl-border);
+  font-family: var(--rgl-font);
+}
+.rgl-portalbar__inner {
+  display: flex;
+  align-items: stretch;
+  gap: 2rem;
+  max-inline-size: 80rem;
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+  block-size: 3.5rem;
+}
+.rgl-portalbar__brand {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0;
+  font-size: var(--rgl-font-lg);
+  font-weight: 650;
+  color: var(--rgl-text);
+  white-space: nowrap;
+  min-inline-size: 0;
+}
+.rgl-portalbar__logo {
+  display: inline-flex;
+  align-items: center;
+}
+.rgl-portalbar__logo :is(img, svg) {
+  block-size: 1.75rem;
+  inline-size: auto;
+}
+.rgl-portalbar__subtitle {
+  padding-inline-start: 0.6rem;
+  border-inline-start: 1px solid var(--rgl-border);
+  font-size: var(--rgl-font-md);
+  font-weight: 400;
+  color: var(--rgl-muted);
+}
+.rgl-portalbar__nav {
+  display: flex;
+  min-inline-size: 0;
+}
+.rgl-portalbar__tabs {
+  display: flex;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rgl-portalbar__tabs li {
+  display: flex;
+}
+/* Tabs: the current page has an accent line along the bar's bottom edge (Calcite's tab style), no fill. */
+.rgl-portalbar__tab {
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding-inline: 0.75rem;
+  color: var(--rgl-muted);
+  font-size: var(--rgl-font-md);
+  font-weight: 500;
+  text-decoration: none;
+}
+.rgl-portalbar__tab:hover {
+  color: var(--rgl-text);
+}
+.rgl-portalbar__tab[aria-current] {
+  color: var(--rgl-text);
+}
+.rgl-portalbar__tab[aria-current]::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0.75rem;
+  inset-block-end: -1px;
+  block-size: 3px;
+  border-radius: 3px 3px 0 0;
+  background: var(--rgl-accent);
+}
+.rgl-portalbar__tab:focus-visible {
+  outline: 2px solid var(--rgl-focus);
+  outline-offset: -4px;
+  border-radius: 4px;
+}
+.rgl-portalbar__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-inline-start: auto;
+}
+@media (max-width: 720px) {
+  .rgl-portalbar__inner {
+    gap: 0.75rem;
+    padding-inline: 0.75rem;
+  }
+  .rgl-portalbar__subtitle {
+    display: none;
+  }
+  .rgl-portalbar__brand {
+    font-size: var(--rgl-font-md);
+    overflow: hidden;
+  }
+  .rgl-portalbar__tab {
+    padding-inline: 0.5rem;
+    font-size: var(--rgl-font-sm);
+  }
+  .rgl-portalbar__tab[aria-current]::after {
+    inset-inline: 0.5rem;
+  }
 }

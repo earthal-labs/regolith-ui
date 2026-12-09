@@ -1,6 +1,6 @@
 import type { CustomLayerInterface, CustomRenderMethodInput, Map as MapLibreMap } from "maplibre-gl";
 import { matches, prefersReducedMotion } from "../ui/media";
-import { sampleWind, type WindGrid } from "../catalog/wind";
+import { sampleWindInto, type WindGrid } from "../catalog/wind";
 import type { ZoomRange } from "../catalog/zoom";
 import { zoomFade } from "./animatedRaster";
 
@@ -278,6 +278,8 @@ export class WindParticlesGL implements CustomLayerInterface {
   private scheduled: ReturnType<typeof setTimeout> | null = null;
   private stillView = "";
   private options: WindParticlesOptions;
+  private scratchA: [number, number] = [0, 0];
+  private scratchB: [number, number] = [0, 0];
 
   constructor(id: string, options: WindParticlesOptions) {
     this.id = id;
@@ -412,12 +414,17 @@ export class WindParticlesGL implements CustomLayerInterface {
     const a = (this.from && this.frames.get(this.from)?.grid) || b;
     const p = this.progress();
     const mix = this.linear ? p : p * p * (3 - 2 * p);
-    const sample = (x: number, y: number) => {
-      const wb = sampleWind(b, x, y);
-      if (a === b || mix >= 1) return wb;
-      const wa = sampleWind(a, x, y);
-      if (!wa || !wb) return wa ?? wb;
-      return [wa[0] + (wb[0] - wa[0]) * mix, wa[1] + (wb[1] - wa[1]) * mix] as [number, number];
+    // One pair of scratch arrays for every particle: step() reads the result at once, so nothing is allocated per frame.
+    const wa = this.scratchA;
+    const wb = this.scratchB;
+    const sample = (x: number, y: number): [number, number] | undefined => {
+      const hasB = sampleWindInto(b, x, y, wb);
+      if (a === b || mix >= 1) return hasB ? wb : undefined;
+      const hasA = sampleWindInto(a, x, y, wa);
+      if (!hasA || !hasB) return hasA ? wa : hasB ? wb : undefined;
+      wb[0] = wa[0] + (wb[0] - wa[0]) * mix;
+      wb[1] = wa[1] + (wb[1] - wa[1]) * mix;
+      return wb;
     };
 
     const canvas = map.getCanvas();

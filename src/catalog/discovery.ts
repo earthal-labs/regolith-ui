@@ -252,3 +252,12 @@ export function freshnessLabel(facts: Pick<DatasetFacts, "created" | "updated">,
   if (created) return `Published ${agoLabel(created, now)}`;
   return undefined;
 }
+
+/**
+ * Whether a collection belongs in lists of datasets (the portal, gallery and catalog browser, their counts and search).
+ * `"regolith:listed": false` leaves out one that only supports others, such as boundaries a `regolith:join` draws
+ * through: it still loads, so joins and direct links work. Not a way to hide data: anyone can read the catalog.
+ */
+export function isListed(collection: { raw: Record<string, unknown> }): boolean {
+  return collection.raw["regolith:listed"] !== false;
+}

@@ -4,6 +4,36 @@ All notable changes to this project are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.9.0] - 2026-12-10
+
+### Fixed
+
+- An animated layer switched off and on again stayed blank when the layers left on had the same time steps (Earth-2
+  temperature beside Earth-2 wind). The frame player now re-runs whenever a layer is attached (`attach()`), instead
+  of waiting for some other change.
+- The portal's hero stopped at the content width: a v0.8.0 container rule overrode the full-bleed catalog page.
+
+### Changed
+
+- Faster wind and large grids (Earth-2's 2 km CONUS, 6x NOAA's pixels). Wind reads the COG overview nearest
+  1024 px across (streaks don't need more), and sampling allocates nothing per frame. Animated rasters read the
+  overview that matches what the screen shows and read again in full when you zoom in. Decoded frames are kept
+  by a pixel budget, not a count, and the player never reads ahead further than that keeps. On 2000 px deflate
+  COGs with overviews, playback went from 13 to about 30 frames a second (software GL) and the heap from 414 MB to
+  about 190 MB.
+- The portal has an ArcGIS Online-style top bar: the site's name, tabs ("Datasets" and your `links`, such as
+  `{ label: "Map", href: "./" }`), the update notice and sign-in, on the page's container. The catalog's hero runs
+  the full width. Each page has one h1 (the hero, or the dataset's title).
+- Data thumbnails fill the card instead of sitting in a frame. Wind (`regolith:wind`) thumbnails show speed from u
+  and v in the field's colours; large grids are read from an overview.
+
+### Added
+
+- `"regolith:listed": false` leaves a supporting collection (join boundaries, say) out of dataset lists, counts and
+  search; it still loads (docs/catalog-conventions.md). `isListed` is in `/core`.
+- `CatalogPortalApp` `links`. `scripts/make-time-catalog.mjs` takes `TIME_CATALOG_WIDTH` (2000 = about 3 km) to
+  test performance at Earth-2 size.
+
 ## [0.8.0] - 2026-12-10
 
 ### Added

@@ -1,4 +1,4 @@
-import { useEffect, useRef, type MutableRefObject } from "react";
+import { useEffect, useRef, useState, type MutableRefObject } from "react";
 import { stepIndexAt } from "../catalog/time";
 import { usePortolan } from "../context/PortolanContext";
 
@@ -7,6 +7,8 @@ export interface FrameTarget<F> {
   hasFrame(key: string): boolean;
   addFrame(key: string, frame: F): void;
   show(key: string, duration: number, linear: boolean): void;
+  /** How many frames it keeps, if limited: the player never reads further ahead than fits. */
+  capacity?(): number;
 }
 
 export interface FramePlayerOptions<F> {
@@ -36,6 +38,7 @@ export interface FramePlayerOptions<F> {
  */
 export function useFramePlayer<F>({ collectionId, target, times, drawable, decode, onFailed, prefetch, jumpDuration, deps }: FramePlayerOptions<F>): {
   reset: () => void;
+  attach: (next: FrameTarget<F> | null) => void;
 } {
   const { time, playing, playInterval, setProblem, setLayerLoading } = usePortolan();
   const pending = useRef(new Map<string, Promise<void>>());
@@ -45,10 +48,22 @@ export function useFramePlayer<F>({ collectionId, target, times, drawable, decod
   const known = useRef(new Set<string>());
   known.current = new Set(times);
 
+  // Bumped when a target is attached, so the player runs again for it. Without this a layer made after the player's
+  // effect (the usual order) waited for some other change, and a layer switched off and on again, its items already
+  // cached, never got one: it stayed blank.
+  const [attached, setAttached] = useState(0);
+
   // Drop waiting work: call when the target is replaced or removed.
   const reset = () => {
     pending.current.clear();
     for (const job of queue.current.splice(0)) job.resolve();
+  };
+
+  /** Make `next` the target (null when the layer goes), dropping work queued for the old one. */
+  const attach = (next: FrameTarget<F> | null) => {
+    reset();
+    target.current = next;
+    setAttached((n) => n + 1);
   };
 
   const pump = () => {
@@ -101,7 +116,9 @@ export function useFramePlayer<F>({ collectionId, target, times, drawable, decod
     const key = times[i]!;
     const t = target.current;
     let live = true;
-    const ahead = playing ? prefetch : 2;
+    // Read no further ahead than the target keeps, or frames are dropped before they are shown and decoded again.
+    const room = Math.max(1, (t.capacity?.() ?? Infinity) - 3);
+    const ahead = Math.min(playing ? prefetch : 2, room);
     const keys = [key, ...Array.from({ length: Math.min(ahead, times.length - 1) }, (_, k) => times[(i + k + 1) % times.length]!)];
     if (!playing && i > 0) keys.push(times[i - 1]!);
     wanted.current = new Set(keys);
@@ -120,6 +137,6 @@ export function useFramePlayer<F>({ collectionId, target, times, drawable, decod
     };
     // load and decode read refs and memoised values.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [drawable, times, time, playing, playInterval, prefetch, jumpDuration, ...deps]);
-  return { reset };
+  }, [drawable, times, time, playing, playInterval, prefetch, jumpDuration, attached, ...deps]);
+  return { reset, attach };
 }

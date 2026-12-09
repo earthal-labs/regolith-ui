@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { ReactElement, ReactNode } from "react";
 import {
   CatalogExplorerApp,
+  CatalogPortalApp,
   CatalogLayers,
   CatalogTimeSlider,
   FeatureInfo,
@@ -61,6 +62,12 @@ export const WindFlow: Story = {
 /** The same wind streaks over gusts, which are their own animated layer: switch either off in Layers. */
 export const WindOverGusts: Story = {
   render: () => needsCatalog(() => <CatalogExplorerApp catalogUrl={TS_CATALOG_URL!} initialVisible={["gust", "wind"]} syncUrl={false} />),
+};
+
+/** The portal on a dated catalog: thumbnails drawn from the data in each layer's own colours (wind as speed from u and v). */
+export const PortalOnDatedCatalog: Story = {
+  name: "Portal on a dated catalog",
+  render: () => needsCatalog(() => <CatalogPortalApp catalogUrl={TS_CATALOG_URL!} links={[{ label: "Map", href: "#" }]} syncUrl={false} />),
 };
 
 /** `PeriodTimeSlider`: days as a toggle group, then the hours of the chosen day, with an "All day" summary view. */

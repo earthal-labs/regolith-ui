@@ -8,7 +8,7 @@ import { itemTimes, stepItems, toInstant } from "../catalog/time";
 import type { PortolanCollection, PortolanItem } from "../catalog/types";
 import { zoomRange } from "../catalog/zoom";
 import { useCollection, useItems, usePortolan } from "../context/PortolanContext";
-import { AnimatedRasterGL } from "./animatedRaster";
+import { AnimatedRasterGL, DETAIL_SLACK } from "./animatedRaster";
 import { firstBasemapSymbol } from "./useMapLayers";
 import { useFramePlayer } from "./useFramePlayer";
 
@@ -26,6 +26,16 @@ export interface AnimatedRasterLayerProps {
 function itemCog(item: PortolanItem) {
   const path = renderPath({ id: item.id, assets: item.assets, columns: [], raw: {}, itemLinks: [] } as unknown as PortolanCollection);
   return path.kind === "cog" && isCOG(path.asset) && rasterRamp(path.asset) ? path.asset : undefined;
+}
+
+/**
+ * Device pixels across the screen gives a grid spanning `bbox` (lon/lat) at the map's zoom: how much of a fine grid is
+ * worth decoding. Undefined without a map or a box.
+ */
+export function gridScreenWidth(bbox: readonly number[] | undefined, zoom: number, pixelRatio: number): number | undefined {
+  if (!bbox || bbox.length < 4) return undefined;
+  const span = (bbox[2]! - bbox[0]!) / 360;
+  return span > 0 ? Math.ceil(span * 512 * 2 ** zoom * pixelRatio) : undefined;
 }
 
 /**
@@ -61,17 +71,34 @@ export function AnimatedRasterLayer({ collectionId, fallback = null, prefetch = 
   const [failed, setFailed] = useState<string | null>(null);
   const layer = useRef<AnimatedRasterGL | null>(null);
   const id = `${namespaceFor(collectionId)}/animated`;
+  // How many pixels across the screen needs, rounded up to 256 so small zooms don't re-read anything. A fine grid (Earth-2's 2 km)
+  // is read from a smaller overview while the whole country is in view, and again in full once you zoom in.
+  const [detail, setDetail] = useState(0);
+  useEffect(() => {
+    if (!map) return;
+    const update = () => {
+      const px = gridScreenWidth(collection?.bbox, map.getZoom(), window.devicePixelRatio || 1) ?? 0;
+      const rounded = Math.ceil(px / 256) * 256;
+      setDetail(rounded);
+      if (layer.current) layer.current.detail = rounded;
+    };
+    update();
+    map.on("zoomend", update);
+    return () => {
+      map.off("zoomend", update);
+    };
+  }, [map, collection]);
 
   const player = useFramePlayer<RasterFrame>({
     collectionId,
     target: layer,
     times,
     drawable: drawable && !failed,
-    decode: (key) => decodeRasterFrame(byTime.get(key)!, ramp!, fetch),
+    decode: (key) => decodeRasterFrame(byTime.get(key)!, ramp!, fetch, undefined, detail ? detail * DETAIL_SLACK : undefined),
     onFailed: setFailed,
     prefetch,
     jumpDuration,
-    deps: [map, failed],
+    deps: [map, failed, detail],
   });
 
   // Add the custom layer while drawable.
@@ -79,23 +106,23 @@ export function AnimatedRasterLayer({ collectionId, fallback = null, prefetch = 
     if (!map || !drawable || !ramp || failed) return;
     const gl = new AnimatedRasterGL(id, rampRGBA(ramp));
     gl.range = zoomRange(collection);
-    layer.current = gl;
+    gl.detail = detail;
     map.addLayer(gl, firstBasemapSymbol(map));
+    player.attach(gl);
     // A stand-in spec so the legend shows the ramp and the draw order includes the layer.
     setRenderedLayers(collectionId, [
       { id, type: "raster", source: id, metadata: { [LAYER_META_KEY]: collectionId, [RAMP_META_KEY]: ramp } } as LayerSpecification,
     ]);
     return () => {
       setRenderedLayers(collectionId, null);
-      layer.current = null;
-      player.reset();
+      player.attach(null);
       try {
         if (map.getLayer(id)) map.removeLayer(id);
       } catch {
         // The map is already gone.
       }
     };
-    // player.reset only touches refs.
+    // player.attach only touches refs and a counter.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [map, drawable, ramp, failed, id, collection, collectionId, setRenderedLayers]);
 
