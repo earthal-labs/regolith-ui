@@ -11,7 +11,7 @@ that reads each field is named in brackets.
 | [`regolith:join`](#regolithjoin)                        | collection            | Colour fixed boundaries from a table that changes (forecasts, years) |
 | [`regolith:animate`](#regolithanimate-and-regolithzoom) | collection            | Play a series of small single-band COGs as a smooth loop             |
 | [`regolith:zoom`](#regolithanimate-and-regolithzoom)    | collection            | The zooms a collection draws at, for hand-offs between layers        |
-| [`regolith:wind`](#regolithwind)                        | collection            | Draw u and v bands as flowing wind streaks, coloured by gusts        |
+| [`regolith:wind`](#regolithwind)                        | collection            | Draw u and v bands as flowing wind streaks, alone or over gusts      |
 | [`regolith:access`](#regolithaccess)                    | collection            | Which signed-in users the app shows the collection to                |
 | [`title` and `unit`](#column-titles-and-units)          | `table:columns` entry | Readable column labels and units in popups, charts and the legend    |
 
@@ -120,14 +120,16 @@ over a field coloured by gusts or wind speed. [`src/catalog/wind.ts`]
 }
 ```
 
-| Key        | Required | Meaning                                                                                                    |
-| ---------- | -------- | ---------------------------------------------------------------------------------------------------------- |
-| `u`, `v`   | yes      | Eastward and northward wind. An item asset key (band 1), or `{ asset, band }` with a 1-based band          |
-| `color`    |          | The band coloured under the streaks, such as gusts. Default: wind speed from `u` and `v`                   |
-| `rescale`  |          | `[min, max]` for the speed field when there is no `color`. Default 0 to the largest `u` or `v` value       |
-| `colormap` |          | Ramp for the field, overriding the band's. Default the `color` band's `render:colormap_name`, else `turbo` |
-| `style`    |          | `"field"` (default): white streaks over the coloured field. `"streaks"`: streaks coloured by speed alone   |
+| Key        | Required | Meaning                                                                                                                                                                                    |
+| ---------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `u`, `v`   | yes      | Eastward and northward wind. An item asset key (band 1), or `{ asset, band }` with a 1-based band                                                                                          |
+| `color`    |          | The band coloured under the streaks, such as gusts. Default: wind speed from `u` and `v`                                                                                                   |
+| `rescale`  |          | `[min, max]` for the speed field when there is no `color`. Default 0 to the largest `u` or `v` value                                                                                       |
+| `colormap` |          | Ramp for the field, overriding the band's. Default the `color` band's `render:colormap_name`, else `turbo`                                                                                 |
+| `style`    |          | `"field"` (default): white streaks over the coloured field. `"streaks"`: streaks coloured by speed alone. `"overlay"`: white streaks alone, to lay over another layer (`color` is ignored) |
 
+- To let people put wind over any dataset, make it its own layer: `"style": "overlay"` on a u/v collection, and gusts
+  (if you have them) as a separate single-band collection with `regolith:animate`, like any other animated grid.
 - Put the bands in one multi-band COG per step where you can: each asset is fetched once, so that is one request
   per step. uint8 or int16 with `scale` and `offset` keeps memory low on phones.
 - Each band's `scale`, `offset`, `nodata`, `unit` and `statistics` are read from its own entry in `bands` (or

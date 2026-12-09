@@ -51,11 +51,16 @@ export const NationalLoop: Story = {
 };
 
 /**
- * Wind as flowing streaks: a collection with `regolith:wind` (u, v and gust bands in one COG per hour) draws white
- * particles carried by the wind over a field coloured by gusts. The streaks keep flowing while the time is paused.
+ * Wind as flowing streaks: a collection with `regolith:wind` and `style: "overlay"` (u and v in one COG per hour) draws
+ * white particles carried by the wind, here over temperature. The streaks keep flowing while the time is paused.
  */
 export const WindFlow: Story = {
   render: () => needsCatalog(() => <CatalogExplorerApp catalogUrl={TS_CATALOG_URL!} initialVisible={["grid-temp", "wind"]} syncUrl={false} />),
+};
+
+/** The same wind streaks over gusts, which are their own animated layer: switch either off in Layers. */
+export const WindOverGusts: Story = {
+  render: () => needsCatalog(() => <CatalogExplorerApp catalogUrl={TS_CATALOG_URL!} initialVisible={["gust", "wind"]} syncUrl={false} />),
 };
 
 /** `PeriodTimeSlider`: days as a toggle group, then the hours of the chosen day, with an "All day" summary view. */

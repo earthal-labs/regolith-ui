@@ -29,7 +29,8 @@ export interface WindLayerProps {
  * Wind drawn as flowing streaks: particles carried by the u and v bands named in the collection's `regolith:wind`,
  * over a field coloured by wind speed or a chosen band (gusts, say), like a weather app's wind map. Follows the shared
  * time like `AnimatedRasterLayer`: steps blend into each other while playing, and the streaks keep flowing while
- * paused. Fewer particles and frames on phones; still streaks with reduced motion.
+ * paused. Fewer particles and frames on phones; still streaks with reduced motion. With `style: "overlay"` it draws white
+ * streaks alone, to lay over any other layer.
  *
  * `CollectionLayer` uses this for collections with `regolith:wind`.
  */
@@ -75,7 +76,7 @@ export function WindLayer({ collectionId, fallback = null, prefetch = 6, jumpDur
     const rgba = rampRGBA(ramp);
     const range = zoomRange(collection);
     const field = spec.style === "field" ? new AnimatedRasterGL(`${base}/wind-field`, rgba) : null;
-    const particles = new WindParticlesGL(`${base}/wind`, { ramp: rgba, white: !!field, speedRange: [0, ramp.max] });
+    const particles = new WindParticlesGL(`${base}/wind`, { ramp: rgba, white: spec.style !== "streaks", speedRange: [0, ramp.max] });
     if (field) {
       field.range = range;
       field.opacity = FIELD_OPACITY;
@@ -99,7 +100,8 @@ export function WindLayer({ collectionId, fallback = null, prefetch = 6, jumpDur
     // Stand-in specs, bottom first, so the legend shows the ramp and the draw order keeps the streaks on top.
     const stand = (id: string, legend: boolean) =>
       ({ id, type: "raster", source: id, metadata: { [LAYER_META_KEY]: collectionId, ...(legend ? { [RAMP_META_KEY]: ramp } : {}) } }) as LayerSpecification;
-    setRenderedLayers(collectionId, field ? [stand(field.id, true), stand(particles.id, false)] : [stand(particles.id, true)]);
+    // White overlay streaks have no colours to explain, so no legend ramp.
+    setRenderedLayers(collectionId, field ? [stand(field.id, true), stand(particles.id, false)] : [stand(particles.id, spec.style === "streaks")]);
     return () => {
       setRenderedLayers(collectionId, null);
       target.current = null;
