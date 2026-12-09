@@ -124,22 +124,24 @@ describe("TimeSlider", () => {
     render(
       wrap(
         <>
-          <TimeSlider times={times} label="Forecast hour" />
+          <TimeSlider times={times} label="Forecast hour" timeZone="UTC" />
           <Probe onValue={(v) => (time = v.time)} />
         </>,
       ),
     );
     const slider = await screen.findByRole("slider", { name: "Forecast hour" });
     await waitFor(() => expect(time).toBe(times[0]));
-    fireEvent.click(screen.getByRole("button", { name: "Next" }));
+    act(() => {
+      fireEvent.change(slider, { target: { value: "1" } });
+    });
     expect(time).toBe(times[1]);
-    expect(slider.getAttribute("aria-valuetext")).toMatch(/06:00/);
-    expect(screen.getByText("2 of 3")).toBeTruthy();
+    // Short labels: the day, then the hour.
+    expect(slider.getAttribute("aria-valuetext")).toMatch(/^Jul 1, 2026 6 AM$|^Wed 6 AM$|6 AM$/);
     act(() => {
       fireEvent.change(slider, { target: { value: "2" } });
     });
     expect(time).toBe(times[2]);
-    expect((screen.getByRole("button", { name: "Next" }) as HTMLButtonElement).disabled).toBe(true);
+    expect(slider.getAttribute("aria-valuetext")).toMatch(/12 PM$/);
   });
 
   it("reads steps from a collection's items, and shows a single date plainly", async () => {
@@ -150,20 +152,24 @@ describe("TimeSlider", () => {
     expect(screen.queryByRole("button", { name: "Play" })).toBeNull();
   });
 
-  it("steps through a list of times and shares the current one", async () => {
-    let time: string | null = null;
+  it("plays through the steps and labels days under the slider", async () => {
+    let ctx!: ReturnType<typeof usePortolan>;
     render(
       wrap(
         <>
-          <TimeSlider times={["2026-01-01T00:00:00Z", "2026-01-02T00:00:00Z", "2026-01-03T00:00:00Z"]} />
-          <Probe onValue={(v) => (time = v.time)} />
+          <TimeSlider times={["2026-01-01T00:00:00Z", "2026-01-02T00:00:00Z", "2026-01-03T00:00:00Z"]} interval={20} />
+          <Probe onValue={(v) => (ctx = v)} />
         </>,
       ),
     );
-    expect(await screen.findByText("1 of 3")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Next" }));
-    expect(screen.getByText("2 of 3")).toBeTruthy();
-    expect(time).toBe("2026-01-02T00:00:00Z");
+    const play = await screen.findByRole("button", { name: "Play" });
+    expect(document.querySelectorAll(".rgl-time__tick")).toHaveLength(3);
+    expect(document.querySelector(".rgl-time__tick")!.textContent).toBe("Jan 1");
+    fireEvent.click(play);
+    expect(ctx.playing).toBe(true);
+    await waitFor(() => expect(ctx.time).toBe("2026-01-02T00:00:00Z"));
+    fireEvent.click(screen.getByRole("button", { name: "Pause" }));
+    expect(ctx.playing).toBe(false);
   });
 });
 

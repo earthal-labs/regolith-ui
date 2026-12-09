@@ -3,9 +3,10 @@ import { useEffect, useMemo, useRef, type ReactElement, type ReactNode } from "r
 import { readGeoParquetCached } from "../catalog/geoparquet";
 import { isGeoParquet, renderPath } from "../catalog/render";
 import { fallbackVectorLayers, namespaceFor, prepareStyle } from "../catalog/style";
-import { itemsAt, itemTimes, nearestIndex, stepItems, summaryItemAt } from "../catalog/time";
+import { itemsAt, itemTimes, stepIndexAt, stepItems, summaryItemAt } from "../catalog/time";
 import type { PortolanCollection, PortolanItem } from "../catalog/types";
 import { useCollection, useItems, usePortolan } from "../context/PortolanContext";
+import { narrowLayerZoom, zoomRange } from "../catalog/zoom";
 import { colorCog, getPMTiles } from "../protocols";
 import { itemsRamp, rasterRamp, type RasterRamp } from "../catalog/colormap";
 import { cogLayerSet } from "./cogLayerSet";
@@ -187,13 +188,13 @@ export function TimeSeriesLayer({
   const shown = useRef<Frame | null>(null);
   /** The steps the latest render wants on the map: the current one and those coming up. */
   const wantedRef = useRef<string[]>([]);
-  const settings = useRef({ opacity, filter, fade: fadeDuration });
-  settings.current = { opacity, filter, fade: prefersReducedMotion() ? 0 : fadeDuration };
+  const settings = useRef({ opacity, filter, fade: fadeDuration, zoom: zoomRange(collection) });
+  settings.current = { opacity, filter, fade: prefersReducedMotion() ? 0 : fadeDuration, zoom: zoomRange(collection) };
 
   const styleReady = !styleRef || !!style.data || !!style.error;
   const series = times.length > 1 || (drawSingle && items.length > 0);
   // "all" draws every item at once: a single-step collection whose items have no time.
-  const step = !series ? null : times.length > 0 ? times[nearestIndex(times, time)]! : "all";
+  const step = !series ? null : times.length > 0 ? times[stepIndexAt(times, time)]! : "all";
   // One colour range for every step of a single-band COG series, so steps are comparable.
   const ramp = useMemo(() => itemsRamp(items), [items]);
   const summaryItem = step && timeSummary ? summaryItemAt(items, step, timeSummary.period, timeSummary.timeZone) : undefined;
@@ -243,7 +244,7 @@ export function TimeSeriesLayer({
           for (const [id, source] of Object.entries(merged.sources)) if (!map.getSource(id)) map.addSource(id, source);
           for (const layer of merged.layers) {
             if (map.getLayer(layer.id)) continue;
-            map.addLayer(layer, before);
+            map.addLayer(narrowLayerZoom(layer, settings.current.zoom), before);
             if (layer.type !== "raster") map.setFilter(layer.id, combineFilter(layer, settings.current.filter));
           }
           // Hidden until it is the current step; MapLibre still loads its tiles.

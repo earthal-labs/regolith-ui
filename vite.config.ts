@@ -12,6 +12,7 @@ const external = [
   "hyparquet-compressors",
   "@clerk/react",
   "@geomatico/maplibre-cog-protocol",
+  "geotiff",
   "lucide-react",
 ];
 
