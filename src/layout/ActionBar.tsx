@@ -1,5 +1,6 @@
 import { ChevronsLeft, ChevronsRight, Ellipsis } from "lucide-react";
 import { useEffect, useState, type ComponentType, type ReactNode } from "react";
+import { isNarrowScreen as narrowScreen } from "../ui/media";
 import { PHONE_SHEET_EVENT } from "../ui/phoneSheet";
 import { Panel } from "./Panel";
 
@@ -35,8 +36,6 @@ export interface ActionBarProps {
    */
   primary?: number;
 }
-
-const narrowScreen = () => typeof window !== "undefined" && !!window.matchMedia?.("(max-width: 720px)").matches;
 
 /** The id ActionBar passes to `onChange` for its "More" button (narrow screens). */
 export const MORE_ID = "rgl:more";

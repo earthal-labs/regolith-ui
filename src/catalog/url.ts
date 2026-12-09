@@ -16,3 +16,18 @@ export function resolveSourceUrl(url: string, base: string): string {
   }
   return resolveHref(url, base);
 }
+
+const LINK_SCHEMES = new Set(["http:", "https:", "mailto:", "s3:", "gs:"]);
+
+/**
+ * `url` if it is safe to put in a link's href, else undefined. Catalog text comes from whoever publishes the catalog, so
+ * a `javascript:` or `data:` href in it must never become a clickable link (React 19 blocks `javascript:`, React 18
+ * doesn't). Allows web, mail and cloud storage URLs, and relative ones.
+ */
+export function safeHref(url: string | undefined): string | undefined {
+  if (!url) return undefined;
+  const trimmed = url.trim();
+  const scheme = /^([a-z][a-z0-9+.-]*):/i.exec(trimmed)?.[1];
+  if (!scheme) return trimmed;
+  return LINK_SCHEMES.has(`${scheme.toLowerCase()}:`) ? trimmed : undefined;
+}

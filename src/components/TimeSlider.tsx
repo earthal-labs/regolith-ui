@@ -1,6 +1,7 @@
 import { Pause, Play } from "lucide-react";
 import type { Map as MapLibreMap } from "maplibre-gl";
 import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type ReactElement } from "react";
+import { prefersReducedMotion } from "../ui/media";
 import { loadJoinTable, type TableJoin } from "../catalog/table";
 import {
   canonicalTimes,
@@ -73,8 +74,6 @@ export function TimeTicks({ ticks, steps, current }: { ticks: TimeTick[]; steps:
   );
 }
 
-const reducedMotion = () => typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-
 /**
  * A compact time control: a play button and a slider with short day or hour labels under it. Shares the current time
  * through the provider; arrow keys step, Home and End jump to the ends.
@@ -119,7 +118,7 @@ export function TimeSlider({
     }
     if (autoplayed.current || !canPlay) return;
     autoplayed.current = true;
-    if (!reducedMotion()) setPlaying(true);
+    if (!prefersReducedMotion()) setPlaying(true);
   }, [autoplay, canPlay, setPlaying]);
   // Stop playing when this slider goes away.
   useEffect(() => () => setPlaying(false), [setPlaying]);

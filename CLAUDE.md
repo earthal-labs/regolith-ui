@@ -1,7 +1,10 @@
 # regolith-ui
 
 Generic React components for [Portolan](https://github.com/portolan-sdi/portolan-spec) catalogs. Apache-2.0. Setup, commands and
-the component list are in [README.md](README.md); history is in [CHANGELOG.md](CHANGELOG.md).
+the component list are in [README.md](README.md); history is in [CHANGELOG.md](CHANGELOG.md). Every catalog field the
+library reads beyond plain STAC (`regolith:join`, `regolith:viewer`, ...) is in
+[docs/catalog-conventions.md](docs/catalog-conventions.md): add a new one there, in the same change, and agree it with the
+repository that writes it.
 
 ## Scope and boundaries
 
@@ -31,4 +34,9 @@ the tag. Never copy library code into another repository, and never put app-spec
 - Auth components only decide what to show; they never protect data. Enforcement belongs in the deploy.
 - Design: no left-edge accent bars anywhere (active items use a light fill), simple low-text layouts, centred button content.
   Calcite and ArcGIS Experience Builder are the reference points.
+- Never write browser history per frame or per time step: Safari throws after 100 `replaceState` calls in 10 seconds and
+  the app went blank on phones (v0.4.3). Throttle anything that follows playback.
+- Catalog text is untrusted: render it as text, and put catalog URLs in links only through `safeHref`.
+- Phones have room for one sheet: a new sheet sends `PHONE_SHEET_EVENT` (`src/ui/phoneSheet.ts`) so the others close.
+  Media queries go through `src/ui/media.ts`, whose 720 px breakpoint matches the stylesheet.
 - Every new piece is keyboard-operable and passes `pnpm smoke` (axe WCAG 2.2 AA) at desktop and mobile widths.
