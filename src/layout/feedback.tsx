@@ -1,5 +1,6 @@
 import { AlertTriangle, CheckCircle2, Info, XCircle } from "lucide-react";
 import type { ReactNode } from "react";
+import { CapIcon } from "../ui/CapIcon";
 
 export interface NoticeProps {
   kind?: "info" | "success" | "warning" | "error";
@@ -19,10 +20,12 @@ export function Notice({ kind = "info", title, announce = true, onDismiss, child
   const role = !announce ? undefined : kind === "error" ? "alert" : "status";
   return (
     <div className={[`rgl-notice rgl-notice--${kind}`, className].filter(Boolean).join(" ")} role={role}>
-      <Icon size={18} aria-hidden="true" className="rgl-notice__icon" />
+      <CapIcon className="rgl-notice__icon">
+        <Icon size={18} aria-hidden="true" />
+      </CapIcon>
       <div className="rgl-notice__body">
-        {title ? <p className="rgl-notice__title">{title}</p> : null}
-        {children ? <div>{children}</div> : null}
+        {title ? <p className="rgl-notice__title rgl-trim">{title}</p> : null}
+        {children ? <div className="rgl-trim">{children}</div> : null}
       </div>
       {onDismiss ? (
         <button type="button" className="rgl-button rgl-button--quiet" onClick={onDismiss}>

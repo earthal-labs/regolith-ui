@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
-import { CatalogHero, CatalogPortalApp, DataCatalog, DatasetCard, FacetGroup, PortolanProvider, formatBytes } from "../src";
+import { CatalogHero, CatalogPortalApp, DataCatalog, DatasetCard, FacetGroup, PortolanProvider } from "../src";
 import { SAMPLE_CATALOG_URL, sampleFetch } from "./sampleCatalog";
 
 const meta = { title: "Data discovery", parameters: { layout: "fullscreen" } } satisfies Meta;
@@ -65,10 +65,10 @@ export const Card: Story = {
             onOpen={() => {}}
             description="Two-metre air temperature for the contiguous US on a 3 km grid."
             thumbnail={thumb("#4575b4", "#d73027")}
-            provider={{ name: "NOAA" }}
+            publisher={{ name: "Ana Ruiz" }}
             kind="Raster"
             tags={["temperature", "forecast", "hourly", "CONUS"]}
-            meta={["Updated today", "Since 2024", formatBytes(2.4e9)]}
+            meta={["Updated today"]}
           />
         </li>
         <li style={{ display: "flex" }}>
@@ -77,10 +77,10 @@ export const Card: Story = {
             href="https://example.com/counties"
             description="County boundaries with names and FIPS codes."
             thumbnail={thumb("#c6dbef", "#2171b5")}
-            provider={{ name: "US Census Bureau" }}
+            publisher={{ name: "GIS team" }}
             kind="Vector"
             tags={["boundaries"]}
-            meta={["Updated Jan 2025", "48 MB"]}
+            meta={["Published in 2025"]}
           />
         </li>
       </ul>
@@ -90,10 +90,10 @@ export const Card: Story = {
         onOpen={() => {}}
         description="Wind speed, direction and gusts at 10 m, hourly."
         thumbnail={thumb("#fec44f", "#8c2d04")}
-        provider={{ name: "NOAA" }}
+        publisher={{ name: "Ben Okafor" }}
         kind="Time series"
         tags={["wind", "gusts"]}
-        meta={["Updated today", "3.1 GB"]}
+        meta={["Published this week"]}
       />
     </div>
   ),

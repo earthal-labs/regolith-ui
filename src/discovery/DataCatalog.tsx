@@ -7,12 +7,11 @@ import {
   facetOptions,
   FACET_TITLES,
   toggleFacet,
-  updatedLabel,
+  freshnessLabel,
   type CatalogSort,
   type FacetKey,
   type FacetSelection,
 } from "../catalog/discovery";
-import { formatBytes } from "../catalog/render";
 import type { PortolanCollection } from "../catalog/types";
 import { usePortolan } from "../context/PortolanContext";
 import { Notice } from "../layout/feedback";
@@ -166,8 +165,13 @@ export function DataCatalog({
             </p>
             <div className="rgl-discover__controls">
               <button type="button" className="rgl-button rgl-discover__filterbtn" onClick={() => setFiltersOpen(true)}>
-                <SlidersHorizontal size={16} aria-hidden="true" /> Filters
-                {active.length ? <span className="rgl-discover__badge">{active.length}</span> : null}
+                <SlidersHorizontal size={16} aria-hidden="true" />
+                <span className="rgl-trim">Filters</span>
+                {active.length ? (
+                  <span className="rgl-discover__badge">
+                    <span className="rgl-trim">{active.length}</span>
+                  </span>
+                ) : null}
               </button>
               <label className="rgl-discover__sort">
                 <span className="rgl-visually-hidden">Sort by</span>
@@ -245,11 +249,11 @@ export function DataCatalog({
                       onOpen={() => onOpen(c)}
                       description={firstSentence(c.description)}
                       thumbnail={<CollectionThumbnail className="rgl-dcard__img" collection={c} loading="lazy" />}
-                      provider={f.providers[0] ? { name: f.providers[0] } : undefined}
+                      publisher={f.publisher}
                       kind={f.kind}
                       tags={f.keywords}
                       badge={<AccessBadge collection={c} />}
-                      meta={[updatedLabel(f.updated), f.span, formatBytes(f.bytes)]}
+                      meta={[freshnessLabel(f)]}
                       {...card?.(c)}
                     />
                   </li>

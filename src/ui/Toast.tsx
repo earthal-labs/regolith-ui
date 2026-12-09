@@ -1,4 +1,5 @@
 import { AlertTriangle, CheckCircle2, Info, X, XCircle } from "lucide-react";
+import { CapIcon } from "./CapIcon";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
 export type ToastKind = "info" | "success" | "warning" | "error";
@@ -120,28 +121,34 @@ export function Toast({ kind = "info", title, message, action, duration, onDismi
       onBlur={(e) => !e.currentTarget.contains(e.relatedTarget as Node | null) && setPaused(false)}
       onKeyDown={(e) => e.key === "Escape" && onDismiss()}
     >
-      <span className="rgl-toast__icon">
-        <Icon size={20} aria-hidden="true" />
-      </span>
+      <CapIcon>
+        <span className="rgl-toast__icon">
+          <Icon size={18} aria-hidden="true" />
+        </span>
+      </CapIcon>
       <div className="rgl-toast__body">
-        <p className="rgl-toast__title">{title}</p>
-        {message ? <div className="rgl-toast__message">{message}</div> : null}
+        <p className="rgl-toast__title rgl-trim">{title}</p>
+        {message ? <div className="rgl-toast__message rgl-trim">{message}</div> : null}
       </div>
       {action ? (
-        <button
-          type="button"
-          className="rgl-button rgl-button--quiet rgl-toast__action"
-          onClick={() => {
-            action.onClick();
-            onDismiss();
-          }}
-        >
-          {action.label}
-        </button>
+        <CapIcon>
+          <button
+            type="button"
+            className="rgl-button rgl-button--quiet rgl-toast__action"
+            onClick={() => {
+              action.onClick();
+              onDismiss();
+            }}
+          >
+            <span className="rgl-trim">{action.label}</span>
+          </button>
+        </CapIcon>
       ) : null}
-      <button type="button" className="rgl-icon-button rgl-toast__close" aria-label="Dismiss" onClick={onDismiss}>
-        <X size={16} aria-hidden="true" />
-      </button>
+      <CapIcon>
+        <button type="button" className="rgl-icon-button rgl-toast__close" aria-label="Dismiss" onClick={onDismiss}>
+          <X size={16} aria-hidden="true" />
+        </button>
+      </CapIcon>
       {ms ? <span className="rgl-toast__timer" style={{ animationDuration: `${ms}ms` }} aria-hidden="true" /> : null}
     </div>
   );

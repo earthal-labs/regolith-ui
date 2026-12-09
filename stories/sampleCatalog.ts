@@ -1,6 +1,6 @@
 /**
- * A made-up catalog that lives in memory, for the data-discovery stories: twelve datasets with providers, tags,
- * licences, update times and drawn thumbnails, served through a custom `fetch`. It needs no network, so the stories
+ * A made-up catalog that lives in memory, for the data-discovery stories: twelve datasets with providers, publishers,
+ * tags, licences, publish and update times and drawn thumbnails, served through a custom `fetch`. It needs no network, so the stories
  * look the same everywhere. The thumbnails are illustrations, not renders of real data.
  */
 import type { FetchLike } from "../src/core";
@@ -107,7 +107,11 @@ interface Sample {
   provider: string;
   keywords: string[];
   license: string;
-  updatedDaysAgo: number;
+  /** Days since it was published here, and since its last update (leave out if never updated). */
+  publishedDaysAgo: number;
+  updatedDaysAgo?: number;
+  /** Who uploaded it (STAC contacts, role "publisher"). */
+  publisher: string;
   temporal: [string, string | null];
   file: "pmtiles" | "tif" | "parquet" | "items";
   bytes: number;
@@ -127,7 +131,9 @@ const GROUPS: { id: string; title: string; samples: Sample[] }[] = [
         provider: "NOAA",
         keywords: ["temperature", "forecast", "hourly", "CONUS"],
         license: "Public domain",
+        publishedDaysAgo: 400,
         updatedDaysAgo: 0,
+        publisher: "Weather desk",
         temporal: ["2024-01-01T00:00:00Z", null],
         file: "items",
         bytes: 2.4e9,
@@ -140,7 +146,8 @@ const GROUPS: { id: string; title: string; samples: Sample[] }[] = [
         provider: "NOAA",
         keywords: ["wind", "gusts", "forecast", "hourly"],
         license: "Public domain",
-        updatedDaysAgo: 0,
+        publishedDaysAgo: 5,
+        publisher: "Ben Okafor",
         temporal: ["2024-01-01T00:00:00Z", null],
         file: "items",
         bytes: 3.1e9,
@@ -153,7 +160,9 @@ const GROUPS: { id: string; title: string; samples: Sample[] }[] = [
         provider: "ECMWF",
         keywords: ["temperature", "ensemble", "forecast"],
         license: "CC-BY-4.0",
+        publishedDaysAgo: 60,
         updatedDaysAgo: 1,
+        publisher: "Weather desk",
         temporal: ["2025-03-01T00:00:00Z", null],
         file: "tif",
         bytes: 860e6,
@@ -166,7 +175,8 @@ const GROUPS: { id: string; title: string; samples: Sample[] }[] = [
         provider: "NOAA",
         keywords: ["precipitation", "daily", "observed"],
         license: "Public domain",
-        updatedDaysAgo: 1,
+        publishedDaysAgo: 0,
+        publisher: "Ana Ruiz",
         temporal: ["2019-01-01T00:00:00Z", null],
         file: "tif",
         bytes: 5.6e9,
@@ -179,7 +189,9 @@ const GROUPS: { id: string; title: string; samples: Sample[] }[] = [
         provider: "Earthal Labs",
         keywords: ["solar", "energy", "forecast", "hourly"],
         license: "proprietary",
+        publishedDaysAgo: 20,
         updatedDaysAgo: 0,
+        publisher: "Energy team",
         temporal: ["2026-06-01T00:00:00Z", null],
         file: "items",
         bytes: 1.2e9,
@@ -193,7 +205,8 @@ const GROUPS: { id: string; title: string; samples: Sample[] }[] = [
         provider: "NOAA",
         keywords: ["observed", "stations", "temperature"],
         license: "Public domain",
-        updatedDaysAgo: 3,
+        publishedDaysAgo: 3,
+        publisher: "Ben Okafor",
         temporal: ["2000-01-01T00:00:00Z", null],
         file: "parquet",
         bytes: 14e6,
@@ -212,7 +225,9 @@ const GROUPS: { id: string; title: string; samples: Sample[] }[] = [
         provider: "NASA",
         keywords: ["temperature", "heat", "satellite"],
         license: "Public domain",
+        publishedDaysAgo: 500,
         updatedDaysAgo: 9,
+        publisher: "Chen Li",
         temporal: ["2015-01-01T00:00:00Z", "2025-12-31T00:00:00Z"],
         file: "tif",
         bytes: 9.8e9,
@@ -225,7 +240,8 @@ const GROUPS: { id: string; title: string; samples: Sample[] }[] = [
         provider: "USGS",
         keywords: ["land cover", "satellite"],
         license: "Public domain",
-        updatedDaysAgo: 210,
+        publishedDaysAgo: 210,
+        publisher: "Chen Li",
         temporal: ["2021-01-01T00:00:00Z", "2021-12-31T00:00:00Z"],
         file: "tif",
         bytes: 1.9e9,
@@ -238,7 +254,8 @@ const GROUPS: { id: string; title: string; samples: Sample[] }[] = [
         provider: "USGS",
         keywords: ["elevation", "terrain"],
         license: "Public domain",
-        updatedDaysAgo: 400,
+        publishedDaysAgo: 700,
+        publisher: "GIS team",
         temporal: ["2020-01-01T00:00:00Z", "2024-12-31T00:00:00Z"],
         file: "tif",
         bytes: 21e9,
@@ -257,7 +274,9 @@ const GROUPS: { id: string; title: string; samples: Sample[] }[] = [
         provider: "US Census Bureau",
         keywords: ["boundaries", "administrative"],
         license: "Public domain",
-        updatedDaysAgo: 320,
+        publishedDaysAgo: 320,
+        updatedDaysAgo: 1,
+        publisher: "GIS team",
         temporal: ["2024-01-01T00:00:00Z", "2024-12-31T00:00:00Z"],
         file: "pmtiles",
         bytes: 48e6,
@@ -270,7 +289,8 @@ const GROUPS: { id: string; title: string; samples: Sample[] }[] = [
         provider: "Earthal Labs",
         keywords: ["heat", "temperature", "boundaries"],
         license: "CC-BY-4.0",
-        updatedDaysAgo: 12,
+        publishedDaysAgo: 12,
+        publisher: "Ana Ruiz",
         temporal: ["2025-07-01T00:00:00Z", "2025-08-31T00:00:00Z"],
         file: "pmtiles",
         bytes: 132e6,
@@ -283,7 +303,8 @@ const GROUPS: { id: string; title: string; samples: Sample[] }[] = [
         provider: "USGS",
         keywords: ["hydrology", "water", "boundaries"],
         license: "Public domain",
-        updatedDaysAgo: 150,
+        publishedDaysAgo: 900,
+        publisher: "GIS team",
         temporal: ["2023-01-01T00:00:00Z", "2023-12-31T00:00:00Z"],
         file: "pmtiles",
         bytes: 210e6,
@@ -316,7 +337,9 @@ function collectionJson(group: string, s: Sample, seed: number, now: number) {
     license: s.license,
     keywords: s.keywords,
     providers: [{ name: s.provider, roles: ["producer"] }],
-    updated: new Date(now - s.updatedDaysAgo * 86_400_000 - 3_600_000).toISOString(),
+    created: new Date(now - s.publishedDaysAgo * 86_400_000 - 3_600_000).toISOString(),
+    ...(s.updatedDaysAgo !== undefined ? { updated: new Date(now - s.updatedDaysAgo * 86_400_000 - 1_800_000).toISOString() } : {}),
+    contacts: [{ name: s.publisher, roles: ["publisher"] }],
     extent: { spatial: { bbox: [[-125, 24, -66.9, 49.4]] }, temporal: { interval: [s.temporal] } },
     ...(s.restricted ? { "regolith:access": { level: "restricted", roles: ["subscriber"] } } : {}),
     links: [
