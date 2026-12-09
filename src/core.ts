@@ -7,6 +7,12 @@ export type { PreparedStyle } from "./catalog/style";
 export { legendFromLayers, legendFromColor, legendFromClasses } from "./catalog/legend";
 export type { LegendEntry, LegendSection, LegendSymbol } from "./catalog/legend";
 export {
+  toInstant,
+  instantMs,
+  canonicalTimes,
+  stepDay,
+  needsMonth,
+  fitTicks,
   itemTimes,
   itemsAt,
   nearestIndex,
@@ -23,7 +29,7 @@ export {
   summaryItemAt,
   stepItems,
 } from "./catalog/time";
-export type { ShortTimeOptions, TimeScale } from "./catalog/time";
+export type { ShortTimeOptions, TimeScale, TimeTick } from "./catalog/time";
 export { zoomRange, inZoomRange, narrowLayerZoom, animationOf } from "./catalog/zoom";
 export type { ZoomRange, AnimationSpec } from "./catalog/zoom";
 export { decodeRasterFrame, frameLevels, rampRGBA } from "./catalog/rasterFrames";

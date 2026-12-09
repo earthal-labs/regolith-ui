@@ -2,7 +2,7 @@ import type { FilterSpecification, LayerSpecification, Map as MapLibreMap, Reque
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactElement, type ReactNode } from "react";
 import { flattenCollections, loadCatalog, loadItems, type FetchLike } from "../catalog/load";
 import type { TableJoin } from "../catalog/table";
-import type { TimePeriod } from "../catalog/time";
+import { toInstant, type TimePeriod } from "../catalog/time";
 import type { BBox, PortolanCatalog, PortolanCollection, PortolanItem } from "../catalog/types";
 
 export interface PortolanContextValue {
@@ -157,7 +157,9 @@ export function PortolanProvider({
   const [filters, setFilters] = useState<Record<string, FilterSpecification | undefined>>({});
   const [activeTool, setActiveTool] = useState<string | null>(null);
   const [basemap, setBasemap] = useState<string | StyleSpecification | null | undefined>(undefined);
-  const [time, setTime] = useState<string | null>(initialTime);
+  const [time, setTimeRaw] = useState<string | null>(() => toInstant(initialTime));
+  // Every time set from outside (sliders, URL state, apps) is stored canonical, so it matches item and table times.
+  const setTime = useCallback((t: string | null) => setTimeRaw(t === null ? null : (toInstant(t) ?? t)), []);
   const [timeSummary, setTimeSummary] = useState<TimeSummary | null>(null);
   const [playing, setPlaying] = useState(false);
   const [playInterval, setPlayInterval] = useState(1000);
@@ -356,6 +358,7 @@ export function PortolanProvider({
       styleKeys,
       setStyleKey,
       time,
+      setTime,
       timeSummary,
       playing,
       playInterval,

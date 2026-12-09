@@ -1,3 +1,4 @@
+import { toInstant } from "./time";
 import type {
   BBox,
   ClassificationClass,
@@ -131,8 +132,9 @@ export function parseItem(json: Json, url: string): PortolanItem {
     title: asString(props.title),
     url,
     bbox: bbox ? ((bbox.length === 6 ? [bbox[0], bbox[1], bbox[3], bbox[4]] : bbox.slice(0, 4)) as BBox) : undefined,
-    start: asString(props.datetime) ?? asString(props.start_datetime),
-    end: asString(props.end_datetime) ?? asString(props.datetime),
+    // Canonical UTC ISO strings (see toInstant), so times from any producer compare equal.
+    start: toInstant(props.datetime) ?? toInstant(props.start_datetime) ?? undefined,
+    end: toInstant(props.end_datetime) ?? toInstant(props.datetime) ?? undefined,
     assets: parseAssets(json, url),
     raw: json,
   };

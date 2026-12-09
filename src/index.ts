@@ -11,7 +11,7 @@ export { CollectionGallery } from "./components/CollectionGallery";
 export type { CollectionGalleryProps } from "./components/CollectionGallery";
 export { Legend } from "./components/Legend";
 export type { LegendProps } from "./components/Legend";
-export { TimeSlider, CatalogTimeSlider } from "./components/TimeSlider";
+export { TimeSlider, CatalogTimeSlider, TimeTicks } from "./components/TimeSlider";
 export type { TimeSliderProps, CatalogTimeSliderProps } from "./components/TimeSlider";
 export { TimeSeriesLayer } from "./components/TimeSeriesLayer";
 export type { TimeSeriesLayerProps } from "./components/TimeSeriesLayer";

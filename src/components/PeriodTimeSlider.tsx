@@ -1,7 +1,20 @@
 import { Pause, Play } from "lucide-react";
 import { useEffect, useId, useMemo, type CSSProperties, type ReactElement } from "react";
-import { groupTimes, isSummaryItem, itemTimes, nearestIndex, periodKey, shortDay, shortHour, stepItems, timeTicks, type TimePeriod } from "../catalog/time";
+import {
+  canonicalTimes,
+  groupTimes,
+  isSummaryItem,
+  itemTimes,
+  nearestIndex,
+  periodKey,
+  shortDay,
+  shortHour,
+  stepItems,
+  timeTicks,
+  type TimePeriod,
+} from "../catalog/time";
 import { useItems, usePortolan } from "../context/PortolanContext";
+import { TimeTicks } from "./TimeSlider";
 
 export interface PeriodTimeSliderProps {
   /** Take the steps from this collection's items. Items covering a whole period are its summaries. */
@@ -49,7 +62,7 @@ export function PeriodTimeSlider({
 }: PeriodTimeSliderProps): ReactElement {
   const { time, setTime, timeSummary, setTimeSummary, playing, setPlaying, setPlayInterval } = usePortolan();
   const { items, loading } = useItems(given ? undefined : collectionId);
-  const times = useMemo(() => (given ? [...given].sort() : itemTimes(stepItems(items, period))), [given, items, period]);
+  const times = useMemo(() => (given ? canonicalTimes(given) : itemTimes(stepItems(items, period))), [given, items, period]);
   const hasSummaries = useMemo(() => items.some((i) => isSummaryItem(i, period)), [items, period]);
   const offerSummary = summary ?? hasSummaries;
   const groups = useMemo(() => groupTimes(times, period, timeZone), [times, period, timeZone]);
@@ -97,7 +110,7 @@ export function PeriodTimeSlider({
   };
   const stepName = (iso: string) =>
     period === "day" ? shortHour(iso, { timeZone }) : new Date(iso).toLocaleString(undefined, { month: "short", day: "numeric", timeZone });
-  const ticks = period === "day" ? timeTicks(inPeriod, { scale: "hour", timeZone }, 5) : [];
+  const ticks = period === "day" ? timeTicks(inPeriod, { scale: "hour", timeZone }) : [];
 
   const classes = ["rgl-panel rgl-ptime", className].filter(Boolean).join(" ");
   if (loading) {
@@ -171,15 +184,7 @@ export function PeriodTimeSlider({
               setTime(inPeriod[Number(e.target.value)]!);
             }}
           />
-          {ticks.length > 1 ? (
-            <div className="rgl-time__ticks" aria-hidden="true">
-              {ticks.map((t) => (
-                <span key={t.index} className="rgl-time__tick" data-end={at(t.index) > 85 || undefined} style={{ left: `${at(t.index)}%` }}>
-                  {t.label}
-                </span>
-              ))}
-            </div>
-          ) : null}
+          {ticks.length > 1 ? <TimeTicks ticks={ticks} steps={inPeriod.length} current={Math.max(0, fine)} /> : null}
         </div>
       </div>
     </div>

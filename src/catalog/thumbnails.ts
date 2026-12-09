@@ -8,7 +8,7 @@ import { decodeRasterFrame, rampRGBA } from "./rasterFrames";
 import { isCOG, renderPath } from "./render";
 import { fallbackVectorLayers } from "./style";
 import { autoJoinColor, joinFromCollection, loadJoinTable } from "./table";
-import { itemTimes, stepItems } from "./time";
+import { itemTimes, stepItems, toInstant } from "./time";
 import type { BBox, PortolanCollection, PortolanItem } from "./types";
 
 export interface ThumbnailOptions {
@@ -63,7 +63,7 @@ async function rasterThumbnail(items: PortolanItem[], options: ThumbnailOptions)
   if (!ramp) return null;
   const times = itemTimes(steps);
   const last = times[times.length - 1];
-  const latest = steps.find((i) => i.start && new Date(i.start).toISOString() === last) ?? steps[0];
+  const latest = steps.find((i) => toInstant(i.start) === last) ?? steps[0];
   const asset = latest?.assets.find((a) => a.roles.includes("data") && isCOG(a)) ?? latest?.assets.find(isCOG);
   if (!asset) return null;
   const frame = await decodeRasterFrame(asset.href, ramp, options.fetch);

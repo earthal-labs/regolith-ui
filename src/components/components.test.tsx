@@ -120,7 +120,7 @@ describe("Legend", () => {
 describe("TimeSlider", () => {
   it("steps through given times and shares the current one", async () => {
     let time: string | null = null;
-    const times = ["2026-07-01T00:00:00Z", "2026-07-01T06:00:00Z", "2026-07-01T12:00:00Z"];
+    const times = ["2026-07-01T00:00:00.000Z", "2026-07-01T06:00:00.000Z", "2026-07-01T12:00:00.000Z"];
     render(
       wrap(
         <>
@@ -136,7 +136,7 @@ describe("TimeSlider", () => {
     });
     expect(time).toBe(times[1]);
     // Short labels: the day, then the hour.
-    expect(slider.getAttribute("aria-valuetext")).toMatch(/^Jul 1, 2026 6 AM$|^Wed 6 AM$|6 AM$/);
+    expect(slider.getAttribute("aria-valuetext")).toBe("Wed 1, 6 AM");
     act(() => {
       fireEvent.change(slider, { target: { value: "2" } });
     });
@@ -164,10 +164,11 @@ describe("TimeSlider", () => {
     );
     const play = await screen.findByRole("button", { name: "Play" });
     expect(document.querySelectorAll(".rgl-time__tick")).toHaveLength(3);
-    expect(document.querySelector(".rgl-time__tick")!.textContent).toBe("Jan 1");
+    expect(document.querySelector(".rgl-time__tick")!.textContent).toBe("Thu 1");
     fireEvent.click(play);
     expect(ctx.playing).toBe(true);
-    await waitFor(() => expect(ctx.time).toBe("2026-01-02T00:00:00Z"));
+    // Times given in any spelling are shared in canonical form.
+    await waitFor(() => expect(ctx.time).toBe("2026-01-02T00:00:00.000Z"));
     fireEvent.click(screen.getByRole("button", { name: "Pause" }));
     expect(ctx.playing).toBe(false);
   });
