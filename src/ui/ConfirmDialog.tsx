@@ -1,6 +1,7 @@
 import { AlertTriangle, Info } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { Notice } from "../layout/feedback";
+import { CapIcon } from "./CapIcon";
 import { Dialog } from "./Dialog";
 import { Spinner } from "./Spinner";
 
@@ -54,10 +55,12 @@ export function ConfirmDialog({ open, onClose, heading, children, onConfirm, kin
       className={`rgl-confirm rgl-confirm--${kind}`}
       heading={
         <span className="rgl-confirm__heading">
-          <span className="rgl-confirm__icon">
-            <Icon size={18} aria-hidden="true" />
-          </span>
-          {heading}
+          <CapIcon>
+            <span className="rgl-confirm__icon">
+              <Icon size={18} aria-hidden="true" />
+            </span>
+          </CapIcon>
+          <span className="rgl-trim">{heading}</span>
         </span>
       }
       footer={

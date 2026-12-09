@@ -53,5 +53,5 @@ export { photonGeocoder, parsePhotonFeature, PLACE_ZOOM } from "./places/geocode
 export type { Geocoder, GeocodeOptions, PlaceResult, PlaceKind, PhotonOptions } from "./places/geocoder";
 export { COLORMAPS, colormapColors, rasterRamp, seriesRamp, itemsRamp, rampColorFunction, rampLegend, rampTable } from "./catalog/colormap";
 export type { RasterRamp } from "./catalog/colormap";
-export { datasetFacts, discover, facetOptions, searchScore, spanLabel, toggleFacet, updatedLabel, FACET_TITLES } from "./catalog/discovery";
+export { datasetFacts, discover, facetOptions, searchScore, spanLabel, toggleFacet, agoLabel, freshnessLabel, FACET_TITLES } from "./catalog/discovery";
 export type { CatalogSort, DatasetFacts, DatasetKind, DiscoverOptions, FacetKey, FacetOption, FacetSelection } from "./catalog/discovery";
