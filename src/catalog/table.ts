@@ -1,4 +1,5 @@
 import type { ExpressionSpecification } from "maplibre-gl";
+import { toInstant } from "./time";
 import type { PortolanCollection } from "./types";
 
 /** Values from a table (Parquet or GeoParquet) joined onto vector tile features by a key, for colouring by feature state. */
@@ -37,14 +38,7 @@ export interface JoinedTable {
   rows: Map<string, TableRow[]>;
 }
 
-function iso(value: unknown): string | null {
-  if (value instanceof Date) return value.toISOString();
-  if (typeof value === "string" || typeof value === "number" || typeof value === "bigint") {
-    const d = new Date(typeof value === "bigint" ? Number(value) : value);
-    return Number.isNaN(d.getTime()) ? null : d.toISOString();
-  }
-  return null;
-}
+const iso = toInstant;
 
 /** The columns a join needs to read, or undefined for all of them (no `columns` and no `color`). */
 export function joinColumns(join: TableJoin): string[] | undefined {
