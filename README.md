@@ -19,7 +19,7 @@ Install a release tag from git in your `package.json`. With pnpm 10, allow the p
 ```json
 {
   "dependencies": {
-    "@earthal-labs/regolith-ui": "git+https://github.com/earthal-labs/regolith-ui.git#v0.4.1",
+    "@earthal-labs/regolith-ui": "git+https://github.com/earthal-labs/regolith-ui.git#v0.4.2",
     "maplibre-gl": "^6",
     "react": "^19",
     "react-dom": "^19"
@@ -199,6 +199,10 @@ leave `catalog` out and people switch the `layers` choices on and off in the Lay
 Export and Share buttons. Every field is optional, ids are collection ids, and unknown values are ignored. Props win:
 `initialVisible`, `tools`, `layerChoices`, `headerActions`, `bookmarks`; a link with layers in its URL wins over
 `visible`.
+
+**Many items, one request.** A collection that publishes Portolan's stac-geoparquet mirror of its items
+(`items.parquet`, asset role `collection-mirror`) has its items read from that one file instead of one JSON per item,
+which matters for animations with hundreds of steps.
 
 **Thumbnails.** A collection without a `thumbnail` asset gets one drawn from its data when its card or row scrolls into
 view: a raster series' latest frame in its colours, or its vector tiles (coloured by its `regolith:join`) fitted to their
