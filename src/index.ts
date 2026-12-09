@@ -157,7 +157,8 @@ export { SignedIn, SignedOut, Can, UserMenu, AccessBadge } from "./auth/componen
 export type { CanProps, UserMenuProps, AccessBadgeProps } from "./auth/components";
 
 // Templates: whole apps from a catalog URL
-export type { AppBaseProps } from "./templates/AppFrame";
+export type { AppBaseProps, SiteLink } from "./templates/AppFrame";
+export { SiteBar } from "./templates/AppFrame";
 export { CatalogExplorerApp } from "./templates/CatalogExplorerApp";
 export type { CatalogExplorerAppProps } from "./templates/CatalogExplorerApp";
 export { DataViewerApp } from "./templates/DataViewerApp";

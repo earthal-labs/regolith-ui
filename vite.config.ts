@@ -18,6 +18,9 @@ const external = [
 
 export default defineConfig({
   plugins: [react()],
+  // The GeoTIFF decode worker is inlined (a blob worker) with geotiff bundled into it, so consumers need no worker
+  // file or bundler setup. One file: geotiff loads its decoders with dynamic imports.
+  worker: { format: "es", rollupOptions: { output: { codeSplitting: false } } },
   build: {
     lib: {
       entry: {
