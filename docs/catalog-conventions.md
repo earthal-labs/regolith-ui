@@ -11,6 +11,7 @@ that reads each field is named in brackets.
 | [`regolith:join`](#regolithjoin)                        | collection            | Colour fixed boundaries from a table that changes (forecasts, years) |
 | [`regolith:animate`](#regolithanimate-and-regolithzoom) | collection            | Play a series of small single-band COGs as a smooth loop             |
 | [`regolith:zoom`](#regolithanimate-and-regolithzoom)    | collection            | The zooms a collection draws at, for hand-offs between layers        |
+| [`regolith:wind`](#regolithwind)                        | collection            | Draw u and v bands as flowing wind streaks, coloured by gusts        |
 | [`regolith:access`](#regolithaccess)                    | collection            | Which signed-in users the app shows the collection to                |
 | [`title` and `unit`](#column-titles-and-units)          | `table:columns` entry | Readable column labels and units in popups, charts and the legend    |
 
@@ -104,6 +105,37 @@ its own while one is in view, except with reduced motion.
 `"regolith:zoom": { "min": 5.2, "max": 6 }` limits the zooms a collection draws at (`min` inclusive, `max` exclusive).
 An animated layer fades out over the last 0.8 of a zoom level below its `max`, so give the finer layer a `min` that much
 lower and the two cross-fade.
+
+## `regolith:wind`
+
+On a collection whose items are wind at one time each, on one Web Mercator grid (the same rules as
+`regolith:animate`). It names the bands to read; `WindLayer` draws particles carried by the wind, with fading trails,
+over a field coloured by gusts or wind speed. [`src/catalog/wind.ts`]
+
+```json
+"regolith:wind": {
+  "u": { "asset": "data", "band": 1 },
+  "v": { "asset": "data", "band": 2 },
+  "color": { "asset": "data", "band": 3 }
+}
+```
+
+| Key        | Required | Meaning                                                                                                    |
+| ---------- | -------- | ---------------------------------------------------------------------------------------------------------- |
+| `u`, `v`   | yes      | Eastward and northward wind. An item asset key (band 1), or `{ asset, band }` with a 1-based band          |
+| `color`    |          | The band coloured under the streaks, such as gusts. Default: wind speed from `u` and `v`                   |
+| `rescale`  |          | `[min, max]` for the speed field when there is no `color`. Default 0 to the largest `u` or `v` value       |
+| `colormap` |          | Ramp for the field, overriding the band's. Default the `color` band's `render:colormap_name`, else `turbo` |
+| `style`    |          | `"field"` (default): white streaks over the coloured field. `"streaks"`: streaks coloured by speed alone   |
+
+- Put the bands in one multi-band COG per step where you can: each asset is fetched once, so that is one request
+  per step. uint8 or int16 with `scale` and `offset` keeps memory low on phones.
+- Each band's `scale`, `offset`, `nodata`, `unit` and `statistics` are read from its own entry in `bands` (or
+  `raster:bands`). For the colour band, `render:colormap_name` and `render:rescale` are read from the band entry
+  first, then from the asset (where `render:rescale` is one pair per band).
+- `unit` is `m/s` (default), `kt`, `mph` or `km/h`; it sets how fast the streaks move and labels the legend.
+- Add `regolith:animate` to have the time slider play on its own, and `regolith:zoom` as for any layer. The streaks keep
+  flowing while the time is paused, and blend between steps however far apart they are.
 
 ## `regolith:access`
 
