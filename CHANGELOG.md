@@ -4,6 +4,25 @@ All notable changes to this project are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.7.0] - 2026-12-10
+
+### Added
+
+- Data discovery, after data marketplaces like Earthmover's: `DataCatalog` turns a catalog into a searchable
+  marketplace with filters and counts (type, category, provider, tag, licence), sort (best match, recently updated,
+  name), grid or list, and `DatasetCard`s (image, kind, provider avatar, tags, updated, years, size). `CatalogHero` is
+  its search band, `FacetGroup` one filter. All read plain STAC fields; the logic is in `/core` as `discover`,
+  `facetOptions`, `datasetFacts`, `updatedLabel`. On phones the filters open in a dialog.
+- Feedback and states, after Calcite: `ProgressBar`, `Spinner`, `Avatar`/`AvatarGroup`, `ToastProvider`/`useToast`,
+  `ConfirmDialog`, `TextField`/`InputMessage`, `ActionButton`, `Chip`, `Skeleton`, `EmptyState`.
+- `pnpm smoke` takes `SMOKE_ONLY=<story id prefixes>` to check some stories only.
+- Storybook: "Data discovery" and "Feedback and states", on an in-memory sample catalog that needs no network.
+
+### Changed
+
+- `CatalogPortalApp` opens on the new marketplace instead of the plain gallery. `CollectionGallery` is unchanged and
+  still exported.
+
 ## [0.6.3] - 2026-12-10
 
 ### Changed
