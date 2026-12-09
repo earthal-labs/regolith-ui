@@ -87,6 +87,14 @@ export function stepIndexAt(times: string[], time: string | null | undefined, ti
   return found < 0 ? 0 : found;
 }
 
+/** Each step's position along a time-proportional track, 0 (first) to 1 (last). */
+export function timePositions(times: string[]): number[] {
+  if (times.length < 2) return times.map(() => 0);
+  const ms = times.map(instantMs);
+  const span = ms[ms.length - 1]! - ms[0]! || 1;
+  return ms.map((t) => (t - ms[0]!) / span);
+}
+
 /**
  * Merge several collections' step lists into one slider list. Daily lists (dates) are left out when any list has
  * finer steps: a date is a whole calendar day, not an instant, so mixing it in would add a step at midnight UTC
@@ -269,21 +277,33 @@ export function timeTicks(times: string[], options: ShortTimeOptions = {}): Time
  * Pick ticks that fit a slider `width` pixels wide without overlapping, centring each on the stretch it covers.
  * Labels keep an even rhythm: every tick if they fit, else every 2nd, 3rd... whole stretch. A partial first or last
  * stretch (shorter than its label) is labelled only when there is room beside that rhythm. Returns left edges in percent.
+ *
+ * `steps` is the number of evenly spaced steps, or each step's position along the track (0 to 1), for a slider laid out
+ * by time so a day is the same width whether it has 24 steps or 4.
  */
-export function fitTicks(ticks: TimeTick[], steps: number, width: number, charWidth = 6.5, gap = 12): (TimeTick & { at: number })[] {
+export function fitTicks(ticks: TimeTick[], steps: number | number[], width: number, charWidth = 6.5, gap = 12): (TimeTick & { at: number })[] {
   if (ticks.length === 0 || width <= 0) return [];
-  const last = Math.max(1, steps - 1);
-  const px = (i: number) => (i / last) * width;
-  // A stretch spans from half a step before its first step to half a step after its last, inside the track.
-  const step = width / last;
+  const count = typeof steps === "number" ? steps : steps.length;
+  const last = Math.max(1, count - 1);
+  const pos = (i: number) => (typeof steps === "number" ? i / last : (steps[Math.max(0, Math.min(count - 1, i))] ?? 0));
+  const px = (i: number) => pos(i) * width;
+  // A stretch (a day of hours) runs from its first step to the next stretch's first step; the last one ends at its last.
   const placed = ticks.map((t) => {
-    const start = Math.max(0, px(t.from) - (t.from === t.to ? 0 : step / 2));
-    const end = Math.min(width, px(t.to) + (t.from === t.to ? 0 : step / 2));
+    const point = t.from === t.to;
+    const start = px(t.from);
+    const end = point ? start : t.to >= count - 1 ? px(t.to) : px(t.to + 1);
     const w = Math.min(width, t.label.length * charWidth);
-    const centre = t.from === t.to ? px(t.from) : (start + end) / 2;
+    const centre = point ? px(t.from) : (start + end) / 2;
     const left = Math.max(0, Math.min(width - w, centre - w / 2));
-    return { tick: t, left, right: left + w, partial: t.from !== t.to && end - start < w };
+    return { tick: t, left, right: left + w, point, span: end - start, partial: false };
   });
+  // A partial stretch (the first or last day, with only a few hours) is clearly shorter than a typical one.
+  const spans = placed
+    .filter((p) => !p.point)
+    .map((p) => p.span)
+    .sort((a, b) => a - b);
+  const typical = spans[Math.floor(spans.length / 2)] ?? 0;
+  for (const p of placed) p.partial = !p.point && p.span < typical * 0.6;
   type Placed = (typeof placed)[number];
   const fits = (list: Placed[]) => list.every((p, i) => i === 0 || p.left >= list[i - 1]!.right + gap);
   const whole = placed.filter((p) => !p.partial);
