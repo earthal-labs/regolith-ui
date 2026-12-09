@@ -1,0 +1,88 @@
+// A PortalAdapter that speaks the REST contract in docs/portal-api.md. A backend implements those routes once and
+// every portal component works against it.
+import type { FetchLike } from "../catalog/load";
+import { PortalError, type PortalAdapter } from "./types";
+
+export interface HttpPortalOptions {
+  /** Where the routes live, e.g. "/api/portal" or "https://example.org/api/portal". */
+  baseUrl: string;
+  /** Sends the session (cookies, bearer token): pass useAuthFetch()'s result. Default: the browser's fetch. */
+  fetch?: FetchLike;
+}
+
+const enc = encodeURIComponent;
+
+export function createHttpPortal({ baseUrl, fetch: doFetch = (u, i) => fetch(u, i) }: HttpPortalOptions): PortalAdapter {
+  const base = baseUrl.replace(/\/+$/, "");
+
+  async function call<T>(method: string, path: string, body?: unknown, opts: { nullOn?: number[] } = {}): Promise<T> {
+    let res: Response;
+    try {
+      res = await doFetch(`${base}${path}`, {
+        method,
+        headers: body === undefined ? { accept: "application/json" } : { accept: "application/json", "content-type": "application/json" },
+        body: body === undefined ? undefined : JSON.stringify(body),
+      });
+    } catch {
+      throw new PortalError("Couldn't reach the server. Check your connection and try again.", 0);
+    }
+    if (opts.nullOn?.includes(res.status)) return null as T;
+    if (res.status === 204) return undefined as T;
+    const text = await res.text();
+    let json: unknown = undefined;
+    try {
+      json = text ? JSON.parse(text) : undefined;
+    } catch {
+      // not JSON: fall through to the status message
+    }
+    if (!res.ok) {
+      const message =
+        json && typeof json === "object" && typeof (json as { message?: unknown }).message === "string" ? (json as { message: string }).message : "";
+      throw new PortalError(message || statusMessage(res.status), res.status);
+    }
+    return json as T;
+  }
+
+  const query = (q: Record<string, string | boolean | undefined>) => {
+    const p = new URLSearchParams();
+    for (const [k, v] of Object.entries(q)) if (v !== undefined && v !== "" && v !== false) p.set(k, String(v));
+    const s = p.toString();
+    return s ? `?${s}` : "";
+  };
+
+  return {
+    me: () => call("GET", "/me", undefined, { nullOn: [401, 403, 404] }),
+    roles: () => call("GET", "/roles"),
+    listUsers: (q = {}) => call("GET", `/users${query({ query: q.query, role: q.role, status: q.status })}`),
+    inviteUser: (inv) => call("POST", "/users", inv),
+    updateUser: (id, patch) => call("PATCH", `/users/${enc(id)}`, patch),
+    removeUser: (id) => call("DELETE", `/users/${enc(id)}`),
+    listGroups: (q = {}) => call("GET", `/groups${query({ query: q.query, member: q.member })}`),
+    getGroup: (id) => call("GET", `/groups/${enc(id)}`, undefined, { nullOn: [403, 404] }),
+    createGroup: (g) => call("POST", "/groups", g),
+    updateGroup: (id, patch) => call("PATCH", `/groups/${enc(id)}`, patch),
+    deleteGroup: (id) => call("DELETE", `/groups/${enc(id)}`),
+    groupMembers: (id) => call("GET", `/groups/${enc(id)}/members`),
+    addGroupMembers: (id, userIds) => call("POST", `/groups/${enc(id)}/members`, { userIds }),
+    setGroupMemberRole: (id, userId, role) => call("PATCH", `/groups/${enc(id)}/members/${enc(userId)}`, { role }),
+    removeGroupMember: (id, userId) => call("DELETE", `/groups/${enc(id)}/members/${enc(userId)}`),
+    joinGroup: (id) => call("POST", `/groups/${enc(id)}/join`),
+    leaveGroup: (id) => call("POST", `/groups/${enc(id)}/leave`),
+    groupItems: (id) => call("GET", `/groups/${enc(id)}/items`),
+    getSharing: (itemId) => call("GET", `/items/${enc(itemId)}/sharing`, undefined, { nullOn: [403, 404] }),
+    setSharing: (itemId, sharing) => call("PUT", `/items/${enc(itemId)}/sharing`, sharing),
+    myItems: () => call("GET", "/items/mine"),
+    getFeatured: () => call("GET", "/featured"),
+    setFeatured: (f) => call("PUT", "/featured", f),
+  };
+}
+
+function statusMessage(status: number): string {
+  if (status === 401) return "Your session has ended. Sign in again.";
+  if (status === 403) return "You don't have permission to do that.";
+  if (status === 404) return "That doesn't exist or isn't shared with you.";
+  if (status === 409) return "That clashes with something that already exists.";
+  if (status === 429) return "Too many requests. Wait a moment and try again.";
+  if (status >= 500) return "The server had a problem. Try again in a minute.";
+  return `The request failed (${status}).`;
+}

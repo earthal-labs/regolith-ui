@@ -1,0 +1,307 @@
+import { MoreHorizontal, UserPlus, Users } from "lucide-react";
+import { useEffect, useId, useMemo, useState } from "react";
+import { Notice } from "../layout/feedback";
+import { ActionButton } from "../ui/ActionButton";
+import { Avatar } from "../ui/Avatar";
+import { CapIcon } from "../ui/CapIcon";
+import { ConfirmDialog } from "../ui/ConfirmDialog";
+import { Dialog } from "../ui/Dialog";
+import { Dropdown, type MenuItem } from "../ui/Dropdown";
+import { SearchBox } from "../ui/SearchBox";
+import { EmptyState, Skeleton } from "../ui/Skeleton";
+import { TextField } from "../ui/TextField";
+import { usePortal, usePortalQuery } from "./PortalContext";
+import type { PortalRole, PortalUser } from "./types";
+
+export interface RoleSelectProps {
+  value: string;
+  onChange: (roleId: string) => void;
+  roles: PortalRole[];
+  label?: string;
+  /** Hide the visible label (screen readers keep it). */
+  hideLabel?: boolean;
+  disabled?: boolean;
+  /** Show the chosen role's description under the select. Default true when the label shows. */
+  describe?: boolean;
+  className?: string;
+}
+
+/** Pick one of the organization's roles. The chosen role's description says what it allows. */
+export function RoleSelect({ value, onChange, roles, label = "Role", hideLabel, disabled, describe = !hideLabel, className }: RoleSelectProps) {
+  const id = useId();
+  const role = roles.find((r) => r.id === value);
+  return (
+    <div className={["rgl-field rgl-field--block rgl-roleselect", className].filter(Boolean).join(" ")}>
+      <label htmlFor={id} className={hideLabel ? "rgl-visually-hidden" : undefined}>
+        {label}
+      </label>
+      <select
+        id={id}
+        value={value}
+        disabled={disabled}
+        onChange={(e) => onChange(e.target.value)}
+        aria-describedby={describe && role?.description ? `${id}-d` : undefined}
+      >
+        {roles.map((r) => (
+          <option key={r.id} value={r.id}>
+            {r.title}
+          </option>
+        ))}
+        {!role ? <option value={value}>{value}</option> : null}
+      </select>
+      {describe && role?.description ? (
+        <p id={`${id}-d`} className="rgl-roleselect__hint">
+          {role.description}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+export interface MembersTableProps {
+  headingLevel?: 2 | 3 | 4;
+  className?: string;
+}
+
+const STATUS_LABEL = { active: "Active", invited: "Invited", disabled: "Disabled" } as const;
+
+function seen(iso: string | undefined): string {
+  if (!iso) return "Never";
+  const t = Date.parse(iso);
+  if (!Number.isFinite(t)) return "Never";
+  const days = Math.floor((Date.now() - t) / 86_400_000);
+  if (days < 1) return "Today";
+  if (days < 2) return "Yesterday";
+  if (days < 30) return `${days} days ago`;
+  return new Date(t).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+}
+
+/**
+ * The organization's members, after ArcGIS Online's Members page. Anyone with "members:view" sees names and roles;
+ * administrators ("members:manage") also see emails, invite people, change roles, and disable or remove members.
+ */
+export function MembersTable({ headingLevel = 2, className }: MembersTableProps) {
+  const { adapter, self, roles, can, changed, refresh } = usePortal();
+  const [text, setText] = useState("");
+  const [roleFilter, setRoleFilter] = useState("");
+  const [inviting, setInviting] = useState(false);
+  const [removing, setRemoving] = useState<PortalUser | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const users = usePortalQuery((a) => (can("members:view") ? a.listUsers() : Promise.resolve([])), [self?.id]);
+  const manage = can("members:manage");
+  const filterId = useId();
+  const H = `h${headingLevel}` as "h2" | "h3" | "h4";
+  const titleOf = (r: string) => roles.find((x) => x.id === r)?.title ?? r;
+
+  const shown = useMemo(() => {
+    const q = text.trim().toLowerCase();
+    return (users.data ?? [])
+      .filter((u) => (!roleFilter || u.role === roleFilter) && (!q || `${u.name ?? ""} ${u.email ?? ""}`.toLowerCase().includes(q)))
+      .sort((a, b) => (a.name ?? a.email ?? "").localeCompare(b.name ?? b.email ?? ""));
+  }, [users.data, text, roleFilter]);
+
+  const run = async (fn: () => Promise<unknown>, after?: () => void) => {
+    setError(null);
+    try {
+      await fn();
+      changed();
+      after?.();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    }
+  };
+
+  if (!can("members:view")) return null;
+
+  return (
+    <section className={["rgl-orgmembers", className].filter(Boolean).join(" ")} aria-labelledby={filterId + "h"}>
+      <div className="rgl-orgmembers__head">
+        <H id={filterId + "h"} className="rgl-orgmembers__title">
+          Members{users.data ? <span className="rgl-members__count"> ({users.data.length})</span> : null}
+        </H>
+        {manage ? (
+          <button type="button" className="rgl-button rgl-button--primary" onClick={() => setInviting(true)}>
+            <CapIcon>
+              <UserPlus size={16} aria-hidden="true" />
+            </CapIcon>
+            <span className="rgl-trim">Invite members</span>
+          </button>
+        ) : null}
+      </div>
+      <div className="rgl-orgmembers__toolbar">
+        <SearchBox label="Search members" value={text} onChange={setText} placeholder="Search by name or email" />
+        <div className="rgl-field">
+          <label htmlFor={filterId}>Role</label>
+          <select id={filterId} value={roleFilter} onChange={(e) => setRoleFilter(e.target.value)}>
+            <option value="">All roles</option>
+            {roles.map((r) => (
+              <option key={r.id} value={r.id}>
+                {r.title}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+      {error ? <Notice kind="error">{error}</Notice> : null}
+      {users.error ? <Notice kind="error">{users.error}</Notice> : null}
+      {users.loading && !users.data ? (
+        <Skeleton lines={5} />
+      ) : shown.length ? (
+        <div className="rgl-orgmembers__scroll">
+          <table className="rgl-orgmembers__table">
+            <thead>
+              <tr>
+                <th scope="col">Name</th>
+                <th scope="col">Role</th>
+                {manage ? <th scope="col">Status</th> : null}
+                {manage ? <th scope="col">Last sign-in</th> : null}
+                {manage ? (
+                  <th scope="col">
+                    <span className="rgl-visually-hidden">Actions</span>
+                  </th>
+                ) : null}
+              </tr>
+            </thead>
+            <tbody>
+              {shown.map((u) => {
+                const name = u.name ?? u.email ?? "Unnamed member";
+                const isSelf = u.id === self?.id;
+                const items: MenuItem[] = [];
+                if (manage && !isSelf) {
+                  if (u.status === "disabled") items.push({ label: "Enable", onSelect: () => void run(() => adapter.updateUser(u.id, { status: "active" })) });
+                  else if (u.status === "active")
+                    items.push({ label: "Disable", onSelect: () => void run(() => adapter.updateUser(u.id, { status: "disabled" })) });
+                  items.push({ label: u.status === "invited" ? "Cancel invitation" : "Remove from organization", onSelect: () => setRemoving(u) });
+                }
+                return (
+                  <tr key={u.id} className={u.status === "disabled" ? "rgl-orgmembers__row--off" : undefined}>
+                    <th scope="row">
+                      <span className="rgl-orgmembers__person">
+                        <Avatar name={name} src={u.imageUrl} size="sm" decorative />
+                        <span className="rgl-orgmembers__who">
+                          <span className="rgl-orgmembers__name">
+                            {name}
+                            {isSelf ? <span className="rgl-muted"> (you)</span> : null}
+                          </span>
+                          {manage && u.name && u.email ? <span className="rgl-orgmembers__email">{u.email}</span> : null}
+                        </span>
+                      </span>
+                    </th>
+                    <td>
+                      {manage ? (
+                        <RoleSelect
+                          label={`Role of ${name}`}
+                          hideLabel
+                          roles={roles}
+                          value={u.role}
+                          onChange={(role) => void run(() => adapter.updateUser(u.id, { role }), isSelf ? refresh : undefined)}
+                        />
+                      ) : (
+                        titleOf(u.role)
+                      )}
+                    </td>
+                    {manage ? <td>{STATUS_LABEL[u.status]}</td> : null}
+                    {manage ? <td>{u.status === "invited" ? "—" : seen(u.lastSeen)}</td> : null}
+                    {manage ? (
+                      <td className="rgl-orgmembers__actions">
+                        {items.length ? <Dropdown label={`Change ${name}`} trigger={<MoreHorizontal size={18} aria-hidden="true" />} items={items} /> : null}
+                      </td>
+                    ) : null}
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        <EmptyState icon={<Users size={28} />} heading="No members match" headingLevel={headingLevel === 4 ? 4 : ((headingLevel + 1) as 3 | 4)}>
+          Try another name or role.
+        </EmptyState>
+      )}
+      <InviteDialog open={inviting} onClose={() => setInviting(false)} />
+      <ConfirmDialog
+        open={!!removing}
+        onClose={() => setRemoving(null)}
+        kind="danger"
+        heading={
+          removing?.status === "invited"
+            ? `Cancel the invitation to ${removing.email ?? "them"}?`
+            : `Remove ${removing?.name ?? removing?.email ?? "this member"}?`
+        }
+        confirmLabel={removing?.status === "invited" ? "Cancel invitation" : "Remove"}
+        cancelLabel="Keep"
+        onConfirm={() => run(() => adapter.removeUser(removing!.id))}
+      >
+        {removing?.status === "invited" ? "The link in their email stops working." : "They can no longer sign in, and leave every group."}
+      </ConfirmDialog>
+    </section>
+  );
+}
+
+export interface InviteDialogProps {
+  open: boolean;
+  onClose: () => void;
+  onInvited?: (user: PortalUser) => void;
+}
+
+/** Invite someone by email with a role. How the invitation is delivered is up to the backend. */
+export function InviteDialog({ open, onClose, onInvited }: InviteDialogProps) {
+  const { adapter, roles, changed } = usePortal();
+  const [email, setEmail] = useState("");
+  const [name, setName] = useState("");
+  const [role, setRole] = useState("viewer");
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    setEmail("");
+    setName("");
+    setError(null);
+    setRole(roles.find((r) => r.id === "viewer")?.id ?? roles[0]?.id ?? "viewer");
+  }, [open, roles]);
+
+  const submit = async () => {
+    setError(null);
+    try {
+      const u = await adapter.inviteUser({ email: email.trim(), name: name.trim() || undefined, role });
+      changed();
+      onInvited?.(u);
+      onClose();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+      throw e;
+    }
+  };
+
+  return (
+    <Dialog
+      open={open}
+      onClose={onClose}
+      heading="Invite a member"
+      size="sm"
+      footer={
+        <>
+          <button type="button" className="rgl-button" onClick={onClose}>
+            Cancel
+          </button>
+          <ActionButton kind="primary" onClick={submit} disabled={!email.trim()} busyLabel="Inviting">
+            Send invitation
+          </ActionButton>
+        </>
+      }
+    >
+      <form
+        className="rgl-form"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (email.trim()) void submit().catch(() => undefined);
+        }}
+      >
+        <TextField label="Email" type="email" value={email} onChange={setEmail} required autoComplete="off" inputMode="email" />
+        <TextField label="Name" value={name} onChange={setName} hint="Optional. They can change it after signing in." />
+        <RoleSelect roles={roles} value={role} onChange={setRole} />
+        {error ? <Notice kind="error">{error}</Notice> : null}
+      </form>
+    </Dialog>
+  );
+}

@@ -25,6 +25,7 @@ export default defineConfig({
         core: resolve(import.meta.dirname, "src/core.ts"),
         "style-entry": resolve(import.meta.dirname, "src/style-entry.ts"),
         clerk: resolve(import.meta.dirname, "src/clerk.ts"),
+        oidc: resolve(import.meta.dirname, "src/oidc.ts"),
       },
       formats: ["es"],
       cssFileName: "regolith-ui",
