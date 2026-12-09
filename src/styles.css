@@ -4622,3 +4622,436 @@ fieldset.rgl-symbology__ramps {
 .rgl-symbology p {
   margin: 0;
 }
+
+/* ---- Multistep forms: Stepper and FileDrop ---------------------------------------------------------------------- */
+.rgl-stepper {
+  display: grid;
+  grid-template-columns: repeat(var(--rgl-steps, 4), minmax(0, 1fr));
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--rgl-font);
+}
+.rgl-stepper__button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  inline-size: 100%;
+  min-block-size: 2.5rem;
+  padding: 0.25rem 0.75rem;
+  box-sizing: border-box;
+  border: 0;
+  border-radius: var(--rgl-radius);
+  background: transparent;
+  color: var(--rgl-muted);
+  font: inherit;
+  font-size: var(--rgl-font-md);
+}
+button.rgl-stepper__button {
+  cursor: pointer;
+}
+button.rgl-stepper__button:hover {
+  background: var(--rgl-surface);
+}
+.rgl-stepper__step--current .rgl-stepper__button {
+  background: var(--rgl-accent-soft);
+  color: var(--rgl-accent);
+  font-weight: 600;
+}
+.rgl-stepper__step--done .rgl-stepper__button {
+  color: var(--rgl-text);
+}
+.rgl-stepper__mark {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  font-size: var(--rgl-font-xs);
+  line-height: 1;
+}
+.rgl-stepper__step--current .rgl-stepper__mark {
+  background: var(--rgl-accent);
+  border-color: var(--rgl-accent);
+  color: var(--rgl-accent-text);
+}
+.rgl-stepper__step--done .rgl-stepper__mark {
+  background: var(--rgl-success-soft);
+  border-color: var(--rgl-success);
+  color: var(--rgl-success);
+}
+@media (max-width: 720px) {
+  .rgl-stepper__label {
+    display: none;
+  }
+  .rgl-stepper__step--current .rgl-stepper__label {
+    display: inline;
+  }
+}
+
+.rgl-filedrop {
+  display: grid;
+  gap: 0.5rem;
+  font-family: var(--rgl-font);
+}
+.rgl-filedrop__zone {
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+  padding: 2rem 1rem;
+  border: 1px dashed var(--rgl-control-off);
+  border-radius: var(--rgl-radius);
+  background: var(--rgl-surface);
+  text-align: center;
+}
+.rgl-filedrop__zone--over {
+  background: var(--rgl-accent-soft);
+  border-color: var(--rgl-accent);
+}
+.rgl-filedrop__zone--disabled {
+  opacity: 0.6;
+}
+.rgl-filedrop__icon {
+  color: var(--rgl-accent);
+}
+.rgl-filedrop__text {
+  margin: 0;
+  font-weight: 600;
+}
+.rgl-filedrop__hint {
+  margin: 0;
+  max-inline-size: 36rem;
+  color: var(--rgl-muted);
+  font-size: var(--rgl-font-xs);
+}
+.rgl-filedrop__problem {
+  margin: 0;
+  color: var(--rgl-error);
+  font-size: var(--rgl-font-sm);
+}
+.rgl-filedrop__problem:empty {
+  display: none;
+}
+.rgl-filedrop__files {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--rgl-border);
+  border-radius: var(--rgl-radius);
+}
+.rgl-filedrop__file {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.25rem 0.25rem 0.25rem 0.75rem;
+}
+.rgl-filedrop__file + .rgl-filedrop__file {
+  border-top: 1px solid var(--rgl-border);
+}
+.rgl-filedrop__name {
+  flex: 1;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+.rgl-filedrop__size {
+  color: var(--rgl-muted);
+  font-size: var(--rgl-font-sm);
+  font-variant-numeric: tabular-nums;
+}
+.rgl-filedrop__status {
+  inline-size: 8rem;
+}
+
+/* ---- Portal: forms, choices, sharing ---------------------------------------------------------------------------- */
+.rgl-form {
+  display: grid;
+  gap: 1rem;
+}
+.rgl-form .rgl-field--block {
+  margin: 0;
+}
+.rgl-form__choices,
+.rgl-share__levels,
+.rgl-share__groups {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-inline-size: 0;
+}
+.rgl-form__legend,
+.rgl-share__legend {
+  padding: 0;
+  margin-block-end: 0.5rem;
+  font-weight: 600;
+  font-size: var(--rgl-font-md);
+}
+.rgl-textarea {
+  font: inherit;
+  color: inherit;
+  background: var(--rgl-bg);
+  border: 1px solid var(--rgl-border);
+  border-radius: calc(var(--rgl-radius) - 2px);
+  padding: 0.4rem 0.5rem;
+  resize: vertical;
+}
+.rgl-choice {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--rgl-border);
+  border-radius: var(--rgl-radius);
+  background: var(--rgl-bg);
+  cursor: pointer;
+}
+.rgl-choice--compact {
+  padding: 0.5rem 0.75rem;
+}
+.rgl-choice:hover:not(.rgl-choice--off) {
+  border-color: var(--rgl-accent);
+}
+.rgl-choice--on {
+  background: var(--rgl-accent-soft);
+  border-color: var(--rgl-accent);
+}
+.rgl-choice--off {
+  cursor: not-allowed;
+  color: var(--rgl-muted);
+}
+.rgl-choice input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.rgl-choice:has(input:focus-visible) {
+  outline: 2px solid var(--rgl-focus);
+  outline-offset: 2px;
+}
+.rgl-choice__icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: 2.25rem;
+  block-size: 2.25rem;
+  border-radius: 50%;
+  background: var(--rgl-surface);
+  color: var(--rgl-accent);
+}
+.rgl-choice--on .rgl-choice__icon {
+  background: var(--rgl-bg);
+}
+.rgl-choice--off .rgl-choice__icon {
+  color: var(--rgl-muted);
+}
+.rgl-choice__text {
+  display: grid;
+  gap: 0.25rem;
+}
+.rgl-choice__label {
+  font-weight: 600;
+}
+.rgl-choice__hint {
+  color: var(--rgl-muted);
+  font-size: var(--rgl-font-sm);
+  line-height: 1.35;
+}
+@media (forced-colors: active) {
+  .rgl-choice--on {
+    outline: 2px solid Highlight;
+  }
+}
+.rgl-share {
+  display: grid;
+  gap: 1.25rem;
+}
+.rgl-share__legend {
+  display: flex;
+  align-items: baseline;
+  gap: 0.35rem;
+}
+.rgl-share__grouplist {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rgl-roleselect__hint {
+  margin: 0.25rem 0 0;
+  color: var(--rgl-muted);
+  font-size: var(--rgl-font-sm);
+}
+
+/* ---- Portal: groups and members --------------------------------------------------------------------------------- */
+.rgl-groups,
+.rgl-members,
+.rgl-orgmembers {
+  display: grid;
+  gap: 1rem;
+  font-family: var(--rgl-font);
+  color: var(--rgl-text);
+  font-size: var(--rgl-font-md);
+}
+.rgl-groups__toolbar,
+.rgl-orgmembers__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+.rgl-groups__search {
+  flex: 1 1 14rem;
+}
+.rgl-groups__toolbar > .rgl-button {
+  margin-inline-start: auto;
+}
+.rgl-groups__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(16.5rem, 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rgl-groups__grid > li {
+  display: grid;
+}
+.rgl-grouppic {
+  display: grid;
+  place-items: center;
+  inline-size: 100%;
+  block-size: 100%;
+}
+.rgl-members__head,
+.rgl-orgmembers__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.rgl-members__title,
+.rgl-orgmembers__title {
+  margin: 0;
+  font-size: var(--rgl-font-lg);
+}
+.rgl-members__count {
+  color: var(--rgl-muted);
+  font-weight: 400;
+}
+.rgl-members__actions {
+  display: flex;
+  gap: 0.5rem;
+}
+.rgl-members__picked {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.rgl-people {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--rgl-border);
+  border-radius: var(--rgl-radius);
+}
+.rgl-people__row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-block-size: 2.75rem;
+  padding: 0.25rem 0.5rem 0.25rem 0.75rem;
+}
+.rgl-people__row + .rgl-people__row {
+  border-top: 1px solid var(--rgl-border);
+}
+.rgl-people__name {
+  flex: 1;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+.rgl-people__role {
+  color: var(--rgl-muted);
+  font-size: var(--rgl-font-sm);
+}
+.rgl-people__spacer {
+  inline-size: 2rem;
+}
+.rgl-orgmembers__toolbar .rgl-search {
+  flex: 1 1 14rem;
+}
+.rgl-orgmembers__scroll {
+  overflow-x: auto;
+  border: 1px solid var(--rgl-border);
+  border-radius: var(--rgl-radius);
+}
+.rgl-orgmembers__table {
+  inline-size: 100%;
+  border-collapse: collapse;
+}
+.rgl-orgmembers__table :where(th, td) {
+  padding: 0.5rem 0.75rem;
+  text-align: start;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+.rgl-orgmembers__table thead th {
+  background: var(--rgl-surface);
+  color: var(--rgl-muted);
+  font-size: var(--rgl-font-sm);
+  font-weight: 600;
+}
+.rgl-orgmembers__table tbody tr + tr :where(th, td),
+.rgl-orgmembers__table tbody tr:first-child :where(th, td) {
+  border-top: 1px solid var(--rgl-border);
+}
+.rgl-orgmembers__table tbody th {
+  font-weight: 400;
+}
+.rgl-orgmembers__table .rgl-roleselect {
+  margin: 0;
+}
+.rgl-orgmembers__row--off {
+  color: var(--rgl-muted);
+}
+.rgl-orgmembers__person {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.rgl-orgmembers__who {
+  display: grid;
+  gap: 0.1rem;
+}
+.rgl-orgmembers__email {
+  color: var(--rgl-muted);
+  font-size: var(--rgl-font-sm);
+}
+.rgl-orgmembers__actions {
+  inline-size: 2.5rem;
+  text-align: end;
+}
+.rgl-orgmembers__table .rgl-roleselect select {
+  min-inline-size: 9rem;
+}
+.rgl-orgmembers__table .rgl-roleselect {
+  display: inline-flex;
+}
+.rgl-orgmembers__toolbar select {
+  min-block-size: 2.25rem;
+}
+@media (max-width: 720px) {
+  .rgl-filedrop__status {
+    inline-size: 5rem;
+  }
+}

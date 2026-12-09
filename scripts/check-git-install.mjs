@@ -38,7 +38,7 @@ try {
   execFileSync("pnpm", ["install", "--store-dir", store, "--config.confirmModulesPurge=false"], { cwd: app, stdio: "inherit" });
 
   const dist = join(app, "node_modules", "@earthal-labs", "regolith-ui", "dist");
-  const expected = ["index.js", "index.d.ts", "core.js", "core.d.ts", "clerk.js", "clerk.d.ts", "regolith-ui.css"];
+  const expected = ["index.js", "index.d.ts", "core.js", "core.d.ts", "clerk.js", "clerk.d.ts", "oidc.js", "oidc.d.ts", "regolith-ui.css"];
   const missing = expected.filter((f) => !existsSync(join(dist, f)));
   if (missing.length) {
     console.error(`Git install is missing dist files: ${missing.join(", ")}`);
