@@ -1,3 +1,4 @@
+import { loadItemsFromMirror } from "./items";
 import { toInstant } from "./time";
 import type {
   BBox,
@@ -204,8 +205,13 @@ export function flattenCollections(catalog: PortolanCatalog): PortolanCollection
   return [...catalog.collections, ...catalog.catalogs.flatMap(flattenCollections)];
 }
 
-/** Load a collection's items (its `item` links). */
+/**
+ * Load a collection's items: from its stac-geoparquet mirror in one request when it publishes one (Portolan's
+ * `collection-mirror` asset), else one request per `item` link.
+ */
 export async function loadItems(collection: PortolanCollection, options: LoadOptions = {}): Promise<PortolanItem[]> {
+  const mirrored = await loadItemsFromMirror(collection, options.fetch ?? globalThis.fetch.bind(globalThis), { signal: options.signal, cache: options.cache });
+  if (mirrored) return mirrored;
   const results = await Promise.allSettled(collection.itemLinks.map((href) => fetchJson(href, options).then((json) => parseItem(json, href))));
   return results.flatMap((r) => (r.status === "fulfilled" ? [r.value] : []));
 }
