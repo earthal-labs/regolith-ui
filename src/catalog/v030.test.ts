@@ -46,14 +46,14 @@ describe("short time labels", () => {
     expect(thin.length).toBeGreaterThan(2);
   });
 
-  it("thins day labels to an even rhythm on a phone, keeping a partial last day when it fits", () => {
+  it("thins day labels to an even rhythm on a phone, leaving a partial last day unlabelled", () => {
     // A week of hours from 7 PM on the 8th to 6 AM on the 15th, as the weather forecast publishes.
     const hours = Array.from({ length: 156 }, (_, h) => new Date(Date.UTC(2026, 11, 8, 19 + h)).toISOString());
     const ticks = timeTicks(hours, { now, timeZone: "UTC" });
     expect(ticks[ticks.length - 1]!.label).toBe("Tue 15");
     const phone = fitTicks(ticks, hours.length, 290).map((t) => t.label);
-    // Every other whole day, never "Thu 10" then a jump to "Tue 15".
-    expect(phone).toEqual(["Wed 9", "Fri 11", "Sun 13", "Tue 15"]);
+    // Every other whole day, never "Thu 10" then a jump to "Tue 15"; the 6-hour Tue 15 would break the rhythm.
+    expect(phone).toEqual(["Wed 9", "Fri 11", "Sun 13"]);
     const desktop = fitTicks(ticks, hours.length, 800).map((t) => t.label);
     expect(desktop).toEqual(["Tue 8", "Wed 9", "Thu 10", "Fri 11", "Sat 12", "Sun 13", "Mon 14", "Tue 15"]);
   });
@@ -200,6 +200,21 @@ describe("time-proportional ticks", () => {
     const ticks = timeTicks(hours, { now, timeZone: "UTC" });
     const byTime = fitTicks(ticks, timePositions(hours), 300).map((t) => t.label);
     expect(byTime).toEqual(["Wed 9", "Fri 11", "Sun 13", "Tue 15"]);
+  });
+});
+
+describe("tick rhythm", () => {
+  it("never adds a partial first day or an edge-pushed label to a thinned rhythm", async () => {
+    const { timePositions } = await import("./time");
+    // 7 PM on the 8th to 6 AM on the 15th: desktop once read "Tue 8 · Wed 9 · Fri 11 · Sun 13 · Tue 15".
+    const hours = Array.from({ length: 156 }, (_, h) => new Date(Date.UTC(2026, 11, 8, 19 + h)).toISOString());
+    const ticks = timeTicks(hours, { now, timeZone: "UTC" });
+    for (const width of [200, 240, 300, 420]) {
+      const shown = fitTicks(ticks, timePositions(hours), width);
+      const centres = shown.map((t) => t.at);
+      const gaps = centres.slice(1).map((c, i) => c - centres[i]!);
+      for (const g of gaps) expect(Math.abs(g - gaps[0]!)).toBeLessThan(gaps[0]! / 3);
+    }
   });
 });
 
