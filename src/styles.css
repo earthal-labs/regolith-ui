@@ -312,18 +312,50 @@
   }
 }
 
-/* Feature info popup */
+/* Feature info: a popup on wide screens, a sheet docked to the bottom of the map on phones */
 .rgl-popup .maplibregl-popup-content {
-  padding: 0.75rem 1rem 0.6rem;
+  padding: 0.5rem 0.5rem 0.6rem 0.9rem;
   border-radius: var(--rgl-radius);
+  box-shadow: var(--rgl-shadow-md);
 }
 .rgl-feature {
-  max-block-size: min(24rem, 60vh);
-  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  max-block-size: min(26rem, 60vh);
+  color: var(--rgl-text);
+}
+.rgl-feature__head {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin-block-end: 0.35rem;
+}
+.rgl-feature__heading {
+  flex: 1;
+  min-inline-size: 0;
+  padding-block-start: 0.3rem;
 }
 .rgl-feature__title {
-  margin: 0 1rem 0.4rem 0;
+  margin: 0;
   font-weight: 600;
+  font-size: var(--rgl-font-md);
+  line-height: 1.3;
+}
+.rgl-feature__sub {
+  margin: 0.1rem 0 0;
+  font-size: var(--rgl-font-sm);
+  color: var(--rgl-muted);
+}
+.rgl-feature__close {
+  flex: none;
+  color: var(--rgl-muted);
+}
+.rgl-feature__close:hover {
+  color: var(--rgl-text);
+}
+.rgl-feature__body {
+  overflow-y: auto;
+  padding-inline-end: 0.4rem;
 }
 .rgl-feature__table {
   border-collapse: collapse;
@@ -334,17 +366,45 @@
   text-align: left;
   font-weight: 600;
   color: var(--rgl-muted);
-  padding: 0.15rem 0.75rem 0.15rem 0;
+  padding: 0.2rem 0.75rem 0.2rem 0;
   vertical-align: top;
-  white-space: nowrap;
 }
 .rgl-feature__table td {
-  padding: 0.15rem 0;
-  overflow-wrap: anywhere;
+  padding: 0.2rem 0;
+  text-align: end;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 .rgl-feature__table th[title] {
   text-decoration: underline dotted;
   cursor: help;
+}
+.rgl-feature-sheet {
+  position: absolute;
+  z-index: 3;
+  inset-inline: 0.5rem;
+  inset-block-end: 0.5rem;
+  padding: 0.5rem 0.5rem 0.75rem 1rem;
+  background: var(--rgl-bg);
+  border: 1px solid var(--rgl-border);
+  border-radius: var(--rgl-radius);
+  box-shadow: var(--rgl-shadow-lg);
+  outline: none;
+}
+.rgl-feature-sheet .rgl-feature {
+  max-block-size: 45vh;
+}
+.rgl-feature-sheet .rgl-feature__title {
+  font-size: 1.05rem;
+}
+.rgl-feature-sheet .rgl-feature__table,
+.rgl-feature-sheet .rgl-chart__label,
+.rgl-feature-sheet .rgl-chart__value {
+  font-size: var(--rgl-font-md);
+}
+.rgl-feature-sheet .rgl-feature__close {
+  width: 2.5rem;
+  height: 2.5rem;
 }
 
 /* Downloads */
@@ -957,16 +1017,49 @@
   padding: 0;
 }
 .rgl-layerrow {
+  position: relative;
   padding: 0.5rem 0;
   border-top: 1px solid var(--rgl-border);
+  background: var(--rgl-bg);
 }
 .rgl-layerrow:first-child {
   border-top: 0;
+}
+.rgl-layerrow[data-dragging] {
+  z-index: 1;
+  border-radius: calc(var(--rgl-radius) - 2px);
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.16);
+}
+.rgl-layerrow[data-drop="before"]::before,
+.rgl-layerrow[data-drop="after"]::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--rgl-accent);
+}
+.rgl-layerrow[data-drop="before"]::before {
+  top: -1px;
+}
+.rgl-layerrow[data-drop="after"]::after {
+  bottom: -1px;
 }
 .rgl-layerrow__head {
   display: flex;
   align-items: center;
   gap: 0.25rem;
+}
+.rgl-layerrow__handle {
+  cursor: grab;
+  touch-action: none;
+  color: var(--rgl-muted);
+  margin-inline-start: -0.35rem;
+}
+.rgl-layerlist__list[data-dragging],
+.rgl-layerlist__list[data-dragging] .rgl-layerrow__handle {
+  cursor: grabbing;
+  user-select: none;
 }
 .rgl-layerrow__title {
   flex: 1;
@@ -975,13 +1068,15 @@
 }
 .rgl-layerrow__buttons {
   display: flex;
+  align-items: center;
+  gap: 0.25rem;
 }
 .rgl-layerrow__opacity {
   display: grid;
   grid-template-columns: auto 1fr 2.5rem;
   align-items: center;
   gap: 0.5rem;
-  margin-top: 0.25rem;
+  margin-top: 0.35rem;
   font-size: var(--rgl-font-sm);
 }
 .rgl-layerrow__opacity label {
@@ -1822,6 +1917,7 @@ fieldset.rgl-segmented {
   font-size: var(--rgl-font-sm);
   color: var(--rgl-muted);
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 .rgl-chart__foot {
   font-size: var(--rgl-font-sm);

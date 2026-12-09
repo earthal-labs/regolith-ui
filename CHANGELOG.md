@@ -4,6 +4,29 @@ All notable changes to this project are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.5.0] - 2026-12-09
+
+### Changed
+
+- Changing the time by hand pauses playback: dragging or clicking the slider, picking a time in a popup's chart, or a
+  layer's own time. `setTime(time)` now pauses by default; the player and other automatic steps pass
+  `{ keepPlaying: true }`.
+- `LayerList` rows are simpler: a grip on the left to drag a layer up or down (or focus it and use the arrow keys), the
+  title, and the opacity slider moved behind a "⋯" options button.
+- `FeatureInfo` has its own close button in the app's style (MapLibre's is gone). On phones it docks as a sheet along
+  the bottom of the map with larger text, and it and the action panels close each other so only one sheet is open.
+  Values stay on one line, with their unit.
+- `FeatureTimeline` labels times the way the slider does ("Wed 10, 3 PM").
+- The map's attribution starts collapsed; the "i" button opens it. `Map`'s `controls.attributionOpen` keeps the old
+  behaviour.
+
+### Added
+
+- Column titles: a `title` on a `table:columns` entry labels the column in popups, "... over time" and the legend
+  (falls back to the name). `columnLabel()` is exported.
+- `regolith:join` takes `label`, the tile property that names a feature. The popup uses it as its heading, with the
+  collection title under it, and doesn't list the label or the join key as rows.
+
 ## [0.4.4] - 2026-12-09
 
 ### Fixed
