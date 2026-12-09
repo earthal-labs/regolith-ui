@@ -1,15 +1,16 @@
 import type { LayerSpecification } from "maplibre-gl";
 import { useEffect, useMemo, useRef, useState, type ReactElement, type ReactNode } from "react";
 import { itemsRamp, rasterRamp, type RasterRamp } from "../catalog/colormap";
-import { decodeRasterFrame, rampRGBA } from "../catalog/rasterFrames";
+import { decodeRasterFrame, rampRGBA, type RasterFrame } from "../catalog/rasterFrames";
 import { isCOG, renderPath } from "../catalog/render";
 import { LAYER_META_KEY, namespaceFor, RAMP_META_KEY } from "../catalog/style";
-import { itemTimes, stepIndexAt, stepItems, toInstant } from "../catalog/time";
+import { itemTimes, stepItems, toInstant } from "../catalog/time";
 import type { PortolanCollection, PortolanItem } from "../catalog/types";
 import { zoomRange } from "../catalog/zoom";
 import { useCollection, useItems, usePortolan } from "../context/PortolanContext";
 import { AnimatedRasterGL } from "./animatedRaster";
 import { firstBasemapSymbol } from "./useMapLayers";
+import { useFramePlayer } from "./useFramePlayer";
 
 export interface AnimatedRasterLayerProps {
   collectionId: string;
@@ -50,7 +51,7 @@ export function frameHrefs(steps: PortolanItem[]): Map<string, string> {
  */
 export function AnimatedRasterLayer({ collectionId, fallback = null, prefetch = 8, jumpDuration = 280 }: AnimatedRasterLayerProps): ReactElement | null {
   const collection = useCollection(collectionId);
-  const { map, time, timeSummary, playing, playInterval, opacity, fetch, setRenderedLayers, setProblem, setLayerLoading } = usePortolan();
+  const { map, timeSummary, opacity, fetch, setRenderedLayers, setLayerLoading } = usePortolan();
   const { items, loading } = useItems(collectionId);
   const steps = useMemo(() => stepItems(items, timeSummary?.period ?? "day"), [items, timeSummary]);
   const times = useMemo(() => itemTimes(steps), [steps]);
@@ -59,11 +60,19 @@ export function AnimatedRasterLayer({ collectionId, fallback = null, prefetch = 
   const drawable = !loading && ramp !== undefined && byTime.size > 0 && byTime.size === steps.length;
   const [failed, setFailed] = useState<string | null>(null);
   const layer = useRef<AnimatedRasterGL | null>(null);
-  const pending = useRef(new Map<string, Promise<void>>());
-  const wanted = useRef(new Set<string>());
-  const queue = useRef<{ key: string; resolve: () => void; reject: (e: unknown) => void }[]>([]);
-  const active = useRef(0);
   const id = `${namespaceFor(collectionId)}/animated`;
+
+  const player = useFramePlayer<RasterFrame>({
+    collectionId,
+    target: layer,
+    times,
+    drawable: drawable && !failed,
+    decode: (key) => decodeRasterFrame(byTime.get(key)!, ramp!, fetch),
+    onFailed: setFailed,
+    prefetch,
+    jumpDuration,
+    deps: [map, failed],
+  });
 
   // Add the custom layer while drawable.
   useEffect(() => {
@@ -76,103 +85,27 @@ export function AnimatedRasterLayer({ collectionId, fallback = null, prefetch = 
     setRenderedLayers(collectionId, [
       { id, type: "raster", source: id, metadata: { [LAYER_META_KEY]: collectionId, [RAMP_META_KEY]: ramp } } as LayerSpecification,
     ]);
-    const loads = pending.current;
-    const jobs = queue.current;
     return () => {
       setRenderedLayers(collectionId, null);
       layer.current = null;
-      loads.clear();
-      for (const job of jobs.splice(0)) job.resolve();
+      player.reset();
       try {
         if (map.getLayer(id)) map.removeLayer(id);
       } catch {
         // The map is already gone.
       }
     };
+    // player.reset only touches refs.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [map, drawable, ramp, failed, id, collection, collectionId, setRenderedLayers]);
 
   useEffect(() => layer.current?.setOpacity(opacity[collectionId] ?? 1), [opacity, collectionId, drawable, map]);
 
-  // Frames decode at most two at a time, newest wish first. Scrubbing asks for many steps in a second; ones the slider
-  // has already left are dropped before they start, so memory and the GPU stay bounded on phones.
-  const pump = () => {
-    while (active.current < 2 && queue.current.length > 0) {
-      const job = queue.current.pop()!;
-      const gl = layer.current;
-      const href = byTime.get(job.key);
-      if (!gl || !href || !ramp || !wanted.current.has(job.key) || gl.hasFrame(job.key)) {
-        pending.current.delete(job.key);
-        job.resolve();
-        continue;
-      }
-      active.current++;
-      decodeRasterFrame(href, ramp, fetch)
-        .then((frame) => {
-          if (layer.current === gl) gl.addFrame(job.key, frame);
-          job.resolve();
-        })
-        .catch((e: unknown) => {
-          const message = `Could not draw ${href}: ${e instanceof Error ? e.message : String(e)}`;
-          setProblem(collectionId, message);
-          if (!layer.current?.hasFrame(job.key)) setFailed(message);
-          job.reject(e);
-        })
-        .finally(() => {
-          pending.current.delete(job.key);
-          active.current--;
-          pump();
-        });
-    }
-  };
-  const load = (key: string): Promise<void> => {
-    const gl = layer.current;
-    if (!gl || !byTime.has(key) || !ramp || gl.hasFrame(key)) return Promise.resolve();
-    let p = pending.current.get(key);
-    // Already waiting: move it to the front of the line.
-    const waiting = queue.current.findIndex((j) => j.key === key);
-    if (p && waiting >= 0) queue.current.push(...queue.current.splice(waiting, 1));
-    if (!p) {
-      p = new Promise<void>((resolve, reject) => queue.current.push({ key, resolve, reject }));
-      p.catch(() => {});
-      pending.current.set(key, p);
-      pump();
-    }
-    return p;
-  };
-
-  // Loading until the items are in, and again whenever the frame for the current step is still being decoded.
+  // Loading until the items are in.
   useEffect(() => {
     if (loading) setLayerLoading(collectionId, true);
     return () => setLayerLoading(collectionId, false);
   }, [loading, collectionId, setLayerLoading]);
-
-  // Show the current step, and decode the next few (or neighbours when paused).
-  useEffect(() => {
-    if (!drawable || times.length === 0 || !layer.current) return;
-    const i = stepIndexAt(times, time);
-    const key = times[i]!;
-    const gl = layer.current;
-    let live = true;
-    const ahead = playing ? prefetch : 2;
-    const keys = [key, ...Array.from({ length: Math.min(ahead, times.length - 1) }, (_, k) => times[(i + k + 1) % times.length]!)];
-    if (!playing && i > 0) keys.push(times[i - 1]!);
-    wanted.current = new Set(keys);
-    // Neighbours queue first so the current step, pushed last, is decoded first.
-    for (const k of keys.slice(1).reverse()) void load(k).catch(() => {});
-    if (!gl.hasFrame(key)) setLayerLoading(collectionId, true);
-    load(key).then(
-      () => {
-        if (live && layer.current === gl && gl.hasFrame(key)) gl.show(key, playing ? playInterval : jumpDuration, playing);
-        if (live) setLayerLoading(collectionId, false);
-      },
-      () => live && setLayerLoading(collectionId, false),
-    );
-    return () => {
-      live = false;
-    };
-    // load reads refs and memoised values.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [drawable, times, time, playing, playInterval, prefetch, jumpDuration, map, failed]);
 
   if (loading) return null;
   if (!drawable || failed) return <>{fallback}</>;
