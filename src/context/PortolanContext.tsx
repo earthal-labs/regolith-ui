@@ -4,6 +4,8 @@ import { viewerConfig } from "../catalog/viewer";
 import { canAccess, useAuth } from "../auth/AuthContext";
 import { flattenCollections, loadCatalog, loadItems, pruneCatalog, type FetchLike } from "../catalog/load";
 import type { TableJoin } from "../catalog/table";
+import { symbologyOf, type Symbology } from "../catalog/symbology";
+import type { SymbologyTarget } from "../catalog/symbologyTarget";
 import { toInstant, type TimePeriod } from "../catalog/time";
 import type { BBox, PortolanCatalog, PortolanCollection, PortolanItem } from "../catalog/types";
 
@@ -59,6 +61,18 @@ export interface PortolanContextValue {
   /** Style asset key chosen per collection; undefined means the collection's default style. */
   styleKeys: Record<string, string | undefined>;
   setStyleKey: (id: string, key: string | undefined) => void;
+
+  /**
+   * Symbology chosen in this session per collection (the Symbology panel). Undefined means the collection's published
+   * `regolith:symbology`, else its style. Use `symbologyFor` for the one in effect.
+   */
+  symbology: Record<string, Symbology | undefined>;
+  setSymbology: (id: string, symbology: Symbology | null) => void;
+  /** The symbology a collection is drawn with: this session's choice, else the catalog's `regolith:symbology`. */
+  symbologyFor: (id: string) => Symbology | undefined;
+  /** What each drawn collection offers the Symbology panel (its fields, values or raster range), set by its layer. */
+  symbologyTargets: Record<string, SymbologyTarget>;
+  setSymbologyTarget: (id: string, target: SymbologyTarget | null) => void;
 
   /** Current time (ISO string) shared by TimeSlider and anything that filters by time. */
   time: string | null;
@@ -184,6 +198,8 @@ export function PortolanProvider({
   const catalogDefaults = useRef(initialVisible === undefined);
   const [styleKeys, setStyleKeys] = useState<Record<string, string | undefined>>({});
   const [opacity, setOpacities] = useState<Record<string, number>>({});
+  const [symbology, setSymbologies] = useState<Record<string, Symbology | undefined>>({});
+  const [symbologyTargets, setTargets] = useState<Record<string, SymbologyTarget>>({});
   const [filters, setFilters] = useState<Record<string, FilterSpecification | undefined>>({});
   const [activeTool, setActiveTool] = useState<string | null>(null);
   const [basemap, setBasemap] = useState<string | StyleSpecification | null | undefined>(undefined);
@@ -326,6 +342,12 @@ export function PortolanProvider({
     [],
   );
   const setStyleKey = useCallback((id: string, key: string | undefined) => setStyleKeys((s) => ({ ...s, [id]: key })), []);
+  const setSymbology = useCallback((id: string, sym: Symbology | null) => setSymbologies((s) => (sym ? { ...s, [id]: sym } : omit(s, id))), []);
+  const symbologyFor = useCallback((id: string) => symbology[id] ?? symbologyOf(byId.get(id)), [symbology, byId]);
+  const setSymbologyTarget = useCallback(
+    (id: string, target: SymbologyTarget | null) => setTargets((t) => (target ? { ...t, [id]: target } : omit(t, id))),
+    [],
+  );
   const setRenderedLayers = useCallback((id: string, layers: LayerSpecification[] | null) => {
     setRendered((r) => (layers ? { ...r, [id]: layers } : omit(r, id)));
   }, []);
@@ -380,6 +402,11 @@ export function PortolanProvider({
       setActiveTool,
       styleKeys,
       setStyleKey,
+      symbology,
+      setSymbology,
+      symbologyFor,
+      symbologyTargets,
+      setSymbologyTarget,
       time,
       setTime,
       timeSummary,
@@ -431,6 +458,11 @@ export function PortolanProvider({
       activeTool,
       styleKeys,
       setStyleKey,
+      symbology,
+      setSymbology,
+      symbologyFor,
+      symbologyTargets,
+      setSymbologyTarget,
       time,
       setTime,
       timeSummary,

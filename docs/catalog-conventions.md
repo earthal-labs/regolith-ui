@@ -14,6 +14,7 @@ that reads each field is named in brackets.
 | [`regolith:wind`](#regolithwind)                        | collection            | Draw u and v bands as flowing wind streaks, alone or over gusts      |
 | [`regolith:access`](#regolithaccess)                    | collection            | Which signed-in users the app shows the collection to                |
 | [`regolith:listed`](#regolithlisted)                    | collection            | Leave a supporting collection out of dataset lists                   |
+| [`regolith:symbology`](#regolithsymbology)              | collection            | How a layer is coloured by default: field, classes, stretch, ramp    |
 | [`title` and `unit`](#column-titles-and-units)          | `table:columns` entry | Readable column labels and units in popups, charts and the legend    |
 
 ## Things the library reads from standard metadata
@@ -171,6 +172,41 @@ server for that.
 ```json
 { "id": "boundaries/counties", "regolith:listed": false }
 ```
+
+## `regolith:symbology`
+
+[`src/catalog/symbology.ts`] (`parseSymbology`, `symbologyOf`)
+
+A collection's default symbology: what the Symbology panel (Layers, ⋯, Symbology) produces, published so every viewer
+opens with it. "Copy style" in the panel gives exactly this JSON. Proposed by regolith-ui; the Regolith admin is the
+expected writer. A session's choice in the panel wins over it, and Reset goes back to it.
+
+```json
+"regolith:symbology": {
+  "type": "classified",
+  "field": "tmax_f",
+  "colormap": "rdylbu",
+  "reverse": true,
+  "method": "jenks",
+  "breaks": [40, 55, 70, 85]
+}
+```
+
+- `type`: `single` (one `color`), `unique` (`field`, `categories` [{value, color, label?}], `other`), `classified`
+  (`field`, `breaks` ascending, optional `colors` one per class, else sampled from `colormap`), `continuous` (`field`,
+  `min`, `max`, `colormap`) or, for single-band rasters, `stretch` (`min`, `max`, `colormap`). Rasters also take
+  `classified` without a `field`.
+- Numbers are stored resolved, so the map draws without reading the data first. `method` (`jenks`, `equal`, `quantile`,
+  `stddev`, `manual`) and `stretch` (`minmax`, `percent` with `percent`, `stddev` with `stddevs`, `custom`) only record
+  how they were found.
+- `colormap` is any name in `COLORMAPS` (STAC `render:colormap_name` names); `reverse` flips it. `size` is a point
+  radius or line width in pixels.
+- Joined columns (`regolith:join`) can be the `field`. A `field` the data no longer has is ignored (the layer's own
+  style shows), as is anything malformed: a bad value never draws a wrong map.
+- Wind collections take `wind`: `{ "streaks": "white" | "speed" | "layer", "layer": "<collection id>", "field": false }`.
+  `layer` colours each streak by another raster time series at the same time (temperature, say), with that layer's
+  own symbology; it is read on its own, so it can be switched off. `field: false` hides the coloured field.
+- Multi-band, `visual` and classified (`classification:classes`) rasters keep their own colours.
 
 ## Column titles and units
 
