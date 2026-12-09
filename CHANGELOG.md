@@ -4,6 +4,17 @@ All notable changes to this project are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.6.3] - 2026-12-10
+
+### Changed
+
+- Layers panel: switching a layer on or off no longer moves it in the list (with `layerChoices`, every choice keeps
+  its place, and a layer switched on is drawn where its row is). Off layers stay in the list, greyed, and can be
+  dragged too.
+- Layers panel: ⋯ opens a menu (Zoom to, Rename, Opacity, Remove from map) instead of showing the opacity slider at
+  once. Opacity shows the slider under the row. Rename names the layer for this session, in the Layers panel and the
+  legend. New on the context: `setVisibleOrder`, `layerOrder`/`setLayerOrder`, `layerTitles`/`setLayerTitle`, `titleOf`.
+
 ## [0.6.2] - 2026-12-10
 
 ### Changed

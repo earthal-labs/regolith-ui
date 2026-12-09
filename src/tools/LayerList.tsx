@@ -1,16 +1,19 @@
-import { Eye, EyeOff, GripVertical, MoreHorizontal, X } from "lucide-react";
-import { useId, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { Eye, EyeOff, GripVertical, MoreHorizontal } from "lucide-react";
+import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { zoomToBBox } from "../catalog/geo";
 import { usePortolan } from "../context/PortolanContext";
+import { Dropdown, type MenuItem } from "../ui/Dropdown";
 import { Switch } from "../ui/Switch";
+import { drawOrderFor, moveTo, reconcileOrder } from "./layerOrder";
 
 export interface LayerListProps {
-  /** Offer an opacity slider for each layer (in its ⋯ options). Default true. */
+  /** Offer Opacity in each layer's ⋯ menu. Default true. */
   opacity?: boolean;
-  /** Show a remove button for each layer. Default true. Ignored with `choices`, which use a switch instead. */
+  /** Offer "Remove from map" in each layer's ⋯ menu. Default true. Ignored with `choices`, which use a switch instead. */
   removable?: boolean;
   /**
-   * Collection ids people can switch on and off here, for apps without a catalog browser. Layers on the map come
-   * first (top first, reorderable), then the rest of the choices, switched off. Each row gets a switch.
+   * Collection ids people can switch on and off here, for apps without a catalog browser. Each row gets a switch, and
+   * switching a layer on or off keeps its place in the list.
    */
   choices?: string[];
   className?: string;
@@ -24,42 +27,35 @@ interface Drag {
   to: number;
 }
 
-function LayerRow({
-  id,
-  index,
-  count,
-  showOpacity,
-  removable,
-  toggle,
-  drag,
-  onHandleDown,
-  onHandleMove,
-  onHandleUp,
-  move,
-}: {
+interface RowProps {
   id: string;
+  on: boolean;
   index: number;
   count: number;
   showOpacity: boolean;
   removable: boolean;
   toggle: boolean;
   drag: Drag | null;
+  onSwitch: (on: boolean) => void;
   onHandleDown: (e: PointerEvent<HTMLButtonElement>) => void;
   onHandleMove: (e: PointerEvent<HTMLButtonElement>) => void;
   onHandleUp: (e: PointerEvent<HTMLButtonElement>) => void;
   move: (to: number) => void;
-}) {
-  const { getCollection, opacity, setOpacity, setVisible, problems } = usePortolan();
+}
+
+function LayerRow({ id, on, index, count, showOpacity, removable, toggle, drag, onSwitch, onHandleDown, onHandleMove, onHandleUp, move }: RowProps) {
+  const { getCollection, opacity, setOpacity, setVisible, problems, map, titleOf, setLayerTitle } = usePortolan();
   const collection = getCollection(id);
   const sliderId = useId();
-  const optionsId = useId();
   const [hidden, setHidden] = useState(false);
   const [lastOpacity, setLastOpacity] = useState(1);
-  const [open, setOpen] = useState(false);
-  const title = collection?.title ?? id;
+  const [showSlider, setShowSlider] = useState(false);
+  const [renaming, setRenaming] = useState(false);
+  const title = titleOf(id);
   const value = opacity[id] ?? 1;
   const dragging = drag?.id === id;
   const dropHere = drag && !dragging && drag.to === index;
+  const bbox = collection?.bbox;
 
   const onHandleKey = (e: KeyboardEvent<HTMLButtonElement>) => {
     if (e.key === "ArrowUp" && index > 0) move(index - 1);
@@ -68,9 +64,17 @@ function LayerRow({
     e.preventDefault();
   };
 
+  const items: MenuItem[] = [
+    { label: "Zoom to", onSelect: () => zoomToBBox(map, bbox, { padding: 40 }), disabled: !map || !bbox },
+    { label: "Rename", onSelect: () => setRenaming(true) },
+    ...(showOpacity ? [{ label: showSlider ? "Hide opacity" : "Opacity", onSelect: () => setShowSlider(!showSlider), disabled: !on }] : []),
+    ...(removable && !toggle ? [{ label: "Remove from map", onSelect: () => setVisible(id, false) }] : []),
+  ];
+
   return (
     <li
       className="rgl-layerrow"
+      data-off={on ? undefined : ""}
       data-dragging={dragging || undefined}
       data-drop={dropHere ? (drag.to < drag.from ? "before" : "after") : undefined}
       style={dragging ? { transform: `translateY(${drag.dy}px)` } : undefined}
@@ -90,7 +94,18 @@ function LayerRow({
             <GripVertical size={16} aria-hidden="true" />
           </button>
         ) : null}
-        <span className="rgl-layerrow__title">{title}</span>
+        {renaming ? (
+          <RenameField
+            initial={title}
+            onDone={(name) => {
+              setRenaming(false);
+              if (name === null) return;
+              setLayerTitle(id, name && name !== collection?.title ? name : null);
+            }}
+          />
+        ) : (
+          <span className="rgl-layerrow__title">{title}</span>
+        )}
         <div className="rgl-layerrow__buttons">
           {toggle ? null : (
             <button
@@ -110,29 +125,13 @@ function LayerRow({
               {hidden ? <EyeOff size={16} aria-hidden="true" /> : <Eye size={16} aria-hidden="true" />}
             </button>
           )}
-          {showOpacity ? (
-            <button
-              type="button"
-              className="rgl-icon-button"
-              aria-label={`Options for ${title}`}
-              aria-expanded={open}
-              aria-controls={optionsId}
-              onClick={() => setOpen(!open)}
-            >
-              <MoreHorizontal size={16} aria-hidden="true" />
-            </button>
-          ) : null}
-          {toggle ? <Switch checked onChange={(v) => setVisible(id, v)} aria-label={`Show ${title} on the map`} /> : null}
-          {removable && !toggle ? (
-            <button type="button" className="rgl-icon-button" aria-label={`Remove ${title} from the map`} onClick={() => setVisible(id, false)}>
-              <X size={16} aria-hidden="true" />
-            </button>
-          ) : null}
+          <Dropdown trigger={<MoreHorizontal size={16} aria-hidden="true" />} label={`Options for ${title}`} items={items} />
+          {toggle ? <Switch checked={on} onChange={onSwitch} aria-label={`Show ${title} on the map`} /> : null}
         </div>
       </div>
-      {problems[id] ? <p className="rgl-collection__note">{problems[id]}</p> : null}
-      {showOpacity && open ? (
-        <div className="rgl-layerrow__opacity" id={optionsId}>
+      {on && problems[id] ? <p className="rgl-collection__note">{problems[id]}</p> : null}
+      {showOpacity && showSlider && on ? (
+        <div className="rgl-layerrow__opacity">
           <label htmlFor={sliderId}>Opacity</label>
           <input
             id={sliderId}
@@ -151,28 +150,54 @@ function LayerRow({
   );
 }
 
-function OffRow({ id }: { id: string }) {
-  const { getCollection, setVisible } = usePortolan();
-  const title = getCollection(id)?.title ?? id;
+/** An inline name field: Enter or leaving it keeps the name, Escape cancels (null). An empty name restores the original. */
+function RenameField({ initial, onDone }: { initial: string; onDone: (name: string | null) => void }) {
+  const [text, setText] = useState(initial);
+  const ref = useRef<HTMLInputElement>(null);
+  const done = useRef(false);
+  useEffect(() => {
+    ref.current?.focus();
+    ref.current?.select();
+  }, []);
+  const finish = (name: string | null) => {
+    if (done.current) return;
+    done.current = true;
+    onDone(name);
+  };
   return (
-    <li className="rgl-layerrow" data-off="">
-      <div className="rgl-layerrow__head">
-        <span className="rgl-layerrow__title">{title}</span>
-        <Switch checked={false} onChange={(v) => setVisible(id, v)} aria-label={`Show ${title} on the map`} />
-      </div>
-    </li>
+    <input
+      ref={ref}
+      className="rgl-layerrow__rename"
+      aria-label="Layer name"
+      value={text}
+      onChange={(e) => setText(e.target.value)}
+      onBlur={() => finish(text.trim())}
+      onKeyDown={(e) => {
+        if (e.key === "Enter") finish(text.trim());
+        else if (e.key === "Escape") finish(null);
+        else return;
+        e.preventDefault();
+      }}
+    />
   );
 }
 
 /**
- * The layers on the map, top first: drag the handle (or use its arrow keys) to reorder, ⋯ for opacity, hide or remove;
- * with `choices`, also switch layers on and off.
+ * The layers on the map, top first: drag the handle (or use its arrow keys) to reorder, and ⋯ for Zoom to, Rename,
+ * Opacity and Remove. With `choices`, every choice is listed with a switch, and a layer keeps its place in the list
+ * when it is switched on or off.
  */
 export function LayerList({ opacity = true, removable = true, choices, className }: LayerListProps) {
-  const { visible, getCollection, moveVisible } = usePortolan();
+  const { visible, getCollection, setVisible, setVisibleOrder, layerOrder, setLayerOrder } = usePortolan();
   // The provider lists draw order bottom first; people expect the top layer first.
-  const topFirst = [...visible].reverse();
-  const off = choices ? [...new Set(choices)].filter((id) => !visible.includes(id) && getCollection(id)) : [];
+  const topFirst = useMemo(() => [...visible].reverse(), [visible]);
+  const off = useMemo(
+    () => (choices ? [...new Set(choices)].filter((id) => !visible.includes(id) && getCollection(id)) : []),
+    [choices, visible, getCollection],
+  );
+  const order = useMemo(() => reconcileOrder(layerOrder, topFirst, off), [layerOrder, topFirst, off]);
+  useEffect(() => setLayerOrder(order), [order, setLayerOrder]);
+  const onSet = useMemo(() => new Set(visible), [visible]);
   const toggle = choices !== undefined;
   const list = useRef<HTMLOListElement>(null);
   const [drag, setDragState] = useState<Drag | null>(null);
@@ -182,19 +207,27 @@ export function LayerList({ opacity = true, removable = true, choices, className
     setDragState(d);
   };
 
-  // Display index i to j: moving up the list draws the layer higher, which is later in the provider's order.
+  // Moving a row moves the layer in the draw order too: higher in the list is drawn on top.
   const move = (id: string, from: number, to: number) => {
-    if (to !== from) moveVisible(id, from - to);
+    if (to === from) return;
+    const next = moveTo(order, id, to);
+    setLayerOrder(next);
+    setVisibleOrder(drawOrderFor(next, onSet));
+  };
+  // Switching a layer on draws it where its row is; switching it off leaves the row where it is.
+  const switchLayer = (id: string, on: boolean) => {
+    if (on) setVisibleOrder(drawOrderFor(order, new Set([...onSet, id])));
+    else setVisible(id, false);
   };
 
   const targetAt = (y: number): number => {
-    const rows = [...(list.current?.querySelectorAll<HTMLElement>(":scope > .rgl-layerrow:not([data-off])") ?? [])];
+    const rows = [...(list.current?.querySelectorAll<HTMLElement>(":scope > .rgl-layerrow") ?? [])];
     let to = 0;
     rows.forEach((row, i) => {
       const r = row.getBoundingClientRect();
       if (y > r.top + r.height / 2) to = i;
     });
-    return Math.min(to, topFirst.length - 1);
+    return Math.min(to, order.length - 1);
   };
 
   const handlers = (id: string, index: number) => ({
@@ -217,25 +250,24 @@ export function LayerList({ opacity = true, removable = true, choices, className
 
   return (
     <div className={["rgl-panel rgl-layerlist", className].filter(Boolean).join(" ")}>
-      {topFirst.length === 0 && off.length === 0 ? (
+      {order.length === 0 ? (
         <p className="rgl-muted">No layers on the map yet.</p>
       ) : (
         <ol className="rgl-layerlist__list" ref={list} data-dragging={drag ? "" : undefined}>
-          {topFirst.map((id, i) => (
+          {order.map((id, i) => (
             <LayerRow
               key={id}
               id={id}
+              on={onSet.has(id)}
               index={i}
-              count={topFirst.length}
+              count={order.length}
               showOpacity={opacity}
               removable={removable}
               toggle={toggle}
               drag={drag}
+              onSwitch={(v) => switchLayer(id, v)}
               {...handlers(id, i)}
             />
-          ))}
-          {off.map((id) => (
-            <OffRow key={id} id={id} />
           ))}
         </ol>
       )}
