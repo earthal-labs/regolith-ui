@@ -7,6 +7,7 @@ import { formatNumber } from "../catalog/legend";
 import { LAYER_META_KEY } from "../catalog/style";
 import { columnLabel, type PortolanCollection } from "../catalog/types";
 import { usePortolan } from "../context/PortolanContext";
+import { NARROW_SCREEN, useMediaQuery } from "../ui/media";
 import { PHONE_SHEET_EVENT } from "../ui/phoneSheet";
 import { FeatureTimeline } from "./FeatureTimeline";
 
@@ -30,22 +31,6 @@ function display(value: unknown): string {
   return String(value);
 }
 
-const NARROW = "(max-width: 720px)";
-const narrowNow = () => typeof window !== "undefined" && !!window.matchMedia?.(NARROW).matches;
-
-/** Whether the screen is phone-sized, following changes (rotation, resizing). */
-function useNarrow(): boolean {
-  const [narrow, setNarrow] = useState(narrowNow);
-  useEffect(() => {
-    const mq = typeof window !== "undefined" ? window.matchMedia?.(NARROW) : undefined;
-    if (!mq) return;
-    const on = () => setNarrow(mq.matches);
-    mq.addEventListener?.("change", on);
-    return () => mq.removeEventListener?.("change", on);
-  }, []);
-  return narrow;
-}
-
 /**
  * Click a feature on the map to see its attributes, labelled with the catalog's column titles. On wide screens it opens
  * as a popup at the feature; on phones it docks as a sheet along the bottom of the map. When the collection's
@@ -55,7 +40,7 @@ export function FeatureInfo({ maxRows = 20, render, timeline = true }: FeatureIn
   const { map, getCollection, activeTool, joins } = usePortolan();
   const [picked, setPicked] = useState<{ feature: MapGeoJSONFeature; lngLat: maplibregl.LngLat } | null>(null);
   const container = useMemo(() => (typeof document === "undefined" ? null : document.createElement("div")), []);
-  const narrow = useNarrow();
+  const narrow = useMediaQuery(NARROW_SCREEN);
   const titleId = useId();
 
   useEffect(() => {

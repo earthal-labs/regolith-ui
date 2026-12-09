@@ -4,7 +4,7 @@ import type { StacLink } from "../catalog/types";
 import { formatTime } from "../catalog/time";
 import { FieldsTable } from "./FieldsTable";
 import { useCollection } from "../context/PortolanContext";
-import { resolveHref } from "../catalog/url";
+import { resolveHref, safeHref } from "../catalog/url";
 import { Thumbnail } from "../ui/Thumbnail";
 
 export interface CollectionInfoProps {
@@ -66,7 +66,7 @@ export function CollectionInfo({ collectionId, headingLevel = 3, showColumns = t
               <ul className="rgl-plain-list">
                 {providers.map((p) => (
                   <li key={p.name}>
-                    {p.url ? <a href={p.url}>{p.name}</a> : p.name}
+                    {safeHref(p.url) ? <a href={safeHref(p.url)}>{p.name}</a> : p.name}
                     {p.roles?.length ? <span className="rgl-muted"> ({p.roles.join(", ")})</span> : null}
                   </li>
                 ))}
@@ -108,14 +108,14 @@ export function CollectionInfo({ collectionId, headingLevel = 3, showColumns = t
       <ul className="rgl-plain-list rgl-info__links">
         {links.map((l) => (
           <li key={l.href}>
-            <a href={resolveHref(l.href, c.url)}>
+            <a href={safeHref(resolveHref(l.href, c.url))}>
               {LINK_LABELS[l.rel]}
               <ExternalLink size={14} aria-hidden="true" />
             </a>
           </li>
         ))}
         <li>
-          <a href={c.url}>
+          <a href={safeHref(c.url)}>
             STAC metadata (JSON)
             <ExternalLink size={14} aria-hidden="true" />
           </a>

@@ -17,6 +17,8 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
+      # Known vulnerabilities in what consumers install (runtime dependencies), high severity and up.
+      - run: pnpm audit --prod --audit-level high
       # Repo-specific: install this commit from git the way consumers do, and build the docs site.
       - run: pnpm check:git-install
       - run: pnpm build-storybook
