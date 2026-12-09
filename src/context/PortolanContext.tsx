@@ -52,6 +52,14 @@ export interface PortolanContextValue {
    */
   timeSummary: TimeSummary | null;
   setTimeSummary: (summary: TimeSummary | null) => void;
+  /**
+   * Whether time is playing (a TimeSlider's Play). Layers use it to blend smoothly between steps instead of
+   * cross-fading, and `playInterval` (ms per step) to time the blend.
+   */
+  playing: boolean;
+  setPlaying: (playing: boolean) => void;
+  playInterval: number;
+  setPlayInterval: (ms: number) => void;
 
   /** The live MapLibre map, once a <Map> inside the provider has loaded. */
   map: MapLibreMap | null;
@@ -151,6 +159,8 @@ export function PortolanProvider({
   const [basemap, setBasemap] = useState<string | StyleSpecification | null | undefined>(undefined);
   const [time, setTime] = useState<string | null>(initialTime);
   const [timeSummary, setTimeSummary] = useState<TimeSummary | null>(null);
+  const [playing, setPlaying] = useState(false);
+  const [playInterval, setPlayInterval] = useState(1000);
   const [map, setMap] = useState<MapLibreMap | null>(null);
   const [viewBBox, setViewBBox] = useState<BBox | null>(null);
   const [renderedLayers, setRendered] = useState<Record<string, LayerSpecification[]>>({});
@@ -306,6 +316,10 @@ export function PortolanProvider({
       setTime,
       timeSummary,
       setTimeSummary,
+      playing,
+      setPlaying,
+      playInterval,
+      setPlayInterval,
       map,
       setMap,
       viewBBox,
@@ -343,6 +357,8 @@ export function PortolanProvider({
       setStyleKey,
       time,
       timeSummary,
+      playing,
+      playInterval,
       map,
       viewBBox,
       renderedLayers,

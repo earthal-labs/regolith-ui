@@ -4,6 +4,33 @@ All notable changes to this project are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.3.0] - 2026-12-09
+
+Feedback on the live weather map, all generic.
+
+### Added
+
+- `AnimatedRasterLayer`: a series of single-band COGs drawn as a smooth loop, blended on the GPU between steps, for
+  collections marked `regolith:animate`. `CollectionLayer` picks it automatically and falls back to `TimeSeriesLayer`.
+- `regolith:zoom` (`{ min, max }`) on any collection limits its zoom range; animated layers fade out below `max`.
+- `CatalogTimeSlider` plays on its own while an animated collection is in view; the provider shares `playing` and
+  `playInterval`.
+- Thumbnails drawn from the data for collections without one (`autoThumbnail`, `CollectionThumbnail`), used by
+  `CollectionGallery` and `CatalogBrowser`.
+- Time helpers `shortTime`, `shortDay`, `shortHour`, `timeTicks`, `timeScale`, `stepIndexAt`.
+
+### Changed
+
+- `TimeSlider` and `PeriodTimeSlider` are redesigned: a round play button and the slider with short labels ("Today
+  3 PM", "Tue", "Dec 15") and day ticks under it. Previous/Next buttons and the "n of m" count are gone (arrow keys
+  step), the label is the slider's accessible name only, hours show in the viewer's time zone (`timeZone` to change),
+  and the default play speed is 700 ms a step.
+- Phones: `Shell` keeps the map full height; `ActionPanels` shows the first `primary` tools (default 4) as a tab bar with
+  labels and the rest under "More", opens panels as a sheet over the map and starts closed; header actions become icons;
+  coordinates, zoom buttons and the scale bar are hidden. `CatalogExplorerApp` puts Data, Legend and Layers first.
+- A daily table or item series shown under an hourly slider follows the day that contains the hour, and joined colours
+  are only rewritten when that day changes.
+
 ## [0.2.1] - 2026-12-08
 
 Requests from the Regolith deploy sample and the weather app.

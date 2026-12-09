@@ -92,7 +92,7 @@ export function ShareButton({ label = "Copy link to this view", className }: Sha
         }}
       >
         <Link2 size={16} aria-hidden="true" />
-        {label}
+        <span className="rgl-button__text">{label}</span>
       </button>
       <span className="rgl-share__status" role="status">
         {status}

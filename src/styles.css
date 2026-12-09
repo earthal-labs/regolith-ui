@@ -242,32 +242,81 @@
   }
 }
 
-/* Time slider */
-.rgl-time__row {
+/* Time slider: a round play button, then the current time over a slider with short day/hour ticks. */
+.rgl-time {
   display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 0.5rem;
+  align-items: center;
+  gap: 0.75rem;
 }
-.rgl-time__label {
-  font-weight: 600;
+.rgl-time__play {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 0;
+  border-radius: 50%;
+  color: var(--rgl-accent-text);
+  background: var(--rgl-accent);
+  cursor: pointer;
+}
+.rgl-time__play:hover {
+  background: var(--rgl-accent-hover);
+}
+.rgl-time__play:focus-visible {
+  outline: 2px solid var(--rgl-focus);
+  outline-offset: 2px;
+}
+.rgl-time__track {
+  position: relative;
+  flex: 1;
+  min-width: 0;
 }
 .rgl-time__value {
+  display: block;
+  font-weight: 600;
+  font-size: var(--rgl-font-md);
   font-variant-numeric: tabular-nums;
+  line-height: 1.2;
 }
 .rgl-time__range {
+  display: block;
   width: 100%;
-  margin: 0.5rem 0;
+  height: 1.5rem;
+  margin: 0.1rem 0 0;
   accent-color: var(--rgl-accent);
+  cursor: pointer;
+  touch-action: pan-y;
 }
-.rgl-time__buttons {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.4rem;
+.rgl-time__ticks {
+  position: relative;
+  height: 1.1rem;
+  /* Line the ticks up with the slider's thumb travel (thumb about 16px wide). */
+  margin: 0 8px;
+  font-size: var(--rgl-font-xs);
+  color: var(--rgl-muted);
 }
-.rgl-time__count {
-  margin-left: auto;
+.rgl-time__tick {
+  position: absolute;
+  top: 0;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+.rgl-time__tick:first-child {
+  transform: none;
+}
+.rgl-time__tick[data-end] {
+  transform: translateX(-100%);
+}
+.rgl-time__tick[data-current] {
+  color: var(--rgl-text);
+  font-weight: 600;
+}
+@media (forced-colors: active) {
+  .rgl-time__play {
+    border: 1px solid ButtonText;
+  }
 }
 
 /* Feature info popup */
@@ -2290,6 +2339,162 @@ fieldset.rgl-segmented {
   background: var(--rgl-accent-soft);
   border-color: var(--rgl-accent);
 }
+.rgl-ptime {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.rgl-ptime__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
 .rgl-ptime__whole {
-  margin-inline-start: auto;
+  font: inherit;
+  font-size: var(--rgl-font-sm);
+  color: var(--rgl-text);
+  background: var(--rgl-bg);
+  border: 1px solid var(--rgl-border);
+  border-radius: 999px;
+  padding: 0.15rem 0.6rem;
+  cursor: pointer;
+}
+.rgl-ptime__whole[aria-pressed="true"] {
+  background: var(--rgl-accent-soft);
+  border-color: var(--rgl-accent);
+}
+
+/* ---------- Phones: the map first ----------
+   A full-height map, a slim header with icon-only actions, the time slider under the map, and a bar of at most
+   five tools at the bottom whose panels open as a sheet over the map. Desktop-only map furniture is hidden. */
+.rgl-actionbar__more {
+  display: none;
+}
+.rgl-morelist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.15rem;
+}
+@media (max-width: 720px) {
+  .rgl-actionbar__extra {
+    display: none;
+  }
+  .rgl-actionbar__more {
+    display: block;
+  }
+  .rgl-actionbar__list {
+    flex: 1;
+    justify-content: space-around;
+  }
+  /* A tab bar: icon over a short label. */
+  .rgl-actionbar .rgl-action {
+    width: auto;
+    min-width: 3.5rem;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.1rem;
+    padding: 0.3rem 0.5rem;
+  }
+  .rgl-actionbar .rgl-action__tab {
+    position: static !important;
+    width: auto;
+    height: auto;
+    margin: 0;
+    overflow: visible;
+    clip: auto;
+    font-size: var(--rgl-font-xs);
+    line-height: 1.1;
+  }
+
+  .rgl-shell--viewport {
+    height: 100dvh;
+    min-height: 0;
+  }
+  .rgl-shell--viewport .rgl-shell__body {
+    min-height: 0;
+  }
+  .rgl-shell--viewport .rgl-shell__center {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+  .rgl-shell--viewport .rgl-shell__main {
+    flex: 1 1 auto;
+    height: auto;
+    min-height: 12rem;
+  }
+  .rgl-shell--viewport .rgl-shell__start {
+    flex: none;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .rgl-shell--viewport .rgl-actionpanels {
+    position: static;
+  }
+  .rgl-shell--viewport .rgl-actionpanels__panel {
+    position: fixed;
+    z-index: 20;
+    left: 0;
+    right: 0;
+    bottom: calc(3.6rem + env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    max-height: 60dvh;
+    border: 1px solid var(--rgl-border);
+    border-bottom: 0;
+    border-radius: 12px 12px 0 0;
+    box-shadow: var(--rgl-shadow-lg);
+  }
+  .rgl-shell--viewport .rgl-actionpanels__panel > .rgl-panel__body {
+    overflow-y: auto;
+    min-height: 0;
+  }
+
+  .rgl-headerbar {
+    flex-wrap: nowrap;
+    gap: 0.5rem;
+    padding: 0.4rem 0.75rem;
+    min-height: 2.75rem;
+  }
+  .rgl-headerbar__title {
+    font-size: 1rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .rgl-headerbar__subtitle {
+    font-size: var(--rgl-font-xs);
+  }
+  .rgl-headerbar__actions {
+    flex-wrap: nowrap;
+    gap: 0.25rem;
+  }
+  .rgl-headerbar__actions .rgl-button:has(> svg) {
+    min-width: 2.5rem;
+    min-height: 2.5rem;
+    padding: 0;
+    justify-content: center;
+  }
+  .rgl-headerbar__actions .rgl-button__text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .rgl-shell__bottom > .rgl-time,
+  .rgl-shell__bottom > .rgl-ptime {
+    padding: 0.5rem 0.75rem;
+  }
+
+  /* Pinch zooms on a phone; the coordinates, zoom buttons and scale bar only crowd the map. */
+  .rgl-shell .rgl-coords,
+  .rgl-shell .rgl-overlay:has(> .rgl-coords:only-child),
+  .rgl-shell .maplibregl-ctrl-group:has(.maplibregl-ctrl-zoom-in),
+  .rgl-shell .maplibregl-ctrl-scale {
+    display: none;
+  }
 }

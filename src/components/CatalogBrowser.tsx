@@ -10,7 +10,7 @@ import { Dropdown } from "../ui/Dropdown";
 import { Flow } from "../ui/Flow";
 import { SearchBox } from "../ui/SearchBox";
 import { Switch } from "../ui/Switch";
-import { Thumbnail } from "../ui/Thumbnail";
+import { CollectionThumbnail } from "../ui/CollectionThumbnail";
 
 export interface CatalogBrowserProps {
   /** Show the catalog's title as a heading. Default true; turn off inside a panel that already names it. */
@@ -63,7 +63,7 @@ function CollectionRow({ collection, onDetails, showKind }: { collection: Portol
 
   return (
     <li className="rgl-row" data-on={on || undefined}>
-      <Thumbnail className="rgl-row__thumb" src={collection.thumbnail} loading="lazy" />
+      <CollectionThumbnail className="rgl-row__thumb" collection={collection} loading="lazy" />
       <div className="rgl-row__text">
         <span className="rgl-row__title" id={`${id}-title`}>
           {collection.title}
