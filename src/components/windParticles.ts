@@ -234,7 +234,7 @@ void main() {
 export interface WindParticlesOptions {
   /** 256 RGBA pixels: the streak colours for "streaks" style. */
   ramp: Uint8Array;
-  /** White streaks (over a coloured field) or streaks coloured by speed. */
+  /** White streaks (over a coloured field, or alone as an overlay) or streaks coloured by speed. */
   white: boolean;
   /** Speeds (m/s) at the ends of the ramp, for colour and brightness. */
   speedRange: [number, number];
