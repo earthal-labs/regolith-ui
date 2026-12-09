@@ -1,20 +1,73 @@
 import type { PortolanItem } from "./types";
 
+/**
+ * One canonical form for every time that enters the library (STAC datetimes, table columns, URL state, props): a UTC
+ * ISO string with milliseconds, as `Date#toISOString` writes it. Accepts Date; epoch numbers or bigints in seconds,
+ * milliseconds, microseconds or nanoseconds (told apart by size); and ISO 8601 strings with or without milliseconds,
+ * seconds, offset or separators ("2026-12-09", "2026-12-09T14", "2026-12-09T14:00:00+00:00", "20261209T1400Z").
+ * A string without an offset is read as UTC, never as the viewer's local time. Returns null for anything else.
+ *
+ * Times are compared as these strings throughout, so two spellings of one instant always match.
+ */
+export function toInstant(value: unknown): string | null {
+  if (value === null || value === undefined) return null;
+  if (value instanceof Date) return Number.isNaN(value.getTime()) ? null : value.toISOString();
+  if (typeof value === "bigint" || typeof value === "number") {
+    const n = typeof value === "bigint" ? Number(value) : value;
+    if (!Number.isFinite(n)) return null;
+    const abs = Math.abs(n);
+    // Seconds until 5138 CE are < 1e11; ms < 1e14; µs < 1e17; anything larger is ns.
+    const ms = abs < 1e11 ? n * 1000 : abs < 1e14 ? n : abs < 1e17 ? n / 1000 : n / 1e6;
+    const d = new Date(ms);
+    return Number.isNaN(d.getTime()) ? null : d.toISOString();
+  }
+  if (typeof value !== "string") return null;
+  const text = value.trim();
+  // Basic (no separators) ISO 8601: 20261209, 20261209T14, 20261209T1400, 20261209T140000Z.
+  const basic = /^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})?(\d{2})?)?(Z|[+-]\d{2}:?\d{2})?$/i.exec(text);
+  const extended = /^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2})(?::(\d{2}))?(?::(\d{2})(\.\d+)?)?)?\s*(Z|[+-]\d{2}(?::?\d{2})?)?$/i.exec(text);
+  const m = extended ?? basic;
+  if (!m) {
+    if (/^-?\d+(\.\d+)?$/.test(text)) return toInstant(Number(text));
+    return null;
+  }
+  const [, y, mo, d, h = "00", mi = "00", sec = "00"] = m;
+  const frac = extended ? (m[7] ?? "") : "";
+  const zone = (extended ? m[8] : m[7]) ?? "Z";
+  const offset = /^z$/i.test(zone) ? "Z" : zone.length === 3 ? `${zone}:00` : zone.includes(":") ? zone : `${zone.slice(0, 3)}:${zone.slice(3)}`;
+  const parsed = new Date(`${y}-${mo}-${d}T${h}:${mi}:${sec}${frac.slice(0, 4)}${offset}`);
+  return Number.isNaN(parsed.getTime()) ? null : parsed.toISOString();
+}
+
+/** Milliseconds since the epoch for any spelling `toInstant` accepts (NaN for anything else). */
+export function instantMs(value: unknown): number {
+  const t = toInstant(value);
+  return t === null ? NaN : Date.parse(t);
+}
+
+/** Distinct canonical times from a list in any accepted spelling, sorted; unreadable entries are dropped. */
+export function canonicalTimes(times: unknown[]): string[] {
+  return [...new Set(times.map(toInstant).filter((t): t is string => t !== null))].sort();
+}
+
 /** Distinct item start times, sorted, as ISO strings. */
 export function itemTimes(items: PortolanItem[]): string[] {
   const times = new Set<string>();
-  for (const item of items) if (item.start) times.add(new Date(item.start).toISOString());
+  for (const item of items) {
+    const t = toInstant(item.start);
+    if (t) times.add(t);
+  }
   return [...times].sort();
 }
 
 /** Items whose time range contains `time` (inclusive). Items without a time always match. */
 export function itemsAt(items: PortolanItem[], time: string | null | undefined): PortolanItem[] {
   if (!time) return items;
-  const t = Date.parse(time);
+  const t = instantMs(time);
   return items.filter((item) => {
     if (!item.start) return true;
-    const start = Date.parse(item.start);
-    const end = item.end ? Date.parse(item.end) : start;
+    const start = instantMs(item.start);
+    const end = item.end ? instantMs(item.end) : start;
     return t >= start && t <= end;
   });
 }
@@ -25,10 +78,10 @@ export function itemsAt(items: PortolanItem[], time: string | null | undefined):
  */
 export function stepIndexAt(times: string[], time: string | null | undefined): number {
   if (!time || times.length === 0 || timeScale(times) !== "date") return nearestIndex(times, time);
-  const t = Date.parse(time);
+  const t = instantMs(time);
   let found = -1;
   times.forEach((candidate, i) => {
-    if (Date.parse(candidate) <= t) found = i;
+    if (instantMs(candidate) <= t) found = i;
   });
   return found < 0 ? 0 : found;
 }
@@ -36,11 +89,11 @@ export function stepIndexAt(times: string[], time: string | null | undefined): n
 /** Index of the time closest to `time` in a sorted list. */
 export function nearestIndex(times: string[], time: string | null | undefined): number {
   if (!time || times.length === 0) return 0;
-  const t = Date.parse(time);
+  const t = instantMs(time);
   let best = 0;
   let bestDiff = Infinity;
   times.forEach((candidate, i) => {
-    const diff = Math.abs(Date.parse(candidate) - t);
+    const diff = Math.abs(instantMs(candidate) - t);
     if (diff < bestDiff) {
       best = i;
       bestDiff = diff;
@@ -51,7 +104,7 @@ export function nearestIndex(times: string[], time: string | null | undefined): 
 
 /** A readable label for an ISO time: date only at midnight UTC, otherwise date and hour in UTC. */
 export function formatTime(iso: string, locale?: string): string {
-  const d = new Date(iso);
+  const d = new Date(instantMs(iso));
   const midnight = d.getUTCHours() === 0 && d.getUTCMinutes() === 0;
   return d.toLocaleString(locale, {
     timeZone: "UTC",
@@ -66,7 +119,7 @@ export type TimePeriod = "day" | "month" | "year";
 
 /** The key of the period a time falls in, e.g. "2026-12-08" for a day, in the given IANA time zone (default UTC). */
 export function periodKey(iso: string, period: TimePeriod, timeZone = "UTC"): string {
-  const parts = new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date(iso));
+  const parts = new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date(instantMs(iso)));
   const get = (t: string) => parts.find((p) => p.type === t)?.value ?? "";
   return period === "year" ? get("year") : period === "month" ? `${get("year")}-${get("month")}` : `${get("year")}-${get("month")}-${get("day")}`;
 }
@@ -88,7 +141,7 @@ const PERIOD_MS: Record<TimePeriod, number> = { day: 86_400_000, month: 28 * 86_
 /** Whether an item summarises a whole period (its time range is at least that long), e.g. a daily high. */
 export function isSummaryItem(item: PortolanItem, period: TimePeriod): boolean {
   if (!item.start || !item.end) return false;
-  return Date.parse(item.end) - Date.parse(item.start) >= PERIOD_MS[period] - 1000;
+  return instantMs(item.end) - instantMs(item.start) >= PERIOD_MS[period] - 1000;
 }
 
 /** The summary item for the period that contains `time`, if there is one. */
@@ -107,7 +160,7 @@ export function stepItems(items: PortolanItem[], period: TimePeriod): PortolanIt
 export type TimeScale = "date" | "hour";
 
 export function timeScale(times: string[]): TimeScale {
-  return times.every((t) => /T00:00(:00(\.0+)?)?(Z|[+-]00:?00)?$/.test(t) || /^\d{4}-\d{2}-\d{2}$/.test(t)) ? "date" : "hour";
+  return times.every((t) => toInstant(t)?.endsWith("T00:00:00.000Z")) ? "date" : "hour";
 }
 
 export interface ShortTimeOptions {
@@ -115,7 +168,9 @@ export interface ShortTimeOptions {
   scale?: TimeScale;
   /** IANA zone for hourly steps. Default: the viewer's own. Dates (daily data) are always read as calendar dates. */
   timeZone?: string;
-  /** What "Today" means. Default: now. */
+  /** Add the month ("Wed Dec 10"), for lists that span more than a month. Default false. */
+  withMonth?: boolean;
+  /** Used to decide whether to show the year. Default: now. */
   now?: Date;
   locale?: string;
 }
@@ -125,67 +180,102 @@ function ymd(date: Date, timeZone?: string): string {
   return date.toLocaleDateString("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" });
 }
 
-const DAY = 86_400_000;
-
-/** The day part of a short label: "Today", "Tomorrow", "Yesterday", "Tue" within a week, else "Dec 15". */
-export function shortDay(iso: string, options: ShortTimeOptions = {}): string {
+/** The calendar day a step falls on (YYYY-MM-DD): UTC for daily data, else in the given zone. */
+export function stepDay(iso: string, options: ShortTimeOptions = {}): string {
   const scale = options.scale ?? timeScale([iso]);
-  const zone = scale === "date" ? "UTC" : options.timeZone;
-  const key = ymd(new Date(iso), zone);
-  const today = ymd(options.now ?? new Date(), scale === "date" ? undefined : options.timeZone);
-  const diff = Math.round((Date.parse(key + "T00:00:00Z") - Date.parse(today + "T00:00:00Z")) / DAY);
-  if (diff === 0) return "Today";
-  if (diff === 1) return "Tomorrow";
-  if (diff === -1) return "Yesterday";
+  return ymd(new Date(instantMs(iso)), scale === "date" ? "UTC" : options.timeZone);
+}
+
+/**
+ * The day part of a label, always in one form: weekday and day of the month ("Wed 10"), with the month when asked
+ * ("Wed Dec 10") and the year when it isn't this year ("Thu Mar 4, 1999").
+ */
+export function shortDay(iso: string, options: ShortTimeOptions = {}): string {
+  const key = stepDay(iso, options);
   const at = new Date(key + "T12:00:00Z");
-  if (Math.abs(diff) < 7) return at.toLocaleDateString(options.locale, { timeZone: "UTC", weekday: "short" });
-  const sameYear = key.slice(0, 4) === today.slice(0, 4);
-  return at.toLocaleDateString(options.locale, { timeZone: "UTC", month: "short", day: "numeric", ...(sameYear ? {} : { year: "numeric" }) });
+  const thisYear = ymd(options.now ?? new Date()).slice(0, 4);
+  const withYear = key.slice(0, 4) !== thisYear;
+  const part = (o: Intl.DateTimeFormatOptions) => at.toLocaleDateString(options.locale ?? "en-US", { timeZone: "UTC", ...o });
+  const month = options.withMonth || withYear ? `${part({ month: "short" })} ` : "";
+  return `${part({ weekday: "short" })} ${month}${part({ day: "numeric" })}${withYear ? `, ${key.slice(0, 4)}` : ""}`;
 }
 
-/** The hour part of a short label: "3 PM", or "3:30 PM" off the hour. */
+/** The hour part of a label: "3 PM", or "3:30 PM" off the hour. */
 export function shortHour(iso: string, options: ShortTimeOptions = {}): string {
-  const d = new Date(iso);
+  const d = new Date(instantMs(iso));
   const onHour = d.getUTCMinutes() === 0;
-  return d.toLocaleTimeString(options.locale, { timeZone: options.timeZone, hour: "numeric", ...(onHour ? {} : { minute: "2-digit" }) });
+  return d.toLocaleTimeString(options.locale ?? "en-US", { timeZone: options.timeZone, hour: "numeric", ...(onHour ? {} : { minute: "2-digit" }) });
 }
 
-/** A short, readable label for a step: "Today", "Tue", "Dec 15" for daily data; "Today 3 PM", "Tue 9 AM" for hours. */
+/** A step's label in one consistent form: "Wed 10" for daily data, "Wed 10, 3 PM" for hours. */
 export function shortTime(iso: string, options: ShortTimeOptions = {}): string {
   const scale = options.scale ?? timeScale([iso]);
   const day = shortDay(iso, { ...options, scale });
-  return scale === "date" ? day : `${day} ${shortHour(iso, options)}`;
+  return scale === "date" ? day : `${day}, ${shortHour(iso, options)}`;
 }
 
-/** Up to `max` labelled ticks for a list of steps: one per day for hourly steps over several days, else evenly spread. */
-export function timeTicks(times: string[], options: ShortTimeOptions = {}, max = 7): { index: number; label: string }[] {
+/** Whether a list of steps spans more than about a month, so day labels need the month. */
+export function needsMonth(times: string[]): boolean {
+  return times.length > 1 && instantMs(times[times.length - 1]!) - instantMs(times[0]!) > 27 * 86_400_000;
+}
+
+/** A label under the slider: `from`..`to` is the stretch of steps it names (one step, or a day of hours). */
+export interface TimeTick {
+  label: string;
+  /** First and last step index it covers. */
+  from: number;
+  to: number;
+}
+
+/**
+ * Candidate labels for a list of steps, all in the same form: one per day (covering that day's hours) for hourly
+ * steps over several days, one per hour within a single day, else one per step. A slider picks the ones that fit.
+ */
+export function timeTicks(times: string[], options: ShortTimeOptions = {}): TimeTick[] {
   if (times.length === 0) return [];
   const scale = options.scale ?? timeScale(times);
-  const opts = { ...options, scale };
-  let picks: number[];
-  let label: (iso: string) => string;
+  const opts = { ...options, scale, withMonth: options.withMonth ?? needsMonth(times) };
   if (scale === "hour") {
-    const starts: number[] = [];
+    const days: TimeTick[] = [];
     let last = "";
     times.forEach((t, i) => {
-      const key = ymd(new Date(t), options.timeZone);
-      if (key !== last) starts.push(i);
+      const key = stepDay(t, opts);
+      if (key !== last) days.push({ label: shortDay(t, opts), from: i, to: i });
+      else days[days.length - 1]!.to = i;
       last = key;
     });
-    if (starts.length > 1) {
-      picks = starts;
-      label = (t) => shortDay(t, opts);
-    } else {
-      picks = times.map((_, i) => i);
-      label = (t) => shortHour(t, opts);
-    }
-  } else {
-    picks = times.map((_, i) => i);
-    label = (t) => shortDay(t, opts);
+    if (days.length > 1) return days;
+    return times.map((t, i) => ({ label: shortHour(t, opts), from: i, to: i }));
   }
-  if (picks.length > max) {
-    const every = Math.ceil(picks.length / max);
-    picks = picks.filter((_, i) => i % every === 0);
+  return times.map((t, i) => ({ label: shortDay(t, opts), from: i, to: i }));
+}
+
+/**
+ * Pick ticks that fit a slider `width` pixels wide without overlapping, centring each on the stretch it covers.
+ * Stretches too short for their label (a partial first day) are skipped first. Returns centre positions in percent.
+ */
+export function fitTicks(ticks: TimeTick[], steps: number, width: number, charWidth = 6.5, gap = 12): (TimeTick & { at: number })[] {
+  if (ticks.length === 0 || width <= 0) return [];
+  const last = Math.max(1, steps - 1);
+  const px = (i: number) => (i / last) * width;
+  const labelWidth = (t: TimeTick) => t.label.length * charWidth;
+  // A stretch spans from half a step before its first step to half a step after its last, inside the track.
+  const step = width / last;
+  const placed = ticks.map((t) => {
+    const start = Math.max(0, px(t.from) - (t.from === t.to ? 0 : step / 2));
+    const end = Math.min(width, px(t.to) + (t.from === t.to ? 0 : step / 2));
+    return { ...t, centre: t.from === t.to ? px(t.from) : (start + end) / 2, span: end - start };
+  });
+  const out: (TimeTick & { at: number })[] = [];
+  let lastRight = -Infinity;
+  for (const t of placed) {
+    const w = labelWidth(t);
+    // A day too short to hold its label (a partial first or last day) gets no label.
+    if (t.from !== t.to && t.span < w) continue;
+    const left = Math.max(0, Math.min(width - w, t.centre - w / 2));
+    if (left < lastRight + gap) continue;
+    out.push({ label: t.label, from: t.from, to: t.to, at: (left / width) * 100 });
+    lastRight = left + w;
   }
-  return picks.map((index) => ({ index, label: label(times[index]!) }));
+  return out;
 }

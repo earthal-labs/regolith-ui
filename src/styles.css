@@ -301,13 +301,6 @@
   position: absolute;
   top: 0;
   white-space: nowrap;
-  transform: translateX(-50%);
-}
-.rgl-time__tick:first-child {
-  transform: none;
-}
-.rgl-time__tick[data-end] {
-  transform: translateX(-100%);
 }
 .rgl-time__tick[data-current] {
   color: var(--rgl-text);
