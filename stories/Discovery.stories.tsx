@@ -146,3 +146,17 @@ export const Facets: Story = {
     );
   },
 };
+
+/** The portal's item page for one sample dataset. */
+export const ItemPage: Story = {
+  name: "CatalogPortalApp: item page",
+  render: () => (
+    <CatalogPortalApp
+      catalogUrl={SAMPLE_CATALOG_URL}
+      fetch={sampleFetch}
+      subtitle="Open data portal"
+      syncUrl={false}
+      initialItem="boundaries/heat-index-blocks"
+    />
+  ),
+};

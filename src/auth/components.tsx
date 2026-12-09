@@ -79,15 +79,17 @@ export interface AccessBadgeProps {
   collection: Pick<PortolanCollection, "raw">;
 }
 
-/** A small "Restricted" (or "No access") badge for collections that need sign-in or a role. Renders nothing for public ones. */
+/**
+ * A small "Restricted" badge on a collection that needs sign-in or a role, shown to a user who may open it. Renders
+ * nothing for public collections, and nothing for ones the user can't open: those must not be shown at all.
+ */
 export function AccessBadge({ collection }: AccessBadgeProps) {
   const auth = useAuth();
-  if (collectionAccess(collection).level === "public") return null;
-  const allowed = canAccess(collection, auth?.user);
+  if (collectionAccess(collection).level === "public" || !canAccess(collection, auth?.user)) return null;
   return (
-    <span className={`rgl-badge${allowed ? "" : " rgl-badge--locked"}`}>
+    <span className="rgl-badge">
       <Lock size={12} aria-hidden="true" />
-      {allowed ? "Restricted" : "No access"}
+      Restricted
     </span>
   );
 }

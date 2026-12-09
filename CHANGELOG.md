@@ -14,15 +14,26 @@ All notable changes to this project are listed here. The format follows
   freshness: "Published this week" until updated, then "Updated yesterday"). The publisher is the STAC `contacts`
   entry with role `publisher`; publish and update times are `created` and `updated` (docs/catalog-conventions.md). `CatalogHero` is
   its search band, `FacetGroup` one filter. All read plain STAC fields; the logic is in `/core` as `discover`,
-  `facetOptions`, `datasetFacts`, `freshnessLabel`, `agoLabel`. The item page shows "Published by", "Published" and
-  "Updated". On phones the filters open in a dialog.
+  `facetOptions`, `datasetFacts`, `freshnessLabel`, `agoLabel`. Cards keep the publisher and the freshness line in a
+  footer, and the access badge on the image. On phones the filters open in a dialog.
+- Collections a user can't open are hidden everywhere: `PortolanProvider` drops them (and sub-catalogs left empty)
+  before any component renders, so they get no card, filter count, search hit, layer or item page. A link to one
+  shows "Dataset not found", the same as a missing id. `AccessBadge` shows only "Restricted", to users who may open
+  it; the "No access" state, the locked item page and its sign-in prompt are gone. `pruneCatalog` is in `/core`.
+  Servers should still keep restricted collections out of the catalog JSON they send.
+- Item page redesign: kind pill and category, the title, a byline (publisher's avatar and name, freshness) and the
+  main action, with the image beside them; Details (source, published, updated, coverage, format, size, licence),
+  Tags and "Use in your GIS" as side cards. Its copy buttons are icons with a label and a tooltip. In the portal
+  the header, hero, catalog and item page share one container, and "All datasets" sits above the item.
+- List view: the publisher and freshness are a line under the tags, with no side panel.
 - Feedback and states, after Calcite: `ProgressBar`, `Spinner`, `Avatar`/`AvatarGroup`, `ToastProvider`/`useToast`,
   `ConfirmDialog`, `TextField`/`InputMessage`, `ActionButton`, `Chip`, `Skeleton`, `EmptyState`.
 - `pnpm smoke` takes `SMOKE_ONLY=<story id prefixes>` to check some stories only.
 - `pnpm align` measures optical alignment over Storybook: icons against the middle of the capitals beside them,
   labels against the centre of their pill, button or avatar, equal heights in a row, and avatar overlaps (0.75 px
   tolerance). Icons beside text now sit in a cap-height box and labels are trimmed to their capitals (CSS `text-box`),
-  so they centre exactly in any font.
+  so they centre exactly in any font. Notices and toasts centre their icon and close button on the whole title and
+  message block, and the check measures them that way.
 - Storybook: "Data discovery" and "Feedback and states", on an in-memory sample catalog that needs no network.
 
 ### Changed

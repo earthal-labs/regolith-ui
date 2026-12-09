@@ -9,6 +9,8 @@ import { DataCatalog } from "../discovery/DataCatalog";
 import { ItemDetails } from "../data/ItemDetails";
 import { MapOverlay } from "../layout/MapOverlay";
 import { Shell } from "../layout/Shell";
+import { CapIcon } from "../ui/CapIcon";
+import { EmptyState } from "../ui/Skeleton";
 import { AppHeader, AppProviders, type AppBaseProps } from "./AppFrame";
 
 export interface CatalogPortalAppProps extends AppBaseProps {
@@ -40,7 +42,7 @@ function Portal({
   initialItem,
   syncUrl = true,
 }: Pick<CatalogPortalAppProps, "title" | "subtitle" | "logo" | "initialItem" | "syncUrl">) {
-  const { setVisible, visible, getCollection } = usePortolan();
+  const { setVisible, visible, getCollection, status } = usePortolan();
   const [view, setView] = useState<View>(
     () =>
       (syncUrl && typeof location !== "undefined" ? viewFromHash(location.hash) : null) ??
@@ -73,17 +75,18 @@ function Portal({
     }
     window.scrollTo?.(0, 0);
   };
-  const back =
-    view.page === "gallery" ? null : (
-      <button
-        type="button"
-        className="rgl-button rgl-button--quiet"
-        onClick={() => go(view.page === "map" ? { page: "item", id: view.id } : { page: "gallery" })}
-      >
-        <ArrowLeft size={16} aria-hidden="true" /> {view.page === "map" ? "Item details" : "All datasets"}
-      </button>
-    );
-  const header = <AppHeader title={title} subtitle={subtitle} logo={logo} actions={back} />;
+  // The way back sits with the content it leaves: above the item page, and in the header on the full-screen map.
+  const back = (label: string, next: View, className = "rgl-button rgl-button--quiet") => (
+    <button type="button" className={className} onClick={() => go(next)}>
+      <CapIcon>
+        <ArrowLeft size={16} aria-hidden="true" />
+      </CapIcon>
+      <span className="rgl-trim">{label}</span>
+    </button>
+  );
+  const header = (
+    <AppHeader title={title} subtitle={subtitle} logo={logo} actions={view.page === "map" ? back("Item details", { page: "item", id: view.id }) : null} />
+  );
 
   if (view.page === "map") {
     return (
@@ -105,7 +108,17 @@ function Portal({
         {view.page === "gallery" ? (
           <DataCatalog hero={{ title: "Find data", headingLevel: 2 }} onOpen={(c) => go({ page: "item", id: c.id })} />
         ) : (
-          <ItemDetails collectionId={view.id} headingLevel={2} onOpenInMap={() => go({ page: "map", id: view.id })} />
+          <>
+            {back("All datasets", { page: "gallery" }, "rgl-portal__back")}
+            {getCollection(view.id) ? (
+              <ItemDetails collectionId={view.id} headingLevel={2} onOpenInMap={() => go({ page: "map", id: view.id })} />
+            ) : status === "ready" ? (
+              // Missing, or one the user can't open: the same answer, so a link gives nothing away.
+              <EmptyState heading="Dataset not found" headingLevel={2}>
+                It may have moved, or the link may be wrong.
+              </EmptyState>
+            ) : null}
+          </>
         )}
       </main>
     </div>
