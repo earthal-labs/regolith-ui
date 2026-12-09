@@ -1,5 +1,6 @@
 import { Check, X } from "lucide-react";
 import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
+import { CapIcon } from "./CapIcon";
 import { Spinner } from "./Spinner";
 
 export type ActionStatus = "idle" | "busy" | "success" | "error";
@@ -74,20 +75,29 @@ export function ActionButton({
   const content =
     status === "busy" ? (
       <>
-        <Spinner size="sm" /> {busyLabel ?? children}
+        <CapIcon>
+          <Spinner size="sm" />
+        </CapIcon>
+        <span className="rgl-trim">{busyLabel ?? children}</span>
       </>
     ) : status === "success" ? (
       <>
-        <Check size={16} aria-hidden="true" /> {successLabel}
+        <CapIcon>
+          <Check size={16} aria-hidden="true" />
+        </CapIcon>
+        <span className="rgl-trim">{successLabel}</span>
       </>
     ) : status === "error" ? (
       <>
-        <X size={16} aria-hidden="true" /> {errorLabel}
+        <CapIcon>
+          <X size={16} aria-hidden="true" />
+        </CapIcon>
+        <span className="rgl-trim">{errorLabel}</span>
       </>
     ) : (
       <>
-        {icon}
-        {children}
+        {icon ? <CapIcon>{icon}</CapIcon> : null}
+        <span className="rgl-trim">{children}</span>
       </>
     );
   return (

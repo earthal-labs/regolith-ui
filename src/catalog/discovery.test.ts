@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { parseCollection } from "./load";
-import { datasetFacts, discover, facetOptions, searchScore, spanLabel, toggleFacet, updatedLabel } from "./discovery";
+import { agoLabel, datasetFacts, discover, facetOptions, freshnessLabel, searchScore, spanLabel, toggleFacet } from "./discovery";
 import type { PortolanCollection } from "./types";
 
 function col(id: string, extra: Record<string, unknown>, assets: Record<string, unknown> = {}, path: string[] = []): PortolanCollection {
@@ -76,8 +76,20 @@ describe("datasetFacts", () => {
     expect(c.kind).toBe("Vector");
     expect(c.bytes).toBe(525);
     expect(c.span).toBe("2024");
-    // No `updated`: the end of the time extent stands in.
-    expect(c.updated).toBe("2024-12-31T00:00:00Z");
+    expect(c.updated).toBeUndefined();
+  });
+
+  it("takes the publisher from STAC contacts, never from providers", () => {
+    const withContact = col("c1", {
+      contacts: [
+        { name: "Data desk", roles: ["pointOfContact"] },
+        { name: "Ana Ruiz", roles: ["publisher"], logo: { href: "ana.png", rel: "icon" } },
+      ],
+    });
+    expect(datasetFacts(withContact).publisher).toEqual({ name: "Ana Ruiz", image: "https://x.test/c1/ana.png" });
+    expect(datasetFacts(temp).publisher).toBeUndefined();
+    const unsafe = col("c2", { contacts: [{ organization: "GIS team", roles: ["publisher"], logo: { href: "javascript:alert(1)" } }] });
+    expect(datasetFacts(unsafe).publisher).toEqual({ name: "GIS team", image: undefined });
   });
 
   it("words time spans", () => {
@@ -138,12 +150,21 @@ describe("search and sort", () => {
     expect(discover(all, { sort: "updated" }).map((c) => c.id)).toEqual(["temp", "wind", "counties"]);
   });
 
-  it("says how old an update is", () => {
-    const now = new Date("2026-12-09T12:00:00Z");
-    expect(updatedLabel("2026-12-09T01:00:00Z", now)).toBe("Updated today");
-    expect(updatedLabel("2026-12-08T01:00:00Z", now)).toBe("Updated yesterday");
-    expect(updatedLabel("2026-12-01T00:00:00Z", now)).toBe("Updated 8 days ago");
-    expect(updatedLabel("2024-03-04T00:00:00Z", now)).toBe("Updated Mar 2024");
-    expect(updatedLabel(undefined, now)).toBeUndefined();
+  it("says Published until the dataset is updated, then Updated, in few words", () => {
+    const now = new Date(2026, 11, 9, 15, 0);
+    const at = (d: number, h = 9) => new Date(2026, 11, d, h).toISOString();
+    expect(agoLabel(at(9), now)).toBe("today");
+    expect(agoLabel(at(8, 23), now)).toBe("yesterday");
+    expect(agoLabel(at(4), now)).toBe("this week");
+    expect(agoLabel(at(3), now)).toBe("this week");
+    expect(agoLabel(at(2), now)).toBe("this month");
+    expect(agoLabel(new Date(2026, 10, 20).toISOString(), now)).toBe("this month");
+    expect(agoLabel(new Date(2025, 2, 4).toISOString(), now)).toBe("in 2025");
+    expect(freshnessLabel({ created: at(4) }, now)).toBe("Published this week");
+    // Touched within an hour of publishing: still just published.
+    expect(freshnessLabel({ created: at(4, 9), updated: at(4, 9) }, now)).toBe("Published this week");
+    expect(freshnessLabel({ created: new Date(2024, 1, 1).toISOString(), updated: at(8) }, now)).toBe("Updated yesterday");
+    expect(freshnessLabel({ updated: at(9) }, now)).toBe("Updated today");
+    expect(freshnessLabel({}, now)).toBeUndefined();
   });
 });

@@ -49,7 +49,9 @@ export function Avatar({ name, src, size = "md", shape = "circle", decorative, c
   }
   return (
     <span className={`${cls} rgl-avatar--initials`} style={{ background: avatarColor(name) }} {...label}>
-      <span aria-hidden="true">{initialsOf(name)}</span>
+      <span className="rgl-trim" aria-hidden="true">
+        {initialsOf(name)}
+      </span>
     </span>
   );
 }
@@ -69,12 +71,17 @@ export function AvatarGroup({ people, max = 4, size = "sm", shape, className }: 
   const rest = people.length - shown.length;
   return (
     <span className={[`rgl-avatars rgl-avatars--${size}`, className].filter(Boolean).join(" ")} role="img" aria-label={people.map((p) => p.name).join(", ")}>
-      {shown.map((p) => (
-        <Avatar key={p.name} name={p.name} src={p.src} size={size} shape={shape} decorative />
+      {shown.map((p, i) => (
+        // Earlier faces sit on top, so an overlap only covers the edge of the next circle, never its initials.
+        <span key={p.name} className="rgl-avatars__item" style={{ zIndex: shown.length - i + 1 }}>
+          <Avatar name={p.name} src={p.src} size={size} shape={shape} decorative />
+        </span>
       ))}
       {rest > 0 ? (
-        <span className={`rgl-avatar rgl-avatar--${size} rgl-avatar--${shape ?? "circle"} rgl-avatar--more`} aria-hidden="true">
-          +{rest}
+        <span className="rgl-avatars__item">
+          <span className={`rgl-avatar rgl-avatar--${size} rgl-avatar--${shape ?? "circle"} rgl-avatar--more`} aria-hidden="true">
+            <span className="rgl-trim">{`+${rest}`}</span>
+          </span>
         </span>
       ) : null}
     </span>

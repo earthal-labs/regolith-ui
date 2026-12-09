@@ -10,12 +10,19 @@ All notable changes to this project are listed here. The format follows
 
 - Data discovery, after data marketplaces like Earthmover's: `DataCatalog` turns a catalog into a searchable
   marketplace with filters and counts (type, category, provider, tag, licence), sort (best match, recently updated,
-  name), grid or list, and `DatasetCard`s (image, kind, provider avatar, tags, updated, years, size). `CatalogHero` is
+  name), grid or list, and `DatasetCard`s (image, kind, the publisher's avatar and name, tags, and one line on
+  freshness: "Published this week" until updated, then "Updated yesterday"). The publisher is the STAC `contacts`
+  entry with role `publisher`; publish and update times are `created` and `updated` (docs/catalog-conventions.md). `CatalogHero` is
   its search band, `FacetGroup` one filter. All read plain STAC fields; the logic is in `/core` as `discover`,
-  `facetOptions`, `datasetFacts`, `updatedLabel`. On phones the filters open in a dialog.
+  `facetOptions`, `datasetFacts`, `freshnessLabel`, `agoLabel`. The item page shows "Published by", "Published" and
+  "Updated". On phones the filters open in a dialog.
 - Feedback and states, after Calcite: `ProgressBar`, `Spinner`, `Avatar`/`AvatarGroup`, `ToastProvider`/`useToast`,
   `ConfirmDialog`, `TextField`/`InputMessage`, `ActionButton`, `Chip`, `Skeleton`, `EmptyState`.
 - `pnpm smoke` takes `SMOKE_ONLY=<story id prefixes>` to check some stories only.
+- `pnpm align` measures optical alignment over Storybook: icons against the middle of the capitals beside them,
+  labels against the centre of their pill, button or avatar, equal heights in a row, and avatar overlaps (0.75 px
+  tolerance). Icons beside text now sit in a cap-height box and labels are trimmed to their capitals (CSS `text-box`),
+  so they centre exactly in any font.
 - Storybook: "Data discovery" and "Feedback and states", on an in-memory sample catalog that needs no network.
 
 ### Changed
