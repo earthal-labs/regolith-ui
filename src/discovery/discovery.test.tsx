@@ -71,16 +71,24 @@ describe("DataCatalog", () => {
 });
 
 describe("DatasetCard", () => {
-  it("is one link, refuses unsafe URLs, and caps tags", () => {
+  it("is one link, refuses unsafe URLs, caps tags, and puts the publisher in the footer", () => {
     render(
       <>
-        <DatasetCard title="Counties" href="https://example.com/c" tags={["a", "b", "c", "d", "e"]} meta={["Updated today", undefined]} />
+        <DatasetCard
+          title="Counties"
+          href="https://example.com/c"
+          tags={["a", "b", "c", "d", "e"]}
+          meta={["Updated today", undefined]}
+          publisher={{ name: "Ana Ruiz" }}
+        />
         <DatasetCard title="Bad" href="javascript:alert(1)" />
       </>,
     );
     expect(screen.getByRole("link", { name: "Counties" }).getAttribute("href")).toBe("https://example.com/c");
     expect(screen.queryByRole("link", { name: "Bad" })).toBeNull();
     const tags = within(screen.getByRole("list", { name: "Tags" })).getAllByRole("listitem");
-    expect(tags.map((t) => t.textContent)).toEqual(["a", "b", "c", "+2 more tags"]);
+    expect(tags.map((t) => t.textContent)).toEqual(["a", "b", "c"]);
+    const footer = screen.getByRole("link", { name: "Counties" }).closest("article")!.querySelector("footer")!;
+    expect(footer.textContent).toBe("ARAna RuizUpdated today");
   });
 });

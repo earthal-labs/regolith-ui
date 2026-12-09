@@ -9,6 +9,7 @@ import { DataCatalog } from "../discovery/DataCatalog";
 import { ItemDetails } from "../data/ItemDetails";
 import { MapOverlay } from "../layout/MapOverlay";
 import { Shell } from "../layout/Shell";
+import { CapIcon } from "../ui/CapIcon";
 import { AppHeader, AppProviders, type AppBaseProps } from "./AppFrame";
 
 export interface CatalogPortalAppProps extends AppBaseProps {
@@ -80,7 +81,10 @@ function Portal({
         className="rgl-button rgl-button--quiet"
         onClick={() => go(view.page === "map" ? { page: "item", id: view.id } : { page: "gallery" })}
       >
-        <ArrowLeft size={16} aria-hidden="true" /> {view.page === "map" ? "Item details" : "All datasets"}
+        <CapIcon>
+          <ArrowLeft size={16} aria-hidden="true" />
+        </CapIcon>
+        <span className="rgl-trim">{view.page === "map" ? "Item details" : "All datasets"}</span>
       </button>
     );
   const header = <AppHeader title={title} subtitle={subtitle} logo={logo} actions={back} />;

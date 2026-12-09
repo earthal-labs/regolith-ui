@@ -18,12 +18,12 @@ export interface DatasetCardProps {
   publisher?: { name: string; image?: string | null };
   /** "Raster", "Vector", "Table", "Time series"…: a small label over the image. */
   kind?: string;
-  /** Up to `maxTags` show, then "+N". */
+  /** The first `maxTags` show; the rest are on the item page. */
   tags?: string[];
   maxTags?: number;
   /** Short facts along the bottom, e.g. "Updated yesterday". Keep it to one or two. */
   meta?: ReactNode[];
-  /** Beside the title: an access badge, "New". */
+  /** Over the image's top-right corner: an access badge, "New". */
   badge?: ReactNode;
   /** "grid" (image on top, default) or "list" (a row, image on the left). */
   layout?: "grid" | "list";
@@ -63,7 +63,6 @@ export function DatasetCard({
   const KindIcon = (kind && KIND_ICONS[kind]) || Database;
   const link = href ? safeHref(href) : undefined;
   const shownTags = tags.slice(0, maxTags);
-  const more = tags.length - shownTags.length;
   const facts = meta.filter((m) => m !== null && m !== undefined && m !== false && m !== "");
   return (
     <article className={[`rgl-dcard rgl-dcard--${layout}`, className].filter(Boolean).join(" ")}>
@@ -78,6 +77,7 @@ export function DatasetCard({
         ) : (
           thumbnail
         )}
+        {badge ? <span className="rgl-dcard__badge">{badge}</span> : null}
         {kind ? (
           <span className="rgl-dcard__kind">
             <CapIcon>
@@ -88,26 +88,17 @@ export function DatasetCard({
         ) : null}
       </div>
       <div className="rgl-dcard__body">
-        {publisher ? (
-          <p className="rgl-dcard__publisher">
-            <Avatar name={publisher.name} src={publisher.image} size="sm" decorative />
-            <span className="rgl-trim">{publisher.name}</span>
-          </p>
-        ) : null}
-        <div className="rgl-dcard__titlerow">
-          <Title className="rgl-dcard__title">
-            {link ? (
-              <a className="rgl-dcard__link" href={link}>
-                {title}
-              </a>
-            ) : (
-              <button type="button" className="rgl-dcard__link" onClick={onOpen}>
-                {title}
-              </button>
-            )}
-          </Title>
-          {badge}
-        </div>
+        <Title className="rgl-dcard__title">
+          {link ? (
+            <a className="rgl-dcard__link" href={link}>
+              {title}
+            </a>
+          ) : (
+            <button type="button" className="rgl-dcard__link" onClick={onOpen}>
+              {title}
+            </button>
+          )}
+        </Title>
         {description ? <p className="rgl-dcard__text">{description}</p> : null}
         {shownTags.length ? (
           <ul className="rgl-dcard__tags" aria-label="Tags">
@@ -116,24 +107,28 @@ export function DatasetCard({
                 <Chip size="sm">{t}</Chip>
               </li>
             ))}
-            {more > 0 ? (
-              <li>
-                <Chip size="sm">
-                  +{more}
-                  <span className="rgl-visually-hidden"> more tags</span>
-                </Chip>
-              </li>
-            ) : null}
-          </ul>
-        ) : null}
-        {facts.length ? (
-          <ul className="rgl-dcard__meta">
-            {facts.map((m, i) => (
-              <li key={i}>{m}</li>
-            ))}
           </ul>
         ) : null}
       </div>
+      {publisher || facts.length ? (
+        <footer className="rgl-dcard__footer">
+          {publisher ? (
+            <p className="rgl-dcard__publisher">
+              <Avatar name={publisher.name} src={publisher.image} size="xs" decorative />
+              <span className="rgl-trim">{publisher.name}</span>
+            </p>
+          ) : null}
+          {facts.length ? (
+            <ul className="rgl-dcard__meta">
+              {facts.map((m, i) => (
+                <li key={i} className="rgl-trim">
+                  {m}
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </footer>
+      ) : null}
     </article>
   );
 }
