@@ -59,11 +59,11 @@ export function CatalogExplorerApp({
   ...data
 }: CatalogExplorerAppProps): ReactElement {
   const tools: ActionItem[] = [
-    { id: "catalog", label: "Catalog", icon: ListTree, content: <CatalogBrowser showTitle={false} headingLevel={2} /> },
-    { id: "layers", label: "Layers", icon: Layers, content: <LayerList /> },
+    { id: "catalog", label: "Data", icon: ListTree, content: <CatalogBrowser showTitle={false} headingLevel={2} /> },
     { id: "legend", label: "Legend", icon: SwatchBook, content: <Legend /> },
-    { id: "filter", label: "Filter", icon: Filter, content: <FeatureFilter /> },
+    { id: "layers", label: "Layers", icon: Layers, content: <LayerList /> },
     { id: "details", label: "Details", icon: Info, content: <LayerDetails /> },
+    { id: "filter", label: "Filter", icon: Filter, content: <FeatureFilter /> },
     { id: "downloads", label: "Downloads", icon: Download, content: <DownloadPanel />, description: "Files for what's in view." },
     { id: "bookmarks", label: "Bookmarks", icon: Bookmark, content: <Bookmarks bookmarks={bookmarks} /> },
     { id: "basemap", label: "Basemap", icon: MapIcon, content: <BasemapGallery options={basemaps} /> },
@@ -86,7 +86,7 @@ export function CatalogExplorerApp({
             }
           />
         }
-        start={<ActionPanels items={tools} label="Map tools" />}
+        start={<ActionPanels items={tools} label="Map tools" primary={3} />}
         bottom={<CatalogTimeSlider />}
       >
         <Map label="Catalog map">

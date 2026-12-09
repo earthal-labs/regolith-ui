@@ -1,6 +1,9 @@
-import { useEffect, useId, useMemo, useState, type ReactElement } from "react";
+import { Pause, Play } from "lucide-react";
+import type { Map as MapLibreMap } from "maplibre-gl";
+import { useEffect, useId, useMemo, useState, type CSSProperties, type ReactElement } from "react";
 import { loadJoinTable, type TableJoin } from "../catalog/table";
-import { formatTime, itemTimes, nearestIndex } from "../catalog/time";
+import { itemTimes, nearestIndex, shortTime, timeScale, timeTicks } from "../catalog/time";
+import { animationOf, inZoomRange, zoomRange } from "../catalog/zoom";
 import { useItems, usePortolan } from "../context/PortolanContext";
 
 export interface TimeSliderProps {
@@ -8,36 +11,53 @@ export interface TimeSliderProps {
   collectionId?: string;
   /** Or pass the steps yourself, as ISO strings. Takes precedence over `collectionId`. */
   times?: string[];
+  /** Accessible name of the slider (not shown). Default "Time". */
   label?: string;
-  /** Milliseconds per step while playing. Default 1000. */
+  /** Milliseconds per step while playing. Default 700. */
   interval?: number;
-  /** Format a time for display. Default: date, plus hour when not midnight, in UTC. */
+  /**
+   * Format a time for display. Default: short labels ("Today", "Tue", "Dec 15" for daily data; "Today 3 PM" for
+   * hours), hours in `timeZone`.
+   */
   format?: (iso: string) => string;
+  /** IANA zone for hourly labels. Default: the viewer's own. Daily data is always shown as calendar dates. */
+  timeZone?: string;
   /** Called with each new time (the provider's `time` is updated too). */
   onChange?: (iso: string) => void;
   /** Where to start when the shared time isn't one of the steps: the first step (default) or the latest. */
   start?: "first" | "latest";
+  /** Start playing (looping) as soon as there are steps, unless the viewer prefers reduced motion. */
+  autoplay?: boolean;
   className?: string;
 }
 
-/** Steps or plays through a list of dates, and shares the current one through the provider. */
+const reducedMotion = () => typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+
+/**
+ * A compact time control: a play button and a slider with short day or hour labels under it. Shares the current time
+ * through the provider; arrow keys step, Home and End jump to the ends.
+ */
 export function TimeSlider({
   collectionId,
   times: given,
   label = "Time",
-  interval = 1000,
-  format = (t) => formatTime(t),
+  interval = 700,
+  format: formatProp,
+  timeZone,
   onChange,
   start = "first",
+  autoplay = false,
   className,
 }: TimeSliderProps): ReactElement {
-  const { time, setTime } = usePortolan();
+  const { time, setTime, playing, setPlaying, setPlayInterval } = usePortolan();
   const { items, loading } = useItems(given ? undefined : collectionId);
   const times = useMemo(() => (given ? [...given].sort() : itemTimes(items)), [given, items]);
-  const [playing, setPlaying] = useState(false);
   const id = useId();
   const index = nearestIndex(times, time);
   const current = times[index];
+  const scale = useMemo(() => timeScale(times), [times]);
+  const format = formatProp ?? ((t: string) => shortTime(t, { scale, timeZone }));
+  const ticks = useMemo(() => timeTicks(times, { scale, timeZone }), [times, scale, timeZone]);
 
   // Snap the shared time onto a step once steps are known: the nearest one, or the start when there is no time yet.
   useEffect(() => {
@@ -46,6 +66,13 @@ export function TimeSlider({
   }, [times, time, setTime, start]);
 
   useEffect(() => {
+    if (autoplay && times.length > 1 && !reducedMotion()) setPlaying(true);
+  }, [autoplay, times.length, setPlaying]);
+  // Stop playing when this slider goes away.
+  useEffect(() => () => setPlaying(false), [setPlaying]);
+
+  useEffect(() => {
+    setPlayInterval(interval);
     if (!playing || times.length < 2) return;
     const handle = setInterval(() => {
       const next = times[(nearestIndex(times, time) + 1) % times.length]!;
@@ -53,7 +80,7 @@ export function TimeSlider({
       onChange?.(next);
     }, interval);
     return () => clearInterval(handle);
-  }, [playing, times, time, interval, setTime, onChange]);
+  }, [playing, times, time, interval, setTime, onChange, setPlayInterval]);
 
   const go = (i: number) => {
     const next = times[Math.max(0, Math.min(times.length - 1, i))];
@@ -85,49 +112,54 @@ export function TimeSlider({
     // One date: nothing to step through, so show it plainly.
     return (
       <div className={classes}>
-        <div className="rgl-time__row">
-          <span className="rgl-time__label">{label}</span>
-          <span className="rgl-time__value">{format(times[0]!)}</span>
-        </div>
+        <span className="rgl-time__value">{format(times[0]!)}</span>
       </div>
     );
   }
 
+  const last = times.length - 1;
+  const at = (i: number) => (i / last) * 100;
   return (
-    <div className={classes}>
-      <div className="rgl-time__row">
-        <label htmlFor={id} className="rgl-time__label">
-          {label}
-        </label>
+    <div className={classes} data-playing={playing || undefined}>
+      <button
+        type="button"
+        className="rgl-time__play"
+        aria-pressed={playing}
+        aria-label={playing ? "Pause" : "Play"}
+        title={playing ? "Pause" : "Play"}
+        onClick={() => setPlaying(!playing)}
+      >
+        {playing ? <Pause size={18} aria-hidden="true" fill="currentColor" /> : <Play size={18} aria-hidden="true" fill="currentColor" />}
+      </button>
+      <div className="rgl-time__track" style={{ "--rgl-time-at": `${at(index)}%` } as CSSProperties}>
         <output htmlFor={id} className="rgl-time__value" aria-live={playing ? "off" : "polite"}>
           {current ? format(current) : ""}
         </output>
-      </div>
-      <input
-        id={id}
-        className="rgl-time__range"
-        type="range"
-        min={0}
-        max={times.length - 1}
-        step={1}
-        value={index}
-        disabled={times.length < 2}
-        aria-valuetext={current ? format(current) : undefined}
-        onChange={(e) => go(Number(e.target.value))}
-      />
-      <div className="rgl-time__buttons">
-        <button type="button" className="rgl-button" onClick={() => go(index - 1)} disabled={index === 0 || playing}>
-          Previous
-        </button>
-        <button type="button" className="rgl-button" aria-pressed={playing} onClick={() => setPlaying((p) => !p)} disabled={times.length < 2}>
-          {playing ? "Pause" : "Play"}
-        </button>
-        <button type="button" className="rgl-button" onClick={() => go(index + 1)} disabled={index === times.length - 1 || playing}>
-          Next
-        </button>
-        <span className="rgl-muted rgl-time__count">
-          {index + 1} of {times.length}
-        </span>
+        <input
+          id={id}
+          className="rgl-time__range"
+          type="range"
+          min={0}
+          max={last}
+          step={1}
+          value={index}
+          aria-label={label}
+          aria-valuetext={current ? format(current) : undefined}
+          onChange={(e) => go(Number(e.target.value))}
+        />
+        <div className="rgl-time__ticks" aria-hidden="true">
+          {ticks.map((t) => (
+            <span
+              key={t.index}
+              className="rgl-time__tick"
+              data-current={(t.index <= index && (ticks.find((n) => n.index > t.index)?.index ?? Infinity) > index) || undefined}
+              data-end={at(t.index) > 85 || undefined}
+              style={{ left: `${at(t.index)}%` }}
+            >
+              {t.label}
+            </span>
+          ))}
+        </div>
       </div>
     </div>
   );
@@ -138,13 +170,35 @@ export interface CatalogTimeSliderProps extends Omit<TimeSliderProps, "collectio
   collectionIds?: string[];
 }
 
+/** The map's zoom, kept in step as it changes. */
+function useMapZoom(map: MapLibreMap | null, enabled: boolean): number | null {
+  const [zoom, setZoom] = useState<number | null>(null);
+  useEffect(() => {
+    if (!map || !enabled) return;
+    const update = () => setZoom(map.getZoom());
+    update();
+    map.on("zoomend", update);
+    return () => {
+      map.off("zoomend", update);
+    };
+  }, [map, enabled]);
+  return zoom;
+}
+
 /**
  * A time slider that appears only when it has something to do: over the dates of the visible collections that are
  * time series (two or more distinct item dates, or a timed table join), merged into one list. Starts at the latest date by default.
+ *
+ * When a visible collection is marked `regolith:animate` and the map is inside its `regolith:zoom` range, the slider
+ * plays on its own at that collection's speed (not with reduced motion), like a weather radar loop.
  */
 export function CatalogTimeSlider({ collectionIds, start = "latest", ...props }: CatalogTimeSliderProps): ReactElement | null {
-  const { visible, getCollection, getItems, joins } = usePortolan();
+  const { visible, getCollection, getItems, joins, map } = usePortolan();
   const ids = collectionIds ?? visible;
+  const animatable = ids.map((id) => getCollection(id)).filter((c) => c && animationOf(c));
+  const zoom = useMapZoom(map, animatable.length > 0);
+  const animated = animatable.find((c) => zoom === null || inZoomRange(zoom, zoomRange(c)));
+  const animation = animated ? animationOf(animated) : undefined;
   const candidates = ids.filter((id) => (getCollection(id)?.itemLinks.length ?? 0) > 1);
   // Collections coloured from a timed table (TableJoin) step through the table's times.
   const timedJoins = ids.map((id) => joins[id]).filter((j): j is TableJoin => !!j?.timeColumn);
@@ -172,5 +226,5 @@ export function CatalogTimeSlider({ collectionIds, start = "latest", ...props }:
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key, getItems]);
   if (times.length < 2) return null;
-  return <TimeSlider {...props} times={times} start={start} />;
+  return <TimeSlider {...props} times={times} start={start} autoplay={props.autoplay ?? !!animation} interval={props.interval ?? animation?.interval} />;
 }

@@ -1,5 +1,6 @@
-import { useEffect, useId, useMemo, useState, type ReactElement } from "react";
-import { groupTimes, isSummaryItem, itemTimes, nearestIndex, periodKey, stepItems, type TimePeriod } from "../catalog/time";
+import { Pause, Play } from "lucide-react";
+import { useEffect, useId, useMemo, type CSSProperties, type ReactElement } from "react";
+import { groupTimes, isSummaryItem, itemTimes, nearestIndex, periodKey, shortDay, shortHour, stepItems, timeTicks, type TimePeriod } from "../catalog/time";
 import { useItems, usePortolan } from "../context/PortolanContext";
 
 export interface PeriodTimeSliderProps {
@@ -20,7 +21,7 @@ export interface PeriodTimeSliderProps {
   defaultSummary?: boolean;
   /** Label of the fine slider. Default "Hour" for days, "Day" for months and years. */
   label?: string;
-  /** Milliseconds per step while playing. Default 1000. */
+  /** Milliseconds per step while playing. Default 700. */
   interval?: number;
   /** Where to start when the shared time isn't a step: the latest period (default) or the first. */
   start?: "first" | "latest";
@@ -42,17 +43,16 @@ export function PeriodTimeSlider({
   summary,
   defaultSummary = true,
   label,
-  interval = 1000,
+  interval = 700,
   start = "latest",
   className,
 }: PeriodTimeSliderProps): ReactElement {
-  const { time, setTime, timeSummary, setTimeSummary } = usePortolan();
+  const { time, setTime, timeSummary, setTimeSummary, playing, setPlaying, setPlayInterval } = usePortolan();
   const { items, loading } = useItems(given ? undefined : collectionId);
   const times = useMemo(() => (given ? [...given].sort() : itemTimes(stepItems(items, period))), [given, items, period]);
   const hasSummaries = useMemo(() => items.some((i) => isSummaryItem(i, period)), [items, period]);
   const offerSummary = summary ?? hasSummaries;
   const groups = useMemo(() => groupTimes(times, period, timeZone), [times, period, timeZone]);
-  const [playing, setPlaying] = useState(false);
   const id = useId();
 
   const index = nearestIndex(times, time);
@@ -73,11 +73,13 @@ export function PeriodTimeSlider({
     return () => setTimeSummary(null);
   }, [offerSummary, defaultSummary, period, timeZone, setTimeSummary]);
 
+  useEffect(() => () => setPlaying(false), [setPlaying]);
   useEffect(() => {
+    setPlayInterval(interval);
     if (!playing || inPeriod.length < 2) return;
     const handle = setInterval(() => setTime(inPeriod[(inPeriod.indexOf(current!) + 1) % inPeriod.length]!), interval);
     return () => clearInterval(handle);
-  }, [playing, inPeriod, current, interval, setTime]);
+  }, [playing, inPeriod, current, interval, setTime, setPlayInterval]);
 
   const pickPeriod = (steps: string[]) => {
     // Keep the same position within the period (e.g. the same hour) where the new period has it.
@@ -89,15 +91,15 @@ export function PeriodTimeSlider({
   };
 
   const periodName = (key: string, steps: string[]) => {
+    if (period === "day") return shortDay(steps[0]!, { scale: "hour", timeZone });
     const d = new Date(steps[0]!);
-    const opts: Intl.DateTimeFormatOptions =
-      period === "day" ? { weekday: "short", month: "short", day: "numeric" } : period === "month" ? { month: "short", year: "numeric" } : { year: "numeric" };
-    return d.toLocaleDateString(undefined, { ...opts, timeZone }) || key;
+    return d.toLocaleDateString(undefined, { ...(period === "month" ? { month: "short", year: "numeric" } : { year: "numeric" }), timeZone }) || key;
   };
   const stepName = (iso: string) =>
-    new Date(iso).toLocaleString(undefined, period === "day" ? { hour: "numeric", minute: "2-digit", timeZone } : { month: "short", day: "numeric", timeZone });
+    period === "day" ? shortHour(iso, { timeZone }) : new Date(iso).toLocaleString(undefined, { month: "short", day: "numeric", timeZone });
+  const ticks = period === "day" ? timeTicks(inPeriod, { scale: "hour", timeZone }, 5) : [];
 
-  const classes = ["rgl-panel rgl-time rgl-ptime", className].filter(Boolean).join(" ");
+  const classes = ["rgl-panel rgl-ptime", className].filter(Boolean).join(" ");
   if (loading) {
     return (
       <div className={classes} aria-busy="true">
@@ -116,8 +118,10 @@ export function PeriodTimeSlider({
   }
 
   const fineLabel = label ?? (period === "day" ? "Hour" : "Day");
+  const last = Math.max(1, inPeriod.length - 1);
+  const at = (i: number) => (i / last) * 100;
   return (
-    <div className={classes}>
+    <div className={classes} data-playing={playing || undefined}>
       <div role="group" aria-label={PERIOD_LABEL[period]} className="rgl-ptime__periods">
         {groups.map(([key, steps]) => (
           <button key={key} type="button" className="rgl-ptime__period" aria-pressed={key === currentKey} onClick={() => pickPeriod(steps)}>
@@ -125,56 +129,58 @@ export function PeriodTimeSlider({
           </button>
         ))}
       </div>
-      <div className="rgl-time__row">
-        <label htmlFor={id} className="rgl-time__label">
-          {fineLabel}
-        </label>
-        <output htmlFor={id} className="rgl-time__value" aria-live={playing ? "off" : "polite"}>
-          {whole ? SUMMARY_LABEL[period] : current ? stepName(current) : ""}
-        </output>
-        {offerSummary ? (
-          <button type="button" className="rgl-button rgl-ptime__whole" aria-pressed={whole} onClick={() => setWhole(!whole)}>
-            {SUMMARY_LABEL[period]}
-          </button>
-        ) : null}
-      </div>
-      <input
-        id={id}
-        className="rgl-time__range"
-        type="range"
-        min={0}
-        max={Math.max(0, inPeriod.length - 1)}
-        step={1}
-        value={Math.max(0, fine)}
-        disabled={inPeriod.length < 2}
-        aria-valuetext={current ? stepName(current) : undefined}
-        onChange={(e) => {
-          if (whole) setWhole(false);
-          setTime(inPeriod[Number(e.target.value)]!);
-        }}
-      />
-      <div className="rgl-time__buttons">
-        <button type="button" className="rgl-button" onClick={() => setTime(inPeriod[fine - 1]!)} disabled={fine <= 0 || playing || whole}>
-          Previous
-        </button>
+      <div className="rgl-time">
         <button
           type="button"
-          className="rgl-button"
+          className="rgl-time__play"
           aria-pressed={playing}
+          aria-label={playing ? "Pause" : "Play"}
+          title={playing ? "Pause" : "Play"}
+          disabled={inPeriod.length < 2}
           onClick={() => {
             if (whole) setTimeSummary(null);
-            setPlaying((p) => !p);
+            setPlaying(!playing);
           }}
-          disabled={inPeriod.length < 2}
         >
-          {playing ? "Pause" : "Play"}
+          {playing ? <Pause size={18} aria-hidden="true" fill="currentColor" /> : <Play size={18} aria-hidden="true" fill="currentColor" />}
         </button>
-        <button type="button" className="rgl-button" onClick={() => setTime(inPeriod[fine + 1]!)} disabled={fine >= inPeriod.length - 1 || playing || whole}>
-          Next
-        </button>
-        <span className="rgl-muted rgl-time__count">
-          {fine + 1} of {inPeriod.length}
-        </span>
+        <div className="rgl-time__track" style={{ "--rgl-time-at": `${at(Math.max(0, fine))}%` } as CSSProperties}>
+          <div className="rgl-ptime__head">
+            <output htmlFor={id} className="rgl-time__value" aria-live={playing ? "off" : "polite"}>
+              {whole ? SUMMARY_LABEL[period] : current ? stepName(current) : ""}
+            </output>
+            {offerSummary ? (
+              <button type="button" className="rgl-ptime__whole" aria-pressed={whole} onClick={() => setWhole(!whole)}>
+                {SUMMARY_LABEL[period]}
+              </button>
+            ) : null}
+          </div>
+          <input
+            id={id}
+            className="rgl-time__range"
+            type="range"
+            min={0}
+            max={Math.max(0, inPeriod.length - 1)}
+            step={1}
+            value={Math.max(0, fine)}
+            disabled={inPeriod.length < 2}
+            aria-label={fineLabel}
+            aria-valuetext={current ? stepName(current) : undefined}
+            onChange={(e) => {
+              if (whole) setWhole(false);
+              setTime(inPeriod[Number(e.target.value)]!);
+            }}
+          />
+          {ticks.length > 1 ? (
+            <div className="rgl-time__ticks" aria-hidden="true">
+              {ticks.map((t) => (
+                <span key={t.index} className="rgl-time__tick" data-end={at(t.index) > 85 || undefined} style={{ left: `${at(t.index)}%` }}>
+                  {t.label}
+                </span>
+              ))}
+            </div>
+          ) : null}
+        </div>
       </div>
     </div>
   );

@@ -6,7 +6,28 @@ export { prepareStyle, fallbackVectorLayers, namespaceFor, LAYER_META_KEY } from
 export type { PreparedStyle } from "./catalog/style";
 export { legendFromLayers, legendFromColor, legendFromClasses } from "./catalog/legend";
 export type { LegendEntry, LegendSection, LegendSymbol } from "./catalog/legend";
-export { itemTimes, itemsAt, nearestIndex, formatTime, periodKey, groupTimes, isSummaryItem, summaryItemAt, stepItems } from "./catalog/time";
+export {
+  itemTimes,
+  itemsAt,
+  nearestIndex,
+  stepIndexAt,
+  formatTime,
+  shortTime,
+  shortDay,
+  shortHour,
+  timeScale,
+  timeTicks,
+  periodKey,
+  groupTimes,
+  isSummaryItem,
+  summaryItemAt,
+  stepItems,
+} from "./catalog/time";
+export type { ShortTimeOptions, TimeScale } from "./catalog/time";
+export { zoomRange, inZoomRange, narrowLayerZoom, animationOf } from "./catalog/zoom";
+export type { ZoomRange, AnimationSpec } from "./catalog/zoom";
+export { decodeRasterFrame, frameLevels, rampRGBA } from "./catalog/rasterFrames";
+export type { RasterFrame } from "./catalog/rasterFrames";
 export type { TimePeriod } from "./catalog/time";
 export { resolveHref, resolveSourceUrl } from "./catalog/url";
 export type * from "./catalog/types";

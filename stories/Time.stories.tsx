@@ -42,6 +42,14 @@ export const ExplorerWithTime: Story = {
     needsCatalog(() => <CatalogExplorerApp catalogUrl={TS_CATALOG_URL!} initialVisible={["forecast"]} syncUrl={false} refresh={{ interval: 600_000 }} />),
 };
 
+/**
+ * A national raster loop: a collection marked `regolith:animate` with `regolith:zoom` {"max": 6} plays on its own when
+ * zoomed out, blending smoothly between hours, and fades out as you zoom in to the county table (`regolith:zoom` {"min": 5.2}).
+ */
+export const NationalLoop: Story = {
+  render: () => needsCatalog(() => <CatalogExplorerApp catalogUrl={TS_CATALOG_URL!} initialVisible={["forecast", "grid-temp"]} syncUrl={false} />),
+};
+
 /** `PeriodTimeSlider`: days as a toggle group, then the hours of the chosen day, with an "All day" summary view. */
 export const DaysThenHours: Story = {
   render: () =>
