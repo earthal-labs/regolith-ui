@@ -133,3 +133,15 @@ describe("animated frames", () => {
     expect(hrefs.get(itemTimes([item])[0]!)).toBe("https://x.test/t.tif");
   });
 });
+
+describe("peekThumbnail", () => {
+  it("is undefined before a render and holds the result after", async () => {
+    const { autoThumbnail, peekThumbnail } = await import("./thumbnails");
+    const c = { id: "nothing", url: "https://x/nothing/collection.json", title: "n", assets: [], styles: [], links: [] } as unknown as Parameters<
+      typeof autoThumbnail
+    >[0];
+    expect(peekThumbnail(c)).toBeUndefined();
+    const url = await autoThumbnail(c);
+    expect(peekThumbnail(c)).toBe(url);
+  });
+});

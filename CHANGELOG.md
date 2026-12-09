@@ -18,10 +18,13 @@ All notable changes to this project are listed here. The format follows
   styles are gone.
 - Tick labels no longer overlap: each day's label is centred on its hours, a partial day too short for its label is
   skipped, and labels are thinned to fit the slider's measured width.
+- Generated thumbnails no longer flash the placeholder when a card mounts again: a finished render is read
+  synchronously (`peekThumbnail`), so `CollectionThumbnail` paints the image in its first frame.
 
 ### Added
 
-- Core helpers `toInstant`, `instantMs`, `canonicalTimes`, `stepDay`, `needsMonth`, `fitTicks`; `TimeTicks` component.
+- Core helpers `toInstant`, `instantMs`, `canonicalTimes`, `stepDay`, `needsMonth`, `fitTicks`, `peekThumbnail`;
+  `TimeTicks` component.
 
 ## [0.3.1] - 2026-12-09
 

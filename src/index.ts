@@ -18,7 +18,7 @@ export type { TimeSeriesLayerProps } from "./components/TimeSeriesLayer";
 export { AnimatedRasterLayer } from "./components/AnimatedRasterLayer";
 export type { AnimatedRasterLayerProps } from "./components/AnimatedRasterLayer";
 export { AnimatedRasterGL, zoomFade } from "./components/animatedRaster";
-export { autoThumbnail } from "./catalog/thumbnails";
+export { autoThumbnail, peekThumbnail } from "./catalog/thumbnails";
 export type { ThumbnailOptions } from "./catalog/thumbnails";
 export { FeatureInfo } from "./components/FeatureInfo";
 export type { FeatureInfoProps } from "./components/FeatureInfo";
