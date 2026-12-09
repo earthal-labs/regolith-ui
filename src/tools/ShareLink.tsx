@@ -52,22 +52,50 @@ export function UrlStateSync() {
     if (state.time) setTime(state.time);
   }, [map, status, visible, setVisible, setTime]);
 
+  // Browsers cap history.replaceState (Safari throws after 100 calls in 10 seconds), and an animation changes the time
+  // several times a second. So the URL is written at most once a second, only when it changes, and never throws.
+  const last = useRef({ at: 0, hash: "" });
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const latest = useRef({ visible, time });
+  latest.current = { visible, time };
+  const write = useRef(() => {});
   useEffect(() => {
     if (!map) return;
-    const write = () => {
+    const writeNow = () => {
+      timer.current = null;
       if (!restored.current) return;
       const c = map.getCenter();
-      history.replaceState(null, "", formatHash({ zoom: map.getZoom(), lat: c.lat, lng: c.lng, layers: visible, time: time ?? undefined }));
+      const { visible: layers, time: t } = latest.current;
+      const hash = formatHash({ zoom: map.getZoom(), lat: c.lat, lng: c.lng, layers, time: t ?? undefined });
+      if (hash === last.current.hash) return;
+      last.current = { at: Date.now(), hash };
+      try {
+        history.replaceState(history.state, "", hash);
+      } catch {
+        // Rate-limited or not allowed here: the next write catches up.
+      }
     };
-    write();
-    map.on("moveend", write);
+    write.current = () => {
+      if (timer.current) return;
+      timer.current = setTimeout(writeNow, Math.max(0, URL_WRITE_INTERVAL - (Date.now() - last.current.at)));
+    };
+    const onMove = () => write.current();
+    map.on("moveend", onMove);
     return () => {
-      map.off("moveend", write);
+      map.off("moveend", onMove);
+      if (timer.current) clearTimeout(timer.current);
+      timer.current = null;
+      write.current = () => {};
     };
+  }, [map]);
+  useEffect(() => {
+    write.current();
   }, [map, visible, time]);
 
   return null;
 }
+
+const URL_WRITE_INTERVAL = 1000;
 
 export interface ShareButtonProps {
   label?: string;
