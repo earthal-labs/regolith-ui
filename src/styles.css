@@ -2159,11 +2159,6 @@ fieldset.rgl-segmented {
   gap: 0.75rem;
   margin-top: 0.35rem;
 }
-.rgl-item__locked {
-  margin: 0;
-  color: var(--rgl-muted);
-  font-size: var(--rgl-font-md);
-}
 .rgl-item__body {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 17rem;
@@ -2382,9 +2377,6 @@ fieldset.rgl-segmented {
   border: 1px solid var(--rgl-border);
   color: var(--rgl-muted);
   vertical-align: middle;
-}
-.rgl-badge--locked {
-  color: var(--rgl-text);
 }
 
 /* HoverInfo: a readout that follows the mouse */
@@ -3994,4 +3986,352 @@ fieldset.rgl-segmented {
 }
 .rgl-notice__body {
   gap: 0.5rem;
+}
+
+/* ---------- Polish round 2 (v0.8) ---------- */
+
+/* Toasts and notices: the icon and the close button centre on the whole title-and-message block. */
+.rgl-notice,
+.rgl-toast {
+  align-items: center;
+}
+.rgl-toast {
+  padding-block: 0.85rem;
+}
+
+/* Dataset card: image, then title, one or two lines and tags, then a footer with who published it and when. */
+.rgl-dcard__body {
+  gap: 0.5rem;
+  padding: 0.9rem 1rem 1rem;
+}
+.rgl-dcard__title {
+  font-size: 1rem;
+  line-height: 1.3;
+}
+.rgl-dcard__tags {
+  margin-block-start: 0.15rem;
+}
+.rgl-dcard__badge {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: 0.6rem;
+  inset-inline-end: 0.6rem;
+}
+.rgl-dcard__badge .rgl-badge {
+  background: rgb(255 255 255 / 0.94);
+  border-color: transparent;
+  box-shadow: var(--rgl-shadow-sm);
+  color: var(--rgl-text);
+  display: inline-flex;
+  align-items: center;
+  block-size: 1.6rem;
+  padding: 0 0.55rem;
+  border-radius: 999px;
+  font-size: var(--rgl-font-xs);
+  font-weight: 600;
+  line-height: 1;
+}
+.rgl-dcard__kind,
+.rgl-dcard__badge .rgl-badge {
+  box-sizing: border-box;
+  block-size: 1.6rem;
+  padding-block: 0;
+}
+.rgl-dcard__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-block-start: auto;
+  padding: 0.7rem 1rem;
+  border-top: 1px solid var(--rgl-border);
+  color: var(--rgl-muted);
+  font-size: var(--rgl-font-xs);
+}
+.rgl-dcard__footer .rgl-dcard__publisher {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0;
+  min-inline-size: 0;
+  color: var(--rgl-text);
+  font-size: var(--rgl-font-xs);
+  font-weight: 500;
+}
+.rgl-dcard__footer .rgl-dcard__publisher > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding-block: 0.35em;
+  margin-block: -0.35em;
+}
+.rgl-dcard__footer .rgl-dcard__meta {
+  margin: 0 0 0 auto;
+  padding: 0;
+  border: 0;
+  flex: none;
+  gap: 0.25rem 0.75rem;
+}
+.rgl-dcard--list .rgl-dcard__body {
+  display: flex;
+  flex: 1;
+  min-inline-size: 0;
+  justify-content: center;
+  align-items: flex-start;
+}
+.rgl-dcard--list {
+  align-items: stretch;
+}
+/* The list's image is narrow: the access badge goes under the kind pill instead of beside it. */
+.rgl-dcard--list .rgl-dcard__badge {
+  inset-block: auto 0.6rem;
+  inset-inline: 0.6rem auto;
+}
+.rgl-dcard--list .rgl-dcard__text {
+  -webkit-line-clamp: 1;
+}
+.rgl-dcard--list .rgl-dcard__footer {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0.5rem;
+  border-top: 0;
+  border-inline-start: 1px solid var(--rgl-border);
+  margin: 0;
+  inline-size: 11rem;
+  flex: none;
+}
+.rgl-dcard--list .rgl-dcard__footer .rgl-dcard__meta {
+  margin: 0;
+}
+@media (max-width: 720px) {
+  .rgl-dcard--list .rgl-dcard__footer {
+    flex-direction: row;
+    inline-size: auto;
+    border-inline-start: 0;
+    border-top: 1px solid var(--rgl-border);
+  }
+}
+
+/* Item page: a header with kind, title, who published it and the main action, the image on the right; tabs and
+   side cards below. */
+.rgl-item__header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 19rem;
+  align-items: center;
+  gap: 1.5rem;
+  padding-block: 1.75rem 1.5rem;
+}
+.rgl-item__head {
+  gap: 0.7rem;
+}
+.rgl-item__kind {
+  gap: 0.6rem;
+  font-size: var(--rgl-font-sm);
+}
+.rgl-item__kindpill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  block-size: 1.5rem;
+  padding-inline: 0.6rem;
+  border-radius: 999px;
+  background: var(--rgl-accent-soft);
+  color: var(--rgl-accent-hover);
+  font-weight: 600;
+  font-size: var(--rgl-font-xs);
+}
+.rgl-item__title {
+  font-size: clamp(1.5rem, 2.6vw, 2rem);
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+.rgl-item__byline {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: var(--rgl-font-md);
+}
+.rgl-item__publisher {
+  color: var(--rgl-text);
+  font-weight: 500;
+}
+.rgl-item__actions {
+  margin-top: 0.4rem;
+}
+.rgl-item__thumb {
+  inline-size: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: calc(var(--rgl-radius) + 4px);
+  box-shadow: var(--rgl-shadow-md);
+  border: 0;
+}
+.rgl-item__body {
+  grid-template-columns: minmax(0, 1fr) 19rem;
+  gap: 1.5rem;
+  align-items: start;
+}
+.rgl-item__side {
+  gap: 1rem;
+  padding-top: 0;
+}
+.rgl-item__card {
+  background: var(--rgl-bg);
+  border: 1px solid var(--rgl-border);
+  border-radius: calc(var(--rgl-radius) + 4px);
+  padding: 1rem 1.1rem;
+}
+.rgl-item__card .rgl-urls,
+.rgl-item__card > section {
+  margin: 0;
+}
+.rgl-item__subtitle {
+  font-size: var(--rgl-font-xs);
+  letter-spacing: 0.06em;
+  margin-bottom: 0.75rem;
+}
+.rgl-item__facts div {
+  padding-block: 0.55rem;
+}
+.rgl-item__facts div:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+.rgl-item__tags {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.rgl-item__main {
+  background: var(--rgl-bg);
+  border: 1px solid var(--rgl-border);
+  border-radius: calc(var(--rgl-radius) + 4px);
+  padding: 0.25rem 1.5rem 1.5rem;
+}
+.rgl-item__main .rgl-tabs__panel {
+  padding-top: 1.25rem;
+  font-size: 0.95rem;
+}
+.rgl-portal .rgl-item {
+  background: transparent;
+  border: 0;
+  padding: 0;
+}
+@media (max-width: 800px) {
+  .rgl-item__header {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+    padding-block: 1rem;
+  }
+  .rgl-item__thumb {
+    grid-row: 1;
+    inline-size: 100%;
+    max-inline-size: none;
+  }
+  .rgl-item__body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rgl-item__main {
+    padding-inline: 1rem;
+  }
+}
+
+/* ---------- Portal container (v0.8): header, hero, catalog and item page share one width and gutter ---------- */
+.rgl-portal .rgl-shell__header .rgl-headerbar {
+  max-inline-size: 80rem;
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+  min-height: 3.5rem;
+}
+.rgl-portal__main {
+  max-width: 80rem;
+  padding: 1.25rem 1.25rem 3rem;
+}
+.rgl-portal__back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: var(--rgl-font-sm);
+  color: var(--rgl-accent);
+  cursor: pointer;
+}
+.rgl-portal__back:hover {
+  color: var(--rgl-accent-hover);
+  text-decoration: underline;
+}
+.rgl-portal__back:focus-visible {
+  outline: 2px solid var(--rgl-accent);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+.rgl-portal__back + .rgl-item .rgl-item__header {
+  padding-top: 1.25rem;
+}
+@media (max-width: 720px) {
+  .rgl-portal .rgl-shell__header .rgl-headerbar,
+  .rgl-portal__main:not(.rgl-portal__main--catalog) {
+    padding-inline: 0.75rem;
+  }
+}
+
+/* List view: one column. The publisher and freshness are a quiet line under the tags, no side panel. */
+.rgl-dcard--list .rgl-dcard__main {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-inline-size: 0;
+}
+.rgl-dcard--list .rgl-dcard__footer {
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  inline-size: auto;
+  border: 0;
+  padding-top: 0;
+  margin-top: 0;
+}
+.rgl-dcard__main {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-inline-size: 0;
+}
+.rgl-dcard--list .rgl-dcard__body {
+  padding-bottom: 0.6rem;
+}
+.rgl-dcard--list .rgl-dcard__footer {
+  gap: 0.5rem;
+  padding: 0 1rem 1rem;
+  color: var(--rgl-muted);
+}
+.rgl-dcard--list .rgl-dcard__publisher + .rgl-dcard__meta li:first-child::before {
+  content: "·";
+  margin-inline-end: 0.5rem;
+}
+
+/* "Use in your GIS": the copy action is an icon; the row's name says what it copies. */
+.rgl-urls__copy {
+  color: var(--rgl-muted);
+  margin-block: -0.25rem;
+}
+.rgl-urls__copy:hover:not(:disabled) {
+  color: var(--rgl-text);
+}
+.rgl-urls__copy:focus-visible {
+  outline: 2px solid var(--rgl-focus);
+  outline-offset: 1px;
+}
+/* The copy button sits at the card's right edge: open its tooltip leftwards so it stays inside. */
+.rgl-urls__row .rgl-tooltip {
+  left: auto;
+  right: 0;
+  transform: none;
 }

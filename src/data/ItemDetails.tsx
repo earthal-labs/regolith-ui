@@ -1,19 +1,18 @@
-import { datasetFacts } from "../catalog/discovery";
-import { ExternalLink, Map as MapIcon } from "lucide-react";
+import { Database, ExternalLink, Files, Grid3x3, LineChart, Map as MapIcon, Shapes, Table2 } from "lucide-react";
+import { datasetFacts, freshnessLabel } from "../catalog/discovery";
 import type { ElementType, ReactNode } from "react";
 import { downloadableAssets, formatBytes, formatLabel, isGeoParquet, renderPath } from "../catalog/render";
-import { formatTime } from "../catalog/time";
 import type { StacLink } from "../catalog/types";
 import { resolveHref, safeHref } from "../catalog/url";
-import { collectionKind } from "../components/CatalogBrowser";
 import { DownloadPanel } from "../components/DownloadPanel";
 import { FieldsTable } from "./FieldsTable";
 import { useCollection } from "../context/PortolanContext";
 import { Tabs } from "../layout/Tabs";
 import { AttributeTable } from "./AttributeTable";
-import { canAccess, useAuth } from "../auth/AuthContext";
 import { AccessBadge } from "../auth/components";
 import { DataUrls } from "./DataUrls";
+import { Avatar } from "../ui/Avatar";
+import { Chip } from "../ui/Chip";
 import { Thumbnail } from "../ui/Thumbnail";
 
 export interface ItemDetailsProps {
@@ -35,6 +34,13 @@ interface Provider {
   roles?: string[];
 }
 
+function formatDate(iso: string): string {
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+}
+
+const KIND_ICONS = { Raster: Grid3x3, Vector: Shapes, Table: Table2, "Time series": LineChart, Files };
+
 function formatYear(iso: string): string {
   const d = new Date(iso);
   return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString(undefined, { year: "numeric", month: "short" });
@@ -53,9 +59,8 @@ const LINK_LABELS: Record<string, string> = {
  */
 export function ItemDetails({ collectionId, headingLevel = 2, onOpenInMap, actions, showData = true, className }: ItemDetailsProps) {
   const c = useCollection(collectionId);
-  const auth = useAuth();
+  // Collections the user can't open never reach here: the provider leaves them out, so this is null for them.
   if (!c) return null;
-  const allowed = canAccess(c, auth?.user);
   const mappable = renderPath(c).kind !== "none";
   const Heading = `h${headingLevel}` as ElementType;
   const Sub = `h${headingLevel + 1}` as ElementType;
@@ -65,21 +70,22 @@ export function ItemDetails({ collectionId, headingLevel = 2, onOpenInMap, actio
   const formats = [...new Set(files.map((a) => formatLabel(a, c)))];
   const totalSize = files.reduce((n, a) => n + (a.size ?? 0), 0);
   const rows = typeof c.raw["table:row_count"] === "number" ? (c.raw["table:row_count"] as number) : undefined;
-  const updated = typeof c.raw.updated === "string" ? c.raw.updated : undefined;
   const [start, end] = c.temporal ?? [null, null];
   const producer = providers.find((p) => p.roles?.includes("producer") || p.roles?.includes("licensor")) ?? providers[0];
-  const published = datasetFacts(c);
+  const info = datasetFacts(c);
+  const KindIcon = KIND_ICONS[info.kind as keyof typeof KIND_ICONS] ?? Database;
+  const freshness = freshnessLabel(info);
   const facts: [string, string][] = [
-    ["Formats", formats.join(", ") || "None"],
+    ...(producer ? [["Source", producer.name] as [string, string]] : []),
+    ...(info.created ? [["Published", formatDate(info.created)] as [string, string]] : []),
+    ...(info.updated ? [["Updated", formatDate(info.updated)] as [string, string]] : []),
+    ...(start || end ? [["Covers", `${start ? formatYear(start) : "Open"} to ${end ? formatYear(end) : "now"}`] as [string, string]] : []),
+    ["Format", formats.join(", ") || "None"],
     ...(totalSize ? [["Size", formatBytes(totalSize)!] as [string, string]] : []),
     ...(rows !== undefined ? [["Records", rows.toLocaleString()] as [string, string]] : []),
     ...(c.license ? [["Licence", c.license] as [string, string]] : []),
-    ...(published.publisher ? [["Published by", published.publisher.name] as [string, string]] : []),
-    ...(published.created ? [["Published", formatTime(published.created)] as [string, string]] : []),
-    ...(updated ? [["Updated", formatTime(updated)] as [string, string]] : []),
-    ...(start || end ? [["Time", `${start ? formatYear(start) : "Open"} to ${end ? formatYear(end) : "now"}`] as [string, string]] : []),
   ];
-  const hasTable = allowed && showData && c.assets.some((a) => a.roles.includes("data") && isGeoParquet(a));
+  const hasTable = showData && c.assets.some((a) => a.roles.includes("data") && isGeoParquet(a));
 
   const tabs = [
     {
@@ -117,37 +123,41 @@ export function ItemDetails({ collectionId, headingLevel = 2, onOpenInMap, actio
         ]
       : []),
     ...(hasTable ? [{ id: "data", label: "Data", content: <AttributeTable collectionId={c.id} pageSize={15} /> }] : []),
-    ...(allowed
-      ? [{ id: "files", label: "Files", content: <DownloadPanel collectionIds={[c.id]} inView={false} headingLevel={(headingLevel + 1) as 2} /> }]
-      : []),
+    { id: "files", label: "Files", content: <DownloadPanel collectionIds={[c.id]} inView={false} headingLevel={(headingLevel + 1) as 2} /> },
   ];
 
   return (
     <article className={["rgl-item", className].filter(Boolean).join(" ")}>
       <header className="rgl-item__header">
-        <Thumbnail className="rgl-item__thumb" src={c.thumbnail} fallback={null} />
         <div className="rgl-item__head">
           <p className="rgl-item__kind">
-            {collectionKind(c).split(" · ")[0]} <AccessBadge collection={c} />
+            <span className="rgl-item__kindpill">
+              <KindIcon size={14} aria-hidden="true" />
+              <span className="rgl-trim">{info.kind}</span>
+            </span>
+            {info.group ? <span className="rgl-trim">{info.group}</span> : null}
+            <AccessBadge collection={c} />
           </p>
           <Heading className="rgl-item__title">{c.title}</Heading>
-          {producer || updated ? (
-            <p className="rgl-item__byline">{[producer?.name, updated ? `Updated ${formatTime(updated)}` : null].filter(Boolean).join(" · ")}</p>
-          ) : null}
-          {!allowed || (onOpenInMap && allowed && mappable) || actions ? (
-            <div className="rgl-item__actions">
-              {!allowed ? (
+          {info.publisher || freshness ? (
+            <p className="rgl-item__byline">
+              {info.publisher ? (
                 <>
-                  {auth && !auth.user ? (
-                    <button type="button" className="rgl-button rgl-button--primary" onClick={auth.signIn}>
-                      Sign in to use this data
-                    </button>
-                  ) : (
-                    <p className="rgl-item__locked">{auth?.user ? "Your account doesn't have access to this data." : "This data needs sign-in."}</p>
-                  )}
+                  <Avatar name={info.publisher.name} src={info.publisher.image} size="sm" decorative />
+                  <span className="rgl-trim rgl-item__publisher">{info.publisher.name}</span>
                 </>
               ) : null}
-              {onOpenInMap && allowed && mappable ? (
+              {info.publisher && freshness ? (
+                <span className="rgl-item__dot" aria-hidden="true">
+                  ·
+                </span>
+              ) : null}
+              {freshness ? <span className="rgl-trim">{freshness}</span> : null}
+            </p>
+          ) : null}
+          {(onOpenInMap && mappable) || actions ? (
+            <div className="rgl-item__actions">
+              {onOpenInMap && mappable ? (
                 <button type="button" className="rgl-button rgl-button--primary" onClick={onOpenInMap}>
                   <MapIcon size={16} aria-hidden="true" /> Open in map
                 </button>
@@ -156,13 +166,14 @@ export function ItemDetails({ collectionId, headingLevel = 2, onOpenInMap, actio
             </div>
           ) : null}
         </div>
+        <Thumbnail className="rgl-item__thumb" src={c.thumbnail} fallback={null} />
       </header>
       <div className="rgl-item__body">
         <div className="rgl-item__main">
           <Tabs label="Item" tabs={tabs} />
         </div>
         <aside className="rgl-item__side" aria-label="About this item">
-          <section>
+          <section className="rgl-item__card">
             <Sub className="rgl-item__subtitle">Details</Sub>
             <dl className="rgl-item__facts">
               {facts.map(([k, v]) => (
@@ -172,17 +183,22 @@ export function ItemDetails({ collectionId, headingLevel = 2, onOpenInMap, actio
                 </div>
               ))}
             </dl>
-            {c.keywords.length ? (
-              <ul className="rgl-chips rgl-chips--static" aria-label="Keywords">
+          </section>
+          {c.keywords.length ? (
+            <section className="rgl-item__card">
+              <Sub className="rgl-item__subtitle">Tags</Sub>
+              <ul className="rgl-item__tags">
                 {c.keywords.map((k) => (
-                  <li key={k} className="rgl-chip">
-                    {k}
+                  <li key={k}>
+                    <Chip size="sm">{k}</Chip>
                   </li>
                 ))}
               </ul>
-            ) : null}
-          </section>
-          {allowed ? <DataUrls collectionId={c.id} headingLevel={(headingLevel + 1) as 2} /> : null}
+            </section>
+          ) : null}
+          <div className="rgl-item__card">
+            <DataUrls collectionId={c.id} headingLevel={(headingLevel + 1) as 2} />
+          </div>
         </aside>
       </div>
     </article>

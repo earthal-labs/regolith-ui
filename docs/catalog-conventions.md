@@ -151,8 +151,11 @@ over a field coloured by gusts or wind speed. [`src/catalog/wind.ts`]
 [`src/auth/AuthContext.tsx`]
 
 `"restricted"` (any signed-in user) or `{ "level": "restricted", "roles": ["staff"] }`. Collections without it are
-public. This only decides what the app shows. It does not protect the files: keep restricted data private and have the
-server that serves it check the user (the Regolith deploy does this with CloudFront signed cookies).
+public. A user who may not open a collection never sees it: `PortolanProvider` drops it before any component renders, so
+it has no card, filter count, search hit, layer or item page (there is no "No access" state). This only decides what the
+app shows. It does not protect anything: keep restricted data private, have the server that serves it check the user (the
+Regolith deploy does this with CloudFront signed cookies), and leave restricted collections out of the catalog JSON a
+user receives, since the browser can read whatever it downloads.
 
 ## Column titles and units
 

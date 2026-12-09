@@ -54,7 +54,8 @@ function measure(tolerance) {
     const range = document.createRange();
     range.selectNodeContents(node);
     const rect = range.getClientRects()[0];
-    return { y: baseline - capHeight(node.parentElement) / 2, rect };
+    const cap = capHeight(node.parentElement);
+    return { y: baseline - cap / 2, cap, rect };
   };
   const textNodes = (root) => {
     const list = [];
@@ -85,6 +86,15 @@ function measure(tolerance) {
     for (const icon of root.querySelectorAll(icons)) {
       if (!visible(icon) || (icon.tagName === "svg" && icon.parentElement.closest(icons))) continue;
       const r = icon.getBoundingClientRect();
+      // Notices and toasts centre their icon and close button on the whole text block (title and message): Cole, v0.8.
+      if (root.matches(".rgl-notice, .rgl-toast")) {
+        const first = texts.reduce((a, b) => (b.rect.top < a.rect.top ? b : a));
+        const last = texts.reduce((a, b) => (b.rect.bottom > a.rect.bottom ? b : a));
+        const middle = (first.y - first.cap / 2 + last.y + last.cap / 2) / 2;
+        const iconText = icon.matches(".rgl-toast__action") ? textNodes(icon).map(textMiddle)[0] : null;
+        record("icon vs text block", icon, (iconText ? iconText.y : r.top + r.height / 2) - middle);
+        continue;
+      }
       const row = texts.filter((t) => t.rect.bottom > r.top && t.rect.top < r.bottom).sort((a, b) => a.rect.top - b.rect.top)[0];
       if (!row) continue;
       const iconText = icon.matches(".rgl-toast__action, .rgl-discover__badge") ? textNodes(icon).map(textMiddle)[0] : null;

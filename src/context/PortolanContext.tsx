@@ -1,7 +1,8 @@
 import type { FilterSpecification, LayerSpecification, Map as MapLibreMap, RequestTransformFunction, StyleSpecification } from "maplibre-gl";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactElement, type ReactNode } from "react";
 import { viewerConfig } from "../catalog/viewer";
-import { flattenCollections, loadCatalog, loadItems, type FetchLike } from "../catalog/load";
+import { canAccess, useAuth } from "../auth/AuthContext";
+import { flattenCollections, loadCatalog, loadItems, pruneCatalog, type FetchLike } from "../catalog/load";
 import type { TableJoin } from "../catalog/table";
 import { toInstant, type TimePeriod } from "../catalog/time";
 import type { BBox, PortolanCatalog, PortolanCollection, PortolanItem } from "../catalog/types";
@@ -171,7 +172,12 @@ export function PortolanProvider({
   onRefresh,
   children,
 }: PortolanProviderProps): ReactElement {
-  const [catalog, setCatalog] = useState<PortolanCatalog | null>(null);
+  const [loaded, setCatalog] = useState<PortolanCatalog | null>(null);
+  // Collections the user can't open are dropped here, before any component sees them: no card, count, search hit,
+  // filter or item page may give them away. The server must still keep the files private (and should leave them
+  // out of the listings it serves).
+  const user = useAuth()?.user;
+  const catalog = useMemo(() => (loaded ? pruneCatalog(loaded, (c) => canAccess(c, user)) : null), [loaded, user]);
   const [status, setStatus] = useState<PortolanContextValue["status"]>("loading");
   const [error, setError] = useState<Error | null>(null);
   const [visible, setVisibleList] = useState<string[]>(initialVisible ?? []);
