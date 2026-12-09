@@ -56,9 +56,9 @@ describe("PeriodTimeSlider", () => {
     expect(days).toHaveLength(1);
     act(() => fireEvent.click(allDay));
     expect(ctx.timeSummary).toBeNull();
-    act(() => fireEvent.click(screen.getByRole("button", { name: "Next" })));
+    act(() => fireEvent.change(screen.getByRole("slider", { name: "Hour" }), { target: { value: "1" } }));
     expect(ctx.time).toBe("2026-12-08T01:00:00Z");
-    expect(screen.getByText("2 of 3")).toBeTruthy();
+    expect(screen.getByRole("slider", { name: "Hour" }).getAttribute("aria-valuetext")).toBe("1 AM");
 
     // Another day keeps the position within the day where it can.
     act(() => fireEvent.click(days[0]!));

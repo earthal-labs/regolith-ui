@@ -1,5 +1,6 @@
 import type { FilterSpecification, LayerSpecification, Map as MapLibreMap, SourceSpecification } from "maplibre-gl";
 import { useEffect } from "react";
+import { narrowLayerZoom, zoomRange } from "../catalog/zoom";
 import { usePortolan } from "../context/PortolanContext";
 
 export interface LayerSet {
@@ -27,7 +28,9 @@ export function firstBasemapSymbol(map: MapLibreMap): string | undefined {
  * Applies a user opacity (multiplied with the style's own) and an attribute filter (combined with the style's own).
  */
 export function useMapLayers(collectionId: string, set: LayerSet | null, opacity?: number, filter?: FilterSpecification) {
-  const { map, setRenderedLayers } = usePortolan();
+  const { map, setRenderedLayers, getCollection } = usePortolan();
+  const range = zoomRange(getCollection(collectionId));
+  const rangeKey = `${range.min ?? ""}:${range.max ?? ""}`;
 
   useEffect(() => {
     if (!map || !set) return;
@@ -36,7 +39,8 @@ export function useMapLayers(collectionId: string, set: LayerSet | null, opacity
       if (!map.getSource(id)) map.addSource(id, source);
     }
     for (const layer of set.layers) {
-      if (!map.getLayer(layer.id)) map.addLayer(layer, before);
+      // The collection's `regolith:zoom` narrows every layer's zoom range (e.g. a national raster that hands off to areas).
+      if (!map.getLayer(layer.id)) map.addLayer(narrowLayerZoom(layer, range), before);
     }
     setRenderedLayers(collectionId, set.layers);
     return () => {
@@ -48,7 +52,9 @@ export function useMapLayers(collectionId: string, set: LayerSet | null, opacity
         // The map was already removed (the whole tree is unmounting).
       }
     };
-  }, [map, set, collectionId, setRenderedLayers]);
+    // range is compared by value through rangeKey.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [map, set, collectionId, setRenderedLayers, rangeKey]);
 
   useEffect(() => {
     if (!map || !set) return;

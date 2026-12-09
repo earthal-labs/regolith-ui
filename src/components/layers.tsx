@@ -8,6 +8,8 @@ import type { PortolanCollection } from "../catalog/types";
 import { useCollection, usePortolan } from "../context/PortolanContext";
 import { colorCog, getPMTiles } from "../protocols";
 import { rasterRamp, type RasterRamp } from "../catalog/colormap";
+import { animationOf } from "../catalog/zoom";
+import { AnimatedRasterLayer } from "./AnimatedRasterLayer";
 import { TimeSeriesLayer } from "./TimeSeriesLayer";
 import { applyJoin, useJoinTable, useTableJoin } from "./useTableJoin";
 import { cogLayerSet } from "./cogLayerSet";
@@ -191,8 +193,12 @@ function chooseStyle(collection: PortolanCollection, key: string | undefined) {
  */
 export function CollectionLayer(props: CollectionLayerProps): ReactElement | null {
   const collection = useCollection(props.collectionId);
-  if (collection && (collection.itemLinks.length > 1 || renderPath(collection).kind === "items"))
-    return <TimeSeriesLayer collectionId={props.collectionId} fallback={<StaticCollectionLayer {...props} />} />;
+  const series = collection && (collection.itemLinks.length > 1 || renderPath(collection).kind === "items");
+  if (series && animationOf(collection)) {
+    const steps = <TimeSeriesLayer collectionId={props.collectionId} fallback={<StaticCollectionLayer {...props} />} />;
+    return <AnimatedRasterLayer collectionId={props.collectionId} fallback={steps} />;
+  }
+  if (series) return <TimeSeriesLayer collectionId={props.collectionId} fallback={<StaticCollectionLayer {...props} />} />;
   return <StaticCollectionLayer {...props} />;
 }
 

@@ -1,7 +1,7 @@
 import type { LayerSpecification, Map as MapLibreMap, SourceSpecification } from "maplibre-gl";
 import { useEffect, useState } from "react";
 import { joinColorExpression, loadJoinTable, type JoinedTable, type TableJoin } from "../catalog/table";
-import { nearestIndex } from "../catalog/time";
+import { stepIndexAt } from "../catalog/time";
 import { usePortolan } from "../context/PortolanContext";
 import type { LayerSet } from "./useMapLayers";
 
@@ -61,9 +61,14 @@ function sourceLayersOf(set: LayerSet, sourceId: string, join: TableJoin): strin
   return [...new Set(names.filter((n): n is string => !!n))];
 }
 
+/** The table time a join shows at `time`: the day containing it for daily tables, else the nearest. */
+export function joinStep(join: TableJoin, table: JoinedTable, time: string | null): string {
+  return join.timeColumn ? (table.times[stepIndexAt(table.times, time)] ?? "") : "";
+}
+
 /** Write the joined values for the current time into feature state on the map. */
 export function setJoinedState(map: MapLibreMap, set: LayerSet, join: TableJoin, table: JoinedTable, time: string | null): void {
-  const t = join.timeColumn ? (table.times[nearestIndex(table.times, time)] ?? "") : "";
+  const t = joinStep(join, table, time);
   const rows = table.rows.get(t) ?? [];
   const valueColumns = Object.keys(rows[0] ?? {}).filter((c) => c !== join.key && c !== join.timeColumn);
   for (const [sourceId, source] of Object.entries(set.sources)) {
@@ -93,14 +98,16 @@ export function useTableJoin(collectionId: string, set: LayerSet | null, join: T
     // join is compared by value through joinKey.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [collectionId, joinKey, setJoin]);
+  // Only the table step matters: an hourly slider over a daily table rewrites feature state once a day, not every hour.
+  const step = join && table ? joinStep(join, table, time) : "";
   useEffect(() => {
     if (!map || !set || !join || !table) return;
-    const apply = () => setJoinedState(map, set, join, table, time);
+    const apply = () => setJoinedState(map, set, join, table, step);
     // Sources are added by useMapLayers in the same commit; wait for the style to have them.
     if (Object.keys(set.sources).every((id) => map.getSource(id))) apply();
     else map.once("idle", apply);
     // join is compared through its table.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [map, set, table, time]);
+  }, [map, set, table, step]);
   return error ? `Could not read the joined table ${join?.url}: ${error.message}` : null;
 }

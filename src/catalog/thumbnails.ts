@@ -1,0 +1,183 @@
+import type { StyleSpecification } from "maplibre-gl";
+import { getPMTiles, registerProtocols } from "../protocols";
+import { applyJoin, joinStep, setJoinedState } from "../components/useTableJoin";
+import type { LayerSet } from "../components/useMapLayers";
+import { itemsRamp } from "./colormap";
+import type { FetchLike } from "./load";
+import { decodeRasterFrame, rampRGBA } from "./rasterFrames";
+import { isCOG, renderPath } from "./render";
+import { fallbackVectorLayers } from "./style";
+import { autoJoinColor, joinFromCollection, loadJoinTable } from "./table";
+import { itemTimes, stepItems } from "./time";
+import type { BBox, PortolanCollection, PortolanItem } from "./types";
+
+export interface ThumbnailOptions {
+  /** Pixel size of the image. Default 480 × 320 (3:2, the gallery card shape). */
+  width?: number;
+  height?: number;
+  /** Look up another collection (for a `regolith:join` drawn through another collection's tiles). */
+  getCollection?: (id: string) => PortolanCollection | undefined;
+  /** Load a collection's items (for item-only raster series). */
+  getItems?: (id: string) => Promise<PortolanItem[]>;
+  fetch?: FetchLike;
+}
+
+const BACKGROUND = "#eef2f6";
+const cache = new Map<string, Promise<string | null>>();
+
+/** Run renders one at a time: each needs its own WebGL context, and browsers allow only a few. */
+let queue: Promise<unknown> = Promise.resolve();
+function queued<T>(task: () => Promise<T>): Promise<T> {
+  const run = queue.then(task, task);
+  queue = run.catch(() => undefined);
+  return run;
+}
+
+function rgbaToDataUrl(width: number, height: number, rgba: Uint8ClampedArray, outW: number, outH: number): string | null {
+  if (typeof document === "undefined") return null;
+  const src = document.createElement("canvas");
+  src.width = width;
+  src.height = height;
+  const ctx = src.getContext("2d");
+  if (!ctx) return null;
+  ctx.putImageData(new ImageData(rgba as Uint8ClampedArray<ArrayBuffer>, width, height), 0, 0);
+  // Fit the frame inside the thumbnail on a light background.
+  const out = document.createElement("canvas");
+  out.width = outW;
+  out.height = outH;
+  const o = out.getContext("2d")!;
+  o.fillStyle = BACKGROUND;
+  o.fillRect(0, 0, outW, outH);
+  const scale = Math.min((outW * 0.92) / width, (outH * 0.92) / height);
+  const w = width * scale;
+  const h = height * scale;
+  o.imageSmoothingQuality = "high";
+  o.drawImage(src, (outW - w) / 2, (outH - h) / 2, w, h);
+  return out.toDataURL("image/png");
+}
+
+/** A single-band raster series: colour its latest frame with the series' ramp. */
+async function rasterThumbnail(items: PortolanItem[], options: ThumbnailOptions): Promise<string | null> {
+  const steps = stepItems(items, "day");
+  const ramp = itemsRamp(steps);
+  if (!ramp) return null;
+  const times = itemTimes(steps);
+  const latest = steps.find((i) => i.start === times[times.length - 1]) ?? steps[0];
+  const asset = latest?.assets.find((a) => a.roles.includes("data") && isCOG(a)) ?? latest?.assets.find(isCOG);
+  if (!asset) return null;
+  const frame = await decodeRasterFrame(asset.href, ramp, options.fetch);
+  const lut = rampRGBA(ramp);
+  const rgba = new Uint8ClampedArray(frame.width * frame.height * 4);
+  for (let i = 0; i < frame.width * frame.height; i++) {
+    const cover = frame.data[i * 2 + 1]!;
+    if (!cover) continue;
+    const level = frame.data[i * 2]!;
+    rgba.set(lut.subarray(level * 4, level * 4 + 3), i * 4);
+    rgba[i * 4 + 3] = 255;
+  }
+  return rgbaToDataUrl(frame.width, frame.height, rgba, options.width ?? 480, options.height ?? 320);
+}
+
+/** Draw vector tiles (optionally coloured by a join) on an off-screen map fitted to the bounds, and capture it. */
+async function vectorThumbnail(pmtilesUrl: string, bbox: BBox, collection: PortolanCollection, options: ThumbnailOptions): Promise<string | null> {
+  if (typeof document === "undefined") return null;
+  const maplibre = await import("maplibre-gl");
+  registerProtocols();
+  const meta = (await getPMTiles(pmtilesUrl).getMetadata()) as { vector_layers?: { id: string }[] };
+  const sourceId = "thumb/pmtiles";
+  let set: LayerSet = {
+    sources: { [sourceId]: { type: "vector", url: `pmtiles://${pmtilesUrl}` } },
+    layers: fallbackVectorLayers(
+      sourceId,
+      (meta.vector_layers ?? []).map((l) => l.id),
+      collection.id,
+    ),
+  };
+  const found = joinFromCollection(collection);
+  let join = found?.join;
+  const table = join ? await loadJoinTable(join).catch(() => null) : null;
+  if (join && table) {
+    join = { ...join, color: join.color ?? autoJoinColor(join, table) };
+    set = applyJoin(set, join);
+  } else {
+    join = undefined;
+  }
+  const width = options.width ?? 480;
+  const height = options.height ?? 320;
+  return queued(async () => {
+    const container = document.createElement("div");
+    container.style.cssText = `position:fixed;left:-10000px;top:0;width:${width}px;height:${height}px;`;
+    container.setAttribute("aria-hidden", "true");
+    document.body.appendChild(container);
+    const style: StyleSpecification = {
+      version: 8,
+      sources: set.sources,
+      layers: [{ id: "thumb/background", type: "background", paint: { "background-color": BACKGROUND } }, ...set.layers],
+    };
+    const map = new maplibre.Map({
+      container,
+      style,
+      interactive: false,
+      attributionControl: false,
+      fadeDuration: 0,
+      pixelRatio: 1,
+      canvasContextAttributes: { preserveDrawingBuffer: true },
+      bounds: [bbox[0], bbox[1], bbox[2], bbox[3]],
+      fitBoundsOptions: { padding: 12 },
+    });
+    try {
+      await new Promise<void>((resolve, reject) => {
+        const timer = setTimeout(() => reject(new Error("timed out")), 15000);
+        map.once("load", () => {
+          if (join && table) setJoinedState(map, set, join, table, joinStep(join, table, table.times[table.times.length - 1] ?? null));
+          map.once("idle", () => {
+            clearTimeout(timer);
+            resolve();
+          });
+          map.triggerRepaint();
+        });
+        map.once("error", (e) => {
+          clearTimeout(timer);
+          reject(e.error ?? new Error("map error"));
+        });
+      });
+      return map.getCanvas().toDataURL("image/png");
+    } finally {
+      map.remove();
+      container.remove();
+    }
+  });
+}
+
+/**
+ * Make a thumbnail for a collection that has none, from its data: a single-band raster series' latest frame in its
+ * colours, or its vector tiles (coloured by a `regolith:join` when it has one) fitted to their extent. Resolves to a
+ * PNG data URL, or null when there is nothing suitable. Results are cached per collection URL.
+ */
+export function autoThumbnail(collection: PortolanCollection, options: ThumbnailOptions = {}): Promise<string | null> {
+  const key = `${collection.url ?? collection.id}@${options.width ?? 480}x${options.height ?? 320}`;
+  let p = cache.get(key);
+  if (!p) {
+    p = makeThumbnail(collection, options).catch(() => null);
+    cache.set(key, p);
+  }
+  return p;
+}
+
+async function makeThumbnail(collection: PortolanCollection, options: ThumbnailOptions): Promise<string | null> {
+  const path = renderPath(collection, options.getCollection);
+  if (path.kind === "join") {
+    const target = options.getCollection?.(path.tilesFrom);
+    const tiles = target ? renderPath(target) : undefined;
+    const bbox = target?.bbox ?? collection.bbox;
+    if (target && tiles?.kind === "pmtiles" && bbox) return vectorThumbnail(tiles.asset.href, bbox, collection, options);
+    return null;
+  }
+  if (path.kind === "pmtiles" && collection.bbox) return vectorThumbnail(path.asset.href, collection.bbox, collection, options);
+  if (path.kind === "items" && options.getItems) return rasterThumbnail(await options.getItems(collection.id), options);
+  if (path.kind === "cog") {
+    const items: PortolanItem[] = [{ id: collection.id, start: undefined, assets: [path.asset], raw: {} } as unknown as PortolanItem];
+    return rasterThumbnail(items, options);
+  }
+  return null;
+}
