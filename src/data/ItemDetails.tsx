@@ -1,3 +1,4 @@
+import { datasetFacts } from "../catalog/discovery";
 import { ExternalLink, Map as MapIcon } from "lucide-react";
 import type { ElementType, ReactNode } from "react";
 import { downloadableAssets, formatBytes, formatLabel, isGeoParquet, renderPath } from "../catalog/render";
@@ -67,11 +68,15 @@ export function ItemDetails({ collectionId, headingLevel = 2, onOpenInMap, actio
   const updated = typeof c.raw.updated === "string" ? c.raw.updated : undefined;
   const [start, end] = c.temporal ?? [null, null];
   const producer = providers.find((p) => p.roles?.includes("producer") || p.roles?.includes("licensor")) ?? providers[0];
+  const published = datasetFacts(c);
   const facts: [string, string][] = [
     ["Formats", formats.join(", ") || "None"],
     ...(totalSize ? [["Size", formatBytes(totalSize)!] as [string, string]] : []),
     ...(rows !== undefined ? [["Records", rows.toLocaleString()] as [string, string]] : []),
     ...(c.license ? [["Licence", c.license] as [string, string]] : []),
+    ...(published.publisher ? [["Published by", published.publisher.name] as [string, string]] : []),
+    ...(published.created ? [["Published", formatTime(published.created)] as [string, string]] : []),
+    ...(updated ? [["Updated", formatTime(updated)] as [string, string]] : []),
     ...(start || end ? [["Time", `${start ? formatYear(start) : "Open"} to ${end ? formatYear(end) : "now"}`] as [string, string]] : []),
   ];
   const hasTable = allowed && showData && c.assets.some((a) => a.roles.includes("data") && isGeoParquet(a));

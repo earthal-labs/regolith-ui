@@ -17,7 +17,14 @@ export interface DatasetFacts {
   keywords: string[];
   /** The group the collection sits in: the first catalog title on its path. */
   group?: string;
-  /** ISO time of the last update: STAC `updated` on the collection, else the end of its time extent. */
+  /**
+   * Who put the dataset in this catalog (the person or team that uploaded it), from a STAC `contacts` entry with the
+   * role "publisher" (contacts extension). Not the data's source: that is `providers`.
+   */
+  publisher?: { name: string; image?: string };
+  /** ISO time it was first published here: STAC `created`. */
+  created?: string;
+  /** ISO time of the last update: STAC `updated` on the collection. */
   updated?: string;
   /** Years covered, e.g. "2019 to 2025", "Since 2021", "2024". */
   span?: string;
@@ -36,6 +43,28 @@ function providerNames(raw: Record<string, unknown>): string[] {
     .map((p) => p.name)
     .filter((n, i, all) => all.indexOf(n) === i);
 }
+
+function publisherOf(c: PortolanCollection): DatasetFacts["publisher"] {
+  const list = Array.isArray(c.raw.contacts) ? (c.raw.contacts as unknown[]) : [];
+  const contact = list.find(
+    (x): x is { name?: unknown; organization?: unknown; roles?: unknown; logo?: { href?: unknown } } =>
+      !!x && typeof x === "object" && Array.isArray((x as { roles?: unknown }).roles) && (x as { roles: unknown[] }).roles.includes("publisher"),
+  );
+  const name = typeof contact?.name === "string" ? contact.name : typeof contact?.organization === "string" ? contact.organization : undefined;
+  if (!name?.trim()) return undefined;
+  let image: string | undefined;
+  if (typeof contact?.logo?.href === "string") {
+    try {
+      const url = new URL(contact.logo.href, c.url);
+      if (/^(https?|data):$/.test(url.protocol)) image = url.href;
+    } catch {
+      // A malformed URL: initials instead.
+    }
+  }
+  return { name: name.trim(), image };
+}
+
+const isTime = (v: unknown): v is string => typeof v === "string" && !Number.isNaN(Date.parse(v));
 
 function year(iso: string | null | undefined): number | undefined {
   if (!iso) return undefined;
@@ -69,7 +98,6 @@ function kindOf(c: PortolanCollection): DatasetKind {
 /** What a card or a facet needs to know about one collection. */
 export function datasetFacts(c: PortolanCollection): DatasetFacts {
   const raw = c.raw;
-  const updated = typeof raw.updated === "string" ? raw.updated : (c.temporal?.[1] ?? undefined);
   const sizes = c.assets.map((a) => a.size).filter((s): s is number => typeof s === "number" && s > 0);
   return {
     kind: kindOf(c),
@@ -77,7 +105,9 @@ export function datasetFacts(c: PortolanCollection): DatasetFacts {
     license: c.license || undefined,
     keywords: c.keywords,
     group: c.path[0],
-    updated: updated && !Number.isNaN(Date.parse(updated)) ? updated : undefined,
+    publisher: publisherOf(c),
+    created: isTime(raw.created) ? raw.created : undefined,
+    updated: isTime(raw.updated) ? raw.updated : undefined,
     span: spanLabel(c.temporal),
     bytes: sizes.length ? sizes.reduce((a, b) => a + b, 0) : undefined,
   };
@@ -175,10 +205,12 @@ export interface DiscoverOptions {
 /** The collections that match a search and the chosen facets, in the chosen order. Relevance without a query keeps the catalog's order. */
 export function discover(collections: PortolanCollection[], { query = "", selection = {}, sort = "relevance" }: DiscoverOptions = {}): PortolanCollection[] {
   const hits = collections.map((c, i) => ({ c, i, f: datasetFacts(c), score: searchScore(c, query) })).filter((h) => h.score > 0 && passes(h.f, selection));
-  const time = (iso?: string) => (iso ? Date.parse(iso) : -Infinity);
+  const time = (iso?: string | null) => (iso ? Date.parse(iso) : -Infinity);
+  // Newest first: last updated, else published, else the end of the data's time extent.
+  const latest = (h: (typeof hits)[number]) => h.f.updated ?? h.f.created ?? h.c.temporal?.[1];
   hits.sort((a, b) => {
     if (sort === "title") return a.c.title.localeCompare(b.c.title);
-    if (sort === "updated") return time(b.f.updated) - time(a.f.updated) || a.i - b.i;
+    if (sort === "updated") return time(latest(b)) - time(latest(a)) || a.i - b.i;
     return b.score - a.score || a.i - b.i;
   });
   return hits.map((h) => h.c);
@@ -193,15 +225,30 @@ export function toggleFacet(selection: FacetSelection, key: FacetKey, value: str
   return out;
 }
 
-/** "Updated 3 days ago", "Updated Mar 2025": short and honest about age. */
-export function updatedLabel(iso: string | undefined, now: Date = new Date()): string | undefined {
+/** How long ago, in the fewest words: "today", "yesterday", "this week", "this month", else "in 2025". */
+export function agoLabel(iso: string | undefined, now: Date = new Date()): string | undefined {
   if (!iso) return undefined;
   const t = Date.parse(iso);
   if (Number.isNaN(t)) return undefined;
-  const days = Math.floor((now.getTime() - t) / 86_400_000);
-  if (days < 0) return `Updated ${new Date(t).toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" })}`;
-  if (days === 0) return "Updated today";
-  if (days === 1) return "Updated yesterday";
-  if (days < 30) return `Updated ${days} days ago`;
-  return `Updated ${new Date(t).toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" })}`;
+  const day = (ms: number) => Math.floor(ms / 86_400_000);
+  // Calendar days in the viewer's time zone, so "yesterday" means yesterday where they are.
+  const local = (d: Date) => Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
+  const days = day(local(now) - local(new Date(t)));
+  if (days <= 0) return "today";
+  if (days === 1) return "yesterday";
+  if (days < 7) return "this week";
+  if (days < 31) return "this month";
+  return `in ${new Date(t).getFullYear()}`;
+}
+
+/**
+ * A card's one line about freshness: "Published …" until the dataset has been updated since it was published, then
+ * "Updated …". An update within an hour of publishing counts as the publishing itself.
+ */
+export function freshnessLabel(facts: Pick<DatasetFacts, "created" | "updated">, now: Date = new Date()): string | undefined {
+  const { created, updated } = facts;
+  const wasUpdated = updated !== undefined && (created === undefined || Date.parse(updated) - Date.parse(created) > 3_600_000);
+  if (wasUpdated) return `Updated ${agoLabel(updated, now)}`;
+  if (created) return `Published ${agoLabel(created, now)}`;
+  return undefined;
 }

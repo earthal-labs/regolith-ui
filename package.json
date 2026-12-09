@@ -60,6 +60,7 @@
     "check:git-install": "node scripts/check-git-install.mjs",
     "build-storybook": "storybook build -o storybook-static",
     "smoke": "node scripts/smoke.mjs",
+    "align": "node scripts/align-check.mjs",
     "time-catalog": "node scripts/make-time-catalog.mjs"
   },
   "packageManager": "pnpm@10.28.0",

@@ -2,6 +2,7 @@ import { Database, Files, Grid3x3, LineChart, Shapes, Table2 } from "lucide-reac
 import type { ElementType, ReactNode } from "react";
 import { safeHref } from "../catalog/url";
 import { Avatar } from "../ui/Avatar";
+import { CapIcon } from "../ui/CapIcon";
 import { Chip } from "../ui/Chip";
 import { Thumbnail } from "../ui/Thumbnail";
 
@@ -13,14 +14,14 @@ export interface DatasetCardProps {
   description?: string;
   /** Image URL, or your own element (a live map, a CollectionThumbnail). */
   thumbnail?: string | ReactNode;
-  /** Who publishes it. Shown with an avatar (initials unless `avatarSrc`). */
-  provider?: { name: string; avatarSrc?: string | null };
+  /** Who put it in the catalog (the uploader, not the data's source). Shown with their avatar, initials unless `image`. */
+  publisher?: { name: string; image?: string | null };
   /** "Raster", "Vector", "Table", "Time series"…: a small label over the image. */
   kind?: string;
   /** Up to `maxTags` show, then "+N". */
   tags?: string[];
   maxTags?: number;
-  /** Short facts along the bottom: "Updated 2 days ago", "1.2 GB", "2019 to 2025". */
+  /** Short facts along the bottom, e.g. "Updated yesterday". Keep it to one or two. */
   meta?: ReactNode[];
   /** Beside the title: an access badge, "New". */
   badge?: ReactNode;
@@ -39,7 +40,7 @@ const KIND_ICONS: Record<string, ElementType> = {
 };
 
 /**
- * A dataset as a card for a catalog or marketplace page: image, kind, title, provider, a line of description, tags,
+ * A dataset as a card for a catalog or marketplace page: image, kind, title, who published it, a line of description, tags,
  * and a footer of facts. The whole card is one link (or button). Needs no catalog: pass plain values.
  */
 export function DatasetCard({
@@ -48,7 +49,7 @@ export function DatasetCard({
   onOpen,
   description,
   thumbnail,
-  provider,
+  publisher,
   kind,
   tags = [],
   maxTags = 3,
@@ -79,16 +80,18 @@ export function DatasetCard({
         )}
         {kind ? (
           <span className="rgl-dcard__kind">
-            <KindIcon size={13} aria-hidden="true" />
-            {kind}
+            <CapIcon>
+              <KindIcon size={13} aria-hidden="true" />
+            </CapIcon>
+            <span className="rgl-trim">{kind}</span>
           </span>
         ) : null}
       </div>
       <div className="rgl-dcard__body">
-        {provider ? (
-          <p className="rgl-dcard__provider">
-            <Avatar name={provider.name} src={provider.avatarSrc} size="xs" shape="square" decorative />
-            <span>{provider.name}</span>
+        {publisher ? (
+          <p className="rgl-dcard__publisher">
+            <Avatar name={publisher.name} src={publisher.image} size="sm" decorative />
+            <span className="rgl-trim">{publisher.name}</span>
           </p>
         ) : null}
         <div className="rgl-dcard__titlerow">

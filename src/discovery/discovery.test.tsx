@@ -66,7 +66,7 @@ describe("DataCatalog", () => {
     await waitFor(() => expect(cards()).toHaveLength(12), { timeout: 5000 });
     fireEvent.change(screen.getByRole("combobox", { name: "Sort by" }), { target: { value: "updated" } });
     const last = cards().at(-1)!;
-    expect(within(last).getByRole("heading").textContent).toBe("Elevation, 1 arc-second");
+    expect(within(last).getByRole("heading").textContent).toBe("Watersheds (HUC-8)");
   });
 });
 

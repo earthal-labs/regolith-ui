@@ -32,6 +32,13 @@ These need no `regolith:` field. They are listed so you know what to publish.
   [`src/catalog/colormap.ts`]
 - **Thumbnails.** A `thumbnail` asset is used when there is one. Without it, a thumbnail is drawn from the data when its
   card or row scrolls into view. [`src/catalog/thumbnails.ts`]
+- **Who published it.** A collection's `contacts` entry (STAC contacts extension) with the role `publisher` is the
+  person or team that put it in the catalog: its `name` (or `organization`) and `logo.href` show as the avatar on
+  dataset cards and as "Published by" on the item page. The data's source stays in `providers`, shown on the item page
+  and offered as a filter, never as the card's byline. [`src/catalog/discovery.ts`]
+- **Published and updated.** `created` is when the collection was published, `updated` when it last changed. Cards say
+  "Published this week" until there is an update more than an hour after publishing, then "Updated yesterday" (today,
+  yesterday, this week, this month, else the year). The item page shows both dates. [`src/catalog/discovery.ts`]
 - **Styles.** A `style` asset (MapLibre style JSON) is used for vector data, and `classification:classes` for classified
   rasters. The legend is built from the style actually drawn.
 

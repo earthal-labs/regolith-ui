@@ -1,5 +1,6 @@
 import { AlertTriangle, CheckCircle2, Info, XCircle } from "lucide-react";
 import { useId, type HTMLInputTypeAttribute, type ReactNode } from "react";
+import { CapIcon } from "./CapIcon";
 import { Spinner } from "./Spinner";
 
 export type FieldStatus = "idle" | "invalid" | "valid" | "warning";
@@ -18,8 +19,10 @@ export function InputMessage({ status = "idle", children, id, className }: Input
   const Icon = MESSAGE_ICONS[status];
   return (
     <p id={id} className={[`rgl-inputmsg rgl-inputmsg--${status}`, className].filter(Boolean).join(" ")}>
-      <Icon size={14} aria-hidden="true" />
-      <span>{children}</span>
+      <CapIcon>
+        <Icon size={14} aria-hidden="true" />
+      </CapIcon>
+      <span className="rgl-trim">{children}</span>
     </p>
   );
 }
@@ -102,7 +105,7 @@ export function TextField({
         </p>
       ) : null}
       <div className="rgl-textfield__box">
-        {prefix ? <span className="rgl-textfield__affix">{prefix}</span> : null}
+        {prefix ? <CapIcon className="rgl-textfield__affix">{prefix}</CapIcon> : null}
         <input
           id={id}
           name={name}
@@ -119,12 +122,12 @@ export function TextField({
           onChange={(e) => onChange(e.target.value)}
           onBlur={onBlur}
         />
-        {loading ? (
-          <Spinner size="sm" className="rgl-textfield__state" />
-        ) : StatusIcon ? (
-          <StatusIcon size={16} aria-hidden="true" className="rgl-textfield__state" />
+        {loading || StatusIcon ? (
+          <CapIcon className="rgl-textfield__state">
+            {loading ? <Spinner size="sm" /> : StatusIcon ? <StatusIcon size={16} aria-hidden="true" /> : null}
+          </CapIcon>
         ) : null}
-        {suffix ? <span className="rgl-textfield__affix">{suffix}</span> : null}
+        {suffix ? <span className="rgl-textfield__affix rgl-textfield__suffix">{suffix}</span> : null}
       </div>
       <div aria-live="polite">
         {message ? (
