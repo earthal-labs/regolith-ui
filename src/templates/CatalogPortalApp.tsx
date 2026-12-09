@@ -1,11 +1,11 @@
 import { ArrowLeft } from "lucide-react";
 import { useEffect, useState } from "react";
-import { CollectionGallery } from "../components/CollectionGallery";
 import { FeatureInfo } from "../components/FeatureInfo";
 import { CollectionLayer } from "../components/layers";
 import { Legend } from "../components/Legend";
 import { Map } from "../components/Map";
 import { usePortolan } from "../context/PortolanContext";
+import { DataCatalog } from "../discovery/DataCatalog";
 import { ItemDetails } from "../data/ItemDetails";
 import { MapOverlay } from "../layout/MapOverlay";
 import { Shell } from "../layout/Shell";
@@ -101,9 +101,9 @@ function Portal({
   return (
     <div className="rgl-portal">
       <header className="rgl-shell__header">{header}</header>
-      <main className="rgl-portal__main">
+      <main className={view.page === "gallery" ? "rgl-portal__main rgl-portal__main--catalog" : "rgl-portal__main"}>
         {view.page === "gallery" ? (
-          <CollectionGallery headingLevel={2} onOpen={(c) => go({ page: "item", id: c.id })} />
+          <DataCatalog hero={{ title: "Find data", headingLevel: 2 }} onOpen={(c) => go({ page: "item", id: c.id })} />
         ) : (
           <ItemDetails collectionId={view.id} headingLevel={2} onOpenInMap={() => go({ page: "map", id: view.id })} />
         )}
@@ -113,7 +113,7 @@ function Portal({
 }
 
 /**
- * A data portal: a gallery of the catalog's datasets, an item page for each (overview, fields, data, files,
+ * A data portal: the catalog as a searchable marketplace (filters, cards, sort), an item page for each (overview, fields, data, files,
  * and URLs for desktop GIS), and a map view. The pattern for publishing a catalog to the public.
  */
 export function CatalogPortalApp({ title, subtitle, logo, initialItem, syncUrl, ...data }: CatalogPortalAppProps) {

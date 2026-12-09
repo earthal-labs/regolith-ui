@@ -121,6 +121,34 @@ export { Tooltip } from "./ui/Tooltip";
 export type { TooltipProps } from "./ui/Tooltip";
 export { Combobox } from "./ui/Combobox";
 export type { ComboboxProps, ComboboxOption } from "./ui/Combobox";
+export { Spinner } from "./ui/Spinner";
+export type { SpinnerProps } from "./ui/Spinner";
+export { ProgressBar } from "./ui/ProgressBar";
+export type { ProgressBarProps } from "./ui/ProgressBar";
+export { Avatar, AvatarGroup, avatarColor, initialsOf } from "./ui/Avatar";
+export type { AvatarProps, AvatarGroupProps } from "./ui/Avatar";
+export { ToastProvider, Toast, useToast } from "./ui/Toast";
+export type { ToastProviderProps, ToastProps, ToastOptions, ToastApi, ToastKind } from "./ui/Toast";
+export { ConfirmDialog } from "./ui/ConfirmDialog";
+export type { ConfirmDialogProps } from "./ui/ConfirmDialog";
+export { TextField, InputMessage } from "./ui/TextField";
+export type { TextFieldProps, InputMessageProps, FieldStatus } from "./ui/TextField";
+export { ActionButton } from "./ui/ActionButton";
+export type { ActionButtonProps, ActionStatus } from "./ui/ActionButton";
+export { Chip } from "./ui/Chip";
+export type { ChipProps } from "./ui/Chip";
+export { Skeleton, EmptyState } from "./ui/Skeleton";
+export type { SkeletonProps, EmptyStateProps } from "./ui/Skeleton";
+
+// Data discovery: a catalog as a marketplace
+export { DataCatalog } from "./discovery/DataCatalog";
+export type { DataCatalogProps } from "./discovery/DataCatalog";
+export { DatasetCard } from "./discovery/DatasetCard";
+export type { DatasetCardProps } from "./discovery/DatasetCard";
+export { FacetGroup } from "./discovery/FacetGroup";
+export type { FacetGroupProps } from "./discovery/FacetGroup";
+export { CatalogHero } from "./discovery/CatalogHero";
+export type { CatalogHeroProps } from "./discovery/CatalogHero";
 
 // Sign-in and access (works with any auth provider through an AuthAdapter)
 export { AuthProvider, useAuth, useAuthFetch, useDemoAuth, hasRole, canAccess, collectionAccess } from "./auth/AuthContext";
