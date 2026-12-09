@@ -5,6 +5,7 @@ import { useEffect, useId, useMemo, useState, type ReactElement, type ReactNode 
 import { createPortal } from "react-dom";
 import { formatNumber } from "../catalog/legend";
 import { LAYER_META_KEY } from "../catalog/style";
+import type { TableJoin } from "../catalog/table";
 import { columnLabel, type PortolanCollection } from "../catalog/types";
 import { usePortolan } from "../context/PortolanContext";
 import { NARROW_SCREEN, useMediaQuery } from "../ui/media";
@@ -23,6 +24,30 @@ export interface FeatureInfoProps {
 function collectionOf(feature: MapGeoJSONFeature): string | undefined {
   const meta = (feature.layer as { metadata?: Record<string, unknown> }).metadata;
   return typeof meta?.[LAYER_META_KEY] === "string" ? (meta[LAYER_META_KEY] as string) : undefined;
+}
+
+/**
+ * What a feature's popup lists: its name (the join's `label` property), its join key, and the attribute rows. Joined
+ * values (feature state, e.g. from a table join for the current time) come first, since they are what the map shows.
+ * With a name, the label and key properties are left out of the rows.
+ */
+export function featureSummary(
+  feature: { properties?: MapGeoJSONFeature["properties"] | null; state?: MapGeoJSONFeature["state"] },
+  join: Pick<TableJoin, "key" | "featureKey" | "label"> | undefined,
+  maxRows = 20,
+): { name?: string; featureKey?: string | number; rows: [string, unknown][] } {
+  const properties = feature.properties ?? {};
+  const keyProperty = join ? (join.featureKey ?? join.key) : undefined;
+  const key = keyProperty ? properties[keyProperty] : undefined;
+  const label = join?.label ? properties[join.label] : undefined;
+  const name = label === undefined || label === null || label === "" ? undefined : String(label);
+  const state = feature.state ?? {};
+  const own = Object.entries(properties).filter(([k]) => !(k in state) && !(name !== undefined && (k === join?.label || k === keyProperty)));
+  return {
+    name,
+    featureKey: typeof key === "string" || typeof key === "number" ? key : undefined,
+    rows: [...Object.entries(state), ...own].slice(0, maxRows),
+  };
 }
 
 function display(value: unknown): string {
@@ -113,16 +138,8 @@ export function FeatureInfo({ maxRows = 20, render, timeline = true }: FeatureIn
   const collectionId = collectionOf(picked.feature) ?? "";
   const collection = getCollection(collectionId);
   const join = joins[collectionId];
-  const keyProperty = join ? (join.featureKey ?? join.key) : undefined;
-  const featureKey = keyProperty ? picked.feature.properties?.[keyProperty] : undefined;
-  const name = join?.label ? picked.feature.properties?.[join.label] : undefined;
-  const hasName = name !== undefined && name !== null && name !== "";
+  const { name, featureKey, rows } = featureSummary(picked.feature, join, maxRows);
   const columns = new Map(collection?.columns.map((c) => [c.name, c]) ?? []);
-  // Joined values (feature state, e.g. from a table join for the current time) come first: they are what the map shows.
-  const stateValues = picked.feature.state ?? {};
-  const state = Object.entries(stateValues);
-  const own = Object.entries(picked.feature.properties ?? {}).filter(([k]) => !(k in stateValues) && !(hasName && (k === join?.label || k === keyProperty)));
-  const rows = [...state, ...own].slice(0, maxRows);
   const timeColumn = join?.color?.column ?? join?.columns?.[0];
   const close = () => setPicked(null);
 
@@ -133,9 +150,9 @@ export function FeatureInfo({ maxRows = 20, render, timeline = true }: FeatureIn
       <div className="rgl-feature__head">
         <div className="rgl-feature__heading">
           <p className="rgl-feature__title" id={titleId}>
-            {hasName ? String(name) : (collection?.title ?? "Feature")}
+            {name ?? collection?.title ?? "Feature"}
           </p>
-          {hasName && collection ? <p className="rgl-feature__sub">{collection.title}</p> : null}
+          {name !== undefined && collection ? <p className="rgl-feature__sub">{collection.title}</p> : null}
         </div>
         <button type="button" className="rgl-icon-button rgl-feature__close" onClick={close} aria-label="Close">
           <X size={18} aria-hidden="true" />
@@ -161,7 +178,7 @@ export function FeatureInfo({ maxRows = 20, render, timeline = true }: FeatureIn
             })}
           </tbody>
         </table>
-        {timeline && join?.timeColumn && (typeof featureKey === "string" || typeof featureKey === "number") ? (
+        {timeline && join?.timeColumn && featureKey !== undefined ? (
           <FeatureTimeline
             collectionId={collectionId}
             featureKey={featureKey}

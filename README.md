@@ -19,7 +19,7 @@ Install a release tag from git in your `package.json`. With pnpm 10, allow the p
 ```json
 {
   "dependencies": {
-    "@earthal-labs/regolith-ui": "git+https://github.com/earthal-labs/regolith-ui.git#v0.5.0",
+    "@earthal-labs/regolith-ui": "git+https://github.com/earthal-labs/regolith-ui.git#v0.5.1",
     "maplibre-gl": "^6",
     "react": "^19",
     "react-dom": "^19"
@@ -251,7 +251,8 @@ state), `src/components` (map and layers), `src/tools`, `src/data`, `src/places`
 
 ## Releasing
 
-1. Bump `version` in `package.json` and add a [CHANGELOG.md](CHANGELOG.md) entry, in a pull request.
+1. Bump `version` in `package.json`, the tag in the install example above, and add a [CHANGELOG.md](CHANGELOG.md)
+   entry, in a pull request.
 2. Merge it to `main`.
 3. Tag the merge commit `vX.Y.Z` (a GitHub release on `main` does this). Consumers pin that tag.
 

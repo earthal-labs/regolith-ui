@@ -4,6 +4,24 @@ All notable changes to this project are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.5.1] - 2026-12-10
+
+### Security
+
+- Links built from catalog metadata (downloads, providers, README and source links, the STAC JSON link) are only
+  clickable for http(s), mailto, s3/gs and relative URLs. A `javascript:` or `data:` href from a catalog now shows as
+  plain text instead of a link that could run script under React 18. `safeHref()` is exported for your own links.
+- Dependabot opens weekly update PRs for npm packages and GitHub Actions, and CI runs `pnpm audit` on the runtime
+  dependencies.
+
+### Changed
+
+- [docs/catalog-conventions.md](docs/catalog-conventions.md) lists every catalog field the library reads beyond plain
+  STAC, in one place. The README links to it.
+- `pnpm time-catalog` builds a synthetic dated catalog for the time stories.
+- Internal: one set of media-query helpers; `itemJsonUrl`, `collectionHasGeometry` and `ZOOM_FADE` are no longer
+  exported from their modules (they were never part of the public entry points).
+
 ## [0.5.0] - 2026-12-09
 
 ### Changed
