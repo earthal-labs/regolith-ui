@@ -73,17 +73,32 @@ export function itemsAt(items: PortolanItem[], time: string | null | undefined):
 }
 
 /**
- * The step a table or layer should show at `time`: for daily steps (midnight UTC) the day that contains it, so an hourly
- * slider shows the right day; otherwise the nearest step.
+ * The step a table or layer should show at `time`: for daily steps (dates, stored as midnight UTC) the calendar day
+ * that contains `time` where the viewer is (`timeZone`, default the viewer's own, as the slider labels), so 7 PM on
+ * Dec 8 in Texas shows Dec 8's numbers; otherwise the nearest step.
  */
-export function stepIndexAt(times: string[], time: string | null | undefined): number {
+export function stepIndexAt(times: string[], time: string | null | undefined, timeZone?: string): number {
   if (!time || times.length === 0 || timeScale(times) !== "date") return nearestIndex(times, time);
-  const t = instantMs(time);
+  const day = ymd(new Date(instantMs(time)), timeZone);
   let found = -1;
   times.forEach((candidate, i) => {
-    if (instantMs(candidate) <= t) found = i;
+    if (toInstant(candidate)!.slice(0, 10) <= day) found = i;
   });
   return found < 0 ? 0 : found;
+}
+
+/**
+ * Merge several collections' step lists into one slider list. Daily lists (dates) are left out when any list has
+ * finer steps: a date is a whole calendar day, not an instant, so mixing it in would add a step at midnight UTC
+ * (the evening before, in the Americas) and uneven gaps. Daily layers follow the day of the hourly step instead
+ * (`stepIndexAt`). Lists with fewer than two steps don't make a slider and are ignored.
+ */
+export function mergeTimeLists(lists: string[][]): string[] {
+  const usable = lists.map(canonicalTimes).filter((l) => l.length > 1);
+  const fine = usable.filter((l) => timeScale(l) === "hour");
+  const all = new Set<string>();
+  for (const l of fine.length ? fine : usable) l.forEach((t) => all.add(t));
+  return [...all].sort();
 }
 
 /** Index of the time closest to `time` in a sorted list. */

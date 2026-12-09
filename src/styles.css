@@ -2513,3 +2513,27 @@ fieldset.rgl-segmented {
 .rgl-apperror .rgl-notice {
   max-width: 32rem;
 }
+
+/* Shown inside the map until its style is in; fades in late so a fast load never flashes it. */
+.rgl-map__loading {
+  position: absolute;
+  top: 0.6rem;
+  left: 0.6rem;
+  padding: 0.3rem 0.65rem;
+  border-radius: 999px;
+  background: var(--rgl-bg);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.15);
+  animation: rgl-fade-in 0.2s ease-out 0.4s both;
+}
+.rgl-map__loading .rgl-loader {
+  font-size: var(--rgl-font-sm);
+  color: var(--rgl-text);
+}
+@keyframes rgl-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
