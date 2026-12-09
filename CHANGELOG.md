@@ -4,6 +4,19 @@ All notable changes to this project are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.4.1] - 2026-12-09
+
+### Fixed
+
+- Phones no longer run out of memory on a long animation: decoded frames are capped (16 on touch devices, 40
+  elsewhere, `AnimatedRasterGL.maxFrames`) instead of keeping every step, and a lost WebGL context is rebuilt from the
+  frames in memory instead of leaving the layer blank. The likely cause of the app going blank while scrubbing on mobile.
+- The map starts its data layers as soon as the basemap style is in, instead of after every basemap tile has loaded,
+  and shows "Loading map" until then. The first frame no longer waits behind a grey map.
+- An hourly slider no longer mixes in daily dates: `mergeTimeLists` leaves date-only lists out when finer steps exist
+  (a date stored as midnight UTC read as the evening before in the Americas, giving "Mon 7" before the data and uneven
+  ticks). Daily data shows the viewer's calendar day for the hour on the slider (`stepIndexAt` takes a time zone).
+
 ## [0.4.0] - 2026-12-09
 
 ### Added

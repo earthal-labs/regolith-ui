@@ -51,6 +51,11 @@ export function zoomFade(zoom: number, range: ZoomRange): number {
   return Math.max(0, Math.min(1, f));
 }
 
+function defaultMaxFrames(): number {
+  const phone = typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches;
+  return phone ? 16 : 40;
+}
+
 const smooth = (t: number) => t * t * (3 - 2 * t);
 
 interface Tex {
@@ -68,8 +73,11 @@ export class AnimatedRasterGL implements CustomLayerInterface {
   readonly id: string;
   opacity = 1;
   range: ZoomRange = {};
-  /** Most frames kept on the GPU. */
-  maxTextures = 40;
+  /**
+   * Most decoded frames kept in memory, and on the GPU. A national frame can be several MB, so phones keep fewer:
+   * holding every step of a week of hours once crashed mobile browsers while scrubbing.
+   */
+  maxFrames = defaultMaxFrames();
 
   private map: MapLibreMap | null = null;
   private gl: WebGLRenderingContext | WebGL2RenderingContext | null = null;
@@ -78,7 +86,7 @@ export class AnimatedRasterGL implements CustomLayerInterface {
   private rampTex: WebGLTexture | null = null;
   private rampData: Uint8Array;
   private rampDirty = true;
-  private frames = new Map<string, RasterFrame>();
+  private frames = new Map<string, RasterFrame & { used?: number }>();
   private textures = new Map<string, Tex>();
   private bounds: RasterFrame["bounds"] | null = null;
   private from: string | null = null;
@@ -100,8 +108,20 @@ export class AnimatedRasterGL implements CustomLayerInterface {
 
   /** Hand the layer a decoded frame under a key (its time). */
   addFrame(key: string, frame: RasterFrame) {
-    this.frames.set(key, frame);
+    this.frames.set(key, { ...frame, used: performance.now() });
     this.bounds ??= frame.bounds;
+    // Forget the least recently shown frames past the limit (never the two on screen); they decode again if needed.
+    if (this.frames.size > this.maxFrames) {
+      const old = [...this.frames.entries()].filter(([k]) => k !== this.from && k !== this.to && k !== key).sort((a, b) => (a[1].used ?? 0) - (b[1].used ?? 0));
+      for (const [k] of old.slice(0, this.frames.size - this.maxFrames)) this.drop(k);
+    }
+  }
+
+  private drop(key: string) {
+    this.frames.delete(key);
+    const tex = this.textures.get(key);
+    if (tex) this.gl?.deleteTexture(tex.texture);
+    this.textures.delete(key);
   }
 
   hasFrame(key: string) {
@@ -127,16 +147,29 @@ export class AnimatedRasterGL implements CustomLayerInterface {
 
   /** Forget decoded frames that aren't in `keep` (e.g. after the items change). */
   retain(keep: Set<string>) {
-    for (const key of this.frames.keys()) if (!keep.has(key)) this.frames.delete(key);
-    for (const [key, tex] of this.textures) {
-      if (keep.has(key)) continue;
-      this.gl?.deleteTexture(tex.texture);
-      this.textures.delete(key);
-    }
+    for (const key of [...this.frames.keys()]) if (!keep.has(key)) this.drop(key);
   }
+
+  // A lost WebGL context (phones do this under memory pressure) invalidates every GL object. Forget them; the next
+  // render on the restored context builds them again from the frames still held in memory.
+  private onLost = () => {
+    this.program = null;
+    this.buffer = null;
+    this.rampTex = null;
+    this.rampDirty = true;
+    this.textures.clear();
+  };
+  private onRestored = () => this.map?.triggerRepaint();
 
   onAdd(map: MapLibreMap, gl: WebGLRenderingContext | WebGL2RenderingContext) {
     this.map = map;
+    this.gl = gl;
+    map.on("webglcontextlost", this.onLost);
+    map.on("webglcontextrestored", this.onRestored);
+    this.init(gl);
+  }
+
+  private init(gl: WebGLRenderingContext | WebGL2RenderingContext) {
     this.gl = gl;
     const compile = (type: number, source: string) => {
       const shader = gl.createShader(type)!;
@@ -153,7 +186,9 @@ export class AnimatedRasterGL implements CustomLayerInterface {
     this.buffer = gl.createBuffer();
   }
 
-  onRemove(_map: MapLibreMap, gl: WebGLRenderingContext | WebGL2RenderingContext) {
+  onRemove(map: MapLibreMap, gl: WebGLRenderingContext | WebGL2RenderingContext) {
+    map.off("webglcontextlost", this.onLost);
+    map.off("webglcontextrestored", this.onRestored);
     for (const tex of this.textures.values()) gl.deleteTexture(tex.texture);
     this.textures.clear();
     if (this.rampTex) gl.deleteTexture(this.rampTex);
@@ -176,6 +211,7 @@ export class AnimatedRasterGL implements CustomLayerInterface {
     }
     const frame = this.frames.get(key);
     if (!frame) return null;
+    frame.used = performance.now();
     const texture = gl.createTexture()!;
     gl.bindTexture(gl.TEXTURE_2D, texture);
     gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
@@ -186,9 +222,9 @@ export class AnimatedRasterGL implements CustomLayerInterface {
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     this.textures.set(key, { texture, used: performance.now() });
     // Evict the least recently used textures past the limit (never the two on screen).
-    if (this.textures.size > this.maxTextures) {
+    if (this.textures.size > this.maxFrames) {
       const old = [...this.textures.entries()].filter(([k]) => k !== this.from && k !== this.to).sort((a, b) => a[1].used - b[1].used);
-      for (const [k, t] of old.slice(0, this.textures.size - this.maxTextures)) {
+      for (const [k, t] of old.slice(0, this.textures.size - this.maxFrames)) {
         gl.deleteTexture(t.texture);
         this.textures.delete(k);
       }
@@ -197,7 +233,13 @@ export class AnimatedRasterGL implements CustomLayerInterface {
   }
 
   render(gl: WebGLRenderingContext | WebGL2RenderingContext, options: CustomRenderMethodInput) {
-    if (!this.program || !this.to || !this.bounds || !this.map) return;
+    if (!this.to || !this.bounds || !this.map) return;
+    if (!this.program || gl !== this.gl) {
+      if (gl.isContextLost()) return;
+      this.textures.clear();
+      this.rampTex = null;
+      this.init(gl);
+    }
     const fade = zoomFade(this.map.getZoom(), this.range) * this.opacity;
     if (fade <= 0) return;
     const b = this.texture(gl, this.to);
@@ -223,6 +265,7 @@ export class AnimatedRasterGL implements CustomLayerInterface {
     const y0 = toMercY(n);
     const y1 = toMercY(s);
     const program = this.program;
+    if (!program) return;
     gl.useProgram(program);
     gl.bindBuffer(gl.ARRAY_BUFFER, this.buffer);
     // x, y, u, v for a triangle strip; the image's first row is its north edge.

@@ -158,3 +158,32 @@ describe("peekThumbnail", () => {
     expect(peekThumbnail(c)).toBe(url);
   });
 });
+
+describe("daily data beside hourly steps", () => {
+  it("leaves dates out of an hourly slider and keeps them alone", async () => {
+    const { mergeTimeLists } = await import("./time");
+    const hours = ["2026-12-08T19:00:00Z", "2026-12-08T20:00:00Z", "2026-12-09T01:00:00Z"];
+    const days = ["2026-12-08", "2026-12-09"];
+    expect(mergeTimeLists([hours, days])).toEqual(hours.map((h) => new Date(h).toISOString()));
+    expect(mergeTimeLists([days, ["2026-12-10"]])).toEqual(["2026-12-08T00:00:00.000Z", "2026-12-09T00:00:00.000Z"]);
+  });
+
+  it("shows the viewer's calendar day for daily data", async () => {
+    const { stepIndexAt } = await import("./time");
+    const days = ["2026-12-08", "2026-12-09"];
+    // 1 AM UTC on the 9th is 7 PM on the 8th in Texas.
+    expect(stepIndexAt(days, "2026-12-09T01:00:00Z", "America/Chicago")).toBe(0);
+    expect(stepIndexAt(days, "2026-12-09T01:00:00Z", "UTC")).toBe(1);
+  });
+});
+
+describe("AnimatedRasterGL memory", () => {
+  it("keeps at most maxFrames decoded frames", async () => {
+    const { AnimatedRasterGL } = await import("../components/animatedRaster");
+    const gl = new AnimatedRasterGL("x", new Uint8Array(1024));
+    gl.maxFrames = 3;
+    const frame = { width: 1, height: 1, data: new Uint8Array(2), bounds: [0, 0, 1, 1] as [number, number, number, number] };
+    for (const k of ["a", "b", "c", "d", "e"]) gl.addFrame(k, frame);
+    expect(["a", "b", "c", "d", "e"].filter((k) => gl.hasFrame(k))).toEqual(["c", "d", "e"]);
+  });
+});
