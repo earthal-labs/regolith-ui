@@ -1,0 +1,55 @@
+import type { CSSProperties, ReactNode } from "react";
+
+export interface SkeletonProps {
+  /** "text" lines, a "rect" block (an image, a chart) or a "circle" (an avatar). Default "text". */
+  shape?: "text" | "rect" | "circle";
+  /** For text: how many lines; the last is shorter. Default 1. */
+  lines?: number;
+  width?: CSSProperties["width"];
+  height?: CSSProperties["height"];
+  className?: string;
+}
+
+/**
+ * A grey placeholder in the shape of content that's on its way, so the page doesn't jump when it lands. Decorative:
+ * pair it with one `Loader` or a status message for screen readers. The shimmer stops under reduced motion.
+ */
+export function Skeleton({ shape = "text", lines = 1, width, height, className }: SkeletonProps) {
+  const cls = [`rgl-skeleton rgl-skeleton--${shape}`, className].filter(Boolean).join(" ");
+  if (shape !== "text") return <span className={cls} style={{ width, height }} aria-hidden="true" />;
+  return (
+    <span className="rgl-skeleton-lines" style={{ width }} aria-hidden="true">
+      {Array.from({ length: lines }, (_, i) => (
+        <span key={i} className={cls} style={{ height, width: lines > 1 && i === lines - 1 ? "60%" : undefined }} />
+      ))}
+    </span>
+  );
+}
+
+export interface EmptyStateProps {
+  /** A large icon above the heading. */
+  icon?: ReactNode;
+  heading: ReactNode;
+  headingLevel?: 2 | 3 | 4;
+  children?: ReactNode;
+  /** A button or link that gets the person out of the empty state ("Clear filters"). */
+  action?: ReactNode;
+  className?: string;
+}
+
+/** What shows where results would be: nothing matched, nothing yet, or no access. One line and one way out. */
+export function EmptyState({ icon, heading, headingLevel = 3, children, action, className }: EmptyStateProps) {
+  const H = `h${headingLevel}` as const;
+  return (
+    <div className={["rgl-empty", className].filter(Boolean).join(" ")}>
+      {icon ? (
+        <span className="rgl-empty__icon" aria-hidden="true">
+          {icon}
+        </span>
+      ) : null}
+      <H className="rgl-empty__heading">{heading}</H>
+      {children ? <div className="rgl-empty__text">{children}</div> : null}
+      {action ? <div className="rgl-empty__action">{action}</div> : null}
+    </div>
+  );
+}
