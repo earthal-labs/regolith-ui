@@ -4,6 +4,29 @@ All notable changes to this project are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.9.1] - 2026-12-10
+
+### Fixed
+
+- Switching the wind layer off blanked the temperature layer under it until wind came back on, with "no buffer is
+  bound to enabled attribute" WebGL errors. The wind layer left a vertex attribute array enabled after deleting its
+  buffer. Both custom GL layers now enable only their own attributes, reset instancing divisors, and disable what
+  they enabled after drawing (`src/components/glAttribs.ts`).
+
+### Changed
+
+- Smoother playback: animated rasters, wind and data thumbnails decode their GeoTIFFs in a background worker (two at
+  a time) instead of on the main thread, where each step took about 80 ms. In software GL, playback of temperature
+  under wind went from 14 long tasks in 5 seconds to none. The worker is inlined (a `blob:` worker with geotiff in
+  it, loaded only when an animated layer first decodes), so apps need no setup; a page whose CSP refuses `blob:`
+  workers decodes on the main thread as before.
+
+### Added
+
+- `CatalogExplorerApp` takes `links` and then shows the portal's top bar (`SiteBar`, now exported) instead of the
+  compact header, so the map and the portal share one header. `SiteLink` has `current` (true, or `"section"` for a
+  page inside it) and an optional `onClick`. The portal's own map page uses the same bar.
+
 ## [0.9.0] - 2026-12-10
 
 ### Fixed

@@ -1,6 +1,7 @@
 import type { CustomLayerInterface, CustomRenderMethodInput, Map as MapLibreMap } from "maplibre-gl";
 import { matches } from "../ui/media";
 import type { RasterFrame } from "../catalog/rasterFrames";
+import { bindAttribs, releaseAttribs } from "./glAttribs";
 import type { ZoomRange } from "../catalog/zoom";
 
 const VERTEX = `
@@ -302,12 +303,10 @@ export class AnimatedRasterGL implements CustomLayerInterface {
     gl.bindBuffer(gl.ARRAY_BUFFER, this.buffer);
     // x, y, u, v for a triangle strip; the image's first row is its north edge.
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([x0, y0, 0, 0, x1, y0, 1, 0, x0, y1, 0, 1, x1, y1, 1, 1]), gl.DYNAMIC_DRAW);
-    const pos = gl.getAttribLocation(program, "a_pos");
-    const uv = gl.getAttribLocation(program, "a_uv");
-    gl.enableVertexAttribArray(pos);
-    gl.vertexAttribPointer(pos, 2, gl.FLOAT, false, 16, 0);
-    gl.enableVertexAttribArray(uv);
-    gl.vertexAttribPointer(uv, 2, gl.FLOAT, false, 16, 8);
+    const locs = bindAttribs(gl, program, 4, [
+      { name: "a_pos", size: 2, offset: 0 },
+      { name: "a_uv", size: 2, offset: 2 },
+    ]);
     gl.uniformMatrix4fv(gl.getUniformLocation(program, "u_matrix"), false, options.defaultProjectionData.mainMatrix as Float32Array);
     gl.uniform1f(gl.getUniformLocation(program, "u_mix"), a === b ? 1 : mix);
     gl.uniform1f(gl.getUniformLocation(program, "u_opacity"), fade);
@@ -322,6 +321,7 @@ export class AnimatedRasterGL implements CustomLayerInterface {
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    releaseAttribs(gl, locs);
     if (p < 1) this.map.triggerRepaint();
   }
 }

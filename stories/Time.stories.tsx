@@ -54,9 +54,21 @@ export const NationalLoop: Story = {
 /**
  * Wind as flowing streaks: a collection with `regolith:wind` and `style: "overlay"` (u and v in one COG per hour) draws
  * white particles carried by the wind, here over temperature. The streaks keep flowing while the time is paused.
+ * `links` puts the portal's top bar on the map, so the two pages share one header.
  */
 export const WindFlow: Story = {
-  render: () => needsCatalog(() => <CatalogExplorerApp catalogUrl={TS_CATALOG_URL!} initialVisible={["grid-temp", "wind"]} syncUrl={false} />),
+  render: () =>
+    needsCatalog(() => (
+      <CatalogExplorerApp
+        catalogUrl={TS_CATALOG_URL!}
+        initialVisible={["grid-temp", "wind"]}
+        syncUrl={false}
+        links={[
+          { label: "Datasets", href: "#" },
+          { label: "Map", href: "#", current: true },
+        ]}
+      />
+    )),
 };
 
 /** The same wind streaks over gusts, which are their own animated layer: switch either off in Layers. */
