@@ -32,7 +32,14 @@ export interface MapProps {
   className?: string;
   style?: CSSProperties;
   /** Built-in map controls. Zoom and scale are on by default; fullscreen and "my location" are opt-in. */
-  controls?: { zoom?: boolean; scale?: boolean | "metric" | "imperial"; fullscreen?: boolean; geolocate?: boolean };
+  controls?: {
+    zoom?: boolean;
+    scale?: boolean | "metric" | "imperial";
+    fullscreen?: boolean;
+    geolocate?: boolean;
+    /** Start the attribution (the "i" button) open. Default false: collapsed, so it doesn't cover a phone-sized map. */
+    attributionOpen?: boolean;
+  };
   /** Extra MapLibre options. */
   options?: Partial<MapOptions>;
   /** Called with the map once its style has loaded. */
@@ -79,11 +86,24 @@ export function Map({
       attributionControl: { compact: true },
       ...options,
     });
-    const { zoom: showZoom = true, scale = true, fullscreen = false, geolocate = false } = controls;
+    const { zoom: showZoom = true, scale = true, fullscreen = false, geolocate = false, attributionOpen = false } = controls;
     if (showZoom) map.addControl(new maplibregl.NavigationControl({ visualizePitch: false }), "top-right");
     if (fullscreen) map.addControl(new maplibregl.FullscreenControl({ container: container.current.parentElement ?? undefined }), "top-right");
     if (geolocate) map.addControl(new maplibregl.GeolocateControl({ positionOptions: { enableHighAccuracy: false }, showUserLocation: true }), "top-right");
     if (scale) map.addControl(new maplibregl.ScaleControl({ unit: scale === "imperial" ? "imperial" : "metric" }), "bottom-left");
+    // MapLibre opens the compact attribution the first time it has text. Close it that once; the "i" button reopens it.
+    const collapseAttribution = () => {
+      const attrib = map.getContainer().querySelector(".maplibregl-ctrl-attrib.maplibregl-compact-show");
+      if (!attrib) return;
+      attrib.classList.remove("maplibregl-compact-show");
+      attrib.removeAttribute("open");
+      map.off("styledata", collapseAttribution);
+      map.off("sourcedata", collapseAttribution);
+    };
+    if (!attributionOpen) {
+      map.on("styledata", collapseAttribution);
+      map.on("sourcedata", collapseAttribution);
+    }
     let fellBack = false;
     map.on("error", (e) => {
       // A basemap that can't load would block the whole map; fall back to a blank one.

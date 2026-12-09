@@ -33,12 +33,40 @@ describe("LayerList", () => {
   it("lists the top layer first, reorders, sets opacity and removes", async () => {
     render(wrap(<LayerList />, ["reference/natural-earth-countries", "boundaries/us-counties"]));
     await waitFor(() => expect(screen.getAllByRole("listitem")[0]!.textContent).toMatch(/United States Counties/));
-    fireEvent.click(screen.getByRole("button", { name: /Move United States Counties.* down/ }));
+    // The drag handle moves a layer with the arrow keys too.
+    fireEvent.keyDown(screen.getByRole("button", { name: /Reorder United States Counties/ }), { key: "ArrowDown" });
     expect(ctx.visible).toEqual(["boundaries/us-counties", "reference/natural-earth-countries"]);
+    // Opacity sits behind the row's options button.
+    expect(screen.queryByRole("slider", { name: "Opacity" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: /Options for United States Counties/ }));
     fireEvent.change(screen.getAllByRole("slider", { name: "Opacity" })[0]!, { target: { value: "40" } });
     expect(Object.values(ctx.opacity)).toEqual([0.4]);
     fireEvent.click(screen.getByRole("button", { name: /Remove United States Counties/ }));
     expect(ctx.visible).toEqual(["reference/natural-earth-countries"]);
+  });
+
+  it("reorders by dragging the handle", async () => {
+    render(wrap(<LayerList />, ["reference/natural-earth-countries", "boundaries/us-counties"]));
+    await waitFor(() => expect(screen.getAllByRole("listitem")[0]!.textContent).toMatch(/United States Counties/));
+    const rows = screen.getAllByRole("listitem");
+    rows.forEach((row, i) => {
+      row.getBoundingClientRect = () => ({
+        top: i * 40,
+        height: 40,
+        bottom: i * 40 + 40,
+        left: 0,
+        right: 300,
+        width: 300,
+        x: 0,
+        y: i * 40,
+        toJSON: () => ({}),
+      });
+    });
+    const handle = screen.getByRole("button", { name: /Reorder United States Counties/ });
+    fireEvent.pointerDown(handle, { clientY: 20, pointerId: 1 });
+    fireEvent.pointerMove(handle, { clientY: 70, pointerId: 1 });
+    fireEvent.pointerUp(handle, { clientY: 70, pointerId: 1 });
+    expect(ctx.visible).toEqual(["boundaries/us-counties", "reference/natural-earth-countries"]);
   });
 });
 
