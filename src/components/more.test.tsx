@@ -36,12 +36,24 @@ describe("LayerList", () => {
     // The drag handle moves a layer with the arrow keys too.
     fireEvent.keyDown(screen.getByRole("button", { name: /Reorder United States Counties/ }), { key: "ArrowDown" });
     expect(ctx.visible).toEqual(["boundaries/us-counties", "reference/natural-earth-countries"]);
-    // Opacity sits behind the row's options button.
+    // The options button opens a menu; Opacity in it shows the slider.
     expect(screen.queryByRole("slider", { name: "Opacity" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: /Options for United States Counties/ }));
+    expect(screen.getAllByRole("menuitem").map((m) => m.textContent)).toEqual(["Zoom to", "Rename", "Opacity", "Remove from map"]);
+    expect(screen.queryByRole("slider", { name: "Opacity" })).toBeNull();
+    fireEvent.click(screen.getByRole("menuitem", { name: "Opacity" }));
     fireEvent.change(screen.getAllByRole("slider", { name: "Opacity" })[0]!, { target: { value: "40" } });
     expect(Object.values(ctx.opacity)).toEqual([0.4]);
-    fireEvent.click(screen.getByRole("button", { name: /Remove United States Counties/ }));
+    // Rename: the new name shows in the list; Escape would cancel, an empty name restores the original.
+    fireEvent.click(screen.getByRole("button", { name: /Options for United States Counties/ }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Rename" }));
+    const field = screen.getByRole("textbox", { name: "Layer name" });
+    fireEvent.change(field, { target: { value: "Counties" } });
+    fireEvent.keyDown(field, { key: "Enter" });
+    expect(ctx.titleOf("boundaries/us-counties")).toBe("Counties");
+    expect(screen.getAllByRole("listitem")[1]!.textContent).toMatch(/^Counties/);
+    fireEvent.click(screen.getByRole("button", { name: /Options for Counties/ }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Remove from map" }));
     expect(ctx.visible).toEqual(["reference/natural-earth-countries"]);
   });
 
