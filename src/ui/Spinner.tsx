@@ -1,3 +1,5 @@
+import type { ReactElement } from "react";
+
 export interface SpinnerProps {
   /** "sm" 1rem (inside buttons and fields), "md" 1.5rem (default), "lg" 2.5rem (a page or panel). */
   size?: "sm" | "md" | "lg";
@@ -7,7 +9,7 @@ export interface SpinnerProps {
 }
 
 /** A busy indicator on its own. `Loader` pairs one with visible text; use this inside buttons, fields and cards. */
-export function Spinner({ size = "md", label, className }: SpinnerProps) {
+export function Spinner({ size = "md", label, className }: SpinnerProps): ReactElement {
   const cls = [`rgl-spinner rgl-spinner--${size}`, className].filter(Boolean).join(" ");
   if (!label) return <span className={cls} aria-hidden="true" />;
   return (
