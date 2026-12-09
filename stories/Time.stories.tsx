@@ -50,6 +50,14 @@ export const NationalLoop: Story = {
   render: () => needsCatalog(() => <CatalogExplorerApp catalogUrl={TS_CATALOG_URL!} initialVisible={["forecast", "grid-temp"]} syncUrl={false} />),
 };
 
+/**
+ * Wind as flowing streaks: a collection with `regolith:wind` (u, v and gust bands in one COG per hour) draws white
+ * particles carried by the wind over a field coloured by gusts. The streaks keep flowing while the time is paused.
+ */
+export const WindFlow: Story = {
+  render: () => needsCatalog(() => <CatalogExplorerApp catalogUrl={TS_CATALOG_URL!} initialVisible={["wind"]} syncUrl={false} />),
+};
+
 /** `PeriodTimeSlider`: days as a toggle group, then the hours of the chosen day, with an "All day" summary view. */
 /** A pared-down viewer from props: layers on at load, no Data panel (switch layers in Layers), no Export or Share. */
 export const SimpleViewer: Story = {
