@@ -50,7 +50,7 @@ export function frameHrefs(steps: PortolanItem[]): Map<string, string> {
  */
 export function AnimatedRasterLayer({ collectionId, fallback = null, prefetch = 8, jumpDuration = 280 }: AnimatedRasterLayerProps): ReactElement | null {
   const collection = useCollection(collectionId);
-  const { map, time, timeSummary, playing, playInterval, opacity, fetch, setRenderedLayers, setProblem } = usePortolan();
+  const { map, time, timeSummary, playing, playInterval, opacity, fetch, setRenderedLayers, setProblem, setLayerLoading } = usePortolan();
   const { items, loading } = useItems(collectionId);
   const steps = useMemo(() => stepItems(items, timeSummary?.period ?? "day"), [items, timeSummary]);
   const times = useMemo(() => itemTimes(steps), [steps]);
@@ -60,6 +60,9 @@ export function AnimatedRasterLayer({ collectionId, fallback = null, prefetch = 
   const [failed, setFailed] = useState<string | null>(null);
   const layer = useRef<AnimatedRasterGL | null>(null);
   const pending = useRef(new Map<string, Promise<void>>());
+  const wanted = useRef(new Set<string>());
+  const queue = useRef<{ key: string; resolve: () => void; reject: (e: unknown) => void }[]>([]);
+  const active = useRef(0);
   const id = `${namespaceFor(collectionId)}/animated`;
 
   // Add the custom layer while drawable.
@@ -74,10 +77,12 @@ export function AnimatedRasterLayer({ collectionId, fallback = null, prefetch = 
       { id, type: "raster", source: id, metadata: { [LAYER_META_KEY]: collectionId, [RAMP_META_KEY]: ramp } } as LayerSpecification,
     ]);
     const loads = pending.current;
+    const jobs = queue.current;
     return () => {
       setRenderedLayers(collectionId, null);
       layer.current = null;
       loads.clear();
+      for (const job of jobs.splice(0)) job.resolve();
       try {
         if (map.getLayer(id)) map.removeLayer(id);
       } catch {
@@ -88,26 +93,58 @@ export function AnimatedRasterLayer({ collectionId, fallback = null, prefetch = 
 
   useEffect(() => layer.current?.setOpacity(opacity[collectionId] ?? 1), [opacity, collectionId, drawable, map]);
 
+  // Frames decode at most two at a time, newest wish first. Scrubbing asks for many steps in a second; ones the slider
+  // has already left are dropped before they start, so memory and the GPU stay bounded on phones.
+  const pump = () => {
+    while (active.current < 2 && queue.current.length > 0) {
+      const job = queue.current.pop()!;
+      const gl = layer.current;
+      const href = byTime.get(job.key);
+      if (!gl || !href || !ramp || !wanted.current.has(job.key) || gl.hasFrame(job.key)) {
+        pending.current.delete(job.key);
+        job.resolve();
+        continue;
+      }
+      active.current++;
+      decodeRasterFrame(href, ramp, fetch)
+        .then((frame) => {
+          if (layer.current === gl) gl.addFrame(job.key, frame);
+          job.resolve();
+        })
+        .catch((e: unknown) => {
+          const message = `Could not draw ${href}: ${e instanceof Error ? e.message : String(e)}`;
+          setProblem(collectionId, message);
+          if (!layer.current?.hasFrame(job.key)) setFailed(message);
+          job.reject(e);
+        })
+        .finally(() => {
+          pending.current.delete(job.key);
+          active.current--;
+          pump();
+        });
+    }
+  };
   const load = (key: string): Promise<void> => {
     const gl = layer.current;
-    const href = byTime.get(key);
-    if (!gl || !href || !ramp) return Promise.resolve();
-    if (gl.hasFrame(key)) return Promise.resolve();
+    if (!gl || !byTime.has(key) || !ramp || gl.hasFrame(key)) return Promise.resolve();
     let p = pending.current.get(key);
+    // Already waiting: move it to the front of the line.
+    const waiting = queue.current.findIndex((j) => j.key === key);
+    if (p && waiting >= 0) queue.current.push(...queue.current.splice(waiting, 1));
     if (!p) {
-      p = decodeRasterFrame(href, ramp, fetch).then((frame) => {
-        if (layer.current === gl) gl.addFrame(key, frame);
-      });
-      p.catch((e: unknown) => {
-        pending.current.delete(key);
-        const message = `Could not draw ${href}: ${e instanceof Error ? e.message : String(e)}`;
-        setProblem(collectionId, message);
-        if (!layer.current?.hasFrame(key)) setFailed(message);
-      });
+      p = new Promise<void>((resolve, reject) => queue.current.push({ key, resolve, reject }));
+      p.catch(() => {});
       pending.current.set(key, p);
+      pump();
     }
     return p;
   };
+
+  // Loading until the items are in, and again whenever the frame for the current step is still being decoded.
+  useEffect(() => {
+    if (loading) setLayerLoading(collectionId, true);
+    return () => setLayerLoading(collectionId, false);
+  }, [loading, collectionId, setLayerLoading]);
 
   // Show the current step, and decode the next few (or neighbours when paused).
   useEffect(() => {
@@ -116,15 +153,20 @@ export function AnimatedRasterLayer({ collectionId, fallback = null, prefetch = 
     const key = times[i]!;
     const gl = layer.current;
     let live = true;
+    const ahead = playing ? prefetch : 2;
+    const keys = [key, ...Array.from({ length: Math.min(ahead, times.length - 1) }, (_, k) => times[(i + k + 1) % times.length]!)];
+    if (!playing && i > 0) keys.push(times[i - 1]!);
+    wanted.current = new Set(keys);
+    // Neighbours queue first so the current step, pushed last, is decoded first.
+    for (const k of keys.slice(1).reverse()) void load(k).catch(() => {});
+    if (!gl.hasFrame(key)) setLayerLoading(collectionId, true);
     load(key).then(
       () => {
         if (live && layer.current === gl && gl.hasFrame(key)) gl.show(key, playing ? playInterval : jumpDuration, playing);
+        if (live) setLayerLoading(collectionId, false);
       },
-      () => {},
+      () => live && setLayerLoading(collectionId, false),
     );
-    const ahead = playing ? prefetch : 2;
-    for (let k = 1; k <= ahead; k++) void load(times[(i + k) % times.length]!).catch(() => {});
-    if (!playing && i > 0) void load(times[i - 1]!).catch(() => {});
     return () => {
       live = false;
     };

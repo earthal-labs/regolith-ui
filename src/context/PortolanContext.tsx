@@ -1,5 +1,6 @@
 import type { FilterSpecification, LayerSpecification, Map as MapLibreMap, RequestTransformFunction, StyleSpecification } from "maplibre-gl";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactElement, type ReactNode } from "react";
+import { viewerConfig } from "../catalog/viewer";
 import { flattenCollections, loadCatalog, loadItems, type FetchLike } from "../catalog/load";
 import type { TableJoin } from "../catalog/table";
 import { toInstant, type TimePeriod } from "../catalog/time";
@@ -74,6 +75,9 @@ export interface PortolanContextValue {
   /** Why a collection couldn't be drawn, if it couldn't. */
   problems: Record<string, string>;
   setProblem: (id: string, problem: string | null) => void;
+  /** Collections still fetching what they need to draw (beyond map tiles), for a loading indicator. */
+  loadingLayers: string[];
+  setLayerLoading: (id: string, loading: boolean) => void;
 
   /** Load (once, then cached) the items of a collection. */
   getItems: (id: string) => Promise<PortolanItem[]>;
@@ -110,7 +114,7 @@ const PortolanContext = createContext<PortolanContextValue | null>(null);
 export interface PortolanProviderProps {
   /** URL of the root catalog.json (or a single collection.json). */
   catalogUrl: string;
-  /** Collection ids to show at start. */
+  /** Collection ids to show at start. Without it, the catalog's `"regolith:viewer".visible` is used. */
   initialVisible?: string[];
   initialTime?: string | null;
   /** Custom fetch for catalog JSON, e.g. to sign URLs for a private catalog. */
@@ -139,7 +143,7 @@ function omit<T>(record: Record<string, T>, key: string): Record<string, T> {
 /** Loads a Portolan catalog and shares it, plus map state, with every regolith-ui component inside it. */
 export function PortolanProvider({
   catalogUrl,
-  initialVisible = [],
+  initialVisible,
   initialTime = null,
   fetch: customFetch,
   transformRequest,
@@ -151,7 +155,8 @@ export function PortolanProvider({
   const [catalog, setCatalog] = useState<PortolanCatalog | null>(null);
   const [status, setStatus] = useState<PortolanContextValue["status"]>("loading");
   const [error, setError] = useState<Error | null>(null);
-  const [visible, setVisibleList] = useState<string[]>(initialVisible);
+  const [visible, setVisibleList] = useState<string[]>(initialVisible ?? []);
+  const catalogDefaults = useRef(initialVisible === undefined);
   const [styleKeys, setStyleKeys] = useState<Record<string, string | undefined>>({});
   const [opacity, setOpacities] = useState<Record<string, number>>({});
   const [filters, setFilters] = useState<Record<string, FilterSpecification | undefined>>({});
@@ -167,6 +172,7 @@ export function PortolanProvider({
   const [viewBBox, setViewBBox] = useState<BBox | null>(null);
   const [renderedLayers, setRendered] = useState<Record<string, LayerSpecification[]>>({});
   const [problems, setProblems] = useState<Record<string, string>>({});
+  const [loadingLayers, setLoadingLayers] = useState<string[]>([]);
   const itemCache = useRef(new Map<string, Promise<PortolanItem[]>>());
   const [joins, setJoins] = useState<Record<string, TableJoin>>({});
   const [revision, setRevision] = useState(0);
@@ -189,6 +195,13 @@ export function PortolanProvider({
     loadCatalog(catalogUrl, { fetch: doFetch, signal: controller.signal })
       .then((c) => {
         catalogRef.current = { url: catalogUrl, json: JSON.stringify(c) };
+        // The catalog's own opening layers, set in the same render as the catalog so URL state restored after it wins.
+        if (catalogDefaults.current) {
+          catalogDefaults.current = false;
+          const ids = new Set(flattenCollections(c).map((x) => x.id));
+          const start = (viewerConfig(c).visible ?? []).filter((id) => ids.has(id));
+          if (start.length) setVisibleList((list) => (list.length ? list : start));
+        }
         setCatalog(c);
         setStatus("ready");
         onLoadRef.current?.(c);
@@ -278,6 +291,10 @@ export function PortolanProvider({
     setProblems((p) => (problem ? (p[id] === problem ? p : { ...p, [id]: problem }) : omit(p, id)));
   }, []);
 
+  const setLayerLoading = useCallback((id: string, on: boolean) => {
+    setLoadingLayers((l) => (on ? (l.includes(id) ? l : [...l, id]) : l.includes(id) ? l.filter((x) => x !== id) : l));
+  }, []);
+
   const getItems = useCallback(
     (id: string) => {
       const cached = itemCache.current.get(id);
@@ -330,6 +347,8 @@ export function PortolanProvider({
       setRenderedLayers,
       problems,
       setProblem,
+      loadingLayers,
+      setLayerLoading,
       getItems,
       joins,
       setJoin,
@@ -368,6 +387,8 @@ export function PortolanProvider({
       setRenderedLayers,
       problems,
       setProblem,
+      loadingLayers,
+      setLayerLoading,
       getItems,
       joins,
       setJoin,

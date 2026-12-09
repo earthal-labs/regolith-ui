@@ -14,6 +14,7 @@ import { TimeSeriesLayer } from "./TimeSeriesLayer";
 import { applyJoin, useJoinTable, useTableJoin } from "./useTableJoin";
 import { cogLayerSet } from "./cogLayerSet";
 import { useJson } from "./useJson";
+import { ErrorBoundary } from "../ui/ErrorBoundary";
 import { firstBasemapSymbol, useMapLayers, type LayerSet } from "./useMapLayers";
 
 interface CommonLayerProps {
@@ -259,7 +260,7 @@ export interface CatalogLayersProps {
 
 /** Draws every visible collection in the provider. */
 export function CatalogLayers({ collectionIds }: CatalogLayersProps) {
-  const { visible, map, renderedLayers } = usePortolan();
+  const { visible, map, renderedLayers, setProblem, time } = usePortolan();
   const ids = collectionIds ?? visible;
 
   // Keep the map's draw order in step with the list: later ids draw on top, all under the basemap's labels.
@@ -276,7 +277,11 @@ export function CatalogLayers({ collectionIds }: CatalogLayersProps) {
   return (
     <>
       {ids.map((id) => (
-        <CollectionLayer key={id} collectionId={id} />
+        // One layer's error (bad data at some time step, say) hides that layer and notes why; it never blanks the app.
+        // It tries again when the time changes.
+        <ErrorBoundary key={id} resetKey={time} onError={(e) => setProblem(id, `Couldn't draw this layer: ${e.message}`)}>
+          <CollectionLayer collectionId={id} />
+        </ErrorBoundary>
       ))}
     </>
   );

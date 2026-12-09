@@ -252,30 +252,39 @@ export function timeTicks(times: string[], options: ShortTimeOptions = {}): Time
 
 /**
  * Pick ticks that fit a slider `width` pixels wide without overlapping, centring each on the stretch it covers.
- * Stretches too short for their label (a partial first day) are skipped first. Returns centre positions in percent.
+ * Labels keep an even rhythm: every tick if they fit, else every 2nd, 3rd... whole stretch. A partial first or last
+ * stretch (shorter than its label) is labelled only when there is room beside that rhythm. Returns left edges in percent.
  */
 export function fitTicks(ticks: TimeTick[], steps: number, width: number, charWidth = 6.5, gap = 12): (TimeTick & { at: number })[] {
   if (ticks.length === 0 || width <= 0) return [];
   const last = Math.max(1, steps - 1);
   const px = (i: number) => (i / last) * width;
-  const labelWidth = (t: TimeTick) => t.label.length * charWidth;
   // A stretch spans from half a step before its first step to half a step after its last, inside the track.
   const step = width / last;
   const placed = ticks.map((t) => {
     const start = Math.max(0, px(t.from) - (t.from === t.to ? 0 : step / 2));
     const end = Math.min(width, px(t.to) + (t.from === t.to ? 0 : step / 2));
-    return { ...t, centre: t.from === t.to ? px(t.from) : (start + end) / 2, span: end - start };
+    const w = Math.min(width, t.label.length * charWidth);
+    const centre = t.from === t.to ? px(t.from) : (start + end) / 2;
+    const left = Math.max(0, Math.min(width - w, centre - w / 2));
+    return { tick: t, left, right: left + w, partial: t.from !== t.to && end - start < w };
   });
-  const out: (TimeTick & { at: number })[] = [];
-  let lastRight = -Infinity;
-  for (const t of placed) {
-    const w = labelWidth(t);
-    // A day too short to hold its label (a partial first or last day) gets no label.
-    if (t.from !== t.to && t.span < w) continue;
-    const left = Math.max(0, Math.min(width - w, t.centre - w / 2));
-    if (left < lastRight + gap) continue;
-    out.push({ label: t.label, from: t.from, to: t.to, at: (left / width) * 100 });
-    lastRight = left + w;
+  type Placed = (typeof placed)[number];
+  const fits = (list: Placed[]) => list.every((p, i) => i === 0 || p.left >= list[i - 1]!.right + gap);
+  const whole = placed.filter((p) => !p.partial);
+  let chosen: Placed[] = [];
+  for (let stride = 1; stride <= Math.max(1, whole.length); stride++) {
+    const pick = whole.filter((_, i) => i % stride === 0);
+    if (fits(pick)) {
+      chosen = pick;
+      break;
+    }
   }
-  return out;
+  if (chosen.length === 0 && whole.length) chosen = [whole[0]!];
+  // Partial edges (a first or last day with only a few hours) are labelled when they don't crowd the rhythm.
+  const first = placed[0]!;
+  if (first.partial && fits([first, ...chosen])) chosen = [first, ...chosen];
+  const end = placed[placed.length - 1]!;
+  if (end.partial && end !== first && fits([...chosen, end])) chosen = [...chosen, end];
+  return chosen.map((p) => ({ label: p.tick.label, from: p.tick.from, to: p.tick.to, at: (p.left / width) * 100 }));
 }

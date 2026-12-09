@@ -32,6 +32,8 @@ export {
 export type { ShortTimeOptions, TimeScale, TimeTick } from "./catalog/time";
 export { zoomRange, inZoomRange, narrowLayerZoom, animationOf } from "./catalog/zoom";
 export type { ZoomRange, AnimationSpec } from "./catalog/zoom";
+export { viewerConfig, VIEWER_TOOLS } from "./catalog/viewer";
+export type { ViewerConfig, ViewerTool, ViewerBookmark } from "./catalog/viewer";
 export { decodeRasterFrame, frameLevels, rampRGBA } from "./catalog/rasterFrames";
 export type { RasterFrame } from "./catalog/rasterFrames";
 export type { TimePeriod } from "./catalog/time";
