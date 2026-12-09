@@ -182,6 +182,19 @@ export function windAt(grid: WindGrid, i: number): [number, number] | undefined 
 const HALF = 20037508.342789244;
 
 /**
+ * A raster frame's colour position (0-1) at a point in 0-1 Mercator coordinates, nearest pixel, or NaN outside it or on
+ * nodata. Wind streaks use it to take the colour of another layer (temperature, say) where they are.
+ */
+export function sampleLevel(frame: RasterFrame, mx: number, my: number): number {
+  const [w, s, e, n] = frame.bounds;
+  const x = Math.floor(((mx * 2 * HALF - HALF - w) / (e - w)) * frame.width);
+  const y = Math.floor(((n - (HALF - my * 2 * HALF)) / (n - s)) * frame.height);
+  if (x < 0 || y < 0 || x >= frame.width || y >= frame.height) return NaN;
+  const i = (y * frame.width + x) * 2;
+  return frame.data[i + 1]! < 128 ? NaN : frame.data[i]! / 255;
+}
+
+/**
  * `sampleWind` without allocating: writes u and v (m/s) into `out` and returns true, or false outside the grid or next
  * to nodata. The particle loop calls this thousands of times a frame, so it makes no arrays.
  */
@@ -256,6 +269,8 @@ export function sampleWind(grid: WindGrid, mx: number, my: number): [number, num
 export interface WindFrame {
   grid: WindGrid;
   field?: RasterFrame;
+  /** Another layer's frame at the same time, to colour the streaks by (Symbology: streaks by layer). */
+  tint?: RasterFrame;
 }
 
 /**

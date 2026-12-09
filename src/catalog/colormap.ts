@@ -45,6 +45,10 @@ export interface RasterRamp {
   scale?: number;
   offset?: number;
   unit?: string;
+  /** Class breaks (ascending): where each colour after the first starts. With them the ramp is drawn in steps. */
+  breaks?: number[];
+  /** One colour per class (breaks + 1), used with `breaks`. */
+  colors?: string[];
 }
 
 interface Band {
@@ -131,6 +135,7 @@ export function rampTable(colors: string[]): Uint8Array {
 export function rampColorFunction(ramp: RasterRamp): (pixel: ArrayLike<number>, color: Uint8ClampedArray) => void {
   const table = rampTable(colormapColors(ramp.colormap) ?? COLORMAPS.viridis!);
   const span = ramp.max - ramp.min;
+  const classes = ramp.breaks?.length && ramp.colors?.length === ramp.breaks.length + 1 ? ramp.colors.map(hexToRgb) : undefined;
   return (pixel, color) => {
     const stored = pixel[0];
     if (stored === undefined || Number.isNaN(stored) || (ramp.nodata !== undefined && stored === ramp.nodata)) {
@@ -138,6 +143,16 @@ export function rampColorFunction(ramp: RasterRamp): (pixel: ArrayLike<number>, 
       return;
     }
     const value = stored * (ramp.scale ?? 1) + (ramp.offset ?? 0);
+    if (classes) {
+      let k = 0;
+      while (k < ramp.breaks!.length && value >= ramp.breaks![k]!) k++;
+      const c = classes[k]!;
+      color[0] = c[0];
+      color[1] = c[1];
+      color[2] = c[2];
+      color[3] = 255;
+      return;
+    }
     const i = Math.max(0, Math.min(255, Math.round(((value - ramp.min) / span) * 255)));
     color[0] = table[i * 3]!;
     color[1] = table[i * 3 + 1]!;

@@ -54,6 +54,11 @@ export function useFramePlayer<F>({ collectionId, target, times, drawable, decod
   const [attached, setAttached] = useState(0);
 
   // Drop waiting work: call when the target is replaced or removed.
+  // In-flight work carries on through older closures, so decode is read from a ref: a decoder that changed (a new
+  // colouring layer for wind streaks, say) is used for every frame from then on.
+  const decodeRef = useRef(decode);
+  decodeRef.current = decode;
+
   const reset = () => {
     pending.current.clear();
     for (const job of queue.current.splice(0)) job.resolve();
@@ -76,7 +81,8 @@ export function useFramePlayer<F>({ collectionId, target, times, drawable, decod
         continue;
       }
       active.current++;
-      decode(job.key)
+      decodeRef
+        .current(job.key)
         .then((frame) => {
           if (target.current === t) t.addFrame(job.key, frame);
           job.resolve();

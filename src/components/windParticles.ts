@@ -1,6 +1,7 @@
 import type { CustomLayerInterface, CustomRenderMethodInput, Map as MapLibreMap } from "maplibre-gl";
 import { matches, prefersReducedMotion } from "../ui/media";
-import { sampleWindInto, type WindGrid } from "../catalog/wind";
+import { sampleLevel, sampleWindInto, type WindGrid } from "../catalog/wind";
+import type { RasterFrame } from "../catalog/rasterFrames";
 import { bindAttribs, releaseAttribs } from "./glAttribs";
 import type { ZoomRange } from "../catalog/zoom";
 import { zoomFade } from "./animatedRaster";
@@ -25,6 +26,11 @@ export class WindParticles {
   hist: Float32Array;
   /** Speed in m/s at each particle's head; NaN when it has nowhere to be. */
   speed: Float32Array;
+  /**
+   * Colour position (0-1) at each particle's head when streaks are coloured by another layer (temperature, say); NaN
+   * where that layer has no data, which draws the streak white.
+   */
+  tint: Float32Array;
   age: Float32Array;
   life: Float32Array;
   /** Ring slot of the newest point. The head moves every step; the ring advances every TRAIL_SPACING seconds. */
@@ -37,6 +43,7 @@ export class WindParticles {
   ) {
     this.hist = new Float32Array(count * TRAIL * 2);
     this.speed = new Float32Array(count).fill(NaN);
+    this.tint = new Float32Array(count).fill(NaN);
     this.age = new Float32Array(count);
     this.life = new Float32Array(count);
   }
@@ -53,7 +60,9 @@ export class WindParticles {
     age.set(this.age.subarray(0, keep));
     const life = new Float32Array(count);
     life.set(this.life.subarray(0, keep));
-    Object.assign(this, { hist, speed, age, life, count });
+    const tint = new Float32Array(count).fill(NaN);
+    tint.set(this.tint.subarray(0, keep));
+    Object.assign(this, { hist, speed, tint, age, life, count });
   }
 
   /** Start particle `i` again at a random point in `box`, with no trail yet. */
@@ -141,6 +150,8 @@ export function buildStrips(
   widthPx: number,
   speedRange: [number, number],
   out: Float32Array,
+  /** Colour streaks by `particles.tint` instead of speed. */
+  tinted = false,
 ): number {
   const m = matrix;
   const [vw, vh] = viewport;
@@ -173,8 +184,10 @@ export function buildStrips(
       sy[k] = (((m[1]! * x + m[5]! * y + m[13]!) / w) * vh) / 2;
     }
     if (!ok || (sx[0] === sx[TRAIL - 1] && sy[0] === sy[TRAIL - 1])) continue;
-    const level = Math.max(0, Math.min(1, (speed - lo) / (hi - lo || 1)));
-    const bright = 0.5 + 0.5 * Math.min(1, level * 1.6);
+    const speedLevel = Math.max(0, Math.min(1, (speed - lo) / (hi - lo || 1)));
+    // A tinted streak's level is its colour; -1 tells the shader "no value here", drawn white.
+    const level = tinted ? (Number.isNaN(particles.tint[i]!) ? -1 : particles.tint[i]!) : speedLevel;
+    const bright = 0.5 + 0.5 * Math.min(1, speedLevel * 1.6);
     const start = n;
     for (let k = 0; k < TRAIL; k++) {
       const a = Math.max(0, k - 1);
@@ -226,17 +239,20 @@ uniform float u_opacity;
 varying float v_alpha;
 varying float v_level;
 void main() {
-  vec3 ramp = texture2D(u_ramp, vec2(v_level * (255.0 / 256.0) + 0.5 / 256.0, 0.5)).rgb;
-  vec3 color = mix(mix(ramp, vec3(1.0), u_white), vec3(0.08, 0.1, 0.14), u_shadow);
+  vec3 ramp = texture2D(u_ramp, vec2(clamp(v_level, 0.0, 1.0) * (255.0 / 256.0) + 0.5 / 256.0, 0.5)).rgb;
+  float white = v_level < -0.5 ? 1.0 : u_white;
+  vec3 color = mix(mix(ramp, vec3(1.0), white), vec3(0.08, 0.1, 0.14), u_shadow);
   float a = v_alpha * u_opacity;
   gl_FragColor = vec4(color * a, a);
 }`;
 
 export interface WindParticlesOptions {
-  /** 256 RGBA pixels: the streak colours for "streaks" style. */
+  /** 256 RGBA pixels: the streak colours (by speed, or by the tint layer). */
   ramp: Uint8Array;
-  /** White streaks (over a coloured field, or alone as an overlay) or streaks coloured by speed. */
+  /** White streaks (over a coloured field, or alone as an overlay), or coloured ones. */
   white: boolean;
+  /** Colour streaks by the value of a tint frame (another layer, such as temperature) where each one is. */
+  tinted?: boolean;
   /** Speeds (m/s) at the ends of the ramp, for colour and brightness. */
   speedRange: [number, number];
 }
@@ -268,7 +284,8 @@ export class WindParticlesGL implements CustomLayerInterface {
   private buffer: WebGLBuffer | null = null;
   private rampTex: WebGLTexture | null = null;
   private vertices = new Float32Array(0);
-  private frames = new Map<string, { grid: WindGrid; used: number }>();
+  private frames = new Map<string, { grid: WindGrid; tint?: RasterFrame; used: number }>();
+  private rampDirty = false;
   private from: string | null = null;
   private to: string | null = null;
   private start = 0;
@@ -287,8 +304,8 @@ export class WindParticlesGL implements CustomLayerInterface {
     this.options = options;
   }
 
-  addFrame(key: string, grid: WindGrid) {
-    this.frames.set(key, { grid, used: performance.now() });
+  addFrame(key: string, grid: WindGrid, tint?: RasterFrame) {
+    this.frames.set(key, { grid, tint, used: performance.now() });
     if (this.frames.size > this.maxFrames) {
       const old = [...this.frames.entries()].filter(([k]) => k !== this.from && k !== this.to && k !== key).sort((a, b) => a[1].used - b[1].used);
       for (const [k] of old.slice(0, this.frames.size - this.maxFrames)) this.frames.delete(k);
@@ -315,6 +332,14 @@ export class WindParticlesGL implements CustomLayerInterface {
 
   setOpacity(opacity: number) {
     this.opacity = opacity;
+    this.map?.triggerRepaint();
+  }
+
+  /** Recolour the streaks: a new ramp, white or coloured, by speed or by the tint frames. Nothing is decoded again. */
+  setColors(options: Partial<WindParticlesOptions>) {
+    if (options.ramp && options.ramp !== this.options.ramp) this.rampDirty = true;
+    this.options = { ...this.options, ...options };
+    this.stillView = "";
     this.map?.triggerRepaint();
   }
 
@@ -406,8 +431,14 @@ export class WindParticlesGL implements CustomLayerInterface {
       if (gl.isContextLost()) return;
       this.init(gl);
     }
+    if (this.rampDirty && this.rampTex) {
+      gl.bindTexture(gl.TEXTURE_2D, this.rampTex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 256, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, this.options.ramp);
+      this.rampDirty = false;
+    }
     const fade = zoomFade(map.getZoom(), this.range) * this.opacity;
-    const b = this.frames.get(this.to)?.grid;
+    const current = this.frames.get(this.to);
+    const b = current?.grid;
     if (fade <= 0 || !b) {
       this.last = 0;
       return;
@@ -455,6 +486,15 @@ export class WindParticlesGL implements CustomLayerInterface {
       this.particles.step(dt, box, pxPerUnit, sample);
     }
     this.last = now;
+    const tinted = !!this.options.tinted && !this.options.white;
+    if (tinted) {
+      const tint = current?.tint;
+      const { hist, head, count } = this.particles;
+      for (let i = 0; i < count; i++) {
+        const q = (i * TRAIL + head) * 2;
+        this.particles.tint[i] = tint ? sampleLevel(tint, hist[q]!, hist[q + 1]!) : NaN;
+      }
+    }
 
     const need = this.particles.count * VERTS_PER_PARTICLE * FLOATS;
     if (this.vertices.length < need) this.vertices = new Float32Array(need);
@@ -462,7 +502,7 @@ export class WindParticlesGL implements CustomLayerInterface {
     const dpr = gl.drawingBufferWidth / (cssW || 1);
     const toMps = b.toMps || 1;
     const speedRange: [number, number] = [this.options.speedRange[0] * toMps, this.options.speedRange[1] * toMps];
-    const verts = buildStrips(this.particles, options.defaultProjectionData.mainMatrix, viewport, this.width * dpr, speedRange, this.vertices);
+    const verts = buildStrips(this.particles, options.defaultProjectionData.mainMatrix, viewport, this.width * dpr, speedRange, this.vertices, tinted);
 
     if (verts > 0) {
       const program = this.program!;
