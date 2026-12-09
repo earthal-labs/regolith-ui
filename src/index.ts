@@ -85,6 +85,8 @@ export type { FeatureRow, FeatureRowsState, UseFeatureRowsOptions } from "./data
 
 // UI building blocks (no catalog needed)
 export { Thumbnail } from "./ui/Thumbnail";
+export { ErrorBoundary } from "./ui/ErrorBoundary";
+export type { ErrorBoundaryProps } from "./ui/ErrorBoundary";
 export type { ThumbnailProps } from "./ui/Thumbnail";
 export { CollectionThumbnail } from "./ui/CollectionThumbnail";
 export type { CollectionThumbnailProps } from "./ui/CollectionThumbnail";
@@ -138,6 +140,8 @@ export { applyJoin, useJoinTable, setJoinedState } from "./components/useTableJo
 export { FeatureTimeline } from "./components/FeatureTimeline";
 export type { FeatureTimelineProps } from "./components/FeatureTimeline";
 export { HoverInfo } from "./components/HoverInfo";
+export { MapLoading } from "./components/MapLoading";
+export type { MapLoadingProps } from "./components/MapLoading";
 export type { HoverInfoProps } from "./components/HoverInfo";
 export { PeriodTimeSlider } from "./components/PeriodTimeSlider";
 export type { PeriodTimeSliderProps } from "./components/PeriodTimeSlider";

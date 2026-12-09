@@ -6,6 +6,8 @@ import type { FetchLike } from "../catalog/load";
 import { CatalogUpdateNotice } from "../components/CatalogUpdateNotice";
 import { PortolanProvider, usePortolan, type CatalogRefreshOptions } from "../context/PortolanContext";
 import { HeaderBar } from "../layout/Shell";
+import { Notice } from "../layout/feedback";
+import { ErrorBoundary } from "../ui/ErrorBoundary";
 
 /** Options every template shares: where the data is, how to reach it, and how the header looks. */
 export interface AppBaseProps {
@@ -47,8 +49,23 @@ function DataProvider({
       transformRequest={transformRequest}
       refresh={refresh}
     >
-      {children}
+      <ErrorBoundary fallback={(error, reset) => <AppError error={error} reset={reset} />}>{children}</ErrorBoundary>
     </PortolanProvider>
+  );
+}
+
+/** What a template shows instead of a blank page when something inside it throws. */
+function AppError({ error, reset }: { error: Error; reset: () => void }) {
+  return (
+    <div className="rgl-apperror">
+      <Notice kind="error" title="Something went wrong showing this map">
+        <p>Try again, or reload the page.</p>
+        <p className="rgl-muted">{error.message}</p>
+        <button type="button" className="rgl-button" onClick={reset}>
+          Try again
+        </button>
+      </Notice>
+    </div>
   );
 }
 

@@ -2491,3 +2491,25 @@ fieldset.rgl-segmented {
     display: none;
   }
 }
+
+/* ---------- Map loading pill ---------- */
+.rgl-overlay.rgl-maploading {
+  padding: 0.3rem 0.65rem;
+  border-radius: 999px;
+}
+.rgl-maploading .rgl-loader {
+  font-size: var(--rgl-font-sm);
+  color: var(--rgl-text);
+}
+
+/* ---------- App error ---------- */
+.rgl-apperror {
+  display: grid;
+  place-items: center;
+  min-height: 60vh;
+  padding: 1.5rem;
+  font-family: var(--rgl-font);
+}
+.rgl-apperror .rgl-notice {
+  max-width: 32rem;
+}
