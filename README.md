@@ -84,30 +84,30 @@ lock badges and signed catalog requests.
 
 **Catalog and map**
 
-| Piece                                         | What it does                                                                                                                                                                                                              | Reads from the catalog                            |
-| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
-| `PortolanProvider`                            | Loads the catalog tree; shares visible layers and their order, opacity, filters, styles, basemap, time and the map                                                                                                        | `child` and `item` links                          |
-| `CatalogBrowser`                              | Compact collection rows in collapsible groups: thumbnail, kind and size, an on/off switch, a menu (details, zoom to), search; details open in place                                                                       | titles, thumbnails, extents, `style` assets       |
-| `Map`                                         | MapLibre map with an OpenFreeMap basemap (`basemap={null}` for none); falls back to blank if the basemap fails; `controls` adds fullscreen and my-location                                                                |                                                   |
-| `CatalogLayers`, `CollectionLayer`            | Draw collections the way the spec says: the `visual` asset first, otherwise the source data                                                                                                                               | asset roles and types, `proj:code`                |
-| `PMTilesLayer`, `COGLayer`, `GeoParquetLayer` | The three render paths, also usable on their own with a URL                                                                                                                                                               | MapLibre style JSON, PMTiles metadata             |
-| `CollectionGallery`                           | The catalog as a grid of cards with search, for a portal's home page                                                                                                                                                      | titles, thumbnails, descriptions                  |
-| `Legend`                                      | Categories (`match`), class breaks (`step`), ramps (`interpolate`) from the style actually drawn; raster classes                                                                                                          | style layers, `classification:classes`            |
-| `TimeSlider`, `CatalogTimeSlider`             | A play button and slider with short labels ("Today 3 PM", "Tue") to step or play through dates from a collection's items, or a list you pass; `CatalogTimeSlider` appears only when a visible collection is a time series | item `datetime` / `start_datetime`                |
-| `PeriodTimeSlider`                            | Two levels of time: days (or months, years) as a toggle group, then the steps inside the chosen one, with an optional "All day" summary view                                                                              | items covering a whole period are its summaries   |
-| `TimeSeriesLayer`                             | One time step at a time with the next steps loading in the background and a cross-fade; `CollectionLayer` uses it for collections with dated items                                                                        | item assets                                       |
-| `AnimatedRasterLayer`                         | A smooth loop through single-band COG items, blended on the GPU; used for collections marked `regolith:animate`                                                                                                           | `regolith:animate`, `regolith:zoom`, raster bands |
-| `FeatureInfo`                                 | Click a feature for its attributes (joined values first), with column descriptions as hints, and its values over time when its collection has a timed join                                                                | `table:columns`                                   |
-| `HoverInfo`, `FeatureTimeline`                | A feature's name and value next to the mouse; one feature's values over time as an accessible bar chart                                                                                                                   | the styled column, `unit` on columns              |
-| `PlaceSearch`                                 | Go to an address or place, with a pluggable `Geocoder` (Photon by default, biased to the view)                                                                                                                            |                                                   |
-| `CatalogUpdateNotice`                         | A quiet note when `PortolanProvider`'s `refresh` brings newer data                                                                                                                                                        |                                                   |
-| `DownloadPanel`                               | Files for what's in view, with format and size; items in view at the current time                                                                                                                                         | asset hrefs, `file:size`, bboxes                  |
+| Piece                                         | What it does                                                                                                                                                                                                                   | Reads from the catalog                            |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------- |
+| `PortolanProvider`                            | Loads the catalog tree; shares visible layers and their order, opacity, filters, styles, basemap, time and the map                                                                                                             | `child` and `item` links                          |
+| `CatalogBrowser`                              | Compact collection rows in collapsible groups: thumbnail, kind and size, an on/off switch, a menu (details, zoom to), search; details open in place                                                                            | titles, thumbnails, extents, `style` assets       |
+| `Map`                                         | MapLibre map with an OpenFreeMap basemap (`basemap={null}` for none); falls back to blank if the basemap fails; `controls` adds fullscreen and my-location                                                                     |                                                   |
+| `CatalogLayers`, `CollectionLayer`            | Draw collections the way the spec says: the `visual` asset first, otherwise the source data                                                                                                                                    | asset roles and types, `proj:code`                |
+| `PMTilesLayer`, `COGLayer`, `GeoParquetLayer` | The three render paths, also usable on their own with a URL                                                                                                                                                                    | MapLibre style JSON, PMTiles metadata             |
+| `CollectionGallery`                           | The catalog as a grid of cards with search, for a portal's home page                                                                                                                                                           | titles, thumbnails, descriptions                  |
+| `Legend`                                      | Categories (`match`), class breaks (`step`), ramps (`interpolate`) from the style actually drawn; raster classes                                                                                                               | style layers, `classification:classes`            |
+| `TimeSlider`, `CatalogTimeSlider`             | A play button and slider with short labels ("Wed 10", "Wed 10, 3 PM") to step or play through dates from a collection's items, or a list you pass; `CatalogTimeSlider` appears only when a visible collection is a time series | item `datetime` / `start_datetime`                |
+| `PeriodTimeSlider`                            | Two levels of time: days (or months, years) as a toggle group, then the steps inside the chosen one, with an optional "All day" summary view                                                                                   | items covering a whole period are its summaries   |
+| `TimeSeriesLayer`                             | One time step at a time with the next steps loading in the background and a cross-fade; `CollectionLayer` uses it for collections with dated items                                                                             | item assets                                       |
+| `AnimatedRasterLayer`                         | A smooth loop through single-band COG items, blended on the GPU; used for collections marked `regolith:animate`                                                                                                                | `regolith:animate`, `regolith:zoom`, raster bands |
+| `FeatureInfo`                                 | Click a feature for its attributes (joined values first) under its name, labelled with column titles, and its values over time; docks as a sheet on phones                                                                     | `table:columns`, `regolith:join`                  |
+| `HoverInfo`, `FeatureTimeline`                | A feature's name and value next to the mouse; one feature's values over time as an accessible bar chart                                                                                                                        | the styled column, `unit` on columns              |
+| `PlaceSearch`                                 | Go to an address or place, with a pluggable `Geocoder` (Photon by default, biased to the view)                                                                                                                                 |                                                   |
+| `CatalogUpdateNotice`                         | A quiet note when `PortolanProvider`'s `refresh` brings newer data                                                                                                                                                             |                                                   |
+| `DownloadPanel`                               | Files for what's in view, with format and size; items in view at the current time                                                                                                                                              | asset hrefs, `file:size`, bboxes                  |
 
 **Map tools**
 
 | Piece                         | What it does                                                                                              |
 | ----------------------------- | --------------------------------------------------------------------------------------------------------- |
-| `LayerList`                   | The layers on the map, top first: hide, reorder, opacity, remove; `choices` adds on/off switches          |
+| `LayerList`                   | The layers on the map, top first: drag to reorder, hide, opacity, remove; `choices` adds on/off switches  |
 | `BasemapGallery`              | Switch basemap (OpenFreeMap Light, Streets, Bright, or none); data layers, filters and opacity carry over |
 | `Bookmarks`                   | Fixed named extents, plus views people save (optionally kept in localStorage)                             |
 | `Measure`                     | Distance and area by clicking the map, metric or imperial                                                 |
@@ -147,69 +147,9 @@ lock badges and signed catalog requests.
 
 Hooks: `usePortolan`, `useCollection`, `useItems`, `useMap`.
 
-**Time series and joined tables.** A collection with two or more items at distinct dates is a time series:
-`CollectionLayer` steps through it (PMTiles, Web Mercator COG or small GeoParquet per item), and `CatalogExplorerApp`
-shows a time slider for it, starting at the latest date. Items whose time range covers a whole day (or month, year) are
-that period's summary for `PeriodTimeSlider`'s "All day" view.
-
-To colour fixed boundaries from a table that changes (a forecast run, census figures by year) without rebuilding tiles,
-put the table (Parquet, no geometry needed) on a collection and declare the join with a `regolith:join` field:
-
-```json
-"regolith:join": {
-  "asset": "values",
-  "collection": "boundaries/us-counties",
-  "on": "GEOID",
-  "sourceLayer": "us-counties",
-  "timeColumn": "time",
-  "label": "NAME",
-  "color": { "column": "temp", "stops": [[-10, "#2c7bb6"], [10, "#ffffbf"], [30, "#d7191c"]] }
-}
-```
-
-`asset` is the table on this collection; `collection` is the one whose PMTiles get coloured (default this one); `on`
-is the key column, and the tile property too unless `featureKey` names another (same values and type in both).
-`timeColumn` makes the colours follow the shared time; without `color` a light-to-dark ramp over the first numeric
-column is used. Only the key, time and colour columns are read. In code, pass the same as `join` to `PMTilesLayer` or
-`CollectionLayer` (`TableJoin`, with `url` and `key`). `label` names the tile property that names a feature: popups use
-it as their heading and leave the label and key out of the rows. On a `table:columns` entry, `"title"` (e.g. "Air
-temperature") labels the column in popups and the legend, and `"unit"` shows units.
-
-**Animated rasters and zoom hand-off.** Mark a time series of small single-band Web Mercator COGs (one item per
-step, all on one grid) with `"regolith:animate": true` (or `{ "interval": 250 }` ms per step) and it plays like a weather
-radar loop: frames are decoded whole, kept on the GPU and blended smoothly between steps, coloured by the same ramp
-rules as any single-band COG. `CatalogTimeSlider` starts playing on its own while one is in view (not with reduced
-motion). `"regolith:zoom": { "min": 5.2, "max": 6 }` on any collection limits the zooms it draws at (`max` exclusive);
-an animated layer fades out over the last 0.8 of a zoom level below its `max`, so give the finer layer a `min` that
-much lower and the two cross-fade.
-
-**How the explorer opens.** A catalog shown in the stock `CatalogExplorerApp` (for example a Regolith deploy) can set
-its own opening view, with no code, through `"regolith:viewer"` on the root catalog.json:
-
-```json
-"regolith:viewer": {
-  "visible": ["grid/temp_f-hourly", "forecast/counties"],
-  "layers": ["grid/temp_f-hourly", "forecast/counties", "forecast/tracts"],
-  "tools": ["layers", "legend", "downloads", "bookmarks", "measure"],
-  "header": { "export": false, "share": false },
-  "bookmarks": [{ "name": "Austin", "bbox": [-97.94, 30.13, -97.56, 30.52] }]
-}
-```
-
-`visible` is the collections on at load, in draw order (bottom first). `tools` picks the action-bar panels, in order,
-from `catalog` (the Data panel), `legend`, `layers`, `details`, `filter`, `downloads`, `bookmarks`, `basemap`, `measure`;
-leave `catalog` out and people switch the `layers` choices on and off in the Layers panel instead. `header` hides the
-Export and Share buttons. Every field is optional, ids are collection ids, and unknown values are ignored. Props win:
-`initialVisible`, `tools`, `layerChoices`, `headerActions`, `bookmarks`; a link with layers in its URL wins over
-`visible`.
-
-**Many items, one request.** A collection that publishes Portolan's stac-geoparquet mirror of its items
-(`items.parquet`, asset role `collection-mirror`) has its items read from that one file instead of one JSON per item,
-which matters for animations with hundreds of steps.
-
-**Thumbnails.** A collection without a `thumbnail` asset gets one drawn from its data when its card or row scrolls into
-view: a raster series' latest frame in its colours, or its vector tiles (coloured by its `regolith:join`) fitted to their
-extent. Publishing a `thumbnail` asset still wins, and is cheaper for the browser.
+**Catalog conventions.** Time series, joined tables, animated rasters, zoom hand-offs, the explorer's opening view,
+access rules and column titles all come from the catalog. Standard STAC and Portolan metadata come first, plus a few
+optional `regolith:` fields. Every one is listed in [docs/catalog-conventions.md](docs/catalog-conventions.md).
 
 **Live catalogs.** `<PortolanProvider refresh={600000}>` (or `{ interval, onFocus }`, also on every template)
 re-reads the catalog every ten minutes and when the page regains focus, keeping the view, layers and time.
@@ -222,7 +162,7 @@ legend builder, filter builder and evaluator, geodesy and time helpers as plain 
 `UserMenu`, `SignedIn`, `SignedOut`, `<Can role="editor">`, and `AccessBadge`. `useAuthFetch()` sends the session with
 catalog requests: same-origin cookies, and a bearer token (if the adapter has one) only to the app's own origin and any
 `tokenOrigins` you list, so a public catalog on another domain keeps working when someone is signed in. A collection opts in to restriction with a
-`regolith:access` field: `"restricted"` (any signed-in user) or `{ "level": "restricted", "roles": ["staff"] }`.
+`regolith:access` field ([conventions](docs/catalog-conventions.md#regolithaccess)).
 
 For Clerk, `@earthal-labs/regolith-ui/clerk` has `useClerkAdapter()` (needs `@clerk/react` 6+). Roles come from the
 user's Clerk organization role plus a `roles` array in their public metadata; pass `roles` to change that.
@@ -283,6 +223,7 @@ doesn't download them.
 | `pnpm check:git-install` | Install the current commit from git as a consumer would, with the store under `node_modules` |
 | `pnpm build-storybook`   | Build the docs site into `storybook-static/`                                                 |
 | `pnpm smoke`             | Every story at desktop and mobile widths: no errors, axe WCAG 2.2 AA, screenshots            |
+| `pnpm time-catalog`      | Build a synthetic dated catalog for the time stories (below)                                 |
 
 Unit tests run against the reference catalog's JSON in `test/fixtures`. To try everything in a real browser without
 network access to the public catalog, serve a local copy (with its data files) and point Storybook at it. `pnpm smoke`
@@ -294,6 +235,19 @@ STORYBOOK_CATALOG_URL=http://localhost:8787/catalog.json pnpm build-storybook
 node scripts/serve-static.mjs storybook-static 6006 &
 pnpm smoke
 ```
+
+The "Time and places" stories need a dated catalog. Build a synthetic one (an animated grid always; with a copy of the
+reference catalog, also a joined county forecast and an hourly PMTiles loop), serve it, and start Storybook on it:
+
+```bash
+pnpm time-catalog /tmp/time-catalog path/to/portolan-reference
+node scripts/serve-static.mjs /tmp/time-catalog 8788 &
+STORYBOOK_TS_CATALOG_URL=http://localhost:8788/catalog.json pnpm dev
+```
+
+The source tree is `src/catalog` (headless: loading, render paths, styles, time, joins), `src/context` (the shared
+state), `src/components` (map and layers), `src/tools`, `src/data`, `src/places`, `src/layout` and `src/ui` (the widget groups in
+"What's in it"), `src/auth` and `src/templates`. Public exports are listed in `src/index.ts` and `src/core.ts`.
 
 ## Releasing
 

@@ -24,6 +24,19 @@ export { FeatureInfo } from "./components/FeatureInfo";
 export type { FeatureInfoProps } from "./components/FeatureInfo";
 export { DownloadPanel } from "./components/DownloadPanel";
 export type { DownloadPanelProps } from "./components/DownloadPanel";
+export { PeriodTimeSlider } from "./components/PeriodTimeSlider";
+export type { PeriodTimeSliderProps } from "./components/PeriodTimeSlider";
+export { FeatureTimeline } from "./components/FeatureTimeline";
+export type { FeatureTimelineProps } from "./components/FeatureTimeline";
+export { HoverInfo } from "./components/HoverInfo";
+export type { HoverInfoProps } from "./components/HoverInfo";
+export { MapLoading } from "./components/MapLoading";
+export type { MapLoadingProps } from "./components/MapLoading";
+export { PlaceSearch, goToPlace } from "./places/PlaceSearch";
+export type { PlaceSearchProps } from "./places/PlaceSearch";
+export { CatalogUpdateNotice } from "./components/CatalogUpdateNotice";
+export type { CatalogUpdateNoticeProps } from "./components/CatalogUpdateNotice";
+export { applyJoin, useJoinTable, setJoinedState } from "./components/useTableJoin";
 
 // Layout
 export { Shell, HeaderBar } from "./layout/Shell";
@@ -37,12 +50,6 @@ export type { TabsProps, TabItem } from "./layout/Tabs";
 export { MapOverlay } from "./layout/MapOverlay";
 export type { MapOverlayProps, OverlayPosition } from "./layout/MapOverlay";
 export { Notice, Loader } from "./layout/feedback";
-export { PlaceSearch, goToPlace } from "./places/PlaceSearch";
-export type { PlaceSearchProps } from "./places/PlaceSearch";
-export { Combobox } from "./ui/Combobox";
-export type { ComboboxProps, ComboboxOption } from "./ui/Combobox";
-export { CatalogUpdateNotice } from "./components/CatalogUpdateNotice";
-export type { CatalogUpdateNoticeProps } from "./components/CatalogUpdateNotice";
 export type { NoticeProps, LoaderProps } from "./layout/feedback";
 
 // Map tools
@@ -85,9 +92,9 @@ export type { FeatureRow, FeatureRowsState, UseFeatureRowsOptions } from "./data
 
 // UI building blocks (no catalog needed)
 export { Thumbnail } from "./ui/Thumbnail";
+export type { ThumbnailProps } from "./ui/Thumbnail";
 export { ErrorBoundary } from "./ui/ErrorBoundary";
 export type { ErrorBoundaryProps } from "./ui/ErrorBoundary";
-export type { ThumbnailProps } from "./ui/Thumbnail";
 export { CollectionThumbnail } from "./ui/CollectionThumbnail";
 export type { CollectionThumbnailProps } from "./ui/CollectionThumbnail";
 export { SearchBox } from "./ui/SearchBox";
@@ -109,6 +116,8 @@ export { Dialog } from "./ui/Dialog";
 export type { DialogProps } from "./ui/Dialog";
 export { Tooltip } from "./ui/Tooltip";
 export type { TooltipProps } from "./ui/Tooltip";
+export { Combobox } from "./ui/Combobox";
+export type { ComboboxProps, ComboboxOption } from "./ui/Combobox";
 
 // Sign-in and access (works with any auth provider through an AuthAdapter)
 export { AuthProvider, useAuth, useAuthFetch, useDemoAuth, hasRole, canAccess, collectionAccess } from "./auth/AuthContext";
@@ -129,19 +138,10 @@ export type { CatalogPortalAppProps } from "./templates/CatalogPortalApp";
 export { DashboardApp } from "./templates/DashboardApp";
 export type { DashboardAppProps } from "./templates/DashboardApp";
 
-// Headless core (also available alone from "@earthal-labs/regolith-ui/core")
+// Headless core (also available alone from "@earthal-labs/regolith-ui/core"), plus the readers that load on first use
 export * from "./core";
 export { readGeoParquet, readGeoParquetCached } from "./catalog/geoparquet";
 export type { ReadGeoParquetOptions } from "./catalog/geoparquet";
 export { registerProtocols, getPMTiles, colorCog } from "./protocols";
 export { readTable, loadJoinTable, joinFromCollection, autoJoinColor, groupByTime, joinColumns, joinColorExpression } from "./catalog/table";
 export type { TableJoin, CatalogJoinSpec, JoinColor, JoinedTable, TableRow } from "./catalog/table";
-export { applyJoin, useJoinTable, setJoinedState } from "./components/useTableJoin";
-export { FeatureTimeline } from "./components/FeatureTimeline";
-export type { FeatureTimelineProps } from "./components/FeatureTimeline";
-export { HoverInfo } from "./components/HoverInfo";
-export { MapLoading } from "./components/MapLoading";
-export type { MapLoadingProps } from "./components/MapLoading";
-export type { HoverInfoProps } from "./components/HoverInfo";
-export { PeriodTimeSlider } from "./components/PeriodTimeSlider";
-export type { PeriodTimeSliderProps } from "./components/PeriodTimeSlider";
