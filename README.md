@@ -19,7 +19,7 @@ Install a release tag from git in your `package.json`. With pnpm 10, allow the p
 ```json
 {
   "dependencies": {
-    "@earthal-labs/regolith-ui": "git+https://github.com/earthal-labs/regolith-ui.git#v0.3.1",
+    "@earthal-labs/regolith-ui": "git+https://github.com/earthal-labs/regolith-ui.git#v0.3.2",
     "maplibre-gl": "^6",
     "react": "^19",
     "react-dom": "^19"

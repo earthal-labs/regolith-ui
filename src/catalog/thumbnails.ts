@@ -8,7 +8,7 @@ import { decodeRasterFrame, rampRGBA } from "./rasterFrames";
 import { isCOG, renderPath } from "./render";
 import { fallbackVectorLayers } from "./style";
 import { autoJoinColor, joinFromCollection, loadJoinTable } from "./table";
-import { itemTimes, stepItems } from "./time";
+import { itemTimes, stepItems, toInstant } from "./time";
 import type { BBox, PortolanCollection, PortolanItem } from "./types";
 
 export interface ThumbnailOptions {
@@ -24,6 +24,20 @@ export interface ThumbnailOptions {
 
 const BACKGROUND = "#eef2f6";
 const cache = new Map<string, Promise<string | null>>();
+/** Finished renders, readable synchronously so a card that mounts again paints its image at once. */
+const done = new Map<string, string | null>();
+
+function thumbnailKey(collection: PortolanCollection, options: Pick<ThumbnailOptions, "width" | "height">): string {
+  return `${collection.url ?? collection.id}@${options.width ?? 480}x${options.height ?? 320}`;
+}
+
+/**
+ * The finished result of `autoThumbnail` for this collection and size: a data URL, null when nothing could be drawn,
+ * or undefined while it hasn't been drawn yet.
+ */
+export function peekThumbnail(collection: PortolanCollection, options: Pick<ThumbnailOptions, "width" | "height"> = {}): string | null | undefined {
+  return done.get(thumbnailKey(collection, options));
+}
 
 /** Run renders one at a time: each needs its own WebGL context, and browsers allow only a few. */
 let queue: Promise<unknown> = Promise.resolve();
@@ -63,7 +77,7 @@ async function rasterThumbnail(items: PortolanItem[], options: ThumbnailOptions)
   if (!ramp) return null;
   const times = itemTimes(steps);
   const last = times[times.length - 1];
-  const latest = steps.find((i) => i.start && new Date(i.start).toISOString() === last) ?? steps[0];
+  const latest = steps.find((i) => toInstant(i.start) === last) ?? steps[0];
   const asset = latest?.assets.find((a) => a.roles.includes("data") && isCOG(a)) ?? latest?.assets.find(isCOG);
   if (!asset) return null;
   const frame = await decodeRasterFrame(asset.href, ramp, options.fetch);
@@ -161,10 +175,15 @@ async function vectorThumbnail(pmtilesUrl: string, bbox: BBox, collection: Porto
  * PNG data URL, or null when there is nothing suitable. Results are cached per collection URL.
  */
 export function autoThumbnail(collection: PortolanCollection, options: ThumbnailOptions = {}): Promise<string | null> {
-  const key = `${collection.url ?? collection.id}@${options.width ?? 480}x${options.height ?? 320}`;
+  const key = thumbnailKey(collection, options);
   let p = cache.get(key);
   if (!p) {
-    p = makeThumbnail(collection, options).catch(() => null);
+    p = makeThumbnail(collection, options)
+      .catch(() => null)
+      .then((url) => {
+        done.set(key, url);
+        return url;
+      });
     cache.set(key, p);
   }
   return p;

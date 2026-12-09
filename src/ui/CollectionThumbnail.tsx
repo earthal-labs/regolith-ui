@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { autoThumbnail } from "../catalog/thumbnails";
+import { autoThumbnail, peekThumbnail } from "../catalog/thumbnails";
 import type { PortolanCollection } from "../catalog/types";
 import { usePortolan } from "../context/PortolanContext";
 import { Thumbnail } from "./Thumbnail";
@@ -18,10 +18,13 @@ export interface CollectionThumbnailProps {
  */
 export function CollectionThumbnail({ collection, className, loading, auto = true }: CollectionThumbnailProps) {
   const { getCollection, getItems, fetch } = usePortolan();
-  const [generated, setGenerated] = useState<string | null>(null);
-  const [seen, setSeen] = useState(false);
-  const placeholder = useRef<HTMLSpanElement>(null);
   const wanted = auto && !collection.thumbnail;
+  // A finished render is read synchronously, so a card that mounts again (a panel reopened, a list re-sorted) paints
+  // its image in the first frame instead of flashing the placeholder while the cached promise settles.
+  const cached = wanted ? peekThumbnail(collection) : undefined;
+  const [generated, setGenerated] = useState<string | null>(cached ?? null);
+  const [seen, setSeen] = useState(cached !== undefined);
+  const placeholder = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
     const el = placeholder.current;
@@ -40,7 +43,8 @@ export function CollectionThumbnail({ collection, className, loading, auto = tru
   useEffect(() => {
     if (!wanted || !seen) return;
     let live = true;
-    void autoThumbnail(collection, { getCollection, getItems, fetch }).then((url) => live && setGenerated(url));
+    // Keep the image already shown; only a different result replaces it.
+    void autoThumbnail(collection, { getCollection, getItems, fetch }).then((url) => live && setGenerated((old) => (old === url ? old : url)));
     return () => {
       live = false;
     };
@@ -49,7 +53,7 @@ export function CollectionThumbnail({ collection, className, loading, auto = tru
   return (
     <Thumbnail
       className={className}
-      src={collection.thumbnail ?? generated}
+      src={collection.thumbnail ?? generated ?? cached}
       loading={loading}
       fallback={<span ref={placeholder} className={className} aria-hidden="true" />}
     />

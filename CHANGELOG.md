@@ -4,6 +4,28 @@ All notable changes to this project are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.3.2] - 2026-12-09
+
+### Fixed
+
+- Times are read one way everywhere: `toInstant` turns every time that enters the library (item `datetime` /
+  `start_datetime` / `end_datetime`, joined table columns, `TimeSlider` `times`, URL state, `setTime`) into one
+  canonical UTC ISO string. It accepts ISO 8601 with or without milliseconds, seconds, offset or separators, date-only
+  values, and epoch numbers in seconds, ms, µs or ns. Strings without an offset are UTC, never the viewer's local time.
+  This replaces the narrow key fix in 0.3.1, so any producer's spelling matches.
+- Time slider labels use one form everywhere: "Wed 10" for days and "Wed 10, 3 PM" for hours, adding the month only
+  when the steps span more than a month and the year only when it isn't this year. "Today", "Tomorrow" and "Dec 15"
+  styles are gone.
+- Tick labels no longer overlap: each day's label is centred on its hours, a partial day too short for its label is
+  skipped, and labels are thinned to fit the slider's measured width.
+- Generated thumbnails no longer flash the placeholder when a card mounts again: a finished render is read
+  synchronously (`peekThumbnail`), so `CollectionThumbnail` paints the image in its first frame.
+
+### Added
+
+- Core helpers `toInstant`, `instantMs`, `canonicalTimes`, `stepDay`, `needsMonth`, `fitTicks`, `peekThumbnail`;
+  `TimeTicks` component.
+
 ## [0.3.1] - 2026-12-09
 
 ### Fixed

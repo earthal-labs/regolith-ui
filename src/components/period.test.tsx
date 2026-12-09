@@ -47,7 +47,7 @@ describe("PeriodTimeSlider", () => {
       </PortolanProvider>,
     );
     // Starts on the latest day, in the whole-day view.
-    await waitFor(() => expect(ctx.time).toBe("2026-12-08T00:00:00Z"));
+    await waitFor(() => expect(ctx.time).toBe("2026-12-08T00:00:00.000Z"));
     const allDay = screen.getByRole("button", { name: "All day" });
     expect(allDay.getAttribute("aria-pressed")).toBe("true");
     expect(ctx.timeSummary).toEqual({ period: "day", timeZone: "UTC" });
@@ -57,12 +57,12 @@ describe("PeriodTimeSlider", () => {
     act(() => fireEvent.click(allDay));
     expect(ctx.timeSummary).toBeNull();
     act(() => fireEvent.change(screen.getByRole("slider", { name: "Hour" }), { target: { value: "1" } }));
-    expect(ctx.time).toBe("2026-12-08T01:00:00Z");
+    expect(ctx.time).toBe("2026-12-08T01:00:00.000Z");
     expect(screen.getByRole("slider", { name: "Hour" }).getAttribute("aria-valuetext")).toBe("1 AM");
 
     // Another day keeps the position within the day where it can.
     act(() => fireEvent.click(days[0]!));
-    expect(ctx.time).toBe("2026-12-07T23:00:00Z");
+    expect(ctx.time).toBe("2026-12-07T23:00:00.000Z");
     expect(screen.getByRole("slider", { name: "Hour" })).toBeTruthy();
   });
 });

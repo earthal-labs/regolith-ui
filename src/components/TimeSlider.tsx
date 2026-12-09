@@ -1,8 +1,8 @@
 import { Pause, Play } from "lucide-react";
 import type { Map as MapLibreMap } from "maplibre-gl";
-import { useEffect, useId, useMemo, useState, type CSSProperties, type ReactElement } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type ReactElement } from "react";
 import { loadJoinTable, type TableJoin } from "../catalog/table";
-import { itemTimes, nearestIndex, shortTime, timeScale, timeTicks } from "../catalog/time";
+import { canonicalTimes, fitTicks, itemTimes, nearestIndex, needsMonth, shortTime, timeScale, timeTicks, type TimeTick } from "../catalog/time";
 import { animationOf, inZoomRange, zoomRange } from "../catalog/zoom";
 import { useItems, usePortolan } from "../context/PortolanContext";
 
@@ -31,6 +31,36 @@ export interface TimeSliderProps {
   className?: string;
 }
 
+/**
+ * Labels under a time slider, thinned to what fits its width so they never overlap; the one covering the current step
+ * is emphasised.
+ */
+export function TimeTicks({ ticks, steps, current }: { ticks: TimeTick[]; steps: number; current: number }): ReactElement {
+  const ref = useRef<HTMLDivElement>(null);
+  const [width, setWidth] = useState(0);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const measure = () => setWidth(el.clientWidth);
+    measure();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+  // Before the first measurement (and in tests), assume a phone-width slider.
+  const shown = fitTicks(ticks, steps, width || 280);
+  return (
+    <div ref={ref} className="rgl-time__ticks" aria-hidden="true">
+      {shown.map((t) => (
+        <span key={t.from} className="rgl-time__tick" data-current={(current >= t.from && current <= t.to) || undefined} style={{ left: `${t.at}%` }}>
+          {t.label}
+        </span>
+      ))}
+    </div>
+  );
+}
+
 const reducedMotion = () => typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
 /**
@@ -51,13 +81,14 @@ export function TimeSlider({
 }: TimeSliderProps): ReactElement {
   const { time, setTime, playing, setPlaying, setPlayInterval } = usePortolan();
   const { items, loading } = useItems(given ? undefined : collectionId);
-  const times = useMemo(() => (given ? [...given].sort() : itemTimes(items)), [given, items]);
+  const times = useMemo(() => (given ? canonicalTimes(given) : itemTimes(items)), [given, items]);
   const id = useId();
   const index = nearestIndex(times, time);
   const current = times[index];
   const scale = useMemo(() => timeScale(times), [times]);
-  const format = formatProp ?? ((t: string) => shortTime(t, { scale, timeZone }));
-  const ticks = useMemo(() => timeTicks(times, { scale, timeZone }), [times, scale, timeZone]);
+  const withMonth = needsMonth(times);
+  const format = formatProp ?? ((t: string) => shortTime(t, { scale, timeZone, withMonth }));
+  const ticks = useMemo(() => timeTicks(times, { scale, timeZone, withMonth }), [times, scale, timeZone, withMonth]);
 
   // Snap the shared time onto a step once steps are known: the nearest one, or the start when there is no time yet.
   useEffect(() => {
@@ -147,19 +178,7 @@ export function TimeSlider({
           aria-valuetext={current ? format(current) : undefined}
           onChange={(e) => go(Number(e.target.value))}
         />
-        <div className="rgl-time__ticks" aria-hidden="true">
-          {ticks.map((t) => (
-            <span
-              key={t.index}
-              className="rgl-time__tick"
-              data-current={(t.index <= index && (ticks.find((n) => n.index > t.index)?.index ?? Infinity) > index) || undefined}
-              data-end={at(t.index) > 85 || undefined}
-              style={{ left: `${at(t.index)}%` }}
-            >
-              {t.label}
-            </span>
-          ))}
-        </div>
+        <TimeTicks ticks={ticks} steps={times.length} current={index} />
       </div>
     </div>
   );

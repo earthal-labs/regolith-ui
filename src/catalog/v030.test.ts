@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { zoomFade } from "../components/animatedRaster";
 import { frameLevels } from "./rasterFrames";
-import { shortDay, shortTime, stepIndexAt, timeScale, timeTicks } from "./time";
+import { canonicalTimes, fitTicks, shortDay, shortTime, stepIndexAt, timeScale, timeTicks, toInstant } from "./time";
 import { animationOf, inZoomRange, narrowLayerZoom, zoomRange } from "./zoom";
 import type { LayerSpecification } from "maplibre-gl";
 
@@ -14,28 +14,59 @@ describe("short time labels", () => {
     expect(timeScale(["2026-12-08T00:00:00Z", "2026-12-08T03:00:00Z"])).toBe("hour");
   });
 
-  it("names days relative to today, then weekdays, then dates", () => {
+  it("labels days in one form: weekday and date, adding the month or year only when needed", () => {
     const o = { now, timeZone: "UTC" };
-    expect(shortDay("2026-12-09T00:00:00Z", o)).toBe("Today");
-    expect(shortDay("2026-12-10T00:00:00Z", o)).toBe("Tomorrow");
-    expect(shortDay("2026-12-08T00:00:00Z", o)).toBe("Yesterday");
-    expect(shortDay("2026-12-12T00:00:00Z", { ...o, locale: "en-US" })).toBe("Sat");
-    expect(shortDay("2026-12-25T00:00:00Z", { ...o, locale: "en-US" })).toBe("Dec 25");
-    expect(shortDay("1999-03-04T00:00:00Z", { ...o, locale: "en-US" })).toBe("Mar 4, 1999");
+    expect(shortDay("2026-12-09T00:00:00Z", o)).toBe("Wed 9");
+    expect(shortDay("2026-12-10T00:00:00Z", o)).toBe("Thu 10");
+    expect(shortDay("2026-12-25T00:00:00Z", o)).toBe("Fri 25");
+    expect(shortDay("2026-12-25T00:00:00Z", { ...o, withMonth: true })).toBe("Fri Dec 25");
+    expect(shortDay("1999-03-04T00:00:00Z", o)).toBe("Thu Mar 4, 1999");
   });
 
   it("adds a short hour for hourly steps, in the given zone", () => {
-    expect(shortTime("2026-12-09T15:00:00Z", { now, timeZone: "UTC", locale: "en-US" })).toBe("Today 3 PM");
+    expect(shortTime("2026-12-09T15:00:00Z", { now, timeZone: "UTC" })).toBe("Wed 9, 3 PM");
     // 02:00 UTC on the 10th is still the 9th in New York.
-    expect(shortTime("2026-12-10T02:00:00Z", { now, timeZone: "America/New_York", locale: "en-US" })).toBe("Today 9 PM");
+    expect(shortTime("2026-12-10T02:00:00Z", { now, timeZone: "America/New_York" })).toBe("Wed 9, 9 PM");
   });
 
-  it("puts one tick per day under hourly steps", () => {
-    const hours = Array.from({ length: 48 }, (_, h) => new Date(Date.UTC(2026, 11, 9, h)).toISOString());
-    expect(timeTicks(hours, { now, timeZone: "UTC" })).toEqual([
-      { index: 0, label: "Today" },
-      { index: 24, label: "Tomorrow" },
-    ]);
+  it("offers one tick per day under hourly steps, and fits them without overlap", () => {
+    // 3 hours of the 8th, then two full days.
+    const hours = Array.from({ length: 51 }, (_, h) => new Date(Date.UTC(2026, 11, 8, 21 + h)).toISOString());
+    const ticks = timeTicks(hours, { now, timeZone: "UTC" });
+    expect(ticks.map((t) => t.label)).toEqual(["Tue 8", "Wed 9", "Thu 10"]);
+    // The partial first day is too short for its label, so it is skipped rather than overlapping "Wed 9".
+    const fitted = fitTicks(ticks, hours.length, 280);
+    expect(fitted.map((t) => t.label)).toEqual(["Wed 9", "Thu 10"]);
+    // Many daily steps on a narrow slider: labels thin out and never overlap.
+    const days = Array.from({ length: 16 }, (_, d) => new Date(Date.UTC(2026, 11, 8 + d)).toISOString());
+    const thin = fitTicks(timeTicks(days, { now }), days.length, 280);
+    const px = thin.map((t) => (t.at / 100) * 280);
+    for (let i = 1; i < px.length; i++) expect(px[i]! - px[i - 1]!).toBeGreaterThanOrEqual(thin[i - 1]!.label.length * 6.5 + 12);
+    expect(thin.length).toBeGreaterThan(2);
+  });
+
+  it("reads any common spelling of a time as one canonical instant", () => {
+    const want = "2026-12-08T19:00:00.000Z";
+    for (const v of [
+      "2026-12-08T19:00:00Z",
+      "2026-12-08T19:00:00.000Z",
+      "2026-12-08T19:00Z",
+      "2026-12-08T19",
+      "2026-12-08 19:00:00",
+      "2026-12-08T19:00:00+00:00",
+      "2026-12-08T14:00:00-05:00",
+      "2026-12-08T14:00:00-0500",
+      "20261208T19",
+      "20261208T190000Z",
+      Date.UTC(2026, 11, 8, 19),
+      Date.UTC(2026, 11, 8, 19) / 1000,
+      BigInt(Date.UTC(2026, 11, 8, 19)) * 1_000_000n,
+      new Date(want),
+    ])
+      expect(toInstant(v)).toBe(want);
+    expect(toInstant("2026-12-08")).toBe("2026-12-08T00:00:00.000Z");
+    expect(toInstant("not a date")).toBeNull();
+    expect(canonicalTimes(["2026-12-08T19:00:00Z", "2026-12-08T19:00:00.000Z", "x"])).toEqual([want]);
   });
 
   it("shows the day that contains an hour for daily tables", () => {
@@ -100,5 +131,17 @@ describe("animated frames", () => {
     } as unknown as import("./types").PortolanItem;
     const hrefs = frameHrefs([item]);
     expect(hrefs.get(itemTimes([item])[0]!)).toBe("https://x.test/t.tif");
+  });
+});
+
+describe("peekThumbnail", () => {
+  it("is undefined before a render and holds the result after", async () => {
+    const { autoThumbnail, peekThumbnail } = await import("./thumbnails");
+    const c = { id: "nothing", url: "https://x/nothing/collection.json", title: "n", assets: [], styles: [], links: [] } as unknown as Parameters<
+      typeof autoThumbnail
+    >[0];
+    expect(peekThumbnail(c)).toBeUndefined();
+    const url = await autoThumbnail(c);
+    expect(peekThumbnail(c)).toBe(url);
   });
 });

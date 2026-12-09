@@ -4,7 +4,7 @@ import { itemsRamp, rasterRamp, type RasterRamp } from "../catalog/colormap";
 import { decodeRasterFrame, rampRGBA } from "../catalog/rasterFrames";
 import { isCOG, renderPath } from "../catalog/render";
 import { LAYER_META_KEY, namespaceFor, RAMP_META_KEY } from "../catalog/style";
-import { itemTimes, stepIndexAt, stepItems } from "../catalog/time";
+import { itemTimes, stepIndexAt, stepItems, toInstant } from "../catalog/time";
 import type { PortolanCollection, PortolanItem } from "../catalog/types";
 import { zoomRange } from "../catalog/zoom";
 import { useCollection, useItems, usePortolan } from "../context/PortolanContext";
@@ -28,14 +28,14 @@ function itemCog(item: PortolanItem) {
 }
 
 /**
- * Each step's COG href, keyed by the step's time in the same normalised ISO form as `itemTimes` (so
- * "2026-12-08T19:00:00Z" and "2026-12-08T19:00:00.000Z" match).
+ * Each step's COG href, keyed by the step's canonical time (`toInstant`), the same form the slider and `itemTimes` use.
  */
 export function frameHrefs(steps: PortolanItem[]): Map<string, string> {
   const m = new Map<string, string>();
   for (const item of steps) {
     const cog = itemCog(item);
-    if (item.start && cog) m.set(new Date(item.start).toISOString(), cog.href);
+    const t = toInstant(item.start);
+    if (t && cog) m.set(t, cog.href);
   }
   return m;
 }
