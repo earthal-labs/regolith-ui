@@ -666,8 +666,11 @@
     height: 60vh;
     flex: none;
   }
+  /* Stacked on a phone, the strip takes its content's height; letting it shrink squeezed it to nothing. */
   .rgl-shell__bottom {
+    flex: none;
     max-height: none;
+    overflow: visible;
   }
   .rgl-shell__start,
   .rgl-shell__end {
