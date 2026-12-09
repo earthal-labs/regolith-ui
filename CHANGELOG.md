@@ -4,6 +4,15 @@ All notable changes to this project are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.3.1] - 2026-12-09
+
+### Fixed
+
+- `AnimatedRasterLayer` drew nothing when item datetimes had no milliseconds ("2026-12-08T19:00:00Z"): frames are now
+  keyed by the same normalised time as the slider.
+- Auto thumbnails for fine vector data (tracts, blocks, buildings) were blank when the archive has no tiles at the zoom
+  that fits the whole extent: they now show a crop at the archive's first zoom.
+
 ## [0.3.0] - 2026-12-09
 
 Feedback on the live weather map, all generic.

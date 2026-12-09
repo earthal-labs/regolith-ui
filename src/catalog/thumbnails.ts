@@ -62,7 +62,8 @@ async function rasterThumbnail(items: PortolanItem[], options: ThumbnailOptions)
   const ramp = itemsRamp(steps);
   if (!ramp) return null;
   const times = itemTimes(steps);
-  const latest = steps.find((i) => i.start === times[times.length - 1]) ?? steps[0];
+  const last = times[times.length - 1];
+  const latest = steps.find((i) => i.start && new Date(i.start).toISOString() === last) ?? steps[0];
   const asset = latest?.assets.find((a) => a.roles.includes("data") && isCOG(a)) ?? latest?.assets.find(isCOG);
   if (!asset) return null;
   const frame = await decodeRasterFrame(asset.href, ramp, options.fetch);
@@ -83,7 +84,9 @@ async function vectorThumbnail(pmtilesUrl: string, bbox: BBox, collection: Porto
   if (typeof document === "undefined") return null;
   const maplibre = await import("maplibre-gl");
   registerProtocols();
-  const meta = (await getPMTiles(pmtilesUrl).getMetadata()) as { vector_layers?: { id: string }[] };
+  const archive = getPMTiles(pmtilesUrl);
+  const meta = (await archive.getMetadata()) as { vector_layers?: { id: string }[] };
+  const { minZoom } = await archive.getHeader();
   const sourceId = "thumb/pmtiles";
   let set: LayerSet = {
     sources: { [sourceId]: { type: "vector", url: `pmtiles://${pmtilesUrl}` } },
@@ -125,6 +128,9 @@ async function vectorThumbnail(pmtilesUrl: string, bbox: BBox, collection: Porto
       bounds: [bbox[0], bbox[1], bbox[2], bbox[3]],
       fitBoundsOptions: { padding: 12 },
     });
+    // Fine data (blocks, buildings) often has no tiles at the zoom that fits a whole state: show a crop at the
+    // archive's first zoom instead, centred on the extent.
+    if (map.getZoom() < minZoom) map.jumpTo({ zoom: minZoom, center: [(bbox[0] + bbox[2]) / 2, (bbox[1] + bbox[3]) / 2] });
     try {
       await new Promise<void>((resolve, reject) => {
         const timer = setTimeout(() => reject(new Error("timed out")), 15000);
