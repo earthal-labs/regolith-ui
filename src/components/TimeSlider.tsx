@@ -2,7 +2,7 @@ import { Pause, Play } from "lucide-react";
 import type { Map as MapLibreMap } from "maplibre-gl";
 import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type ReactElement } from "react";
 import { loadJoinTable, type TableJoin } from "../catalog/table";
-import { canonicalTimes, fitTicks, itemTimes, nearestIndex, needsMonth, shortTime, timeScale, timeTicks, type TimeTick } from "../catalog/time";
+import { canonicalTimes, fitTicks, itemTimes, mergeTimeLists, nearestIndex, needsMonth, shortTime, timeScale, timeTicks, type TimeTick } from "../catalog/time";
 import { animationOf, inZoomRange, zoomRange } from "../catalog/zoom";
 import { useItems, usePortolan } from "../context/PortolanContext";
 
@@ -233,10 +233,7 @@ export function CatalogTimeSlider({ collectionIds, start = "latest", ...props }:
           .catch(() => [] as string[]),
       ),
     ]).then((lists) => {
-      if (!live) return;
-      const all = new Set<string>();
-      for (const t of lists) if (t.length > 1) t.forEach((x) => all.add(x));
-      setTimes([...all].sort());
+      if (live) setTimes(mergeTimeLists(lists));
     });
     return () => {
       live = false;

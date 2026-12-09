@@ -2,6 +2,7 @@ import * as maplibregl from "maplibre-gl";
 import type { LngLatLike, MapOptions, StyleSpecification } from "maplibre-gl";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { usePortolan } from "../context/PortolanContext";
+import { Loader } from "../layout/feedback";
 import { registerProtocols } from "../protocols";
 import type { BBox } from "../catalog/types";
 
@@ -94,12 +95,23 @@ export function Map({
     });
     const onMove = () => setViewBBox(readBounds(map));
     map.on("moveend", onMove);
-    map.once("load", () => {
+    // Start the app's layers as soon as the basemap's style is in, not after MapLibre's "load" (which waits for every
+    // basemap tile): on a slow phone that wait held the data back for seconds behind a grey map.
+    let ready = false;
+    const onReady = () => {
+      if (ready) return;
+      ready = true;
+      map.off("styledata", onStyle);
       setMap(map);
       setViewBBox(readBounds(map));
       setLoaded(true);
       onLoadRef.current?.(map);
-    });
+    };
+    const onStyle = () => {
+      if (map.isStyleLoaded()) onReady();
+    };
+    map.on("styledata", onStyle);
+    map.once("load", onReady);
     return () => {
       setLoaded(false);
       setMap(null);
@@ -129,7 +141,13 @@ export function Map({
   return (
     <div className={["rgl-map", className].filter(Boolean).join(" ")} style={style}>
       <div ref={container} className="rgl-map__canvas" role="region" aria-label={label} />
-      {loaded ? children : null}
+      {loaded ? (
+        children
+      ) : (
+        <div className="rgl-map__loading">
+          <Loader label="Loading map" variant="inline" />
+        </div>
+      )}
     </div>
   );
 }
