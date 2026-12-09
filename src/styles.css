@@ -4452,3 +4452,9 @@ fieldset.rgl-segmented {
     inset-inline: 0.5rem;
   }
 }
+
+/* The site bar inside an app shell: the shell draws the rule, and the bar needs no sticking. */
+.rgl-shell__header .rgl-portalbar {
+  position: static;
+  border-bottom: 0;
+}

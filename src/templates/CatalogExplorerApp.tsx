@@ -16,7 +16,7 @@ import { Shell } from "../layout/Shell";
 import { CatalogTimeSlider } from "../components/TimeSlider";
 import { HoverInfo } from "../components/HoverInfo";
 import { MapLoading } from "../components/MapLoading";
-import { AppHeader, AppProviders, type AppBaseProps } from "./AppFrame";
+import { AppHeader, AppProviders, SiteBar, type AppBaseProps, type SiteLink } from "./AppFrame";
 import { BasemapGallery, type BasemapOption } from "../tools/BasemapGallery";
 import { Bookmarks, type Bookmark as BookmarkT } from "../tools/Bookmarks";
 import { Coordinates } from "../tools/Coordinates";
@@ -46,6 +46,12 @@ export interface CatalogExplorerAppProps extends AppBaseProps {
   extraTools?: ActionItem[];
   /** Show a feature's name and value next to the mouse (HoverInfo). Default true. */
   hoverInfo?: boolean;
+  /**
+   * Your app's pages as tabs in a full-width top bar, the same bar CatalogPortalApp uses, e.g.
+   * `[{ label: "Datasets", href: "./portal.html" }, { label: "Map", href: "./", current: true }]`. Without it the
+   * compact app header is shown.
+   */
+  links?: SiteLink[];
 }
 
 function LayerDetails() {
@@ -74,6 +80,7 @@ export function CatalogExplorerApp({
   syncUrl = true,
   hoverInfo = true,
   extraTools = [],
+  links,
   ...data
 }: CatalogExplorerAppProps): ReactElement {
   return (
@@ -90,6 +97,7 @@ export function CatalogExplorerApp({
         syncUrl={syncUrl}
         hoverInfo={hoverInfo}
         extraTools={extraTools}
+        links={links}
       />
     </AppProviders>
   );
@@ -107,6 +115,7 @@ function Explorer({
   syncUrl,
   hoverInfo,
   extraTools,
+  links,
 }: Omit<CatalogExplorerAppProps, "catalogUrl" | "initialVisible" | "extraTools"> & { syncUrl: boolean; hoverInfo: boolean; extraTools: ActionItem[] }) {
   const { catalog, status } = usePortolan();
   const config = viewerConfig(catalog);
@@ -132,22 +141,21 @@ function Explorer({
     status === "loading" && !tools ? null : (
       <ActionPanels key={items.map((i) => i.id).join()} items={items} label="Map tools" primary={items.length <= 5 ? items.length : 3} />
     );
+  const actions =
+    header.export || (syncUrl && header.share) ? (
+      <>
+        {header.export ? <ExportImage label="Export" /> : null}
+        {syncUrl && header.share ? <ShareButton label="Share" /> : null}
+      </>
+    ) : undefined;
   return (
     <Shell
       header={
-        <AppHeader
-          title={title}
-          subtitle={subtitle}
-          logo={logo}
-          actions={
-            header.export || (syncUrl && header.share) ? (
-              <>
-                {header.export ? <ExportImage label="Export" /> : null}
-                {syncUrl && header.share ? <ShareButton label="Share" /> : null}
-              </>
-            ) : undefined
-          }
-        />
+        links ? (
+          <SiteBar title={title} subtitle={subtitle} logo={logo} links={links} actions={actions} />
+        ) : (
+          <AppHeader title={title} subtitle={subtitle} logo={logo} actions={actions} />
+        )
       }
       start={bar}
       bottom={<CatalogTimeSlider />}
