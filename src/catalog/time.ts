@@ -295,7 +295,7 @@ export function fitTicks(ticks: TimeTick[], steps: number | number[], width: num
     const w = Math.min(width, t.label.length * charWidth);
     const centre = point ? px(t.from) : (start + end) / 2;
     const left = Math.max(0, Math.min(width - w, centre - w / 2));
-    return { tick: t, left, right: left + w, point, span: end - start, partial: false };
+    return { tick: t, left, right: left + w, point, span: end - start, partial: false, centre };
   });
   // A partial stretch (the first or last day, with only a few hours) is clearly shorter than a typical one.
   const spans = placed
@@ -308,7 +308,8 @@ export function fitTicks(ticks: TimeTick[], steps: number | number[], width: num
   const fits = (list: Placed[]) => list.every((p, i) => i === 0 || p.left >= list[i - 1]!.right + gap);
   const whole = placed.filter((p) => !p.partial);
   let chosen: Placed[] = [];
-  for (let stride = 1; stride <= Math.max(1, whole.length); stride++) {
+  let stride = 1;
+  for (; stride <= Math.max(1, whole.length); stride++) {
     const pick = whole.filter((_, i) => i % stride === 0);
     if (fits(pick)) {
       chosen = pick;
@@ -316,10 +317,20 @@ export function fitTicks(ticks: TimeTick[], steps: number | number[], width: num
     }
   }
   if (chosen.length === 0 && whole.length) chosen = [whole[0]!];
-  // Partial edges (a first or last day with only a few hours) are labelled when they don't crowd the rhythm.
-  const first = placed[0]!;
-  if (first.partial && fits([first, ...chosen])) chosen = [first, ...chosen];
-  const end = placed[placed.length - 1]!;
-  if (end.partial && end !== first && fits([...chosen, end])) chosen = [...chosen, end];
+  // A label pushed in from the track's edge reads as an uneven gap; drop it when the shift is a third of the rhythm.
+  const drawn = (p: Placed) => (p.left + p.right) / 2;
+  if (chosen.length > 2) {
+    const spacing = chosen[1]!.centre - chosen[0]!.centre;
+    const lastOne = chosen[chosen.length - 1]!;
+    if (Math.abs(drawn(lastOne) - lastOne.centre) > spacing / 3) chosen = chosen.slice(0, -1);
+    if (Math.abs(drawn(chosen[0]!) - chosen[0]!.centre) > spacing / 3) chosen = chosen.slice(1);
+  }
+  // Partial edges (a first or last day with only a few hours) are labelled only when every day is, so the rhythm holds.
+  if (stride === 1) {
+    const first = placed[0]!;
+    if (first.partial && fits([first, ...chosen])) chosen = [first, ...chosen];
+    const end = placed[placed.length - 1]!;
+    if (end.partial && end !== first && fits([...chosen, end])) chosen = [...chosen, end];
+  }
   return chosen.map((p) => ({ label: p.tick.label, from: p.tick.from, to: p.tick.to, at: (p.left / width) * 100 }));
 }
