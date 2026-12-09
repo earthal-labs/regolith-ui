@@ -57,6 +57,17 @@ function defaultMaxFrames(): number {
   return phone ? 16 : 40;
 }
 
+/** Frame pixels kept, the frame limit's worth at NOAA's 960 x 540 national grid: finer grids keep fewer frames. */
+function defaultPixelBudget(): number {
+  return defaultMaxFrames() * 960 * 540;
+}
+
+/** A frame this fraction of the needed width still looks sharp: linear filtering hides the rest. */
+export const DETAIL_SLACK = 0.8;
+
+/** Frames kept however large they are: the two on screen and the next two. */
+export const MIN_FRAMES = 4;
+
 const smooth = (t: number) => t * t * (3 - 2 * t);
 
 interface Tex {
@@ -79,6 +90,9 @@ export class AnimatedRasterGL implements CustomLayerInterface {
    * holding every step of a week of hours once crashed mobile browsers while scrubbing.
    */
   maxFrames = defaultMaxFrames();
+  /** Most frame pixels kept, so a 2400 px grid (Earth-2) keeps fewer frames than a 960 px one. */
+  pixelBudget = defaultPixelBudget();
+  private framePixels = 0;
 
   private map: MapLibreMap | null = null;
   private gl: WebGLRenderingContext | WebGL2RenderingContext | null = null;
@@ -111,11 +125,19 @@ export class AnimatedRasterGL implements CustomLayerInterface {
   addFrame(key: string, frame: RasterFrame) {
     this.frames.set(key, { ...frame, used: performance.now() });
     this.bounds ??= frame.bounds;
+    this.framePixels = Math.max(this.framePixels, frame.width * frame.height);
     // Forget the least recently shown frames past the limit (never the two on screen); they decode again if needed.
-    if (this.frames.size > this.maxFrames) {
+    const cap = this.capacity();
+    if (this.frames.size > cap) {
       const old = [...this.frames.entries()].filter(([k]) => k !== this.from && k !== this.to && k !== key).sort((a, b) => (a[1].used ?? 0) - (b[1].used ?? 0));
-      for (const [k] of old.slice(0, this.frames.size - this.maxFrames)) this.drop(k);
+      for (const [k] of old.slice(0, this.frames.size - cap)) this.drop(k);
     }
+  }
+
+  /** How many frames fit: `maxFrames`, fewer for large frames (`pixelBudget`), but at least `MIN_FRAMES` (or `maxFrames` if less). */
+  capacity(): number {
+    if (!this.framePixels) return this.maxFrames;
+    return Math.min(this.maxFrames, Math.max(MIN_FRAMES, Math.floor(this.pixelBudget / this.framePixels)));
   }
 
   private drop(key: string) {
@@ -125,8 +147,16 @@ export class AnimatedRasterGL implements CustomLayerInterface {
     this.textures.delete(key);
   }
 
+  /**
+   * Pixels across the screen needs (the grid's on-screen width in device pixels). A frame read from a smaller overview
+   * no longer counts as loaded once you zoom in past it, so the player reads it again in full.
+   */
+  detail = 0;
+
   hasFrame(key: string) {
-    return this.frames.has(key);
+    const f = this.frames.get(key);
+    if (!f) return false;
+    return !f.fullWidth || f.width >= this.detail * DETAIL_SLACK;
   }
 
   /** Show `key`, blending from what's on screen over `duration` ms: linearly (playing) or eased (a jump). */
@@ -223,9 +253,10 @@ export class AnimatedRasterGL implements CustomLayerInterface {
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     this.textures.set(key, { texture, used: performance.now() });
     // Evict the least recently used textures past the limit (never the two on screen).
-    if (this.textures.size > this.maxFrames) {
+    const cap = this.capacity();
+    if (this.textures.size > cap) {
       const old = [...this.textures.entries()].filter(([k]) => k !== this.from && k !== this.to).sort((a, b) => a[1].used - b[1].used);
-      for (const [k, t] of old.slice(0, this.textures.size - this.maxFrames)) {
+      for (const [k, t] of old.slice(0, this.textures.size - cap)) {
         gl.deleteTexture(t.texture);
         this.textures.delete(k);
       }

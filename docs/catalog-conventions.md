@@ -13,6 +13,7 @@ that reads each field is named in brackets.
 | [`regolith:zoom`](#regolithanimate-and-regolithzoom)    | collection            | The zooms a collection draws at, for hand-offs between layers        |
 | [`regolith:wind`](#regolithwind)                        | collection            | Draw u and v bands as flowing wind streaks, alone or over gusts      |
 | [`regolith:access`](#regolithaccess)                    | collection            | Which signed-in users the app shows the collection to                |
+| [`regolith:listed`](#regolithlisted)                    | collection            | Leave a supporting collection out of dataset lists                   |
 | [`title` and `unit`](#column-titles-and-units)          | `table:columns` entry | Readable column labels and units in popups, charts and the legend    |
 
 ## Things the library reads from standard metadata
@@ -156,6 +157,20 @@ it has no card, filter count, search hit, layer or item page (there is no "No ac
 app shows. It does not protect anything: keep restricted data private, have the server that serves it check the user (the
 Regolith deploy does this with CloudFront signed cookies), and leave restricted collections out of the catalog JSON a
 user receives, since the browser can read whatever it downloads.
+
+## `regolith:listed`
+
+[`src/catalog/discovery.ts`] (`isListed`)
+
+`false` leaves a collection out of every list of datasets: the portal's catalog, `CollectionGallery` and
+`CatalogBrowser`, with their counts, filters and search. Use it for collections that only support others, such as
+the boundaries a `regolith:join` draws its table through. The collection still loads, so joins, layers and direct
+links to its page work. Anything else (absent, `true`) is listed. It hides nothing: use `regolith:access` and the
+server for that.
+
+```json
+{ "id": "boundaries/counties", "regolith:listed": false }
+```
 
 ## Column titles and units
 

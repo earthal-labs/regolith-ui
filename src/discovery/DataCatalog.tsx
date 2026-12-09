@@ -4,6 +4,7 @@ import { AccessBadge } from "../auth/components";
 import {
   datasetFacts,
   discover,
+  isListed,
   facetOptions,
   FACET_TITLES,
   toggleFacet,
@@ -78,7 +79,7 @@ export function DataCatalog({
   const [filtersOpen, setFiltersOpen] = useState(false);
 
   const collections = useMemo(
-    () => (collectionIds ? collectionIds.map(getCollection).filter((c): c is PortolanCollection => !!c) : all),
+    () => (collectionIds ? collectionIds.map(getCollection).filter((c): c is PortolanCollection => !!c) : all.filter(isListed)),
     [all, collectionIds, getCollection],
   );
   const results = useMemo(() => discover(collections, { query, selection, sort }), [collections, query, selection, sort]);

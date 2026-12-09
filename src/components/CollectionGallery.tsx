@@ -1,4 +1,5 @@
 import { useMemo, useState, type ElementType } from "react";
+import { isListed } from "../catalog/discovery";
 import type { PortolanCollection } from "../catalog/types";
 import { usePortolan } from "../context/PortolanContext";
 import { Loader, Notice } from "../layout/feedback";
@@ -28,7 +29,7 @@ export function CollectionGallery({ onOpen, headingLevel = 3, searchable = true,
   const [query, setQuery] = useState("");
   const Title = `h${headingLevel}` as ElementType;
   const list = useMemo(() => {
-    const base = collectionIds ? collectionIds.map(getCollection).filter((c): c is PortolanCollection => !!c) : collections;
+    const base = collectionIds ? collectionIds.map(getCollection).filter((c): c is PortolanCollection => !!c) : collections.filter(isListed);
     const q = query.trim().toLowerCase();
     return q ? base.filter((c) => `${c.title} ${c.description ?? ""} ${c.keywords.join(" ")}`.toLowerCase().includes(q)) : base;
   }, [collections, collectionIds, getCollection, query]);
@@ -47,7 +48,7 @@ export function CollectionGallery({ onOpen, headingLevel = 3, searchable = true,
         <SearchBox
           className="rgl-gallery__search"
           label="Search datasets"
-          placeholder={`Search ${collections.length} datasets`}
+          placeholder={`Search ${collections.filter(isListed).length} datasets`}
           value={query}
           onChange={setQuery}
         />

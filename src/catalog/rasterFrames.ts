@@ -12,6 +12,8 @@ export interface RasterFrame {
   data: Uint8Array;
   /** [west, south, east, north] in Web Mercator metres. */
   bounds: [number, number, number, number];
+  /** The file's full width when this frame was read from a smaller overview. */
+  fullWidth?: number;
 }
 
 /** Turn raw band values into ramp positions and coverage. */
@@ -36,7 +38,17 @@ const MERCATOR_CODES = new Set([3857, 900913, 3785, 102100]);
  * Fetch a small single-band Web Mercator COG whole and decode its full-resolution image into a RasterFrame. Throws for
  * other projections: the animated layer draws one flat quad, so it can't reproject.
  */
-export async function decodeRasterFrame(href: string, ramp: RasterRamp, fetchFn: FetchLike = fetch, signal?: AbortSignal): Promise<RasterFrame> {
+/**
+ * Decode one frame. With `minWidth`, read the file's smallest overview at least that wide (the full image when none
+ * is): a national grid seen whole on a laptop needs about half of a 2 km grid's pixels, and decoding is the slow part.
+ */
+export async function decodeRasterFrame(
+  href: string,
+  ramp: RasterRamp,
+  fetchFn: FetchLike = fetch,
+  signal?: AbortSignal,
+  minWidth?: number,
+): Promise<RasterFrame> {
   const response = await fetchFn(href, { signal });
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
   const { fromArrayBuffer } = await import("geotiff");
@@ -45,10 +57,35 @@ export async function decodeRasterFrame(href: string, ramp: RasterRamp, fetchFn:
   const keys = image.getGeoKeys() ?? {};
   const code = Number(keys.ProjectedCSTypeGeoKey ?? 0);
   if (!MERCATOR_CODES.has(code)) throw new Error(`it is in EPSG:${code || keys.GeographicTypeGeoKey || "?"}, not Web Mercator (EPSG:3857)`);
-  const [band] = (await image.readRasters({ samples: [0], signal })) as unknown as ArrayLike<number>[];
+  const read = minWidth ? await overviewFor(tiff, image, minWidth) : image;
+  const [band] = (await read.readRasters({ samples: [0], signal })) as unknown as ArrayLike<number>[];
   const nodata = ramp.nodata ?? image.getGDALNoData() ?? undefined;
   const [w, s, e, n] = image.getBoundingBox();
-  return { width: image.getWidth(), height: image.getHeight(), data: frameLevels(band!, { ...ramp, nodata }), bounds: [w!, s!, e!, n!] };
+  return {
+    width: read.getWidth(),
+    height: read.getHeight(),
+    data: frameLevels(band!, { ...ramp, nodata }),
+    bounds: [w!, s!, e!, n!],
+    ...(read === image ? {} : { fullWidth: image.getWidth() }),
+  };
+}
+
+type Sized = { getWidth(): number; getSamplesPerPixel(): number };
+
+/** The smallest of a file's images (full size and overviews) at least `minWidth` wide with the same bands, else the full one. */
+export async function overviewFor<I extends Sized>(
+  tiff: { getImageCount(): Promise<number>; getImage(i: number): Promise<I> },
+  full: I,
+  minWidth: number,
+): Promise<I> {
+  let best = full;
+  const count = await tiff.getImageCount();
+  for (let i = 1; i < count; i++) {
+    const image = await tiff.getImage(i);
+    if (image.getSamplesPerPixel() !== full.getSamplesPerPixel()) continue;
+    if (image.getWidth() >= minWidth && image.getWidth() < best.getWidth()) best = image;
+  }
+  return best;
 }
 
 /** A ramp as 256 RGBA pixels, for a lookup texture. */
