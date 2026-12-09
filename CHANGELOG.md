@@ -4,6 +4,14 @@ All notable changes to this project are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.4.4] - 2026-12-09
+
+### Fixed
+
+- Slider ticks keep one rhythm: a partial first or last day is labelled only when every day is (it once read
+  "Tue 8 · Wed 9 · Fri 11 · ..."), and an end label pushed in from the track's edge by more than a third of the spacing
+  is left out instead of looking like a short gap.
+
 ## [0.4.3] - 2026-12-09
 
 ### Fixed
