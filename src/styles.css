@@ -1916,7 +1916,21 @@ fieldset.rgl-segmented {
   flex: none;
   max-inline-size: calc(100% - 3.5rem);
 }
+.rgl-chart__track {
+  display: block;
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+.rgl-chart__track .rgl-chart__bar {
+  max-inline-size: 100%;
+}
+.rgl-chart__unit {
+  font-weight: 400;
+  color: var(--rgl-muted);
+}
 .rgl-chart__value {
+  flex: none;
+  text-align: end;
   font-size: var(--rgl-font-sm);
   color: var(--rgl-muted);
   font-variant-numeric: tabular-nums;
