@@ -74,13 +74,13 @@ whole template apps, all driven by the catalog.
 `title`, `subtitle`, `logo`, `fetch`, `transformRequest` and `auth`. Pass `auth` to any of them for a user menu,
 lock badges and signed catalog requests.
 
-| Template             | For                                                                                                                          |
-| -------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `CatalogExplorerApp` | Browsing a whole catalog: an action bar of tools beside the map. The Regolith viewer pattern.                                |
-| `DataViewerApp`      | Publishing one dataset: map, legend, filter, and tabs for table, details and downloads.                                      |
-| `TimeViewerApp`      | Forecasts and time series: a map driven by a time slider, with files for the current time.                                   |
-| `CatalogPortalApp`   | An open-data portal: a gallery of datasets, an item page for each, and a map view. Optional sign-in for restricted datasets. |
-| `DashboardApp`       | At-a-glance page for one dataset: search, filter, map, and headline figures and charts that follow the view.                 |
+| Template             | For                                                                                                                  |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `CatalogExplorerApp` | Browsing a whole catalog: an action bar of tools beside the map. The Regolith viewer pattern.                        |
+| `DataViewerApp`      | Publishing one dataset: map, legend, filter, and tabs for table, details and downloads.                              |
+| `TimeViewerApp`      | Forecasts and time series: a map driven by a time slider, with files for the current time.                           |
+| `CatalogPortalApp`   | An open-data portal: a searchable data marketplace, an item page for each dataset, and a map view. Optional sign-in. |
+| `DashboardApp`       | At-a-glance page for one dataset: search, filter, map, and headline figures and charts that follow the view.         |
 
 **Catalog and map**
 
@@ -142,6 +142,22 @@ lock badges and signed catalog requests.
 | `Tabs`                      | WAI-ARIA tabs with arrow-key navigation                                                    |
 | `MapOverlay`                | Put any component in a map corner, stacked with MapLibre's controls                        |
 | `Notice`, `Loader`          | Status messages and a labelled spinner                                                     |
+
+**Data discovery** (a catalog as a marketplace)
+
+| Piece                                      | What it does                                                                                                                                       | Reads from the catalog                                        |
+| ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| `DataCatalog`                              | Search, filters with counts (type, category, provider, tag, licence), sort, grid or list of dataset cards, skeletons while loading, an empty state | `providers`, `keywords`, `license`, `updated`, extents, sizes |
+| `DatasetCard`                              | One dataset: image, kind, provider avatar, title, a line of description, tags, and facts (updated, years, size). Plain values, no catalog needed   |                                                               |
+| `CatalogHero`                              | The top of a catalog page: title, a big search, topic shortcuts and headline numbers on a dark band                                                |                                                               |
+| `FacetGroup`                               | One filter: checkboxes with counts and "Show all"                                                                                                  |                                                               |
+| `discover`, `facetOptions`, `datasetFacts` | The headless logic behind them, also in `/core`                                                                                                    |                                                               |
+
+**Feedback and states** (after Calcite's): `ProgressBar` (determinate, indeterminate, success, error), `Spinner`, `Avatar` and
+`AvatarGroup` (initials with a steady colour, or a picture), `ToastProvider` and `useToast` (alerts that close themselves and
+pause on hover; errors stay), `ConfirmDialog` (busy while it runs, shows why it failed), `TextField` and `InputMessage` (hint,
+checking, valid, warning, invalid), `ActionButton` (busy, then done or failed), `Chip` (tag, toggle, removable, status),
+`Skeleton` and `EmptyState`.
 
 **UI building blocks** (no catalog needed): `SearchBox`, `Thumbnail` (image with a placeholder when it is missing or fails), `CopyField` (and the `useCopy` hook), `Switch`, `Dropdown` (menu button), `Accordion`, `Flow` (drill in and back),
 `SegmentedControl`, `Dialog` (native `<dialog>`), `Tooltip`. All keyboard-operable, following the WAI-ARIA patterns.
