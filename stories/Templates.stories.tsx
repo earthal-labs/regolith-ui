@@ -83,15 +83,14 @@ const restrictingFetch = async (url: string, init?: RequestInit) => {
 };
 
 /**
- * The portal with sign-in. Boston Open Space is restricted to "staff": signed out, its page asks you to sign in;
- * "Sign in" (a demo adapter here, Clerk or similar in an app) unlocks it. Real protection happens on the server.
+ * The portal with sign-in. Boston Open Space is restricted to "staff": signed out, it isn't listed, counted or
+ * found at all; "Sign in" (a demo adapter here, Clerk or similar in an app) brings it in, marked "Restricted".
+ * Real protection happens on the server, which should also leave it out of the catalog it sends.
  */
 export const PortalWithSignIn: Story = {
   name: "Portal: with sign-in",
   render: function Render() {
     const auth = useDemoAuth(demoUser);
-    return (
-      <CatalogPortalApp catalogUrl={CATALOG_URL} subtitle="Open data portal" initialItem="boundaries/boston-open-space" auth={auth} fetch={restrictingFetch} />
-    );
+    return <CatalogPortalApp catalogUrl={CATALOG_URL} subtitle="Open data portal" auth={auth} fetch={restrictingFetch} />;
   },
 };

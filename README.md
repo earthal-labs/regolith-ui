@@ -179,7 +179,7 @@ legend builder, filter builder and evaluator, geodesy and time helpers as plain 
 `UserMenu`, `SignedIn`, `SignedOut`, `<Can role="editor">`, and `AccessBadge`. `useAuthFetch()` sends the session with
 catalog requests: same-origin cookies, and a bearer token (if the adapter has one) only to the app's own origin and any
 `tokenOrigins` you list, so a public catalog on another domain keeps working when someone is signed in. A collection opts in to restriction with a
-`regolith:access` field ([conventions](docs/catalog-conventions.md#regolithaccess)).
+`regolith:access` field ([conventions](docs/catalog-conventions.md#regolithaccess)); users who can't open it never see it.
 
 For Clerk, `@earthal-labs/regolith-ui/clerk` has `useClerkAdapter()` (needs `@clerk/react` 6+). Roles come from the
 user's Clerk organization role plus a `roles` array in their public metadata; pass `roles` to change that.

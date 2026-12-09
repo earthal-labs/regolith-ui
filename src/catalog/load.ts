@@ -215,3 +215,15 @@ export async function loadItems(collection: PortolanCollection, options: LoadOpt
   const results = await Promise.allSettled(collection.itemLinks.map((href) => fetchJson(href, options).then((json) => parseItem(json, href))));
   return results.flatMap((r) => (r.status === "fulfilled" ? [r.value] : []));
 }
+
+/**
+ * The catalog with only the collections `keep` accepts, dropping sub-catalogs left empty. Used to hide collections a
+ * user can't open: they should not appear, be counted or be found at all.
+ */
+export function pruneCatalog(catalog: PortolanCatalog, keep: (c: PortolanCollection) => boolean): PortolanCatalog {
+  const collections = catalog.collections.filter(keep);
+  const catalogs = catalog.catalogs.map((g) => pruneCatalog(g, keep)).filter((g) => g.collections.length || g.catalogs.length);
+  return collections.length === catalog.collections.length && catalogs.length === catalog.catalogs.length && catalogs.every((g, i) => g === catalog.catalogs[i])
+    ? catalog
+    : { ...catalog, collections, catalogs };
+}
