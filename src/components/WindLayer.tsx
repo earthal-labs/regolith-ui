@@ -12,6 +12,9 @@ import { useFramePlayer, type FrameTarget } from "./useFramePlayer";
 import { firstBasemapSymbol } from "./useMapLayers";
 import { WindParticlesGL } from "./windParticles";
 
+/** The coloured field is see-through, so layers under it (temperature, say) still show between the streaks. */
+export const FIELD_OPACITY = 0.6;
+
 export interface WindLayerProps {
   collectionId: string;
   /** Drawn instead when the collection has no usable `regolith:wind` or a step can't be decoded. */
@@ -73,7 +76,10 @@ export function WindLayer({ collectionId, fallback = null, prefetch = 6, jumpDur
     const range = zoomRange(collection);
     const field = spec.style === "field" ? new AnimatedRasterGL(`${base}/wind-field`, rgba) : null;
     const particles = new WindParticlesGL(`${base}/wind`, { ramp: rgba, white: !!field, speedRange: [0, ramp.max] });
-    if (field) field.range = range;
+    if (field) {
+      field.range = range;
+      field.opacity = FIELD_OPACITY;
+    }
     particles.range = range;
     const before = firstBasemapSymbol(map);
     if (field) map.addLayer(field, before);
@@ -111,7 +117,7 @@ export function WindLayer({ collectionId, fallback = null, prefetch = 6, jumpDur
 
   useEffect(() => {
     const o = opacity[collectionId] ?? 1;
-    layers.current?.field?.setOpacity(o);
+    layers.current?.field?.setOpacity(o * FIELD_OPACITY);
     layers.current?.particles.setOpacity(o);
   }, [opacity, collectionId, drawable, map]);
 
