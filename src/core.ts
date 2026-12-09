@@ -54,6 +54,35 @@ export type { Geocoder, GeocodeOptions, PlaceResult, PlaceKind, PhotonOptions } 
 export { COLORMAPS, colormapColors, rasterRamp, seriesRamp, itemsRamp, rampColorFunction, rampLegend, rampTable } from "./catalog/colormap";
 export type { RasterRamp } from "./catalog/colormap";
 export {
+  CATEGORY_COLORS,
+  CLASS_METHODS,
+  PANEL_RAMPS,
+  STRETCH_METHODS,
+  SYMBOLOGY_TYPES,
+  classBreaks,
+  classColors,
+  cleanSymbology,
+  displayLUT,
+  histogram,
+  jenksBreaks,
+  levelValues,
+  parseSymbology,
+  quantile,
+  rampColorAt,
+  rampColors,
+  rampGradient,
+  rasterSymbologyRamp,
+  stretchRange,
+  symbolizeLayers,
+  symbologyOf,
+  symbologyPaint,
+  uniqueCategories,
+  valueStats,
+  vectorColor,
+} from "./catalog/symbology";
+export type { ClassMethod, StretchMethod, Symbology, SymbologyCategory, SymbologyType, ValueStats, WindSymbology } from "./catalog/symbology";
+export type { SymbologyField, SymbologyTarget, VectorGeometry } from "./catalog/symbologyTarget";
+export {
   datasetFacts,
   discover,
   isListed,

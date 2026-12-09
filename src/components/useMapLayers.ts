@@ -1,5 +1,6 @@
-import type { FilterSpecification, LayerSpecification, Map as MapLibreMap, SourceSpecification } from "maplibre-gl";
+import type { ExpressionSpecification, FilterSpecification, LayerSpecification, Map as MapLibreMap, SourceSpecification } from "maplibre-gl";
 import { useEffect } from "react";
+import { symbologyPaint, symbolizeLayers, type Symbology } from "../catalog/symbology";
 import { narrowLayerZoom, zoomRange } from "../catalog/zoom";
 import { usePortolan } from "../context/PortolanContext";
 
@@ -23,11 +24,33 @@ export function firstBasemapSymbol(map: MapLibreMap): string | undefined {
   return map.getStyle()?.layers?.find((l) => l.type === "symbol" && !l.id.startsWith("regolith:"))?.id;
 }
 
+/** Paint properties a symbology may set, per layer type, so switching it off can put the style's own values back. */
+const SYMBOLOGY_PROPS: Partial<Record<LayerSpecification["type"], string[]>> = {
+  fill: ["fill-color"],
+  "fill-extrusion": ["fill-extrusion-color"],
+  line: ["line-color", "line-width"],
+  circle: ["circle-color", "circle-radius"],
+};
+
+/** How a vector layer is symbolized and how to read a field: `["get", f]`, or feature state for joined columns. */
+export interface VectorSymbology {
+  symbology: Symbology | undefined;
+  valueOf: (field: string) => ExpressionSpecification;
+  /** Changes when `valueOf` reads fields differently (a join's columns arrived, say). */
+  key: string;
+}
+
+/** Read a field from the tiles, or from feature state when it is one of `joined`. */
+export function fieldReader(joined: Iterable<string>): (field: string) => ExpressionSpecification {
+  const set = new Set(joined);
+  return (field) => (set.has(field) ? ["feature-state", field] : ["get", field]) as ExpressionSpecification;
+}
+
 /**
  * Add a set of sources and layers to the provider's map while mounted, and report them for the legend.
  * Applies a user opacity (multiplied with the style's own) and an attribute filter (combined with the style's own).
  */
-export function useMapLayers(collectionId: string, set: LayerSet | null, opacity?: number, filter?: FilterSpecification) {
+export function useMapLayers(collectionId: string, set: LayerSet | null, opacity?: number, filter?: FilterSpecification, vector?: VectorSymbology) {
   const { map, setRenderedLayers, getCollection } = usePortolan();
   const range = zoomRange(getCollection(collectionId));
   const rangeKey = `${range.min ?? ""}:${range.max ?? ""}`;
@@ -78,4 +101,25 @@ export function useMapLayers(collectionId: string, set: LayerSet | null, opacity
       map.setFilter(layer.id, combined);
     }
   }, [map, set, filter]);
+
+  // A symbology from the Symbology panel (or the catalog) repaints the layers in place: nothing is fetched again.
+  const symbology = vector?.symbology;
+  const symKey = vector ? `${JSON.stringify(symbology ?? null)}|${vector.key}` : "";
+  useEffect(() => {
+    if (!map || !set || !vector) return;
+    const paint = symbology ? symbologyPaint(set.layers, symbology, vector.valueOf) : new Map<string, Record<string, unknown>>();
+    for (const layer of set.layers) {
+      if (!map.getLayer(layer.id)) continue;
+      const own = (layer.paint as Record<string, unknown> | undefined) ?? {};
+      const mine = paint.get(layer.id) ?? {};
+      for (const prop of SYMBOLOGY_PROPS[layer.type] ?? []) {
+        const value = prop in mine ? mine[prop] : own[prop];
+        if (JSON.stringify(map.getPaintProperty(layer.id, prop as "fill-color") ?? null) === JSON.stringify(value ?? null)) continue;
+        map.setPaintProperty(layer.id, prop as "fill-color", value as never);
+      }
+    }
+    setRenderedLayers(collectionId, symbolizeLayers(set.layers, symbology, vector.valueOf));
+    // symbology and vector are compared by value through symKey.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [map, set, symKey, collectionId, setRenderedLayers, rangeKey]);
 }

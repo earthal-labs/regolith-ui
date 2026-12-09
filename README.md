@@ -62,6 +62,10 @@ import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
 setWorkerUrl(workerUrl);
 ```
 
+**Content Security Policy.** Animated rasters and wind decode their GeoTIFF frames in a background worker that the
+library starts from a `blob:` URL, so allow `worker-src 'self' blob:`. Without it they decode on the main thread
+instead: everything still draws, but playback stutters while each step is read.
+
 Entry points: `@earthal-labs/regolith-ui` (components), `/core` (headless helpers, no React), `/clerk` (Clerk adapter),
 `/oidc` (any OpenID Connect provider) and `/style.css`.
 
@@ -106,15 +110,16 @@ lock badges and signed catalog requests.
 
 **Map tools**
 
-| Piece                         | What it does                                                                                                                                                       |
-| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `LayerList`                   | The layers on the map, top first: drag to reorder, hide; ⋯ menu for Zoom to, Rename, Opacity, Remove; `choices` adds on/off switches that keep each layer in place |
-| `BasemapGallery`              | Switch basemap (OpenFreeMap Light, Streets, Bright, or none); data layers, filters and opacity carry over                                                          |
-| `Bookmarks`                   | Fixed named extents, plus views people save (optionally kept in localStorage)                                                                                      |
-| `Measure`                     | Distance and area by clicking the map, metric or imperial                                                                                                          |
-| `Coordinates`                 | Pointer longitude/latitude and zoom, for a map corner                                                                                                              |
-| `ExportImage`                 | Download the current map view as PNG                                                                                                                               |
-| `ShareButton`, `UrlStateSync` | Keep view, layers and time in the URL hash, and copy a link to it                                                                                                  |
+| Piece                         | What it does                                                                                                                                                                   |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `LayerList`                   | The layers on the map, top first: drag to reorder, hide; ⋯ menu for Zoom to, Rename, Symbology, Opacity, Remove; `choices` adds on/off switches that keep each layer in place  |
+| `SymbologyPanel`              | Restyle a layer live: one colour, unique values, classes (natural breaks, quantile, ...) or a ramp by field; raster stretch or classes; wind streaks by speed or another layer |
+| `BasemapGallery`              | Switch basemap (OpenFreeMap Light, Streets, Bright, or none); data layers, filters and opacity carry over                                                                      |
+| `Bookmarks`                   | Fixed named extents, plus views people save (optionally kept in localStorage)                                                                                                  |
+| `Measure`                     | Distance and area by clicking the map, metric or imperial                                                                                                                      |
+| `Coordinates`                 | Pointer longitude/latitude and zoom, for a map corner                                                                                                                          |
+| `ExportImage`                 | Download the current map view as PNG                                                                                                                                           |
+| `ShareButton`, `UrlStateSync` | Keep view, layers and time in the URL hash, and copy a link to it                                                                                                              |
 
 **Data tools**
 

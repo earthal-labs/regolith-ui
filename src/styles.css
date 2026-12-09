@@ -4453,6 +4453,176 @@ fieldset.rgl-segmented {
   }
 }
 
+/* The site bar inside an app shell: the shell draws the rule, and the bar needs no sticking. */
+.rgl-shell__header .rgl-portalbar {
+  position: static;
+  border-bottom: 0;
+}
+
+/* ---------- Symbology ---------- */
+.rgl-symbology {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rgl-gap);
+  min-width: 0;
+}
+.rgl-symbology .rgl-field--block {
+  margin-bottom: 0;
+}
+.rgl-symbology input[type="color"] {
+  inline-size: 2rem;
+  block-size: 1.5rem;
+  padding: 0;
+  border: 1px solid var(--rgl-border);
+  border-radius: 4px;
+  background: none;
+  cursor: pointer;
+}
+.rgl-symbology__row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+.rgl-symbology__number input {
+  inline-size: 100%;
+}
+fieldset.rgl-symbology__ramps {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.rgl-symbology__rampgrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.35rem;
+  margin-bottom: 0.5rem;
+}
+.rgl-symbology__ramp {
+  position: relative;
+  display: block;
+  border-radius: 4px;
+  padding: 2px;
+  cursor: pointer;
+}
+.rgl-symbology__ramp input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  margin: 0;
+  cursor: pointer;
+}
+.rgl-symbology__swatch {
+  display: block;
+  block-size: 1rem;
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 1px rgb(15 23 42 / 0.12);
+}
+.rgl-symbology__ramp:has(input:checked) {
+  background: var(--rgl-accent-soft);
+  box-shadow: 0 0 0 2px var(--rgl-accent);
+}
+.rgl-symbology__ramp:has(input:focus-visible) {
+  outline: 2px solid var(--rgl-focus);
+  outline-offset: 2px;
+}
+.rgl-symbology__histogram {
+  margin: 0;
+}
+.rgl-symbology__histogram svg {
+  display: block;
+  inline-size: 100%;
+  block-size: 56px;
+  background: var(--rgl-surface);
+  border-radius: 4px;
+}
+.rgl-symbology__mark {
+  stroke: var(--rgl-text);
+  stroke-width: 1;
+  stroke-dasharray: 3 2;
+  vector-effect: non-scaling-stroke;
+}
+.rgl-symbology__range {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--rgl-font-xs);
+  color: var(--rgl-muted);
+  margin-top: 0.15rem;
+  font-variant-numeric: tabular-nums;
+}
+.rgl-symbology__classes table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-size: var(--rgl-font-sm);
+  font-variant-numeric: tabular-nums;
+}
+.rgl-symbology__classes th {
+  text-align: start;
+  font-weight: 500;
+  color: var(--rgl-muted);
+  padding: 0 0.35rem 0.25rem 0;
+}
+.rgl-symbology__classes td {
+  padding: 0.15rem 0.35rem 0.15rem 0;
+  vertical-align: middle;
+}
+.rgl-symbology__break {
+  font: inherit;
+  inline-size: 100%;
+  max-inline-size: 7rem;
+  box-sizing: border-box;
+  border: 1px solid var(--rgl-border);
+  border-radius: 4px;
+  padding: 0.15rem 0.35rem;
+  min-height: 1.75rem;
+}
+.rgl-symbology__from {
+  color: var(--rgl-muted);
+}
+.rgl-symbology__unique ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  max-block-size: 16rem;
+  overflow-y: auto;
+}
+.rgl-symbology__unique li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+.rgl-symbology__unique li > span {
+  overflow-wrap: anywhere;
+}
+.rgl-symbology__scope,
+.rgl-symbology__loading {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0;
+  font-size: var(--rgl-font-sm);
+}
+.rgl-symbology__problem {
+  color: var(--rgl-error);
+  margin: 0;
+  font-size: var(--rgl-font-sm);
+}
+.rgl-symbology__footer {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  border-top: 1px solid var(--rgl-border);
+  padding-top: var(--rgl-gap);
+}
+.rgl-symbology p {
+  margin: 0;
+}
+
 /* ---- Multistep forms: Stepper and FileDrop ---------------------------------------------------------------------- */
 .rgl-stepper {
   display: grid;
