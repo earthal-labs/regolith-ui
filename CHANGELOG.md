@@ -4,6 +4,15 @@ All notable changes to this project are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.5.2] - 2026-12-10
+
+### Fixed
+
+- On phones, `Shell`'s bottom strip could shrink to zero height when the shell sits in a fixed-height parent, hiding
+  what it holds (a time slider, a table). It now takes its content's height when the layout stacks. Found by running
+  `pnpm smoke` over every story (axe flagged the collapsed strip as an unreachable scroll area); the other 95 checks
+  passed.
+
 ## [0.5.1] - 2026-12-10
 
 ### Security
