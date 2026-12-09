@@ -36,9 +36,9 @@ describe("FeatureTimeline", () => {
         <FeatureTimeline collectionId="counties" featureKey="53067" unit="°C" format={(t) => t.slice(11, 16)} />
       </PortolanProvider>,
     );
-    await waitFor(() => expect(screen.getByRole("figure", { name: "temp over time" })).toBeTruthy());
+    await waitFor(() => expect(screen.getByRole("figure", { name: /^temp over time\s*\(°C\)$/ })).toBeTruthy());
     const rows = screen.getAllByRole("row").slice(1);
-    expect(rows.map((r) => r.textContent)).toEqual(["00:00-2 °C", "01:001 °C", "02:004 °C"]);
+    expect(rows.map((r) => r.textContent)).toEqual(["00:00-2", "01:001", "02:004"]);
     expect(rows[1]!.getAttribute("aria-current")).toBe("true");
     act(() => fireEvent.click(screen.getByRole("button", { name: "Show 02:00 on the map" })));
     expect(ctx.time).toBe("2026-12-08T02:00:00.000Z");

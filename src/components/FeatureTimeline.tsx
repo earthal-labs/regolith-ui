@@ -1,5 +1,5 @@
-import { useId, useMemo, type ReactElement } from "react";
-import { nearestIndex, shortTime, timeScale } from "../catalog/time";
+import { useEffect, useId, useMemo, useRef, type ReactElement } from "react";
+import { shortTime, stepIndexAt, timeScale } from "../catalog/time";
 import { formatFigure } from "../data/SummaryStats";
 import { usePortolan } from "../context/PortolanContext";
 import { useJoinTable } from "./useTableJoin";
@@ -43,6 +43,21 @@ export function FeatureTimeline({ collectionId, featureKey, column, unit, format
     return out;
   }, [table, join, col, featureKey]);
 
+  // The same step the map shows: for a daily table under an hourly slider, the day that contains the slider's time.
+  const current = stepIndexAt(
+    series.map((s) => s.time),
+    time,
+  );
+  // Keep the current row in view inside the list as the slider plays (without scrolling the page).
+  const scroller = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const box = scroller.current;
+    const row = box?.querySelector<HTMLElement>(".rgl-timeline__current");
+    if (!box || !row) return;
+    const top = row.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop;
+    if (top < box.scrollTop || top + row.offsetHeight > box.scrollTop + box.clientHeight) box.scrollTop = Math.max(0, top - box.clientHeight / 2);
+  }, [current, series.length]);
+
   if (series.length < 2) return null;
   const scale = timeScale(series.map((s) => s.time));
   const label = format ?? ((iso: string) => shortTime(iso, { scale }));
@@ -50,17 +65,19 @@ export function FeatureTimeline({ collectionId, featureKey, column, unit, format
   const lo = Math.min(0, ...values);
   const hi = Math.max(...values);
   const span = hi - lo || 1;
-  const current = nearestIndex(
-    series.map((s) => s.time),
-    time,
-  );
+  // Choosing a day goes to the middle of that day where the viewer is, not to its midnight UTC (the evening before, in
+  // the Americas), so the slider, the map and this row agree.
+  // One width for every value, so the bars share a scale and long values never push past the edge.
+  const valueWidth = `${Math.max(...series.map((s) => formatFigure(s.value).length))}ch`;
+  const pick = (iso: string) => setTime(scale === "date" ? dayMidpoint(iso) : iso);
 
   return (
     <figure className={["rgl-chart rgl-timeline", className].filter(Boolean).join(" ")} aria-labelledby={`${id}-cap`}>
       <figcaption id={`${id}-cap`} className="rgl-chart__title">
         {heading ?? `${col} over time`}
+        {unit ? <span className="rgl-chart__unit">{` (${unit})`}</span> : null}
       </figcaption>
-      <div className="rgl-timeline__scroll">
+      <div className="rgl-timeline__scroll" ref={scroller}>
         <table className="rgl-chart__table">
           <thead className="rgl-visually-hidden">
             <tr>
@@ -72,15 +89,16 @@ export function FeatureTimeline({ collectionId, featureKey, column, unit, format
             {series.map((s, i) => (
               <tr key={s.time} aria-current={i === current ? "true" : undefined} className={i === current ? "rgl-timeline__current" : undefined}>
                 <th scope="row" className="rgl-chart__label">
-                  <button type="button" className="rgl-timeline__pick" onClick={() => setTime(s.time)} aria-label={`Show ${label(s.time)} on the map`}>
+                  <button type="button" className="rgl-timeline__pick" onClick={() => pick(s.time)} aria-label={`Show ${label(s.time)} on the map`}>
                     {label(s.time)}
                   </button>
                 </th>
                 <td className="rgl-chart__cell">
-                  <span className="rgl-chart__bar" style={{ inlineSize: `${((s.value - lo) / span) * 100}%` }} aria-hidden="true" />
-                  <span className="rgl-chart__value">
+                  <span className="rgl-chart__track" aria-hidden="true">
+                    <span className="rgl-chart__bar" style={{ inlineSize: `${((s.value - lo) / span) * 100}%` }} />
+                  </span>
+                  <span className="rgl-chart__value" style={{ minInlineSize: valueWidth }}>
                     {formatFigure(s.value)}
-                    {unit ? ` ${unit}` : ""}
                   </span>
                 </td>
               </tr>
@@ -90,4 +108,10 @@ export function FeatureTimeline({ collectionId, featureKey, column, unit, format
       </div>
     </figure>
   );
+}
+
+/** Local noon on a date's calendar day (the date read in UTC, as daily labels are). */
+export function dayMidpoint(iso: string): string {
+  const [y, m, d] = iso.slice(0, 10).split("-").map(Number);
+  return new Date(y!, m! - 1, d!, 12).toISOString();
 }
