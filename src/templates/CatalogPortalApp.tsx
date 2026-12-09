@@ -64,7 +64,13 @@ function Portal({
 
   const go = (next: View) => {
     setView(next);
-    if (syncUrl) history.pushState(null, "", urlFor(next));
+    if (syncUrl) {
+      try {
+        history.pushState(null, "", urlFor(next));
+      } catch {
+        // The browser refused (rate limit or sandbox); the page still changes.
+      }
+    }
     window.scrollTo?.(0, 0);
   };
   const back =

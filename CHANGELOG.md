@@ -4,6 +4,16 @@ All notable changes to this project are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.4.3] - 2026-12-09
+
+### Fixed
+
+- The app no longer fails on phones while the animation plays or the slider is scrubbed. `UrlStateSync` called
+  `history.replaceState` on every time step, and Safari throws after 100 calls in 10 seconds ("Attempt to use
+  history.replaceState() more than 100 times per 10 seconds"), which took down the page. The URL is now written at
+  most once a second, only when it changes, and a refused write is ignored. `CatalogPortalApp`'s `pushState` is guarded
+  the same way.
+
 ## [0.4.2] - 2026-12-09
 
 ### Fixed
