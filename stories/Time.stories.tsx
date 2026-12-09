@@ -55,7 +55,7 @@ export const NationalLoop: Story = {
  * particles carried by the wind over a field coloured by gusts. The streaks keep flowing while the time is paused.
  */
 export const WindFlow: Story = {
-  render: () => needsCatalog(() => <CatalogExplorerApp catalogUrl={TS_CATALOG_URL!} initialVisible={["wind"]} syncUrl={false} />),
+  render: () => needsCatalog(() => <CatalogExplorerApp catalogUrl={TS_CATALOG_URL!} initialVisible={["grid-temp", "wind"]} syncUrl={false} />),
 };
 
 /** `PeriodTimeSlider`: days as a toggle group, then the hours of the chosen day, with an "All day" summary view. */
