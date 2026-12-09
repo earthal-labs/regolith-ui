@@ -1,6 +1,7 @@
 import type { MapGeoJSONFeature, MapMouseEvent } from "maplibre-gl";
 import { useEffect, useMemo, useState, type ReactElement, type ReactNode } from "react";
 import { createPortal } from "react-dom";
+import { matches } from "../ui/media";
 import { formatNumber, legendFromLayers } from "../catalog/legend";
 import { LAYER_META_KEY } from "../catalog/style";
 import type { PortolanCollection } from "../catalog/types";
@@ -32,7 +33,7 @@ export function HoverInfo({ nameColumns = {}, valueColumns = {}, units = {}, ren
 
   useEffect(() => {
     if (!map) return;
-    if (typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(hover: none)").matches) return;
+    if (matches("(hover: none)")) return;
     const ours = () =>
       (map.getStyle()?.layers ?? [])
         .filter((l) => l.type !== "raster" && typeof (l as { metadata?: Record<string, unknown> }).metadata?.[LAYER_META_KEY] === "string")

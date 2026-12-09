@@ -3,6 +3,7 @@ import { bboxIntersects, downloadableAssets, formatBytes, formatLabel } from "..
 import { itemsAt } from "../catalog/time";
 import type { PortolanAsset, PortolanCollection } from "../catalog/types";
 import { useItems, usePortolan } from "../context/PortolanContext";
+import { safeHref } from "../catalog/url";
 
 export interface DownloadPanelProps {
   /** Which collections: the visible ones (default), every one, or a list of ids. */
@@ -22,7 +23,7 @@ function AssetList({ assets, collection }: { assets: PortolanAsset[]; collection
     <ul className="rgl-downloads__assets">
       {assets.map((a) => (
         <li key={a.href}>
-          <a href={a.href} download className="rgl-downloads__link">
+          <a href={safeHref(a.href)} download className="rgl-downloads__link">
             {a.title ?? a.key}
           </a>
           <span className="rgl-downloads__meta">{[formatLabel(a, collection), formatBytes(a.size)].filter(Boolean).join(" · ")}</span>

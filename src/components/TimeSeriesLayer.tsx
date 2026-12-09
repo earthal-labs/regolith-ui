@@ -1,5 +1,6 @@
 import type { FilterSpecification, LayerSpecification, Map as MapLibreMap, SourceSpecification, StyleSpecification } from "maplibre-gl";
 import { useEffect, useMemo, useRef, type ReactElement, type ReactNode } from "react";
+import { prefersReducedMotion } from "../ui/media";
 import { readGeoParquetCached } from "../catalog/geoparquet";
 import { isGeoParquet, renderPath } from "../catalog/render";
 import { fallbackVectorLayers, namespaceFor, prepareStyle } from "../catalog/style";
@@ -45,10 +46,6 @@ interface Frame {
   /** Resolves once its sources and layers are on the map. */
   added: Promise<void>;
   removed?: boolean;
-}
-
-function prefersReducedMotion(): boolean {
-  return typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
 /** Give every source and layer of a set its own suffix, so several time steps can sit on the map at once. */

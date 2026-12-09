@@ -12,7 +12,7 @@ export const isGeoParquet = (a: PortolanAsset) =>
 export const isWebMercator = (a: PortolanAsset) => !a.projCode || /^EPSG:(3857|900913|3785)$/i.test(a.projCode);
 
 /** Whether the collection's table columns (STAC table extension) include geometry. */
-export const collectionHasGeometry = (c: Pick<PortolanCollection, "columns" | "raw">) =>
+const collectionHasGeometry = (c: Pick<PortolanCollection, "columns" | "raw">) =>
   c.columns.some((col) => col.type?.startsWith("geometry")) || "table:primary_geometry" in c.raw;
 
 /**
