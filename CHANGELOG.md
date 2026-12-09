@@ -4,7 +4,7 @@ All notable changes to this project are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
-## [0.7.0] - 2026-12-10
+## [0.8.0] - 2026-12-10
 
 ### Added
 
@@ -22,6 +22,15 @@ All notable changes to this project are listed here. The format follows
 
 - `CatalogPortalApp` opens on the new marketplace instead of the plain gallery. `CollectionGallery` is unchanged and
   still exported.
+
+## [0.7.0] - 2026-12-10
+
+### Added
+
+- `regolith:wind` `style: "overlay"`: white streaks alone, with no coloured field and no legend ramp, so wind can be its
+  own layer drawn over any other (temperature, or gusts published as an ordinary `regolith:animate` collection). The
+  `color` band is ignored and never fetched. The synthetic time catalog now has wind as an overlay and gusts as their
+  own layer, and the new `WindOverGusts` story shows both.
 
 ## [0.6.3] - 2026-12-10
 
