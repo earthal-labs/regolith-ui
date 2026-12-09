@@ -18,6 +18,9 @@ import { parquetWriteFile } from "hyparquet-writer";
 const out = resolve(process.argv[2] ?? "time-catalog");
 const reference = process.argv[3] ? resolve(process.argv[3]) : undefined;
 const HOUR = 3_600_000;
+// Pixels across the lower 48 for the grid and wind layers. 480 is about 12 km; TIME_CATALOG_WIDTH=2000 is about 3 km,
+// the size of Earth-2's CorrDiff output, for testing performance at full size.
+const GRID_WIDTH = Number(process.env.TIME_CATALOG_WIDTH ?? 480);
 const start = Math.floor(Date.now() / HOUR) * HOUR - 3 * HOUR;
 const iso = (t) => new Date(t).toISOString().replace(".000Z", "Z");
 const json = (path, value) => writeFileSync(`${out}/${path}`, JSON.stringify(value, null, 1));
@@ -30,7 +33,7 @@ const children = [];
   const merc = (lon, lat) => [(R * lon * Math.PI) / 180, R * Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360))];
   const [w, s] = merc(-125, 24);
   const [e, n] = merc(-66.5, 49.6);
-  const W = 480;
+  const W = GRID_WIDTH;
   const H = Math.round((W * (n - s)) / (e - w));
   const times = Array.from({ length: 72 }, (_, k) => start + k * HOUR);
   times.forEach((t, k) => {
@@ -108,7 +111,7 @@ const children = [];
   const merc = (lon, lat) => [(R * lon * Math.PI) / 180, R * Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360))];
   const [w, s] = merc(-125, 24);
   const [e, n] = merc(-66.5, 49.6);
-  const W = 480;
+  const W = GRID_WIDTH;
   const H = Math.round((W * (n - s)) / (e - w));
   const times = Array.from({ length: 48 }, (_, k) => start + k * HOUR);
   const level = (mph) => Math.max(0, Math.min(254, Math.round(((mph + 60) / 120) * 254)));

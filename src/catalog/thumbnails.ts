@@ -4,11 +4,13 @@ import { applyJoin, joinStep, setJoinedState } from "../components/useTableJoin"
 import type { LayerSet } from "../components/useMapLayers";
 import { itemsRamp } from "./colormap";
 import type { FetchLike } from "./load";
-import { decodeRasterFrame, rampRGBA } from "./rasterFrames";
+import { decodeRasterFrame, rampRGBA, type RasterFrame } from "./rasterFrames";
+import type { RasterRamp } from "./colormap";
 import { isCOG, renderPath } from "./render";
 import { fallbackVectorLayers } from "./style";
 import { autoJoinColor, joinFromCollection, loadJoinTable } from "./table";
 import { itemTimes, stepItems, toInstant } from "./time";
+import { decodeWindFrame, windDrawable, windOf, windRamp } from "./wind";
 import type { BBox, PortolanCollection, PortolanItem } from "./types";
 
 export interface ThumbnailOptions {
@@ -55,14 +57,14 @@ function rgbaToDataUrl(width: number, height: number, rgba: Uint8ClampedArray, o
   const ctx = src.getContext("2d");
   if (!ctx) return null;
   ctx.putImageData(new ImageData(rgba as Uint8ClampedArray<ArrayBuffer>, width, height), 0, 0);
-  // Fit the frame inside the thumbnail on a light background.
+  // Fill the thumbnail, cropping the frame's longer side, as a photo fills a card; nodata shows the light background.
   const out = document.createElement("canvas");
   out.width = outW;
   out.height = outH;
   const o = out.getContext("2d")!;
   o.fillStyle = BACKGROUND;
   o.fillRect(0, 0, outW, outH);
-  const scale = Math.min((outW * 0.92) / width, (outH * 0.92) / height);
+  const scale = Math.max(outW / width, outH / height);
   const w = width * scale;
   const h = height * scale;
   o.imageSmoothingQuality = "high";
@@ -70,17 +72,45 @@ function rgbaToDataUrl(width: number, height: number, rgba: Uint8ClampedArray, o
   return out.toDataURL("image/png");
 }
 
+/** The latest step of a dated series (the only one when undated). */
+function latestStep(steps: PortolanItem[]): PortolanItem | undefined {
+  const times = itemTimes(steps);
+  const last = times[times.length - 1];
+  return steps.find((i) => toInstant(i.start) === last) ?? steps[0];
+}
+
+/** Thumbnails are small: read a fine grid (Earth-2's 2 km) from an overview about this wide. */
+const THUMB_READ_WIDTH = 640;
+
 /** A single-band raster series: colour its latest frame with the series' ramp. */
 async function rasterThumbnail(items: PortolanItem[], options: ThumbnailOptions): Promise<string | null> {
   const steps = stepItems(items, "day");
   const ramp = itemsRamp(steps);
   if (!ramp) return null;
-  const times = itemTimes(steps);
-  const last = times[times.length - 1];
-  const latest = steps.find((i) => toInstant(i.start) === last) ?? steps[0];
+  const latest = latestStep(steps);
   const asset = latest?.assets.find((a) => a.roles.includes("data") && isCOG(a)) ?? latest?.assets.find(isCOG);
   if (!asset) return null;
-  const frame = await decodeRasterFrame(asset.href, ramp, options.fetch);
+  const frame = await decodeRasterFrame(asset.href, ramp, options.fetch, undefined, THUMB_READ_WIDTH);
+  return frameThumbnail(frame, ramp, options);
+}
+
+/**
+ * Wind (`regolith:wind`): wind speed from u and v at the latest step, in the layer's field colours (turbo unless the
+ * collection names a colormap). Overlay-style wind has no colours of its own on the map, so speed is what it shows.
+ */
+async function windThumbnail(collection: PortolanCollection, items: PortolanItem[], options: ThumbnailOptions): Promise<string | null> {
+  const spec = windOf(collection);
+  const steps = stepItems(items, "day");
+  if (!spec || !windDrawable(spec, steps)) return null;
+  const speed = { ...spec, color: undefined, style: "field" as const };
+  const ramp = windRamp(speed, steps);
+  const latest = latestStep(steps);
+  if (!ramp || !latest) return null;
+  const { field } = await decodeWindFrame(latest, speed, ramp, options.fetch);
+  return field ? frameThumbnail(field, ramp, options) : null;
+}
+
+function frameThumbnail(frame: RasterFrame, ramp: RasterRamp, options: ThumbnailOptions): string | null {
   const lut = rampRGBA(ramp);
   const rgba = new Uint8ClampedArray(frame.width * frame.height * 4);
   for (let i = 0; i < frame.width * frame.height; i++) {
@@ -199,6 +229,7 @@ async function makeThumbnail(collection: PortolanCollection, options: ThumbnailO
     return null;
   }
   if (path.kind === "pmtiles" && collection.bbox) return vectorThumbnail(path.asset.href, collection.bbox, collection, options);
+  if (windOf(collection) && options.getItems) return windThumbnail(collection, await options.getItems(collection.id), options);
   if (path.kind === "items" && options.getItems) return rasterThumbnail(await options.getItems(collection.id), options);
   if (path.kind === "cog") {
     const items: PortolanItem[] = [{ id: collection.id, start: undefined, assets: [path.asset], raw: {} } as unknown as PortolanItem];

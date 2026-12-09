@@ -86,7 +86,7 @@ export function WindLayer({ collectionId, fallback = null, prefetch = 6, jumpDur
     if (field) map.addLayer(field, before);
     map.addLayer(particles, before);
     layers.current = { field, particles };
-    target.current = {
+    player.attach({
       hasFrame: (key) => particles.hasFrame(key) && (!field || field.hasFrame(key)),
       addFrame: (key, frame) => {
         particles.addFrame(key, frame.grid);
@@ -96,7 +96,8 @@ export function WindLayer({ collectionId, fallback = null, prefetch = 6, jumpDur
         field?.show(key, duration, linear);
         particles.show(key, duration, linear);
       },
-    };
+      capacity: () => Math.min(particles.maxFrames, field?.capacity() ?? Infinity),
+    });
     // Stand-in specs, bottom first, so the legend shows the ramp and the draw order keeps the streaks on top.
     const stand = (id: string, legend: boolean) =>
       ({ id, type: "raster", source: id, metadata: { [LAYER_META_KEY]: collectionId, ...(legend ? { [RAMP_META_KEY]: ramp } : {}) } }) as LayerSpecification;
@@ -104,16 +105,15 @@ export function WindLayer({ collectionId, fallback = null, prefetch = 6, jumpDur
     setRenderedLayers(collectionId, field ? [stand(field.id, true), stand(particles.id, false)] : [stand(particles.id, spec.style === "streaks")]);
     return () => {
       setRenderedLayers(collectionId, null);
-      target.current = null;
+      player.attach(null);
       layers.current = null;
-      player.reset();
       try {
         for (const l of [particles, field]) if (l && map.getLayer(l.id)) map.removeLayer(l.id);
       } catch {
         // The map is already gone.
       }
     };
-    // player.reset only touches refs.
+    // player.attach only touches refs and a counter.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [map, drawable, spec, ramp, failed, base, collection, collectionId, setRenderedLayers]);
 

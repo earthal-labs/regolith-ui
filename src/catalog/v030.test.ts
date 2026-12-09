@@ -186,6 +186,30 @@ describe("AnimatedRasterGL memory", () => {
     for (const k of ["a", "b", "c", "d", "e"]) gl.addFrame(k, frame);
     expect(["a", "b", "c", "d", "e"].filter((k) => gl.hasFrame(k))).toEqual(["c", "d", "e"]);
   });
+
+  it("keeps fewer large frames: a pixel budget, not a count, bounds the memory", async () => {
+    const { AnimatedRasterGL, MIN_FRAMES } = await import("../components/animatedRaster");
+    const gl = new AnimatedRasterGL("x", new Uint8Array(1024));
+    gl.maxFrames = 40;
+    gl.pixelBudget = 40 * 960 * 540;
+    const frame = (width: number, height: number) => ({ width, height, data: new Uint8Array(2), bounds: [0, 0, 1, 1] as [number, number, number, number] });
+    // NOAA's national grid: the full 40.
+    gl.addFrame("noaa", frame(960, 540));
+    expect(gl.capacity()).toBe(40);
+    // Earth-2's 2400 x 1335 grid holds six times the pixels: six frames' worth of memory each.
+    const big = new AnimatedRasterGL("y", new Uint8Array(1024));
+    big.maxFrames = 40;
+    big.pixelBudget = 40 * 960 * 540;
+    const keys = Array.from({ length: 12 }, (_, i) => `t${i}`);
+    for (const k of keys) big.addFrame(k, frame(2400, 1335));
+    expect(big.capacity()).toBe(6);
+    expect(keys.filter((k) => big.hasFrame(k))).toHaveLength(6);
+    // A huge grid still keeps the minimum.
+    const huge = new AnimatedRasterGL("z", new Uint8Array(1024));
+    huge.pixelBudget = 1;
+    huge.addFrame("a", frame(9000, 9000));
+    expect(huge.capacity()).toBe(MIN_FRAMES);
+  });
 });
 
 describe("time-proportional ticks", () => {

@@ -1,4 +1,5 @@
 import { MoreHorizontal } from "lucide-react";
+import { isListed } from "../catalog/discovery";
 import { useId, useMemo, useState, type ElementType, type ReactNode } from "react";
 import { zoomToBBox } from "../catalog/geo";
 import { renderPath } from "../catalog/render";
@@ -170,11 +171,12 @@ export function CatalogBrowser({
   const [query, setQuery] = useState("");
   const [details, setDetails] = useState<PortolanCollection | null>(null);
   const filter = useMemo(
-    () => (c: PortolanCollection) => matches(c, query.trim()) && (!hideUndrawable || renderPath(c, getCollection).kind !== "none"),
+    () => (c: PortolanCollection) => isListed(c) && matches(c, query.trim()) && (!hideUndrawable || renderPath(c, getCollection).kind !== "none"),
     [query, hideUndrawable, getCollection],
   );
   const TitleHeading = `h${headingLevel}` as ElementType;
-  const showSearch = searchable ?? collections.length > 6;
+  const listed = collections.filter(isListed).length;
+  const showSearch = searchable ?? listed > 6;
   const classes = ["rgl-panel rgl-catalog", className].filter(Boolean).join(" ");
   const openDetails = onShowDetails ?? setDetails;
 
@@ -205,9 +207,7 @@ export function CatalogBrowser({
         backLabel="All collections"
       >
         {showTitle ? <TitleHeading className="rgl-panel__title">{catalog.title}</TitleHeading> : null}
-        {showSearch ? (
-          <SearchBox label="Search collections" placeholder={`Search ${collections.length} collections`} value={query} onChange={setQuery} />
-        ) : null}
+        {showSearch ? <SearchBox label="Search collections" placeholder={`Search ${listed} collections`} value={query} onChange={setQuery} /> : null}
         <List collections={catalog.collections.filter(filter)} onDetails={openDetails} showKind={showKind} />
         <Accordion>
           <Groups catalog={catalog} level={headingLevel + 1} filter={filter} onDetails={openDetails} showKind={showKind} />

@@ -25,6 +25,25 @@ function setup(onOpen = vi.fn(), auth: AuthAdapter = subscriber) {
 const cards = () => screen.getAllByRole("article");
 
 describe("DataCatalog", () => {
+  it('leaves out a collection marked "regolith:listed": false, which still loads for joins and links', async () => {
+    // US counties only supports a join elsewhere in this catalog.
+    const fetch: typeof sampleFetch = async (url, init) => {
+      const res = await sampleFetch(url, init);
+      if (!url.includes("counties/collection.json")) return res;
+      const body = { ...(await res.json()), "regolith:listed": false };
+      return new Response(JSON.stringify(body), { status: 200, headers: { "content-type": "application/json" } });
+    };
+    render(
+      <AuthProvider adapter={subscriber}>
+        <PortolanProvider catalogUrl={SAMPLE_CATALOG_URL} fetch={fetch}>
+          <DataCatalog hero onOpen={vi.fn()} />
+        </PortolanProvider>
+      </AuthProvider>,
+    );
+    await waitFor(() => expect(screen.getByRole("status", { name: "" }).textContent).toMatch(/^11 datasets/), { timeout: 5000 });
+    expect(screen.queryByText("US counties")).toBeNull();
+  });
+
   it("leaves out a dataset the user can't open: no card, no search hit, no count, no filter option", async () => {
     setup(vi.fn(), { status: "signed-out", user: null, signIn() {}, signOut() {} });
     await waitFor(() => expect(screen.getByRole("status", { name: "" }).textContent).toMatch(/^11 datasets/), { timeout: 5000 });

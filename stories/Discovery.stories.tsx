@@ -44,7 +44,9 @@ export const ListLayout: Story = {
 /** `CatalogPortalApp` now opens on the marketplace; each card leads to the item page and the map. */
 export const Portal: Story = {
   name: "CatalogPortalApp",
-  render: () => <CatalogPortalApp catalogUrl={SAMPLE_CATALOG_URL} fetch={sampleFetch} subtitle="Open data portal" syncUrl={false} />,
+  render: () => (
+    <CatalogPortalApp catalogUrl={SAMPLE_CATALOG_URL} fetch={sampleFetch} subtitle="Open data portal" links={[{ label: "Map", href: "#" }]} syncUrl={false} />
+  ),
 };
 
 const thumb = (from: string, to: string) =>
