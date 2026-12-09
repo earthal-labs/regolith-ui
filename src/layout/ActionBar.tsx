@@ -1,5 +1,6 @@
 import { ChevronsLeft, ChevronsRight, Ellipsis } from "lucide-react";
-import { useState, type ComponentType, type ReactNode } from "react";
+import { useEffect, useState, type ComponentType, type ReactNode } from "react";
+import { PHONE_SHEET_EVENT } from "../ui/phoneSheet";
 import { Panel } from "./Panel";
 
 export interface ActionItem {
@@ -124,6 +125,17 @@ export function ActionPanels({ items, defaultActive, label, primary = 4, classNa
     defaultActive !== undefined ? defaultActive : narrowScreen() ? null : (items.find((i) => i.content)?.id ?? null),
   );
   const [expanded, setExpanded] = useState(false);
+  // Phones have room for one sheet: a panel and the map's feature sheet close each other (see PHONE_SHEET_EVENT).
+  useEffect(() => {
+    const onSheet = (e: Event) => {
+      if ((e as CustomEvent<string>).detail !== "panel" && narrowScreen()) setActive(null);
+    };
+    window.addEventListener(PHONE_SHEET_EVENT, onSheet);
+    return () => window.removeEventListener(PHONE_SHEET_EVENT, onSheet);
+  }, []);
+  useEffect(() => {
+    if (active && narrowScreen()) window.dispatchEvent(new CustomEvent(PHONE_SHEET_EVENT, { detail: "panel" }));
+  }, [active]);
   const current = items.find((i) => i.id === active && i.content);
   const overflow = items.length > primary + 1 ? items.slice(primary) : [];
   const more =

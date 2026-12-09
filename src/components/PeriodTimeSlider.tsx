@@ -79,7 +79,7 @@ export function PeriodTimeSlider({
   useEffect(() => {
     if (times.length === 0 || (time && times.includes(time))) return;
     const startGroup = start === "latest" ? groups[groups.length - 1] : groups[0];
-    setTime(time ? times[nearestIndex(times, time)]! : (startGroup?.[1][0] ?? times[0]!));
+    setTime(time ? times[nearestIndex(times, time)]! : (startGroup?.[1][0] ?? times[0]!), { keepPlaying: true });
   }, [times, time, groups, setTime, start]);
   useEffect(() => {
     if (offerSummary && defaultSummary) setTimeSummary({ period, timeZone });
@@ -90,7 +90,7 @@ export function PeriodTimeSlider({
   useEffect(() => {
     setPlayInterval(interval);
     if (!playing || inPeriod.length < 2) return;
-    const handle = setInterval(() => setTime(inPeriod[(inPeriod.indexOf(current!) + 1) % inPeriod.length]!), interval);
+    const handle = setInterval(() => setTime(inPeriod[(inPeriod.indexOf(current!) + 1) % inPeriod.length]!, { keepPlaying: true }), interval);
     return () => clearInterval(handle);
   }, [playing, inPeriod, current, interval, setTime, setPlayInterval]);
 

@@ -46,7 +46,11 @@ export interface PortolanContextValue {
 
   /** Current time (ISO string) shared by TimeSlider and anything that filters by time. */
   time: string | null;
-  setTime: (time: string | null) => void;
+  /**
+   * Change the shared time. Any change pauses playback (someone picked a time, so the animation shouldn't carry on past
+   * it), except the player's own steps and automatic snaps, which pass `{ keepPlaying: true }`.
+   */
+  setTime: (time: string | null, options?: { keepPlaying?: boolean }) => void;
   /**
    * When set, show the whole period around `time` (e.g. the day's summary item) instead of the single step.
    * Set by PeriodTimeSlider's "All day" toggle; TimeSeriesLayer follows it.
@@ -164,9 +168,12 @@ export function PortolanProvider({
   const [basemap, setBasemap] = useState<string | StyleSpecification | null | undefined>(undefined);
   const [time, setTimeRaw] = useState<string | null>(() => toInstant(initialTime));
   // Every time set from outside (sliders, URL state, apps) is stored canonical, so it matches item and table times.
-  const setTime = useCallback((t: string | null) => setTimeRaw(t === null ? null : (toInstant(t) ?? t)), []);
-  const [timeSummary, setTimeSummary] = useState<TimeSummary | null>(null);
   const [playing, setPlaying] = useState(false);
+  const setTime = useCallback((t: string | null, options?: { keepPlaying?: boolean }) => {
+    setTimeRaw(t === null ? null : (toInstant(t) ?? t));
+    if (!options?.keepPlaying) setPlaying(false);
+  }, []);
+  const [timeSummary, setTimeSummary] = useState<TimeSummary | null>(null);
   const [playInterval, setPlayInterval] = useState(1000);
   const [map, setMap] = useState<MapLibreMap | null>(null);
   const [viewBBox, setViewBBox] = useState<BBox | null>(null);

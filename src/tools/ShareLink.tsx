@@ -49,7 +49,7 @@ export function UrlStateSync() {
       for (const id of visible) if (!state.layers.includes(id)) setVisible(id, false);
       for (const id of state.layers) setVisible(id, true);
     }
-    if (state.time) setTime(state.time);
+    if (state.time) setTime(state.time, { keepPlaying: true });
   }, [map, status, visible, setVisible, setTime]);
 
   // Browsers cap history.replaceState (Safari throws after 100 calls in 10 seconds), and an animation changes the time

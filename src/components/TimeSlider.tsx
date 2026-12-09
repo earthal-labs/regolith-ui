@@ -105,12 +105,22 @@ export function TimeSlider({
   // Snap the shared time onto a step once steps are known: the nearest one, or the start when there is no time yet.
   useEffect(() => {
     if (times.length === 0 || (time && times.includes(time))) return;
-    setTime(!time && start === "latest" ? times[times.length - 1]! : times[nearestIndex(times, time)]!);
+    setTime(!time && start === "latest" ? times[times.length - 1]! : times[nearestIndex(times, time)]!, { keepPlaying: true });
   }, [times, time, setTime, start]);
 
+  // Start playing when autoplay turns on (once there are steps), not again whenever the steps change: a pause
+  // someone chose survives layers being switched on and off.
+  const autoplayed = useRef(false);
+  const canPlay = times.length > 1;
   useEffect(() => {
-    if (autoplay && times.length > 1 && !reducedMotion()) setPlaying(true);
-  }, [autoplay, times.length, setPlaying]);
+    if (!autoplay) {
+      autoplayed.current = false;
+      return;
+    }
+    if (autoplayed.current || !canPlay) return;
+    autoplayed.current = true;
+    if (!reducedMotion()) setPlaying(true);
+  }, [autoplay, canPlay, setPlaying]);
   // Stop playing when this slider goes away.
   useEffect(() => () => setPlaying(false), [setPlaying]);
 
@@ -119,7 +129,7 @@ export function TimeSlider({
     if (!playing || times.length < 2) return;
     const handle = setInterval(() => {
       const next = times[(nearestIndex(times, time) + 1) % times.length]!;
-      setTime(next);
+      setTime(next, { keepPlaying: true });
       onChange?.(next);
     }, interval);
     return () => clearInterval(handle);

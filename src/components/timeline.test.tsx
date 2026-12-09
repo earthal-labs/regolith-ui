@@ -43,4 +43,33 @@ describe("FeatureTimeline", () => {
     act(() => fireEvent.click(screen.getByRole("button", { name: "Show 02:00 on the map" })));
     expect(ctx.time).toBe("2026-12-08T02:00:00.000Z");
   });
+
+  it("labels times in the slider's short form by default", async () => {
+    render(
+      <PortolanProvider catalogUrl={`${BASE}catalog.json`} fetch={fixtureFetch} initialTime="2026-12-08T01:00:00.000Z">
+        <Setup onValue={() => undefined} />
+        <FeatureTimeline collectionId="counties" featureKey="53067" />
+      </PortolanProvider>,
+    );
+    await waitFor(() => expect(screen.getAllByRole("row").length).toBe(4));
+    const label = screen.getAllByRole("button")[0]!.textContent ?? "";
+    expect(label).toMatch(/^[A-Z][a-z]{2} \d+, \d+ (AM|PM)$/);
+  });
+
+  it("pauses playback when someone picks a time, but not when the player steps", async () => {
+    let ctx!: PortolanContextValue;
+    render(
+      <PortolanProvider catalogUrl={`${BASE}catalog.json`} fetch={fixtureFetch} initialTime="2026-12-08T01:00:00.000Z">
+        <Setup onValue={(v) => (ctx = v)} />
+        <FeatureTimeline collectionId="counties" featureKey="53067" format={(t) => t.slice(11, 16)} />
+      </PortolanProvider>,
+    );
+    await waitFor(() => expect(screen.getByRole("button", { name: "Show 02:00 on the map" })).toBeTruthy());
+    act(() => ctx.setPlaying(true));
+    act(() => ctx.setTime("2026-12-08T02:00:00Z", { keepPlaying: true }));
+    expect(ctx.playing).toBe(true);
+    act(() => fireEvent.click(screen.getByRole("button", { name: "Show 00:00 on the map" })));
+    expect(ctx.time).toBe("2026-12-08T00:00:00.000Z");
+    expect(ctx.playing).toBe(false);
+  });
 });
