@@ -1,6 +1,7 @@
 import type { FetchLike } from "./load";
 import { colormapColors, type RasterRamp } from "./colormap";
-import { frameLevels, overviewFor, type RasterFrame } from "./rasterFrames";
+import { frameLevels, MERCATOR_CODES, type RasterFrame } from "./rasterFrames";
+import { decodeTiff } from "./tiffClient";
 import type { PortolanAsset, PortolanItem } from "./types";
 
 /** One band of one asset on each item: `{ asset, band }`, band 1-based. A plain string is an asset key, band 1. */
@@ -257,8 +258,6 @@ export interface WindFrame {
   field?: RasterFrame;
 }
 
-const MERCATOR_CODES = new Set([3857, 900913, 3785, 102100]);
-
 /**
  * Pixels across that the streaks need. Particles follow the wind smoothly at any grid size, so finer grids (Earth-2's
  * 2 km) only cost decoding time and memory: they are read from the file's smallest overview at least this wide.
@@ -279,7 +278,6 @@ export async function decodeWindFrame(
   const refs = [spec.u, spec.v, ...(spec.color && spec.style === "field" ? [spec.color] : [])];
   const wanted = new Map<string, Set<number>>();
   for (const r of refs) wanted.set(r.asset, (wanted.get(r.asset) ?? new Set()).add(r.band));
-  const { fromArrayBuffer } = await import("geotiff");
   let shape: { width: number; height: number; bounds: [number, number, number, number] } | undefined;
   const bands = new Map<string, ArrayLike<number>>();
   await Promise.all(
@@ -288,21 +286,19 @@ export async function decodeWindFrame(
       if (!asset) throw new Error(`item ${item.id} has no "${key}" asset`);
       const response = await fetchFn(asset.href, { signal });
       if (!response.ok) throw new Error(`HTTP ${response.status} for ${asset.href}`);
-      const tiff = await fromArrayBuffer(await response.arrayBuffer(), signal);
-      const full = await tiff.getImage(0);
-      const code = Number(full.getGeoKeys()?.ProjectedCSTypeGeoKey ?? 0);
-      if (!MERCATOR_CODES.has(code)) throw new Error(`${asset.href} is not in Web Mercator (EPSG:3857)`);
-      const image = await overviewFor(tiff, full, WIND_MAX_WIDTH);
-      const [w, s, e, n] = full.getBoundingBox();
-      const here = { width: image.getWidth(), height: image.getHeight(), bounds: [w!, s!, e!, n!] as [number, number, number, number] };
+      const buffer = await response.arrayBuffer();
+      signal?.throwIfAborted();
+      const list = [...numbers].sort((a, b) => a - b);
+      const tiff = await decodeTiff(buffer, { samples: list.map((b) => b - 1), minWidth: WIND_MAX_WIDTH }).catch((err: Error) => {
+        throw new Error(`${asset.href}: ${err.message}`);
+      });
+      if (!tiff.projected || !MERCATOR_CODES.has(tiff.epsg)) throw new Error(`${asset.href} is not in Web Mercator (EPSG:3857)`);
+      const here = { width: tiff.width, height: tiff.height, bounds: tiff.bounds };
       if (shape && (shape.width !== here.width || shape.height !== here.height)) throw new Error("the wind bands are on different grids");
       shape ??= here;
-      const list = [...numbers].sort((a, b) => a - b);
-      if (list.at(-1)! > full.getSamplesPerPixel()) throw new Error(`${asset.href} has no band ${list.at(-1)}`);
-      const read = (await image.readRasters({ samples: list.map((b) => b - 1), signal })) as unknown as ArrayLike<number>[];
-      list.forEach((b, k) => bands.set(`${key}#${b}`, read[k]!));
+      list.forEach((b, k) => bands.set(`${key}#${b}`, tiff.bands![k]!));
       // The file's own nodata, for bands whose metadata doesn't say.
-      bands.set(`${key}#nodata`, [full.getGDALNoData() ?? NaN]);
+      bands.set(`${key}#nodata`, [tiff.nodata ?? NaN]);
     }),
   );
   const component = (r: WindBandRef): WindComponent => {

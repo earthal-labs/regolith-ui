@@ -1,6 +1,7 @@
 import type { CustomLayerInterface, CustomRenderMethodInput, Map as MapLibreMap } from "maplibre-gl";
 import { matches, prefersReducedMotion } from "../ui/media";
 import { sampleWindInto, type WindGrid } from "../catalog/wind";
+import { bindAttribs, releaseAttribs } from "./glAttribs";
 import type { ZoomRange } from "../catalog/zoom";
 import { zoomFade } from "./animatedRaster";
 
@@ -468,17 +469,11 @@ export class WindParticlesGL implements CustomLayerInterface {
       gl.useProgram(program);
       gl.bindBuffer(gl.ARRAY_BUFFER, this.buffer);
       gl.bufferData(gl.ARRAY_BUFFER, this.vertices.subarray(0, verts * FLOATS), gl.STREAM_DRAW);
-      const attr = (name: string, size: number, offset: number) => {
-        const loc = gl.getAttribLocation(program, name);
-        gl.enableVertexAttribArray(loc);
-        gl.vertexAttribPointer(loc, size, gl.FLOAT, false, FLOATS * 4, offset * 4);
-        // MapLibre's last draw may have left an instancing divisor on this slot; per-vertex values need 0.
-        if ("vertexAttribDivisor" in gl) gl.vertexAttribDivisor(loc, 0);
-        else gl.getExtension("ANGLE_instanced_arrays")?.vertexAttribDivisorANGLE(loc, 0);
-      };
-      attr("a_pos", 2, 0);
-      attr("a_alpha", 1, 2);
-      attr("a_level", 1, 3);
+      const locs = bindAttribs(gl, program, FLOATS, [
+        { name: "a_pos", size: 2, offset: 0 },
+        { name: "a_alpha", size: 1, offset: 2 },
+        { name: "a_level", size: 1, offset: 3 },
+      ]);
       gl.activeTexture(gl.TEXTURE0);
       gl.bindTexture(gl.TEXTURE_2D, this.rampTex);
       gl.uniform1i(gl.getUniformLocation(program, "u_ramp"), 0);
@@ -501,6 +496,7 @@ export class WindParticlesGL implements CustomLayerInterface {
       gl.uniform1f(shadow, 0);
       gl.uniform1f(alpha, fade);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, verts);
+      releaseAttribs(gl, locs);
     }
     if (!still || p < 1) this.next();
   }

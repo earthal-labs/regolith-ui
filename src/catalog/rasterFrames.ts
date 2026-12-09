@@ -1,5 +1,6 @@
 import type { FetchLike } from "./load";
 import { colormapColors, rampTable, type RasterRamp } from "./colormap";
+import { decodeTiff } from "./tiffClient";
 
 /** A decoded raster frame, ready to upload as a two-channel texture. */
 export interface RasterFrame {
@@ -32,7 +33,7 @@ export function frameLevels(values: ArrayLike<number>, ramp: RasterRamp): Uint8A
   return out;
 }
 
-const MERCATOR_CODES = new Set([3857, 900913, 3785, 102100]);
+export const MERCATOR_CODES = new Set([3857, 900913, 3785, 102100]);
 
 /**
  * Fetch a small single-band Web Mercator COG whole and decode its full-resolution image into a RasterFrame. Throws for
@@ -51,22 +52,17 @@ export async function decodeRasterFrame(
 ): Promise<RasterFrame> {
   const response = await fetchFn(href, { signal });
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
-  const { fromArrayBuffer } = await import("geotiff");
-  const tiff = await fromArrayBuffer(await response.arrayBuffer(), signal);
-  const image = await tiff.getImage(0);
-  const keys = image.getGeoKeys() ?? {};
-  const code = Number(keys.ProjectedCSTypeGeoKey ?? 0);
-  if (!MERCATOR_CODES.has(code)) throw new Error(`it is in EPSG:${code || keys.GeographicTypeGeoKey || "?"}, not Web Mercator (EPSG:3857)`);
-  const read = minWidth ? await overviewFor(tiff, image, minWidth) : image;
-  const [band] = (await read.readRasters({ samples: [0], signal })) as unknown as ArrayLike<number>[];
-  const nodata = ramp.nodata ?? image.getGDALNoData() ?? undefined;
-  const [w, s, e, n] = image.getBoundingBox();
+  const buffer = await response.arrayBuffer();
+  signal?.throwIfAborted();
+  const tiff = await decodeTiff(buffer, { samples: [0], minWidth, levels: ramp });
+  signal?.throwIfAborted();
+  if (!MERCATOR_CODES.has(tiff.epsg) || !tiff.projected) throw new Error(`it is in EPSG:${tiff.epsg || "?"}, not Web Mercator (EPSG:3857)`);
   return {
-    width: read.getWidth(),
-    height: read.getHeight(),
-    data: frameLevels(band!, { ...ramp, nodata }),
-    bounds: [w!, s!, e!, n!],
-    ...(read === image ? {} : { fullWidth: image.getWidth() }),
+    width: tiff.width,
+    height: tiff.height,
+    data: tiff.levels!,
+    bounds: tiff.bounds,
+    ...(tiff.width === tiff.fullWidth ? {} : { fullWidth: tiff.fullWidth }),
   };
 }
 

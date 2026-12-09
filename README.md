@@ -62,6 +62,10 @@ import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
 setWorkerUrl(workerUrl);
 ```
 
+**Content Security Policy.** Animated rasters and wind decode their GeoTIFF frames in a background worker that the
+library starts from a `blob:` URL, so allow `worker-src 'self' blob:`. Without it they decode on the main thread
+instead: everything still draws, but playback stutters while each step is read.
+
 Entry points: `@earthal-labs/regolith-ui` (components), `/core` (headless helpers, no React), `/clerk` (Clerk adapter)
 and `/style.css`.
 
