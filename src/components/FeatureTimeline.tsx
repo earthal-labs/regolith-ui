@@ -1,5 +1,5 @@
 import { useId, useMemo, type ReactElement } from "react";
-import { formatTime, nearestIndex } from "../catalog/time";
+import { nearestIndex, shortTime, timeScale } from "../catalog/time";
 import { formatFigure } from "../data/SummaryStats";
 import { usePortolan } from "../context/PortolanContext";
 import { useJoinTable } from "./useTableJoin";
@@ -13,7 +13,7 @@ export interface FeatureTimelineProps {
   column?: string;
   /** Unit added to values. */
   unit?: string;
-  /** Format a time label. Default date and hour in UTC. */
+  /** Format a time label. Default the time slider's short form: "Wed 10", or "Wed 10, 3 PM" for hourly values. */
   format?: (iso: string) => string;
   /** Heading. Default "<column> over time". */
   heading?: string;
@@ -25,15 +25,7 @@ export interface FeatureTimelineProps {
  * table, so the numbers are readable by everyone. The current time is marked; choosing a time sets it for the map.
  * Renders nothing when the collection has no join with a time column.
  */
-export function FeatureTimeline({
-  collectionId,
-  featureKey,
-  column,
-  unit,
-  format = formatTime,
-  heading,
-  className,
-}: FeatureTimelineProps): ReactElement | null {
+export function FeatureTimeline({ collectionId, featureKey, column, unit, format, heading, className }: FeatureTimelineProps): ReactElement | null {
   const { joins, time, setTime } = usePortolan();
   const join = joins[collectionId];
   const { table } = useJoinTable(join?.timeColumn ? join : undefined);
@@ -52,6 +44,8 @@ export function FeatureTimeline({
   }, [table, join, col, featureKey]);
 
   if (series.length < 2) return null;
+  const scale = timeScale(series.map((s) => s.time));
+  const label = format ?? ((iso: string) => shortTime(iso, { scale }));
   const values = series.map((s) => s.value);
   const lo = Math.min(0, ...values);
   const hi = Math.max(...values);
@@ -78,8 +72,8 @@ export function FeatureTimeline({
             {series.map((s, i) => (
               <tr key={s.time} aria-current={i === current ? "true" : undefined} className={i === current ? "rgl-timeline__current" : undefined}>
                 <th scope="row" className="rgl-chart__label">
-                  <button type="button" className="rgl-timeline__pick" onClick={() => setTime(s.time)} aria-label={`Show ${format(s.time)} on the map`}>
-                    {format(s.time)}
+                  <button type="button" className="rgl-timeline__pick" onClick={() => setTime(s.time)} aria-label={`Show ${label(s.time)} on the map`}>
+                    {label(s.time)}
                   </button>
                 </th>
                 <td className="rgl-chart__cell">

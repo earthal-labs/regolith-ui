@@ -12,6 +12,8 @@ export interface TableJoin {
   featureKey?: string;
   /** Vector tile layer to join onto. Default every layer in the tileset. */
   sourceLayer?: string;
+  /** Tile property that names a feature (e.g. "NAME"), used as the heading of its popup. */
+  label?: string;
   /** Column with each row's time, when the table holds one row per key per time; the join follows the shared time. */
   timeColumn?: string;
   /** Value columns to read. Default the `color` column, or every column when there is no `color`. Tables can be large: name what you need. */
@@ -136,6 +138,8 @@ export interface CatalogJoinSpec {
   on: string;
   featureKey?: string;
   sourceLayer?: string;
+  /** Tile property that names a feature, for popup headings. */
+  label?: string;
   /** Time column in the table, when it holds one row per key per time. */
   timeColumn?: string;
   columns?: string[];
@@ -160,6 +164,7 @@ export function joinFromCollection(collection: PortolanCollection): { join: Tabl
     key: spec.on,
     featureKey: spec.featureKey,
     sourceLayer: spec.sourceLayer,
+    label: typeof spec.label === "string" ? spec.label : undefined,
     timeColumn: spec.timeColumn,
     columns: spec.columns,
     color: spec.color,

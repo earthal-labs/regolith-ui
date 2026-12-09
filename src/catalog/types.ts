@@ -53,6 +53,8 @@ export interface PortolanStyleRef {
 
 export interface TableColumn {
   name: string;
+  /** Short human label, e.g. "Solar output" (a common STAC field on table columns). Shown instead of `name` when set. */
+  title?: string;
   type?: string;
   description?: string;
   /** Unit of the values, e.g. "°C" or "mm", when the catalog gives one (not part of the STAC table extension). */
@@ -114,3 +116,8 @@ export type RenderPath =
   /** A table whose `regolith:join` colours another collection's PMTiles (`tilesFrom`). */
   | { kind: "join"; tilesFrom: string }
   | { kind: "none"; reason: string };
+
+/** A column's label for people: its `title`, else its name. */
+export function columnLabel(column: Pick<TableColumn, "name" | "title"> | undefined, fallback = ""): string {
+  return column?.title?.trim() || column?.name || fallback;
+}

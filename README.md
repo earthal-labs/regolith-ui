@@ -19,7 +19,7 @@ Install a release tag from git in your `package.json`. With pnpm 10, allow the p
 ```json
 {
   "dependencies": {
-    "@earthal-labs/regolith-ui": "git+https://github.com/earthal-labs/regolith-ui.git#v0.4.4",
+    "@earthal-labs/regolith-ui": "git+https://github.com/earthal-labs/regolith-ui.git#v0.5.0",
     "maplibre-gl": "^6",
     "react": "^19",
     "react-dom": "^19"
@@ -162,6 +162,7 @@ put the table (Parquet, no geometry needed) on a collection and declare the join
   "on": "GEOID",
   "sourceLayer": "us-counties",
   "timeColumn": "time",
+  "label": "NAME",
   "color": { "column": "temp", "stops": [[-10, "#2c7bb6"], [10, "#ffffbf"], [30, "#d7191c"]] }
 }
 ```
@@ -170,7 +171,9 @@ put the table (Parquet, no geometry needed) on a collection and declare the join
 is the key column, and the tile property too unless `featureKey` names another (same values and type in both).
 `timeColumn` makes the colours follow the shared time; without `color` a light-to-dark ramp over the first numeric
 column is used. Only the key, time and colour columns are read. In code, pass the same as `join` to `PMTilesLayer` or
-`CollectionLayer` (`TableJoin`, with `url` and `key`). Add `"unit"` to a `table:columns` entry to show units.
+`CollectionLayer` (`TableJoin`, with `url` and `key`). `label` names the tile property that names a feature: popups use
+it as their heading and leave the label and key out of the rows. On a `table:columns` entry, `"title"` (e.g. "Air
+temperature") labels the column in popups and the legend, and `"unit"` shows units.
 
 **Animated rasters and zoom hand-off.** Mark a time series of small single-band Web Mercator COGs (one item per
 step, all on one grid) with `"regolith:animate": true` (or `{ "interval": 250 }` ms per step) and it plays like a weather

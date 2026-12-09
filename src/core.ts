@@ -42,6 +42,7 @@ export type { RasterFrame } from "./catalog/rasterFrames";
 export type { TimePeriod } from "./catalog/time";
 export { resolveHref, resolveSourceUrl } from "./catalog/url";
 export type * from "./catalog/types";
+export { columnLabel } from "./catalog/types";
 export { conditionsToFilter, evaluateFilter, filterableColumns, isNumericColumn } from "./catalog/filter";
 export type { FilterCondition } from "./catalog/filter";
 export { distance, pathLength, ringArea, formatDistance, formatArea, geometryBBox, formatLngLat, zoomToBBox, EARTH_RADIUS_M } from "./catalog/geo";
