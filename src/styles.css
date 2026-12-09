@@ -1069,6 +1069,25 @@
   font-weight: 600;
   min-width: 0;
 }
+.rgl-layerrow[data-off] .rgl-layerrow__title {
+  color: var(--rgl-muted);
+  font-weight: 400;
+}
+.rgl-layerrow__rename {
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+  font-weight: 600;
+  padding: 0.2rem 0.4rem;
+  border: 1px solid var(--rgl-border-strong, var(--rgl-border));
+  border-radius: calc(var(--rgl-radius) - 2px);
+  background: var(--rgl-bg);
+  color: inherit;
+}
+.rgl-layerrow__rename:focus-visible {
+  outline: 2px solid var(--rgl-accent);
+  outline-offset: 1px;
+}
 .rgl-layerrow__buttons {
   display: flex;
   align-items: center;
