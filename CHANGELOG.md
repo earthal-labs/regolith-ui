@@ -4,6 +4,18 @@ All notable changes to this project are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.6.1] - 2026-12-10
+
+### Fixed
+
+- Popups now agree with the time slider (#41). The "over time" list highlights the step the map shows: for a daily
+  table under an hourly slider, the day that contains the slider's time in the viewer's time zone, where it used to
+  pick the nearest midnight UTC (often the next day). The popup's values, and the hover readout's, follow the slider
+  while open instead of staying at the time they were opened. Picking a day in the list goes to the middle of that day,
+  not its midnight UTC (the evening before, in the Americas). The current row scrolls into view as the slider plays.
+- The "over time" chart's values no longer clip at the popup's edge (#40): the unit sits once in the caption, and
+  values keep the width they need while the bars share what is left.
+
 ## [0.6.0] - 2026-12-10
 
 ### Added

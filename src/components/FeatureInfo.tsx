@@ -11,6 +11,7 @@ import { usePortolan } from "../context/PortolanContext";
 import { NARROW_SCREEN, useMediaQuery } from "../ui/media";
 import { PHONE_SHEET_EVENT } from "../ui/phoneSheet";
 import { FeatureTimeline } from "./FeatureTimeline";
+import { joinedValuesAt, useJoinTable } from "./useTableJoin";
 
 export interface FeatureInfoProps {
   /** Most attributes to list. Default 20. */
@@ -62,8 +63,11 @@ function display(value: unknown): string {
  * `regolith:join` names a `label` property, the feature's name is the heading and the label and key are not listed.
  */
 export function FeatureInfo({ maxRows = 20, render, timeline = true }: FeatureInfoProps): ReactElement | null {
-  const { map, getCollection, activeTool, joins } = usePortolan();
+  const { map, getCollection, activeTool, joins, time } = usePortolan();
   const [picked, setPicked] = useState<{ feature: MapGeoJSONFeature; lngLat: maplibregl.LngLat } | null>(null);
+  // A timed join's values follow the slider while the popup is open, instead of staying at the time it was clicked.
+  const pickedJoin = picked ? joins[collectionOf(picked.feature) ?? ""] : undefined;
+  const { table: joinTable } = useJoinTable(pickedJoin?.timeColumn ? pickedJoin : undefined);
   const container = useMemo(() => (typeof document === "undefined" ? null : document.createElement("div")), []);
   const narrow = useMediaQuery(NARROW_SCREEN);
   const titleId = useId();
@@ -138,7 +142,9 @@ export function FeatureInfo({ maxRows = 20, render, timeline = true }: FeatureIn
   const collectionId = collectionOf(picked.feature) ?? "";
   const collection = getCollection(collectionId);
   const join = joins[collectionId];
-  const { name, featureKey, rows } = featureSummary(picked.feature, join, maxRows);
+  const clicked = featureSummary(picked.feature, join, maxRows);
+  const live = join?.timeColumn && joinTable && clicked.featureKey !== undefined ? joinedValuesAt(join, joinTable, clicked.featureKey, time) : undefined;
+  const { name, featureKey, rows } = live ? featureSummary({ properties: picked.feature.properties, state: live }, join, maxRows) : clicked;
   const columns = new Map(collection?.columns.map((c) => [c.name, c]) ?? []);
   const timeColumn = join?.color?.column ?? join?.columns?.[0];
   const close = () => setPicked(null);

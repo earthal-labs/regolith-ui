@@ -66,6 +66,16 @@ export function joinStep(join: TableJoin, table: JoinedTable, time: string | nul
   return join.timeColumn ? (table.times[stepIndexAt(table.times, time)] ?? "") : "";
 }
 
+/**
+ * One feature's joined values at `time` (the same step the map is coloured from), without the key and time columns.
+ * Undefined when the table has no row for it.
+ */
+export function joinedValuesAt(join: TableJoin, table: JoinedTable, featureKey: string | number, time: string | null): Record<string, unknown> | undefined {
+  const row = table.rows.get(joinStep(join, table, time))?.find((r) => String(r[join.key]) === String(featureKey));
+  if (!row) return undefined;
+  return Object.fromEntries(Object.entries(row).filter(([c]) => c !== join.key && c !== join.timeColumn));
+}
+
 /** Write the joined values for the current time into feature state on the map. */
 export function setJoinedState(map: MapLibreMap, set: LayerSet, join: TableJoin, table: JoinedTable, time: string | null): void {
   const t = joinStep(join, table, time);
