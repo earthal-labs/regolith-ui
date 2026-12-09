@@ -17,6 +17,10 @@ All notable changes to this project are listed here. The format follows
 ### Added
 
 - `timePositions(times)`; `fitTicks` and `TimeTicks` take step positions (0 to 1) in place of a step count.
+- Items load from a collection's stac-geoparquet mirror in one request when it has one (Portolan's `collection-mirror`
+  asset, key `geoparquet-items`, or an older `rel: "items"` Parquet link), instead of one request per item JSON. Asset
+  hrefs resolve against each item's own JSON location (its `item` link). Falls back to the item JSONs when the mirror is
+  missing or unreadable. `itemsMirrorUrl`, `loadItemsFromMirror` in the core.
 
 ## [0.4.1] - 2026-12-09
 

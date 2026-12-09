@@ -200,6 +200,10 @@ Export and Share buttons. Every field is optional, ids are collection ids, and u
 `initialVisible`, `tools`, `layerChoices`, `headerActions`, `bookmarks`; a link with layers in its URL wins over
 `visible`.
 
+**Many items, one request.** A collection that publishes Portolan's stac-geoparquet mirror of its items
+(`items.parquet`, asset role `collection-mirror`) has its items read from that one file instead of one JSON per item,
+which matters for animations with hundreds of steps.
+
 **Thumbnails.** A collection without a `thumbnail` asset gets one drawn from its data when its card or row scrolls into
 view: a raster series' latest frame in its colours, or its vector tiles (coloured by its `regolith:join`) fitted to their
 extent. Publishing a `thumbnail` asset still wins, and is cheaper for the browser.
