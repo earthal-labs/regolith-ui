@@ -10,8 +10,8 @@ All notable changes to this project are listed here. The format follows
 
 - `Expandable`: a box of a set height (or a maximum, with `fit="max"`) whose longer text fades out under a View more
   button. The item page's Overview and the web map page's Description use it, so an item page keeps one height.
-- `OrganizationPage` `sections`: extra Organization pages (an install receipt, billing, anything a deploy adds) as tabs
-  beside Members and Home page; `CatalogPortalApp` passes them on as `organizationSections`.
+- `OrganizationPage` `sections`: extra Organization pages (an install receipt, billing, anything a deploy adds), each
+  optionally limited to a `privilege`, as tabs beside Members and Home page; `CatalogPortalApp` passes them on as `organizationSections`.
 - Signing out from the avatar menu asks first.
 - A dataset opened on the map gets the web map's bar (site name left, the dataset's title centred, the user on the right)
   and, for a dated dataset, the time slider straight away.

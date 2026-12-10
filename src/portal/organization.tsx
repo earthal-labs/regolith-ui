@@ -4,12 +4,15 @@ import { Tabs, type TabItem } from "../layout/Tabs";
 import { FeaturedEditor } from "./featured";
 import { MembersTable } from "./members";
 import { usePortal } from "./PortalContext";
+import type { Privilege } from "./types";
 
 /** One more section of the Organization page, after Members and Home page: an install receipt, billing, and so on. */
 export interface OrganizationSection {
   id: string;
   label: string;
   content: ReactNode;
+  /** Show the section only to people with this privilege, e.g. "portal:configure" for an administrators' page. */
+  privilege?: Privilege;
 }
 
 export interface OrganizationPageProps {
@@ -29,7 +32,7 @@ export function OrganizationPage({ title = "Organization", sections = [], classN
   const tabs: TabItem[] = [
     ...(can("members:view") ? [{ id: "members", label: "Members", content: <MembersTable headingLevel={2} /> }] : []),
     ...(can("portal:configure") ? [{ id: "home", label: "Home page", content: <FeaturedEditor headingLevel={2} /> }] : []),
-    ...sections,
+    ...sections.filter((s) => !s.privilege || can(s.privilege)).map(({ id, label, content }) => ({ id, label, content })),
   ];
   if (!tabs.length) return null;
   return (
