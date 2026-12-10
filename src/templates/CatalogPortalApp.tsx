@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { FeatureInfo } from "../components/FeatureInfo";
 import { CollectionLayer } from "../components/layers";
 import { Legend } from "../components/Legend";
+import { CatalogTimeSlider } from "../components/TimeSlider";
 import { Map } from "../components/Map";
 import { usePortolan } from "../context/PortolanContext";
 import { DataCatalog } from "../discovery/DataCatalog";
@@ -17,10 +18,9 @@ import { HomePage, useHomeText } from "../portal/home";
 import { AccountSettings } from "../portal/settings";
 import { safeHref } from "../catalog/url";
 import { MyContent } from "../portal/content";
-import { FeaturedContent } from "../portal/featured";
 import { GroupPage } from "../portal/GroupPage";
 import { GroupsBrowser } from "../portal/groups";
-import { OrganizationPage } from "../portal/organization";
+import { OrganizationPage, type OrganizationSection } from "../portal/organization";
 import { PortalProvider, useOptionalPortal, usePortal, usePortalQuery } from "../portal/PortalContext";
 import { canEditItem } from "../portal/privileges";
 import { ShareDialog } from "../portal/ShareDialog";
@@ -63,6 +63,8 @@ export interface CatalogPortalAppProps extends AppBaseProps {
   home?: boolean;
   /** What Home and Datasets say until an administrator designs the home page: `{ title, tagline }`. Default: the catalog's own. */
   homeDefaults?: HomeContent;
+  /** More sections for the Organization page, as tabs after Members and Home page (an install receipt, say). */
+  organizationSections?: OrganizationSection[];
   /** Your notifications page, for the user menu. */
   notificationsHref?: string;
   /** Your own settings page, instead of the built-in one (profile, role, groups, Sign out). */
@@ -114,6 +116,7 @@ function Portal({
   mapHref,
   home = false,
   homeDefaults,
+  organizationSections,
   notificationsHref,
   settingsHref,
   accountHref,
@@ -130,6 +133,7 @@ function Portal({
   | "mapHref"
   | "home"
   | "homeDefaults"
+  | "organizationSections"
   | "notificationsHref"
   | "settingsHref"
   | "accountHref"
@@ -221,10 +225,34 @@ function Portal({
       </div>
     );
   }
+  // A map page has the map viewer's bar: the site's name (a link Home) on the left, the layer or map's title centred,
+  // the user on the right, and no page tabs.
+  const mapTitle = (title: string | undefined) => (
+    <div className="rgl-webmapbar">
+      <p className="rgl-webmapbar__title">
+        <span className="rgl-webmapbar__name" title={title}>
+          {title}
+        </span>
+      </p>
+    </div>
+  );
+  const mapHeader =
+    page.page === "map" ? (
+      <SiteBar
+        title={title}
+        subtitle={subtitle}
+        logo={logo}
+        links={[]}
+        menu={nav.menu}
+        homeLink={nav.homeLink}
+        center={mapTitle(getCollection(page.id)?.title)}
+        fluid
+      />
+    ) : null;
   if (page.page === "map" && isWebMap(getCollection(page.id))) {
-    // A web map opened read-only: its layers, styles and view, with the legend.
+    // A web map opened read-only: its layers, styles and view, with the legend, and the time slider for timed layers.
     return (
-      <Shell header={header}>
+      <Shell header={mapHeader} bottom={<CatalogTimeSlider />}>
         <WebMapSessionProvider id={page.id}>
           <Map label={getCollection(page.id)?.title ?? "Web map"}>
             <CatalogLayers />
@@ -238,8 +266,9 @@ function Portal({
     );
   }
   if (page.page === "map") {
+    // A dataset on its own; a time series gets the time slider at once.
     return (
-      <Shell header={header}>
+      <Shell header={mapHeader} bottom={<CatalogTimeSlider collectionIds={[page.id]} />}>
         <Map label="Dataset map" bounds={getCollection(page.id)?.bbox}>
           <CollectionLayer collectionId={page.id} />
           <FeatureInfo />
@@ -260,7 +289,6 @@ function Portal({
             initialQuery={page.query}
             hero={{ title: homeText.title, text: homeText.tagline, headingLevel: 1, loading: homeText.loading }}
             onOpen={openItem}
-            featured={portal ? <FeaturedContent onOpenItem={openItem} onOpenGroup={openGroup} /> : undefined}
             actions={
               portal?.can("content:create") && (addHref || mapHref !== undefined) ? (
                 <>
@@ -306,7 +334,7 @@ function Portal({
             />
           </>
         ) : page.page === "organization" ? (
-          <OrganizationPage />
+          <OrganizationPage sections={organizationSections} />
         ) : (
           <>
             {isWebMap(getCollection(page.id)) ? (
@@ -355,6 +383,7 @@ export function CatalogPortalApp({
   mapHref,
   home,
   homeDefaults,
+  organizationSections,
   notificationsHref,
   settingsHref,
   accountHref,
@@ -374,6 +403,7 @@ export function CatalogPortalApp({
         mapHref,
         home,
         homeDefaults,
+        organizationSections,
         notificationsHref,
         settingsHref,
         accountHref,

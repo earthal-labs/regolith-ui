@@ -152,7 +152,7 @@ describe("DatasetCard", () => {
 
 describe("CatalogHero", () => {
   it("holds the place of a title, text, tags and numbers while the catalog loads, and drops the bars once they arrive", () => {
-    const { container, rerender } = render(<CatalogHero query="" onQuery={() => {}} loading />);
+    const { container, rerender } = render(<CatalogHero query="" onQuery={() => {}} stats={[]} loading />);
     expect(container.querySelectorAll(".rgl-hero__pending")).toHaveLength(4);
     expect(screen.queryByRole("heading")).toBeNull();
     rerender(
@@ -160,5 +160,11 @@ describe("CatalogHero", () => {
     );
     expect(container.querySelectorAll(".rgl-hero__pending")).toHaveLength(0);
     expect(screen.getByRole("heading", { name: "Data" })).toBeTruthy();
+  });
+
+  it("holds no place for numbers when it is given none, so the page doesn't jump up once the catalog loads", () => {
+    const { container } = render(<CatalogHero query="" onQuery={() => {}} loading />);
+    expect(container.querySelector(".rgl-hero__pending--stats")).toBeNull();
+    expect(container.querySelectorAll(".rgl-hero__pending")).toHaveLength(3);
   });
 });

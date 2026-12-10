@@ -1,4 +1,4 @@
-import { Bookmark, CalendarClock, CalendarPlus, Layers, Map as MapIcon, Trash2 } from "lucide-react";
+import { Layers, Map as MapIcon, Trash2 } from "lucide-react";
 import { useState, type ElementType, type ReactElement, type ReactNode } from "react";
 import { AccessBadge } from "../auth/components";
 import { datasetFacts, freshnessLabel } from "../catalog/discovery";
@@ -6,12 +6,12 @@ import { safeHref } from "../catalog/url";
 import { webMapOf } from "../catalog/webmap";
 import { useCollection, usePortolan } from "../context/PortolanContext";
 import { HeroBackdrop } from "../discovery/HeroParts";
-import { Tabs } from "../layout/Tabs";
 import { Avatar } from "../ui/Avatar";
 import { CapIcon } from "../ui/CapIcon";
 import { Chip } from "../ui/Chip";
 import { ConfirmDialog } from "../ui/ConfirmDialog";
 import { CollectionThumbnail } from "../ui/CollectionThumbnail";
+import { Expandable } from "../ui/Expandable";
 import { Thumbnail } from "../ui/Thumbnail";
 
 export interface WebMapItemProps {
@@ -50,20 +50,14 @@ export function WebMapItem({ mapId, headingLevel = 2, openHref, onOpen, onOpenLa
   const freshness = freshnessLabel(info);
   const canDelete = !!webMaps && record.source === "saved" && !!record.canEdit;
   const topFirst = [...map.layers].reverse();
-  // The same at-a-glance tiles as a dataset's page; what doesn't fit goes in the Details card.
-  const glance: { icon: ElementType; label: string; value: string }[] = [
-    { icon: Layers, label: "Layers", value: map.layers.length.toLocaleString() },
-    ...(map.bookmarks?.length ? [{ icon: Bookmark, label: "Bookmarks", value: map.bookmarks.length.toLocaleString() }] : []),
-    ...(info.created ? [{ icon: CalendarPlus, label: "Created", value: formatDate(info.created) }] : []),
-    ...(info.updated ? [{ icon: CalendarClock, label: "Updated", value: formatDate(info.updated) }] : []),
-    { icon: MapIcon, label: "Basemap", value: map.basemap === null ? "None" : map.basemap ? "Custom" : "Default" },
-  ].slice(0, 4);
-  const shown = new Set(glance.map((g) => g.label));
+  // Plain facts in the side card, as on any item page: what it is, what's in it, who made it and when.
+  const owner = record.owner?.name ?? info.publisher?.name;
   const facts: [string, string][] = [
-    ...(record.source === "catalog" ? [["Published by", "The catalog"] as [string, string]] : []),
-    ...(info.created && !shown.has("Created") ? [["Created", formatDate(info.created)] as [string, string]] : []),
-    ...(info.updated && !shown.has("Updated") ? [["Updated", formatDate(info.updated)] as [string, string]] : []),
-    ...(!shown.has("Basemap") ? [["Basemap", map.basemap === null ? "None" : map.basemap ? "Custom" : "Default"] as [string, string]] : []),
+    ["Type", "Web map"],
+    ["Layers", map.layers.length.toLocaleString()],
+    ...(owner ? [["Owner", owner] as [string, string]] : []),
+    ...(info.created ? [["Created", formatDate(info.created)] as [string, string]] : []),
+    ...(info.updated ? [["Updated", formatDate(info.updated)] as [string, string]] : []),
   ];
 
   const layerList = (
@@ -101,19 +95,7 @@ export function WebMapItem({ mapId, headingLevel = 2, openHref, onOpen, onOpenLa
       })}
     </ul>
   );
-  const tabs = [
-    {
-      id: "overview",
-      label: "Overview",
-      content: (
-        <div className="rgl-item__prose">
-          {map.description ? <p>{map.description}</p> : map.summary ? <p>{map.summary}</p> : <p className="rgl-muted">No description.</p>}
-        </div>
-      ),
-    },
-    { id: "layers", label: `Layers (${map.layers.length})`, content: map.layers.length ? layerList : <p className="rgl-muted">This map has no layers yet.</p> },
-  ];
-
+  const description = map.description || map.summary;
   return (
     <article className={["rgl-item rgl-mapitem", className].filter(Boolean).join(" ")}>
       <header className="rgl-item__header rgl-hero">
@@ -172,22 +154,22 @@ export function WebMapItem({ mapId, headingLevel = 2, openHref, onOpen, onOpenLa
         </div>
         <CollectionThumbnail className="rgl-item__thumb" collection={c} loading="eager" />
       </header>
-      <dl className="rgl-item__glance">
-        {glance.map(({ icon: Icon, label, value }) => (
-          <div key={label}>
-            <dt>
-              <span className="rgl-item__glanceicon" aria-hidden="true">
-                <Icon size={16} />
-              </span>
-              {label}
-            </dt>
-            <dd>{value}</dd>
-          </div>
-        ))}
-      </dl>
       <div className="rgl-item__body">
         <div className="rgl-item__main">
-          <Tabs label="Map" tabs={tabs} />
+          <section className="rgl-mapitem__section" aria-labelledby={`${c.id}-about`}>
+            <Sub id={`${c.id}-about`} className="rgl-mapitem__heading">
+              Description
+            </Sub>
+            <Expandable className="rgl-item__prose" height="8rem" fit="max">
+              {description ? <p>{description}</p> : <p className="rgl-muted">No description.</p>}
+            </Expandable>
+          </section>
+          <section className="rgl-mapitem__section" aria-labelledby={`${c.id}-layers`}>
+            <Sub id={`${c.id}-layers`} className="rgl-mapitem__heading">
+              Layers <span className="rgl-muted">({map.layers.length})</span>
+            </Sub>
+            {map.layers.length ? layerList : <p className="rgl-muted">This map has no layers yet.</p>}
+          </section>
         </div>
         <aside className="rgl-item__side" aria-label="About this map">
           {facts.length ? (

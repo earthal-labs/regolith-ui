@@ -66,7 +66,8 @@ export function CatalogHero({
         ) : null}
         {stats?.length ? (
           <HeroStats stats={stats} />
-        ) : loading ? (
+        ) : loading && stats ? (
+          // Only a hero given stats holds a place for them.
           <span className="rgl-hero__stats rgl-hero__pending rgl-hero__pending--stats" aria-hidden="true" />
         ) : null}
       </div>

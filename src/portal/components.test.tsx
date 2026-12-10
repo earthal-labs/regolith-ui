@@ -7,6 +7,7 @@ import { Stepper } from "../ui/Stepper";
 import { GroupsBrowser } from "./groups";
 import { createMemoryPortal, type MemoryPortalSeed } from "./memory";
 import { MembersTable } from "./members";
+import { OrganizationPage } from "./organization";
 import { PortalProvider } from "./PortalContext";
 import { ShareDialog } from "./ShareDialog";
 
@@ -266,5 +267,26 @@ describe("portal pages", () => {
     expect(await pages("ada")).toEqual(["My content", "Groups", "Organization", "Account"]);
     expect(await pages("vic")).toEqual(["My content", "Groups", "Organization", "Account"]);
     expect(await pages(null)).toEqual([]);
+  });
+
+  it("OrganizationPage shows an added section only to people with its privilege", async () => {
+    const sections = [{ id: "receipt", label: "Install receipt", content: <p>Receipt body</p>, privilege: "portal:configure" as const }];
+    const admin = render(
+      <PortalProvider adapter={createMemoryPortal(seed("ada"))}>
+        <OrganizationPage sections={sections} />
+      </PortalProvider>,
+    );
+    expect(await admin.findByRole("tab", { name: "Install receipt" })).toBeTruthy();
+    expect(admin.getByRole("tab", { name: "Members" })).toBeTruthy();
+    admin.unmount();
+
+    render(
+      <PortalProvider adapter={createMemoryPortal(seed("vic"))}>
+        <OrganizationPage sections={sections} />
+      </PortalProvider>,
+    );
+    expect(await screen.findByRole("table")).toBeTruthy();
+    expect(screen.queryByRole("tab", { name: "Install receipt" })).toBeNull();
+    expect(screen.queryByText("Receipt body")).toBeNull();
   });
 });

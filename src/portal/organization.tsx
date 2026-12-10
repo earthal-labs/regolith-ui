@@ -1,53 +1,44 @@
-import { useState, type ReactElement } from "react";
+import type { ReactElement, ReactNode } from "react";
 import { PageHeader } from "../layout/PageHeader";
-import { SegmentedControl } from "../ui/SegmentedControl";
+import { Tabs, type TabItem } from "../layout/Tabs";
 import { FeaturedEditor } from "./featured";
 import { MembersTable } from "./members";
 import { usePortal } from "./PortalContext";
+import type { Privilege } from "./types";
+
+/** One more section of the Organization page, after Members and Home page: an install receipt, billing, and so on. */
+export interface OrganizationSection {
+  id: string;
+  label: string;
+  content: ReactNode;
+  /** Show the section only to people with this privilege, e.g. "portal:configure" for an administrators' page. */
+  privilege?: Privilege;
+}
 
 export interface OrganizationPageProps {
   /** The page's heading. Default "Organization". */
   title?: string;
+  /** More sections, as tabs after the built-in ones. */
+  sections?: OrganizationSection[];
   className?: string;
 }
 
-type Section = "members" | "home";
-
 /**
- * The Organization page, laid out like Groups and My content: the heading with its main action (Invite members), then
- * one row with a toggle between Members and Home page and the search. Each half shows only to people who may use it.
+ * The Organization page: its heading, like Groups and My content, then a row of section tabs that has room for more
+ * (Members, Home page, then yours). Each built-in section shows only to people who may use it.
  */
-export function OrganizationPage({ title = "Organization", className }: OrganizationPageProps): ReactElement | null {
+export function OrganizationPage({ title = "Organization", sections = [], className }: OrganizationPageProps): ReactElement | null {
   const { can } = usePortal();
-  const members = can("members:view");
-  const configure = can("portal:configure");
-  const [section, setSection] = useState<Section>(members ? "members" : "home");
-  if (!members && !configure) return null;
-  const shown: Section = section === "members" && !members ? "home" : section === "home" && !configure ? "members" : section;
-  const toggle =
-    members && configure ? (
-      <SegmentedControl
-        label="Show"
-        hideLabel
-        options={[
-          { value: "members", label: "Members" },
-          { value: "home", label: "Home page" },
-        ]}
-        value={shown}
-        onChange={setSection}
-      />
-    ) : null;
+  const tabs: TabItem[] = [
+    ...(can("members:view") ? [{ id: "members", label: "Members", content: <MembersTable headingLevel={2} /> }] : []),
+    ...(can("portal:configure") ? [{ id: "home", label: "Home page", content: <FeaturedEditor headingLevel={2} /> }] : []),
+    ...sections.filter((s) => !s.privilege || can(s.privilege)).map(({ id, label, content }) => ({ id, label, content })),
+  ];
+  if (!tabs.length) return null;
   return (
     <div className={["rgl-org", className].filter(Boolean).join(" ")}>
-      {shown === "members" ? (
-        <MembersTable pageTitle={title} toolbarStart={toggle} />
-      ) : (
-        <section className="rgl-org__home" aria-label="Home page">
-          <PageHeader title={title} />
-          {toggle ? <div className="rgl-groups__toolbar">{toggle}</div> : null}
-          <FeaturedEditor headingLevel={2} />
-        </section>
-      )}
+      <PageHeader title={title} />
+      {tabs.length > 1 ? <Tabs label="Organization sections" tabs={tabs} className="rgl-org__tabs" /> : tabs[0]!.content}
     </div>
   );
 }

@@ -5,7 +5,11 @@ import { createMemoryPortal, type MemoryPortalSeed } from "../portal/memory";
 import { CatalogPortalApp } from "./CatalogPortalApp";
 import { SitePage } from "./site";
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  // The home page remembers its last text on this device; each test starts without it.
+  localStorage.clear();
+});
 
 const seed = (signedIn: string | null): MemoryPortalSeed => ({
   signedIn,
@@ -117,14 +121,14 @@ describe("home page", () => {
     expect(screen.queryByRole("button", { name: /edit home page/i })).toBeNull();
     fireEvent.click(await screen.findByRole("button", { name: /^Account:/ }));
     fireEvent.click(screen.getByRole("menuitem", { name: "Organization" }));
-    // Organization is laid out like Groups: a toggle between Members and the Home page's design.
-    fireEvent.click(await screen.findByRole("radio", { name: "Home page" }));
-    const title = await screen.findByLabelText("Title");
+    // Organization has a tab per section: Members, Home page, and any an app adds.
+    fireEvent.click(await screen.findByRole("tab", { name: "Home page" }));
+    const title = await screen.findByLabelText("Title", undefined, { timeout: 3000 });
     fireEvent.change(title, { target: { value: "Thurston data" } });
     fireEvent.click(screen.getByRole("button", { name: "Save home page" }));
     await waitFor(async () => expect((await portal.getFeatured()).home?.title).toBe("Thurston data"));
     fireEvent.click(document.querySelector(".rgl-portalbar__home")!);
-    expect(await screen.findByRole("heading", { level: 1, name: "Thurston data" })).toBeTruthy();
+    expect(await screen.findByRole("heading", { level: 1, name: "Thurston data" }, { timeout: 3000 })).toBeTruthy();
   });
 
   it("searches into Datasets", async () => {

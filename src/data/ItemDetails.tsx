@@ -16,6 +16,7 @@ import {
 import { datasetFacts, freshnessLabel } from "../catalog/discovery";
 import type { ElementType, ReactNode } from "react";
 import { HeroBackdrop } from "../discovery/HeroParts";
+import { Expandable } from "../ui/Expandable";
 import { downloadableAssets, formatBytes, formatLabel, isGeoParquet, renderPath } from "../catalog/render";
 import type { StacLink } from "../catalog/types";
 import { resolveHref, safeHref } from "../catalog/url";
@@ -135,7 +136,7 @@ export function ItemDetails({ collectionId, headingLevel = 2, onOpenInMap, actio
       id: "overview",
       label: "Overview",
       content: (
-        <div className="rgl-item__prose">
+        <Expandable className="rgl-item__prose" height="11rem">
           {c.description ? (
             c.description
               .split(/\n\s*\n/)
@@ -156,7 +157,7 @@ export function ItemDetails({ collectionId, headingLevel = 2, onOpenInMap, actio
               ))}
             </ul>
           ) : null}
-        </div>
+        </Expandable>
       ),
     },
     ...(c.columns.length
