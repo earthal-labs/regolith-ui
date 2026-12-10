@@ -77,7 +77,7 @@ function seen(iso: string | undefined): string {
 }
 
 /**
- * The organization's members, after ArcGIS Online's Members page. Anyone with "members:view" sees names and roles;
+ * The organization's members. Anyone with "members:view" sees names and roles;
  * administrators ("members:manage") also see emails, invite people, change roles, and disable or remove members.
  */
 export function MembersTable({ headingLevel = 2, className }: MembersTableProps) {
