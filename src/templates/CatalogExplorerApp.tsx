@@ -1,4 +1,4 @@
-import type { ReactElement } from "react";
+import { useCallback, useMemo, type ReactElement, type ReactNode } from "react";
 import { viewerConfig, type ViewerTool } from "../catalog/viewer";
 import { Bookmark, Download, Filter, Info, Layers, ListTree, Map as MapIcon, Ruler, SwatchBook } from "lucide-react";
 import { CatalogBrowser } from "../components/CatalogBrowser";
@@ -24,6 +24,13 @@ import { ExportImage } from "../tools/ExportImage";
 import { LayerList } from "../tools/LayerList";
 import { Measure } from "../tools/Measure";
 import { ShareButton, UrlStateSync } from "../tools/ShareLink";
+import type { WebMapRecord } from "../catalog/webmap";
+import { PortalProvider } from "../portal/PortalContext";
+import type { PortalAdapter } from "../portal/types";
+import { Notice } from "../layout/feedback";
+import { ToastProvider } from "../ui/Toast";
+import { WebMapControls } from "../webmap/SaveMap";
+import { useWebMapSession, WebMapSessionProvider } from "../webmap/session";
 
 export interface CatalogExplorerAppProps extends AppBaseProps {
   /** Collections shown at start, in draw order (bottom first). Default: the catalog's `"regolith:viewer".visible`. */
@@ -52,6 +59,22 @@ export interface CatalogExplorerAppProps extends AppBaseProps {
    * compact app header is shown.
    */
   links?: SiteLink[];
+  /**
+   * Make this a map viewer: it opens a web map (or a new, empty one) instead of the catalog's default layers, and,
+   * with `webMaps`, people can save it. Default: on when `webMaps` is given.
+   */
+  mapViewer?: boolean;
+  /**
+   * The web map to open: a catalog map's id (`"regolith:webmaps"`) or a saved map's. Default: `?webmap=<id>` in the
+   * page URL, else a new map.
+   */
+  webMap?: string | null;
+  /** Who may save maps: with it, Save shows only for people whose role has `content:create`. */
+  portal?: PortalAdapter;
+  /** Where "New map" goes. Default: this page without `?webmap`. */
+  newMapHref?: string;
+  /** Called after a map is saved. By default the page URL gets the new map's `?webmap=<id>`. */
+  onMapSaved?: (record: WebMapRecord, created: boolean) => void;
 }
 
 function LayerDetails() {
@@ -81,25 +104,87 @@ export function CatalogExplorerApp({
   hoverInfo = true,
   extraTools = [],
   links,
+  mapViewer,
+  webMap,
+  portal,
+  newMapHref,
+  onMapSaved,
   ...data
 }: CatalogExplorerAppProps): ReactElement {
-  return (
-    <AppProviders {...data} initialVisible={initialVisible}>
-      <Explorer
-        title={title}
-        subtitle={subtitle}
-        logo={logo}
-        basemaps={basemaps}
-        bookmarks={bookmarks}
-        tools={tools}
-        headerActions={headerActions}
-        layerChoices={layerChoices}
-        syncUrl={syncUrl}
-        hoverInfo={hoverInfo}
-        extraTools={extraTools}
-        links={links}
-      />
+  const viewer = mapViewer ?? !!data.webMaps;
+  // A map viewer starts from its map, never from the catalog's default layers.
+  const explorer = (
+    <AppProviders {...data} initialVisible={viewer ? (initialVisible ?? []) : initialVisible}>
+      <MaybeSession on={viewer} id={webMap} syncUrl={syncUrl} onSaved={onMapSaved}>
+        <Explorer
+          title={title}
+          subtitle={subtitle}
+          logo={logo}
+          basemaps={basemaps}
+          bookmarks={bookmarks}
+          tools={tools}
+          headerActions={headerActions}
+          layerChoices={layerChoices}
+          syncUrl={syncUrl}
+          hoverInfo={hoverInfo}
+          extraTools={extraTools}
+          links={links}
+          newMapHref={newMapHref}
+        />
+      </MaybeSession>
     </AppProviders>
+  );
+  return portal ? <PortalProvider adapter={portal}>{explorer}</PortalProvider> : explorer;
+}
+
+/** The map id in the page URL (`?webmap=<id>`). */
+function urlMapId(): string | null {
+  if (typeof location === "undefined") return null;
+  return new URLSearchParams(location.search).get("webmap") || null;
+}
+
+/** This page's URL with another `?webmap` (or none), keeping other parameters and the hash. */
+export function webMapPageUrl(id: string | null): string {
+  const url = new URL(location.href);
+  if (id) url.searchParams.set("webmap", id);
+  else url.searchParams.delete("webmap");
+  return url.pathname + url.search + url.hash;
+}
+
+function MaybeSession({
+  on,
+  id,
+  syncUrl,
+  onSaved,
+  children,
+}: {
+  on: boolean;
+  id: string | null | undefined;
+  syncUrl: boolean;
+  onSaved?: (record: WebMapRecord, created: boolean) => void;
+  children: ReactNode;
+}) {
+  const start = useMemo(() => (id === undefined ? urlMapId() : id), [id]);
+  const saved = useCallback(
+    (record: WebMapRecord, created: boolean) => {
+      if (onSaved) onSaved(record, created);
+      else if (created && syncUrl) {
+        try {
+          history.replaceState(history.state, "", webMapPageUrl(record.id));
+        } catch {
+          // Not allowed here: the map is saved, only the address bar is behind.
+        }
+      }
+    },
+    [onSaved, syncUrl],
+  );
+  if (!on) return <>{children}</>;
+  return (
+    <ToastProvider>
+      <WebMapSessionProvider id={start} onSaved={saved}>
+        {children}
+      </WebMapSessionProvider>
+    </ToastProvider>
   );
 }
 
@@ -116,38 +201,45 @@ function Explorer({
   hoverInfo,
   extraTools,
   links,
+  newMapHref,
 }: Omit<CatalogExplorerAppProps, "catalogUrl" | "initialVisible" | "extraTools"> & { syncUrl: boolean; hoverInfo: boolean; extraTools: ActionItem[] }) {
   const { catalog, status } = usePortolan();
-  const config = viewerConfig(catalog);
+  const session = useWebMapSession();
+  // In a map viewer the open map decides layers, tools and bookmarks; the catalog's "regolith:viewer" doesn't.
+  const config = session ? { header: viewerConfig(catalog).header, tools: session.saved.tools, bookmarks: session.saved.bookmarks } : viewerConfig(catalog);
   const header = { export: true, share: true, ...config.header, ...headerActions };
-  const choices = layerChoices ?? config.layers;
+  const choices = session ? session.layers : (layerChoices ?? config.layers);
   const panels: Record<ViewerTool, ActionItem> = {
     catalog: { id: "catalog", label: "Data", icon: ListTree, content: <CatalogBrowser showTitle={false} headingLevel={2} /> },
     legend: { id: "legend", label: "Legend", icon: SwatchBook, content: <Legend /> },
-    layers: { id: "layers", label: "Layers", icon: Layers, content: <LayerList choices={choices} /> },
+    layers: { id: "layers", label: "Layers", icon: Layers, content: <LayerList choices={choices} onRemove={session?.remove} /> },
     details: { id: "details", label: "Details", icon: Info, content: <LayerDetails /> },
     filter: { id: "filter", label: "Filter", icon: Filter, content: <FeatureFilter /> },
     downloads: { id: "downloads", label: "Downloads", icon: Download, content: <DownloadPanel />, description: "Files for what's in view." },
-    bookmarks: { id: "bookmarks", label: "Bookmarks", icon: Bookmark, content: <Bookmarks bookmarks={bookmarks ?? config.bookmarks} /> },
+    bookmarks: { id: "bookmarks", label: "Bookmarks", icon: Bookmark, content: <Bookmarks bookmarks={config.bookmarks ?? bookmarks} /> },
     basemap: { id: "basemap", label: "Basemap", icon: MapIcon, content: <BasemapGallery options={basemaps} /> },
     measure: { id: "measure", label: "Measure", icon: Ruler, content: <Measure /> },
   };
-  const chosen = tools ?? config.tools ?? ALL_TOOLS;
+  // A map's own tool list wins in a map viewer; elsewhere the app's props win over the catalog.
+  const chosen = (session ? (config.tools ?? tools) : (tools ?? config.tools)) ?? ALL_TOOLS;
   const items = [...chosen.map((t) => panels[t]), ...extraTools];
   // Five tabs fit a phone, so short sets skip the More menu.
   // Wait for the catalog before drawing the bar, so a catalog that trims the tools never flashes the full set; the key
   // re-opens the first panel if the set changes.
   const bar =
-    status === "loading" && !tools ? null : (
+    (status === "loading" && !tools) || session?.status === "loading" ? null : (
       <ActionPanels key={items.map((i) => i.id).join()} items={items} label="Map tools" primary={items.length <= 5 ? items.length : 3} />
     );
   const actions =
-    header.export || (syncUrl && header.share) ? (
+    header.export || (syncUrl && header.share) || session ? (
       <>
+        {session ? <WebMapControls newMapHref={newMapHref ?? (typeof location === "undefined" ? undefined : webMapPageUrl(null).split("#")[0])} /> : null}
         {header.export ? <ExportImage label="Export" /> : null}
         {syncUrl && header.share ? <ShareButton label="Share" /> : null}
       </>
     ) : undefined;
+  // URL state is restored after the map opens, so a shared link's view and layers win over the map's own.
+  const urlSync = syncUrl && (!session || session.status === "ready") ? <UrlStateSync /> : null;
   return (
     <Shell
       header={
@@ -168,7 +260,20 @@ function Explorer({
         <MapOverlay position="bottom-right" card={false}>
           <Coordinates />
         </MapOverlay>
-        {syncUrl ? <UrlStateSync /> : null}
+        {urlSync}
+        {session && (session.status === "missing" || session.status === "error") ? (
+          <MapOverlay position="top-left">
+            <Notice kind={session.status === "error" ? "error" : "warning"} title={session.status === "error" ? "The map couldn't be opened" : "Map not found"}>
+              <p>{session.status === "error" ? session.error : "It may have been deleted, or it isn't shared with you."}</p>
+            </Notice>
+          </MapOverlay>
+        ) : session && session.missing.length && session.canSave ? (
+          <MapOverlay position="top-left">
+            <Notice kind="warning" title={session.missing.length === 1 ? "A layer is missing" : `${session.missing.length} layers are missing`}>
+              <p>The catalog no longer has them, or they aren&rsquo;t shared with you. Saving leaves them out.</p>
+            </Notice>
+          </MapOverlay>
+        ) : null}
       </Map>
     </Shell>
   );

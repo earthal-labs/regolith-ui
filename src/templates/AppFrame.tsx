@@ -9,6 +9,7 @@ import { HeaderBar } from "../layout/Shell";
 import { Notice } from "../layout/feedback";
 import { ErrorBoundary } from "../ui/ErrorBoundary";
 import { safeHref } from "../catalog/url";
+import type { WebMapAdapter } from "../webmap/adapter";
 
 /** Options every template shares: where the data is, how to reach it, and how the header looks. */
 export interface AppBaseProps {
@@ -29,6 +30,8 @@ export interface AppBaseProps {
   authFetch?: AuthFetchOptions;
   /** Re-read the catalog while open (milliseconds, or options); the header then shows when newer data loaded. */
   refresh?: number | CatalogRefreshOptions;
+  /** Saved web maps (createHttpWebMaps or your own): listed beside the datasets, and saved from the map viewer. */
+  webMaps?: WebMapAdapter;
 }
 
 function DataProvider({
@@ -38,6 +41,7 @@ function DataProvider({
   authFetch,
   refresh,
   initialVisible,
+  webMaps,
   children,
 }: AppBaseProps & { initialVisible?: string[]; children: ReactNode }) {
   const signedFetch = useAuthFetch(authFetch);
@@ -49,6 +53,7 @@ function DataProvider({
       fetch={fetch ?? (auth ? signedFetch : undefined)}
       transformRequest={transformRequest}
       refresh={refresh}
+      webMaps={webMaps}
     >
       <ErrorBoundary fallback={(error, reset) => <AppError error={error} reset={reset} />}>{children}</ErrorBoundary>
     </PortolanProvider>

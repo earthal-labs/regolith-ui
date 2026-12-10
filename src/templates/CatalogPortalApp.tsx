@@ -21,6 +21,10 @@ import { PortalProvider, useOptionalPortal, usePortal, usePortalQuery } from "..
 import { canEditItem } from "../portal/privileges";
 import { ShareDialog } from "../portal/ShareDialog";
 import type { PortalAdapter } from "../portal/types";
+import { CatalogLayers } from "../components/layers";
+import { isWebMap } from "../catalog/webmap";
+import { WebMapItem } from "../webmap/WebMapItem";
+import { WebMapSessionProvider } from "../webmap/session";
 
 export interface CatalogPortalAppProps extends AppBaseProps {
   /** Open on this collection's item page instead of the gallery. */
@@ -43,6 +47,11 @@ export interface CatalogPortalAppProps extends AppBaseProps {
   portal?: PortalAdapter;
   /** Where "Add data" on My content goes (e.g. an Add Data wizard). */
   addHref?: string;
+  /**
+   * Where a web map's "Open in Map Viewer" goes, e.g. `(id) => "./?webmap=" + encodeURIComponent(id)` for a
+   * CatalogExplorerApp map viewer. Without it, the map opens read-only on the portal's own map page.
+   */
+  mapViewerHref?: (mapId: string) => string;
 }
 
 function viewFromHash(hash: string): View | null {
@@ -74,7 +83,8 @@ function Portal({
   syncUrl = true,
   links = [],
   addHref,
-}: Pick<CatalogPortalAppProps, "title" | "subtitle" | "logo" | "initialItem" | "syncUrl" | "links" | "addHref">) {
+  mapViewerHref,
+}: Pick<CatalogPortalAppProps, "title" | "subtitle" | "logo" | "initialItem" | "syncUrl" | "links" | "addHref" | "mapViewerHref">) {
   const { setVisible, visible, getCollection, status } = usePortolan();
   const portal = useOptionalPortal();
   const [view, setView] = useState<View>(
@@ -84,7 +94,7 @@ function Portal({
   );
 
   // Show only the chosen collection on the map page.
-  const mapId = view.page === "map" ? view.id : null;
+  const mapId = view.page === "map" && !isWebMap(getCollection(view.id)) ? view.id : null;
   useEffect(() => {
     if (!mapId) return;
     visible.filter((v) => v !== mapId).forEach((v) => setVisible(v, false));
@@ -155,6 +165,22 @@ function Portal({
   const openItem = (c: { id: string }) => go({ page: "item", id: c.id });
   const openGroup = (g: { id: string }) => go({ page: "group", id: g.id });
 
+  if (page.page === "map" && isWebMap(getCollection(page.id))) {
+    // A web map opened read-only: its layers, styles and view, with the legend.
+    return (
+      <Shell header={header}>
+        <WebMapSessionProvider id={page.id}>
+          <Map label={getCollection(page.id)?.title ?? "Web map"}>
+            <CatalogLayers />
+            <FeatureInfo />
+            <MapOverlay position="top-left">
+              <Legend headingLevel={2} />
+            </MapOverlay>
+          </Map>
+        </WebMapSessionProvider>
+      </Shell>
+    );
+  }
   if (page.page === "map") {
     return (
       <Shell header={header}>
@@ -204,7 +230,17 @@ function Portal({
         ) : (
           <>
             {back("All datasets", { page: "gallery" }, "rgl-portal__back")}
-            {getCollection(page.id) ? (
+            {isWebMap(getCollection(page.id)) ? (
+              <WebMapItem
+                mapId={page.id}
+                headingLevel={1}
+                openHref={mapViewerHref?.(page.id)}
+                onOpen={mapViewerHref ? undefined : () => go({ page: "map", id: page.id })}
+                onOpenLayer={(id) => go({ page: "item", id })}
+                onDeleted={() => go({ page: "gallery" })}
+                actions={portal ? <ShareAction itemId={page.id} title={getCollection(page.id)?.title} /> : undefined}
+              />
+            ) : getCollection(page.id) ? (
               <ItemDetails
                 collectionId={page.id}
                 headingLevel={1}
@@ -228,8 +264,19 @@ function Portal({
  * A data portal: the catalog as a searchable marketplace (filters, cards, sort), an item page for each (overview, fields, data, files,
  * and URLs for desktop GIS), and a map page. The pattern for publishing a catalog to the public.
  */
-export function CatalogPortalApp({ title, subtitle, logo, initialItem, syncUrl, links, portal, addHref, ...data }: CatalogPortalAppProps) {
-  const page = <Portal title={title} subtitle={subtitle} logo={logo} initialItem={initialItem} syncUrl={syncUrl} links={links} addHref={addHref} />;
+export function CatalogPortalApp({ title, subtitle, logo, initialItem, syncUrl, links, portal, addHref, mapViewerHref, ...data }: CatalogPortalAppProps) {
+  const page = (
+    <Portal
+      title={title}
+      subtitle={subtitle}
+      logo={logo}
+      initialItem={initialItem}
+      syncUrl={syncUrl}
+      links={links}
+      addHref={addHref}
+      mapViewerHref={mapViewerHref}
+    />
+  );
   return <AppProviders {...data}>{portal ? <PortalProvider adapter={portal}>{page}</PortalProvider> : page}</AppProviders>;
 }
 

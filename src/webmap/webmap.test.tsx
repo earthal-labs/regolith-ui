@@ -1,0 +1,276 @@
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { useEffect } from "react";
+import { afterEach, describe, expect, it } from "vitest";
+import { BASE, fixtureFetch } from "../../test/fixtureFetch";
+import { catalogWebMaps, checkWebMap, isWebMap, parseWebMap, webMapCollection, type WebMap, type WebMapRecord } from "../catalog/webmap";
+import { datasetFacts } from "../catalog/discovery";
+import type { PortolanCatalog } from "../catalog/types";
+import { PortolanProvider, usePortolan, type PortolanContextValue } from "../context/PortolanContext";
+import { createPortalEngine } from "../portal/engine";
+import { seedPortalState } from "../portal/memory";
+import { LayerList } from "../tools/LayerList";
+import { createHttpWebMaps, createMemoryWebMaps } from "./adapter";
+import { useWebMapSession, WebMapSessionProvider, type WebMapSession } from "./session";
+
+afterEach(cleanup);
+
+const COUNTIES = "boundaries/us-counties";
+const COUNTRIES = "reference/natural-earth-countries";
+
+const catalogWith = (raw: Record<string, unknown>, title = "Sample"): PortolanCatalog => ({ id: "c", title, url: BASE, catalogs: [], collections: [], raw });
+
+describe("parseWebMap", () => {
+  it("keeps what is well formed and drops the rest", () => {
+    const map = parseWebMap({
+      title: "  Counties  ",
+      summary: "",
+      tags: ["a", "a", " b ", 3],
+      view: { center: [190, 40], zoom: 30, bearing: 0, pitch: -1 },
+      basemap: "javascript:alert(1)",
+      layers: [
+        { collection: COUNTIES, opacity: 0.5, visible: false, title: "C", symbology: { type: "single", color: "#ff0000" } },
+        { collection: COUNTIES },
+        { nope: 1 },
+      ],
+      bookmarks: [
+        { name: "x", bbox: [0, 1, 2, 3] },
+        { name: "bad", bbox: [0, 3, 2, 1] },
+      ],
+      tools: ["layers", "nope", "layers"],
+      extra: "ignored",
+    });
+    expect(map).toEqual({
+      version: 1,
+      title: "Counties",
+      tags: ["a", "b"],
+      view: { center: [-170, 40], zoom: 24 },
+      layers: [{ collection: COUNTIES, opacity: 0.5, visible: false, title: "C", symbology: { type: "single", color: "#ff0000" } }],
+      bookmarks: [{ name: "x", bbox: [0, 1, 2, 3] }],
+      tools: ["layers"],
+    });
+    expect(parseWebMap({ layers: [] })).toBeNull();
+    expect(parseWebMap({ title: "x" })).toBeNull();
+    expect(parseWebMap({ title: "x", layers: [], basemap: null })?.basemap).toBeNull();
+  });
+
+  it("checks a map before saving", () => {
+    expect(checkWebMap({ title: " ", layers: [] })).toEqual({ error: "Give the map a title." });
+    expect(checkWebMap({ title: "x", layers: [{ collection: "a", title: "y".repeat(300_000) }] })).toEqual({
+      error: "The map is too large to save. Remove some layers or custom styles.",
+    });
+    expect(checkWebMap({ title: "x", layers: [] })).toEqual({ map: { version: 1, title: "x", layers: [] } });
+  });
+});
+
+describe("catalog web maps", () => {
+  it("reads regolith:webmaps, skipping bad and repeated entries", () => {
+    const maps = catalogWebMaps(
+      catalogWith({
+        "regolith:webmaps": [
+          { id: "a", title: "A", layers: [{ collection: COUNTIES }] },
+          { id: "a", title: "Again", layers: [] },
+          { id: "b", layers: [] },
+          { title: "No id", layers: [] },
+        ],
+        "regolith:viewer": { visible: [COUNTRIES] },
+      }),
+    );
+    expect(maps.map((m) => [m.id, m.map.title, m.source])).toEqual([["a", "A", "catalog"]]);
+  });
+
+  it("turns an older regolith:viewer into one map", () => {
+    const [map] = catalogWebMaps(catalogWith({ "regolith:viewer": { visible: [COUNTIES], layers: [COUNTRIES, COUNTIES], tools: ["layers"] } }, "Weather"));
+    expect(map).toEqual({
+      id: "catalog-map",
+      source: "catalog",
+      map: {
+        version: 1,
+        title: "Weather map",
+        layers: [{ collection: COUNTRIES, visible: false }, { collection: COUNTIES }],
+        tools: ["layers"],
+      },
+    });
+    expect(catalogWebMaps(catalogWith({ "regolith:viewer": { tools: ["layers"] } }))).toEqual([]);
+  });
+
+  it("lists a map as a collection of kind Map, with its owner and dates", () => {
+    const record: WebMapRecord = {
+      id: "m1",
+      map: { version: 1, title: "Mine", summary: "One line", tags: ["t"], layers: [{ collection: COUNTIES }] },
+      owner: { id: "u", name: "Pat" },
+      created: "2026-12-01T00:00:00Z",
+    };
+    const c = webMapCollection(record, (id) => (id === COUNTIES ? ({ bbox: [-120, 30, -100, 45], thumbnail: "t.png" } as never) : undefined), BASE);
+    expect(isWebMap(c)).toBe(true);
+    expect(c.bbox).toEqual([-120, 30, -100, 45]);
+    expect(c.thumbnail).toBe("t.png");
+    expect(c.assets).toEqual([]);
+    const facts = datasetFacts(c);
+    expect([facts.kind, facts.publisher?.name, facts.created, c.keywords, c.description]).toEqual(["Map", "Pat", "2026-12-01T00:00:00Z", ["t"], "One line"]);
+  });
+});
+
+describe("web map adapters", () => {
+  it("memory: only the owner saves over or deletes, and stale saves are refused", async () => {
+    const pat = { id: "pat", name: "Pat" };
+    const a = createMemoryWebMaps({ owner: pat, maps: [{ id: "theirs", map: { version: 1, title: "T", layers: [] }, owner: { id: "sam" } }] });
+    const mine = await a.create({ version: 1, title: "M", layers: [] });
+    expect(mine.canEdit).toBe(true);
+    expect((await a.get("theirs"))?.canEdit).toBe(false);
+    await expect(a.update("theirs", { version: 1, title: "X", layers: [] })).rejects.toThrow(/owner/);
+    await a.update(mine.id, { version: 1, title: "M2", layers: [] }, mine.revision);
+    await expect(a.update(mine.id, { version: 1, title: "M3", layers: [] }, mine.revision)).rejects.toThrow(/Someone saved/);
+    await a.remove(mine.id);
+    expect((await a.list()).map((m) => m.id)).toEqual(["theirs"]);
+    await expect(createMemoryWebMaps().create({ version: 1, title: "x", layers: [] })).rejects.toThrow(/Sign in/);
+  });
+
+  it("http: speaks the REST routes", async () => {
+    const calls: string[] = [];
+    const a = createHttpWebMaps({
+      baseUrl: "/api/maps/",
+      fetch: async (url, init) => {
+        calls.push(`${init?.method} ${url} ${init?.body ?? ""}`);
+        if (String(url).endsWith("/gone")) return new Response("", { status: 404 });
+        if (init?.method === "PUT") return new Response(JSON.stringify({ message: "Stale" }), { status: 409 });
+        return new Response(JSON.stringify(init?.method === "GET" && String(url).endsWith("/api/maps") ? { maps: [] } : { id: "x" }), { status: 200 });
+      },
+    });
+    expect(await a.list()).toEqual([]);
+    expect(await a.get("gone")).toBeNull();
+    await a.create({ version: 1, title: "A", layers: [] });
+    await expect(a.update("a b", { version: 1, title: "A", layers: [] }, 3)).rejects.toThrow("Stale");
+    expect(calls).toEqual([
+      "GET /api/maps ",
+      "GET /api/maps/gone ",
+      'POST /api/maps {"map":{"version":1,"title":"A","layers":[]}}',
+      'PUT /api/maps/a%20b {"map":{"version":1,"title":"A","layers":[]},"revision":3}',
+    ]);
+  });
+});
+
+describe("portal engine item checks", () => {
+  it("answers who may see and edit an item, for servers that serve items themselves", () => {
+    const state = seedPortalState({
+      users: [
+        { id: "pat", role: "publisher", status: "active" },
+        { id: "vic", role: "viewer", status: "active" },
+      ],
+      items: { m1: { owner: "pat", access: "private", groups: [] }, m2: { owner: "pat", access: "org", groups: [] } },
+    });
+    const pat = createPortalEngine(state, { userId: "pat" });
+    const vic = createPortalEngine(state, { userId: "vic" });
+    const nobody = createPortalEngine(state, { userId: null });
+    expect([pat.canSeeItem("m1"), vic.canSeeItem("m1"), vic.canSeeItem("m2"), nobody.canSeeItem("m2")]).toEqual([true, false, true, false]);
+    expect([pat.canEditItem("m1"), vic.canEditItem("m2"), pat.canEditItem("unknown")]).toEqual([true, false, false]);
+  });
+});
+
+describe("WebMapSessionProvider", () => {
+  let ctx: PortolanContextValue;
+  let session: WebMapSession;
+  function Probe() {
+    const value = usePortolan();
+    const s = useWebMapSession()!;
+    useEffect(() => {
+      ctx = value;
+      session = s;
+    });
+    return null;
+  }
+  const saved: WebMap = {
+    version: 1,
+    title: "Two layers",
+    basemap: null,
+    layers: [{ collection: COUNTRIES, visible: false, opacity: 0.5 }, { collection: COUNTIES, title: "Counties" }, { collection: "gone/layer" }],
+  };
+
+  it("opens a map, tracks changes, saves over it and saves a copy", async () => {
+    const adapter = createMemoryWebMaps({ owner: { id: "pat", name: "Pat" }, maps: [{ id: "m1", map: saved, owner: { id: "pat", name: "Pat" } }] });
+    render(
+      <PortolanProvider catalogUrl={`${BASE}catalog.json`} fetch={fixtureFetch} initialVisible={[]} webMaps={adapter}>
+        <WebMapSessionProvider id="m1">
+          <LayerList choices={[COUNTRIES, COUNTIES]} />
+          <Probe />
+        </WebMapSessionProvider>
+      </PortolanProvider>,
+    );
+    await waitFor(() => expect(session.status).toBe("ready"));
+    expect(ctx.visible).toEqual([COUNTIES]);
+    expect(ctx.titleOf(COUNTIES)).toBe("Counties");
+    expect(ctx.opacity[COUNTRIES]).toBe(0.5);
+    expect(ctx.basemap).toBeNull();
+    expect(session.layers).toEqual([COUNTRIES, COUNTIES]);
+    expect(session.missing).toEqual(["gone/layer"]);
+    await waitFor(() => expect(session.canSave).toBe(true));
+    expect(session.dirty).toBe(false);
+    // Saved maps are listed beside the datasets, as kind "Map".
+    await waitFor(() => expect(ctx.getCollection("m1")?.title).toBe("Two layers"));
+
+    act(() => ctx.setVisible(COUNTRIES, true));
+    await waitFor(() => expect(session.dirty).toBe(true));
+    const out = await act(() => session.save());
+    expect(out.map.layers).toEqual([
+      { collection: COUNTIES, title: "Counties" },
+      { collection: COUNTRIES, opacity: 0.5 },
+    ]);
+    expect(out.map.basemap).toBeNull();
+    await waitFor(() => expect(session.dirty).toBe(false));
+
+    // Removing a layer takes it out of the map, not just off the map.
+    act(() => session.remove(COUNTIES));
+    await waitFor(() => expect(session.layers).toEqual([COUNTRIES]));
+    const copy = await act(() => session.saveAs({ title: "Copy" }));
+    expect(copy.id).not.toBe("m1");
+    expect(copy.map).toMatchObject({ title: "Copy", layers: [{ collection: COUNTRIES, opacity: 0.5 }] });
+    await waitFor(() => expect(session.id).toBe(copy.id));
+    expect((await adapter.list()).length).toBe(2);
+  });
+
+  it("starts empty, adds layers turned on from the catalog, and says when a map is missing", async () => {
+    render(
+      <PortolanProvider catalogUrl={`${BASE}catalog.json`} fetch={fixtureFetch} initialVisible={[]}>
+        <WebMapSessionProvider>
+          <Probe />
+        </WebMapSessionProvider>
+      </PortolanProvider>,
+    );
+    await waitFor(() => expect(session.status).toBe("ready"));
+    expect([session.layers, session.canSave, session.canCreate, session.saved.title]).toEqual([[], false, false, "Untitled map"]);
+    act(() => ctx.setVisible(COUNTIES, true));
+    await waitFor(() => expect(session.layers).toEqual([COUNTIES]));
+    await waitFor(() => expect(session.dirty).toBe(true));
+    cleanup();
+
+    render(
+      <PortolanProvider catalogUrl={`${BASE}catalog.json`} fetch={fixtureFetch} initialVisible={[]} webMaps={createMemoryWebMaps()}>
+        <WebMapSessionProvider id="nope">
+          <Probe />
+        </WebMapSessionProvider>
+      </PortolanProvider>,
+    );
+    await waitFor(() => expect(session.status).toBe("missing"));
+  });
+
+  it("offers Remove from map beside the switch for a web map's layers", async () => {
+    const adapter = createMemoryWebMaps({ owner: { id: "pat" }, maps: [{ id: "m1", map: saved, owner: { id: "pat" } }] });
+    render(
+      <PortolanProvider catalogUrl={`${BASE}catalog.json`} fetch={fixtureFetch} initialVisible={[]} webMaps={adapter}>
+        <WebMapSessionProvider id="m1">
+          <SessionLayers />
+          <Probe />
+        </WebMapSessionProvider>
+      </PortolanProvider>,
+    );
+    await waitFor(() => expect(screen.getAllByRole("switch").length).toBe(2));
+    fireEvent.click(screen.getByRole("button", { name: /Options for Counties/ }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Remove from map" }));
+    await waitFor(() => expect(session.layers).toEqual([COUNTRIES]));
+    expect(screen.getAllByRole("switch").length).toBe(1);
+  });
+});
+
+function SessionLayers() {
+  const s = useWebMapSession()!;
+  return <LayerList choices={s.layers} onRemove={s.remove} />;
+}

@@ -80,7 +80,7 @@ lock badges and signed catalog requests.
 
 | Template             | For                                                                                                                  |
 | -------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| `CatalogExplorerApp` | Browsing a whole catalog: an action bar of tools beside the map. The Regolith viewer pattern.                        |
+| `CatalogExplorerApp` | Browsing a whole catalog: an action bar of tools beside the map. With `webMaps`, a map viewer that saves web maps.   |
 | `DataViewerApp`      | Publishing one dataset: map, legend, filter, and tabs for table, details and downloads.                              |
 | `TimeViewerApp`      | Forecasts and time series: a map driven by a time slider, with files for the current time.                           |
 | `CatalogPortalApp`   | An open-data portal: a searchable data marketplace, an item page for each dataset, and a map view. Optional sign-in. |
@@ -205,6 +205,16 @@ leaks, not even its name). `createPortalEngine` (in `/core`) is those rules as a
 datasets and groups) and `FeaturedEditor`, `MyContent` with `BulkShareDialog`, and `GroupPage`. Give `CatalogPortalApp`
 a `portal` and it has them all: featured rows on the catalog, Groups, My content and Organization pages, and Share on
 item pages, each shown only to roles that can use it.
+
+**Web maps.** A web map is a saved arrangement of catalog layers: which ones, in what order, their names, opacity and
+symbology, the view and the basemap, as a small JSON document that points at collections by id. A catalog can publish
+maps (`"regolith:webmaps"` on its root catalog.json); an app saves them through a `WebMapAdapter` (`createHttpWebMaps`
+for the REST routes in [docs/webmap-api.md](docs/webmap-api.md), `createMemoryWebMaps` for demos). Pass `webMaps` to a
+template and maps are listed beside the datasets as items of kind "Map" (cards, search, featured rows, My content).
+`CatalogExplorerApp` with `webMaps` becomes a map viewer: it opens `?webmap=<id>` (or a new, empty map), adds layers from
+the Data panel, and saves with `WebMapControls` (Save, Save a copy, Map details, New map) in its header. `CatalogPortalApp`
+shows a map's item page (`WebMapItem`) and opens it in the viewer through `mapViewerHref`. Headless: `parseWebMap`,
+`checkWebMap`, `catalogWebMaps`, and in `/core` the engine's `canSeeItem`/`canEditItem` for a server that serves maps.
 
 These components only decide what to show. **They do not protect data**: files in a public bucket stay public to
 anyone with the URL. Keep restricted data private and have the server that serves it check the user (for example,

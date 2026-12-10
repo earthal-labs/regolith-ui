@@ -104,3 +104,21 @@ export { createHttpPortal } from "./portal/http";
 export type { HttpPortalOptions } from "./portal/http";
 export { PortalError } from "./portal/types";
 export type * from "./portal/types";
+
+// Web maps: saved arrangements of catalog layers
+export {
+  parseWebMap,
+  checkWebMap,
+  newWebMap,
+  catalogWebMaps,
+  webMapFromViewer,
+  isWebMap,
+  webMapOf,
+  webMapCollection,
+  CATALOG_MAP_ID,
+  WEBMAP_FIELD,
+  MAX_WEBMAP_BYTES,
+} from "./catalog/webmap";
+export type { WebMap, WebMapLayer, WebMapView, WebMapRecord } from "./catalog/webmap";
+export { createHttpWebMaps, createMemoryWebMaps } from "./webmap/adapter";
+export type { WebMapAdapter, HttpWebMapsOptions, MemoryWebMapsOptions } from "./webmap/adapter";

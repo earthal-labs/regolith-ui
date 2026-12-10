@@ -1,5 +1,6 @@
 import { renderPath } from "./render";
 import type { PortolanCollection } from "./types";
+import { isWebMap } from "./webmap";
 
 /**
  * Headless data discovery: what a dataset card shows about a collection, the facets a catalog can be filtered by (with
@@ -7,7 +8,8 @@ import type { PortolanCollection } from "./types";
  * `license`, `keywords`, `updated`, `extent`), so it works on any Portolan catalog.
  */
 
-export type DatasetKind = "Raster" | "Vector" | "Table" | "Time series" | "Files";
+/** What an item is. "Map" is a web map (layers from the catalog, saved together), the rest are datasets. */
+export type DatasetKind = "Raster" | "Vector" | "Table" | "Time series" | "Files" | "Map";
 
 export interface DatasetFacts {
   kind: DatasetKind;
@@ -85,6 +87,7 @@ export function spanLabel(temporal: PortolanCollection["temporal"]): string | un
 }
 
 function kindOf(c: PortolanCollection): DatasetKind {
+  if (isWebMap(c)) return "Map";
   const path = renderPath(c);
   if (path.kind === "cog") return "Raster";
   if (path.kind === "pmtiles" || path.kind === "geoparquet") return "Vector";

@@ -1,5 +1,6 @@
 import { MoreHorizontal } from "lucide-react";
 import { isListed } from "../catalog/discovery";
+import { isWebMap } from "../catalog/webmap";
 import { useId, useMemo, useState, type ElementType, type ReactNode } from "react";
 import { zoomToBBox } from "../catalog/geo";
 import { renderPath } from "../catalog/render";
@@ -175,7 +176,7 @@ export function CatalogBrowser({
     [query, hideUndrawable, getCollection],
   );
   const TitleHeading = `h${headingLevel}` as ElementType;
-  const listed = collections.filter(isListed).length;
+  const listed = collections.filter((c) => isListed(c) && !isWebMap(c)).length;
   const showSearch = searchable ?? listed > 6;
   const classes = ["rgl-panel rgl-catalog", className].filter(Boolean).join(" ");
   const openDetails = onShowDetails ?? setDetails;
