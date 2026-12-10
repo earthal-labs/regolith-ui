@@ -328,7 +328,6 @@ export const OwnPage: Story = {
         notificationsHref="#notifications"
         current="datasets"
         inside
-        back={{ label: "Back to all datasets", href: "#portal" }}
       >
         <h1 className="rgl-portal__title">Add data</h1>
         <p className="rgl-muted">Your page's content goes here, under the same bar as the portal and the map.</p>

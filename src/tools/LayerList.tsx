@@ -291,8 +291,8 @@ export function LayerList({ opacity = true, removable = true, symbology = true, 
         detail={stylingId ? <SymbologyPanel collectionId={stylingId} /> : undefined}
       >
         {order.length === 0 ? (
-          <EmptyState compact icon={<Layers size={22} />} heading="No layers on the map" headingLevel={3}>
-            <p>Turn on a dataset in Data, or add one, and it shows here to reorder, restyle or fade.</p>
+          <EmptyState compact icon={<Layers size={22} />} heading="No layers yet" headingLevel={3}>
+            <p>Turn on a dataset to start.</p>
           </EmptyState>
         ) : (
           <ol className="rgl-layerlist__list" ref={list} data-dragging={drag ? "" : undefined}>

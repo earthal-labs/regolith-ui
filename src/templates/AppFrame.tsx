@@ -9,7 +9,6 @@ import { HeaderBar } from "../layout/Shell";
 import { Notice } from "../layout/feedback";
 import { ErrorBoundary } from "../ui/ErrorBoundary";
 import { safeHref } from "../catalog/url";
-import { ChevronLeft } from "lucide-react";
 import { useOptionalPortal } from "../portal/PortalContext";
 import type { MenuItem } from "../ui/Dropdown";
 import type { WebMapAdapter } from "../webmap/adapter";
@@ -120,16 +119,14 @@ export interface SiteLink {
   onClick?: () => void;
 }
 
-/** The way back from a page inside another (a dataset's map to its item page): a link, or a button with `onClick`. */
-export interface SiteBack {
-  /** Where it goes, e.g. "Item details". Read by screen readers and shown as a tooltip; the bar shows only an arrow. */
-  label: string;
-  href?: string;
+/** Where the site's name leads: the site's first page (Home). A link, or a button-like link with `onClick` for an app that routes itself. */
+export interface SiteHome {
+  href: string;
   onClick?: () => void;
 }
 
 /**
- * The app's top bar: the way back (when there is one) at the far left, the site's name, then tabs for its pages, then the catalog update notice,
+ * The app's top bar: the site's name at the far left (a link Home with `homeLink`), then tabs for its pages, then the catalog update notice,
  * `actions` and sign-in on the right. One line, the full width. The portal and the map explorer share it, so moving
  * between them keeps the same header.
  */
@@ -139,7 +136,7 @@ export function SiteBar({
   logo,
   links,
   menu,
-  back,
+  homeLink,
   actions,
   center,
   fluid = false,
@@ -154,8 +151,8 @@ export function SiteBar({
   fluid?: boolean;
   /** The user menu's pages (useSiteNav gives them). Sign out is added after them. */
   menu?: MenuItem[];
-  /** A way back, always at the far left: back actions never sit on the right. */
-  back?: SiteBack;
+  /** Makes the site's name a link to the site's first page. There is no back arrow: the name and the tabs are the way around. */
+  homeLink?: SiteHome;
   actions?: ReactNode;
 }): ReactElement {
   const { catalog, status } = usePortolan();
@@ -165,44 +162,37 @@ export function SiteBar({
   // would flash the wrong word and shove the tabs sideways.
   const pending = title === undefined && !catalog?.title && status === "loading";
   const name = title ?? catalog?.title ?? "Catalog";
-  const backIcon = <ChevronLeft size={22} aria-hidden="true" />;
+  const brand = (
+    <>
+      {logo ? <span className="rgl-portalbar__logo">{logo}</span> : null}
+      {pending ? <span className="rgl-portalbar__pending" aria-hidden="true" /> : <span className="rgl-trim">{name}</span>}
+    </>
+  );
   return (
-    <header
-      className={["rgl-portalbar", back ? "rgl-portalbar--back" : "", center ? "rgl-portalbar--center" : "", fluid ? "rgl-portalbar--fluid" : ""]
-        .filter(Boolean)
-        .join(" ")}
-    >
+    <header className={["rgl-portalbar", center ? "rgl-portalbar--center" : "", fluid ? "rgl-portalbar--fluid" : ""].filter(Boolean).join(" ")}>
       <div className="rgl-portalbar__inner">
         <div className="rgl-portalbar__left">
           <div className="rgl-portalbar__start">
-            {back ? (
-              back.href !== undefined ? (
+            <p className="rgl-portalbar__brand">
+              {homeLink ? (
                 <a
-                  className="rgl-portalbar__back"
-                  href={safeHref(back.href)}
-                  aria-label={back.label}
-                  title={back.label}
+                  className="rgl-portalbar__home"
+                  href={safeHref(homeLink.href)}
                   onClick={
-                    back.onClick
+                    homeLink.onClick
                       ? (e) => {
                           if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
                           e.preventDefault();
-                          back.onClick!();
+                          homeLink.onClick!();
                         }
                       : undefined
                   }
                 >
-                  {backIcon}
+                  {brand}
                 </a>
               ) : (
-                <button type="button" className="rgl-portalbar__back" aria-label={back.label} title={back.label} onClick={back.onClick}>
-                  {backIcon}
-                </button>
-              )
-            ) : null}
-            <p className="rgl-portalbar__brand">
-              {logo ? <span className="rgl-portalbar__logo">{logo}</span> : null}
-              {pending ? <span className="rgl-portalbar__pending" aria-hidden="true" /> : <span className="rgl-trim">{name}</span>}
+                brand
+              )}
               {subtitle ? <span className="rgl-portalbar__subtitle rgl-trim">{subtitle}</span> : null}
             </p>
           </div>

@@ -1,6 +1,6 @@
 {
   "name": "@earthal-labs/regolith-ui",
-  "version": "0.20.0",
+  "version": "0.21.0",
   "description": "React components that turn a Portolan catalog URL into a working map: catalog browser, PMTiles/COG/GeoParquet layers, legend, time slider, feature info and downloads.",
   "license": "Apache-2.0",
   "author": "Earthal Labs",

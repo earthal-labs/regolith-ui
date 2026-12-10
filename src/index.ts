@@ -104,6 +104,8 @@ export { CollectionThumbnail } from "./ui/CollectionThumbnail";
 export type { CollectionThumbnailProps } from "./ui/CollectionThumbnail";
 export { SearchBox } from "./ui/SearchBox";
 export type { SearchBoxProps } from "./ui/SearchBox";
+export { Pagination } from "./ui/Pagination";
+export type { PaginationProps } from "./ui/Pagination";
 export { useCopy } from "./ui/useCopy";
 export { CopyField } from "./ui/CopyField";
 export type { CopyFieldProps } from "./ui/CopyField";
@@ -163,7 +165,7 @@ export { SignedIn, SignedOut, Can, UserMenu, AccessBadge } from "./auth/componen
 export type { CanProps, UserMenuProps, AccessBadgeProps } from "./auth/components";
 
 // Templates: whole apps from a catalog URL
-export type { AppBaseProps, SiteLink, SiteBack } from "./templates/AppFrame";
+export type { AppBaseProps, SiteLink, SiteHome } from "./templates/AppFrame";
 export { AppProviders, SiteBar } from "./templates/AppFrame";
 export { SitePage, useSiteNav, portalHash } from "./templates/site";
 export type { SitePageProps, SiteNavOptions, SiteNav, SiteSection, PortalSection } from "./templates/site";

@@ -57,19 +57,19 @@ export interface CatalogExplorerAppProps extends AppBaseProps {
   /** Show a feature's name and value next to the mouse (HoverInfo). Default true. */
   hoverInfo?: boolean;
   /**
-   * Where the portal (CatalogPortalApp) is, e.g. "./portal.html". The map then has the portal's top bar with the same
-   * tabs (Home, Datasets, Map) and user menu. Pass the same `portal`, `auth`, `home`, `notificationsHref` and
+   * Where the portal (CatalogPortalApp) is, e.g. "./portal.html". The map then has the portal's top bar without its
+   * page tabs: the site's name (a link to the portal's first page), the map's title and the same user menu. Pass the same `portal`, `auth`, `home`, `notificationsHref` and
    * `settingsHref` as the portal.
    */
   portalHref?: string;
-  /** The portal opens on its Home page (its `home` prop): adds the Home tab. */
+  /** The portal opens on its Home page (its `home` prop): the site name leads there. */
   home?: boolean;
   /** Your notifications page, for the user menu. */
   notificationsHref?: string;
   /** Your own settings page, instead of the portal's. */
   settingsHref?: string;
   /**
-   * More tabs in the top bar, after the built-in ones. With `links` or `portalHref` the map has the full-width top bar;
+   * Tabs for the top bar (none by default). With `links` or `portalHref` the map has the full-width top bar;
    * with neither, the compact app header.
    */
   links?: SiteLink[];
@@ -98,8 +98,8 @@ function LayerDetails() {
   const { visible, getCollection } = usePortolan();
   if (visible.length === 0)
     return (
-      <EmptyState compact icon={<Info size={22} />} heading="No layer to describe" headingLevel={3}>
-        <p>Turn on a layer to see where its data comes from, its licence and its columns.</p>
+      <EmptyState compact icon={<Info size={22} />} heading="No details yet" headingLevel={3}>
+        <p>Turn on a layer to see its source.</p>
       </EmptyState>
     );
   return <div className="rgl-stack">{[...visible].reverse().map((id) => (getCollection(id) ? <CollectionInfo key={id} collectionId={id} /> : null))}</div>;
@@ -316,8 +316,10 @@ function Explorer({
             title={title}
             subtitle={subtitle}
             logo={logo}
-            links={nav.links}
+            // A map viewer is a full-screen app: no page tabs, just the site's name (a link Home), the map's title and the user.
+            links={links ?? []}
             menu={nav.menu}
+            homeLink={nav.homeLink}
             actions={actions}
             center={session ? <WebMapTitle /> : undefined}
             fluid

@@ -189,7 +189,7 @@ export function WebMapSavePanel({ newMapHref }: { newMapHref?: string }): ReactE
       <EmptyState
         compact
         icon={<Save size={22} />}
-        heading={signedOut ? "Sign in to save" : "Saving isn't on for you"}
+        heading={signedOut ? "Sign in to save" : "Saving is off"}
         action={
           signedOut && auth ? (
             <button type="button" className="rgl-button rgl-button--primary" onClick={() => auth.signIn()}>
@@ -198,7 +198,7 @@ export function WebMapSavePanel({ newMapHref }: { newMapHref?: string }): ReactE
           ) : undefined
         }
       >
-        <p>{signedOut ? "Saved maps keep their layers, styles and view." : "Ask an administrator for a role that can create content."}</p>
+        <p>{signedOut ? "Keep this map's layers and view." : "Ask an administrator for access."}</p>
       </EmptyState>
     );
   }

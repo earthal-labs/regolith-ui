@@ -12,11 +12,11 @@ afterEach(cleanup);
 // The sample catalog restricts "Solar irradiance forecast" to the "subscriber" role; this user may open it.
 const subscriber: AuthAdapter = { status: "signed-in", user: { id: "1", name: "Sam", roles: ["subscriber"] }, signIn() {}, signOut() {} };
 
-function setup(onOpen = vi.fn(), auth: AuthAdapter = subscriber) {
+function setup(onOpen = vi.fn(), auth: AuthAdapter = subscriber, pageSize = 0) {
   render(
     <AuthProvider adapter={auth}>
       <PortolanProvider catalogUrl={SAMPLE_CATALOG_URL} fetch={sampleFetch}>
-        <DataCatalog hero onOpen={onOpen} />
+        <DataCatalog hero onOpen={onOpen} pageSize={pageSize} />
       </PortolanProvider>
     </AuthProvider>,
   );
@@ -26,6 +26,25 @@ function setup(onOpen = vi.fn(), auth: AuthAdapter = subscriber) {
 const cards = () => screen.getAllByRole("article");
 
 describe("DataCatalog", () => {
+  it("shows six datasets a page and goes back to the first page when the search changes", async () => {
+    setup(vi.fn(), subscriber, 6);
+    await waitFor(() => expect(screen.getByRole("status", { name: "" }).textContent).toMatch(/^12 datasets/), { timeout: 5000 });
+    expect(cards()).toHaveLength(6);
+    const pager = screen.getByRole("navigation", { name: "Dataset pages" });
+    expect((within(pager).getByRole("button", { name: "Previous page" }) as HTMLButtonElement).disabled).toBe(true);
+    const first = cards()[0]!.textContent;
+    fireEvent.click(within(pager).getByRole("button", { name: "Page 2" }));
+    expect(within(pager).getByRole("button", { name: "Page 2" }).getAttribute("aria-current")).toBe("page");
+    expect(cards()).toHaveLength(6);
+    expect(cards()[0]!.textContent).not.toBe(first);
+    expect((within(pager).getByRole("button", { name: "Next page" }) as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.change(screen.getByRole("searchbox", { name: "Search datasets" }), { target: { value: "wind" } });
+    expect(cards()).toHaveLength(1);
+    expect(screen.queryByRole("navigation", { name: "Dataset pages" })).toBeNull();
+    fireEvent.change(screen.getByRole("searchbox", { name: "Search datasets" }), { target: { value: "" } });
+    expect(screen.getByRole("button", { name: "Page 1" }).getAttribute("aria-current")).toBe("page");
+  });
+
   it('leaves out a collection marked "regolith:listed": false, which still loads for joins and links', async () => {
     // US counties only supports a join elsewhere in this catalog.
     const fetch: typeof sampleFetch = async (url, init) => {
@@ -37,7 +56,7 @@ describe("DataCatalog", () => {
     render(
       <AuthProvider adapter={subscriber}>
         <PortolanProvider catalogUrl={SAMPLE_CATALOG_URL} fetch={fetch}>
-          <DataCatalog hero onOpen={vi.fn()} />
+          <DataCatalog hero onOpen={vi.fn()} pageSize={0} />
         </PortolanProvider>
       </AuthProvider>,
     );

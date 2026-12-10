@@ -11,7 +11,7 @@ import { MapOverlay } from "../layout/MapOverlay";
 import { Shell } from "../layout/Shell";
 import { CapIcon } from "../ui/CapIcon";
 import { EmptyState } from "../ui/Skeleton";
-import { AppProviders, SiteBar, type AppBaseProps, type SiteBack, type SiteLink } from "./AppFrame";
+import { AppProviders, SiteBar, type AppBaseProps, type SiteLink } from "./AppFrame";
 import { useSiteNav, type PortalSection } from "./site";
 import { HomePage, useHomeText } from "../portal/home";
 import { AccountSettings } from "../portal/settings";
@@ -199,17 +199,7 @@ function Portal({
     onNavigate: (s) => go(s === "datasets" ? { page: "gallery" } : { page: s }),
     links,
   });
-  // The way back is always the bar's first thing, at the far left: an arrow, with where it goes as its name.
-  const backTo = (label: string, next: View): SiteBack => ({ label, href: urlFor(next, home), onClick: () => go(next) });
-  const back =
-    page.page === "map"
-      ? backTo("Back to item details", { page: "item", id: page.id })
-      : page.page === "item"
-        ? backTo("Back to all datasets", { page: "gallery" })
-        : page.page === "group"
-          ? backTo("Back to all groups", { page: "groups" })
-          : undefined;
-  const header = <SiteBar title={title} subtitle={subtitle} logo={logo} links={nav.links} menu={nav.menu} back={back} />;
+  const header = <SiteBar title={title} subtitle={subtitle} logo={logo} links={nav.links} menu={nav.menu} homeLink={nav.homeLink} />;
   const openItem = (c: { id: string }) => go({ page: "item", id: c.id });
   const openGroup = (g: { id: string }) => go({ page: "group", id: g.id });
 

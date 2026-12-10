@@ -86,10 +86,10 @@ export function DownloadPanel({
         <EmptyState
           compact
           icon={<Download size={22} />}
-          heading={which === "visible" ? "No files to download yet" : "Nothing in view"}
+          heading={which === "visible" ? "No downloads yet" : "Nothing in view"}
           headingLevel={Math.min(headingLevel, 4) as 2 | 3 | 4}
         >
-          <p>{which === "visible" ? "Turn on a layer and its files show here." : "Move the map to where the data is."}</p>
+          <p>{which === "visible" ? "Turn on a layer to get its files." : "Move the map to your data."}</p>
         </EmptyState>
       ) : (
         list.map((c) => (

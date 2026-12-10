@@ -1,9 +1,11 @@
-import { Layers, Map as MapIcon, Trash2 } from "lucide-react";
+import { Bookmark, CalendarClock, CalendarPlus, Layers, Map as MapIcon, Trash2 } from "lucide-react";
 import { useState, type ElementType, type ReactElement, type ReactNode } from "react";
+import { AccessBadge } from "../auth/components";
 import { datasetFacts, freshnessLabel } from "../catalog/discovery";
 import { safeHref } from "../catalog/url";
 import { webMapOf } from "../catalog/webmap";
 import { useCollection, usePortolan } from "../context/PortolanContext";
+import { HeroBackdrop } from "../discovery/HeroParts";
 import { Tabs } from "../layout/Tabs";
 import { Avatar } from "../ui/Avatar";
 import { CapIcon } from "../ui/CapIcon";
@@ -48,11 +50,20 @@ export function WebMapItem({ mapId, headingLevel = 2, openHref, onOpen, onOpenLa
   const freshness = freshnessLabel(info);
   const canDelete = !!webMaps && record.source === "saved" && !!record.canEdit;
   const topFirst = [...map.layers].reverse();
+  // The same at-a-glance tiles as a dataset's page; what doesn't fit goes in the Details card.
+  const glance: { icon: ElementType; label: string; value: string }[] = [
+    { icon: Layers, label: "Layers", value: map.layers.length.toLocaleString() },
+    ...(map.bookmarks?.length ? [{ icon: Bookmark, label: "Bookmarks", value: map.bookmarks.length.toLocaleString() }] : []),
+    ...(info.created ? [{ icon: CalendarPlus, label: "Created", value: formatDate(info.created) }] : []),
+    ...(info.updated ? [{ icon: CalendarClock, label: "Updated", value: formatDate(info.updated) }] : []),
+    { icon: MapIcon, label: "Basemap", value: map.basemap === null ? "None" : map.basemap ? "Custom" : "Default" },
+  ].slice(0, 4);
+  const shown = new Set(glance.map((g) => g.label));
   const facts: [string, string][] = [
-    ["Layers", String(map.layers.length)],
-    ...(info.created ? [["Created", formatDate(info.created)] as [string, string]] : []),
-    ...(info.updated ? [["Updated", formatDate(info.updated)] as [string, string]] : []),
     ...(record.source === "catalog" ? [["Published by", "The catalog"] as [string, string]] : []),
+    ...(info.created && !shown.has("Created") ? [["Created", formatDate(info.created)] as [string, string]] : []),
+    ...(info.updated && !shown.has("Updated") ? [["Updated", formatDate(info.updated)] as [string, string]] : []),
+    ...(!shown.has("Basemap") ? [["Basemap", map.basemap === null ? "None" : map.basemap ? "Custom" : "Default"] as [string, string]] : []),
   ];
 
   const layerList = (
@@ -105,13 +116,15 @@ export function WebMapItem({ mapId, headingLevel = 2, openHref, onOpen, onOpenLa
 
   return (
     <article className={["rgl-item rgl-mapitem", className].filter(Boolean).join(" ")}>
-      <header className="rgl-item__header">
+      <header className="rgl-item__header rgl-hero">
+        <HeroBackdrop />
         <div className="rgl-item__head">
           <p className="rgl-item__kind">
             <span className="rgl-item__kindpill">
               <MapIcon size={14} aria-hidden="true" />
               <span className="rgl-trim">Web map</span>
             </span>
+            <AccessBadge collection={c} />
           </p>
           <Heading className="rgl-item__title">{map.title}</Heading>
           {info.publisher || freshness ? (
@@ -159,22 +172,37 @@ export function WebMapItem({ mapId, headingLevel = 2, openHref, onOpen, onOpenLa
         </div>
         <CollectionThumbnail className="rgl-item__thumb" collection={c} loading="eager" />
       </header>
+      <dl className="rgl-item__glance">
+        {glance.map(({ icon: Icon, label, value }) => (
+          <div key={label}>
+            <dt>
+              <span className="rgl-item__glanceicon" aria-hidden="true">
+                <Icon size={16} />
+              </span>
+              {label}
+            </dt>
+            <dd>{value}</dd>
+          </div>
+        ))}
+      </dl>
       <div className="rgl-item__body">
         <div className="rgl-item__main">
           <Tabs label="Map" tabs={tabs} />
         </div>
         <aside className="rgl-item__side" aria-label="About this map">
-          <section className="rgl-item__card">
-            <Sub className="rgl-item__subtitle">Details</Sub>
-            <dl className="rgl-item__facts">
-              {facts.map(([k, v]) => (
-                <div key={k}>
-                  <dt>{k}</dt>
-                  <dd>{v}</dd>
-                </div>
-              ))}
-            </dl>
-          </section>
+          {facts.length ? (
+            <section className="rgl-item__card">
+              <Sub className="rgl-item__subtitle">Details</Sub>
+              <dl className="rgl-item__facts">
+                {facts.map(([k, v]) => (
+                  <div key={k}>
+                    <dt>{k}</dt>
+                    <dd>{v}</dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+          ) : null}
           {map.tags?.length ? (
             <section className="rgl-item__card">
               <Sub className="rgl-item__subtitle">Tags</Sub>

@@ -60,8 +60,8 @@ export function FeatureFilter({ collectionId, className }: FeatureFilterProps) {
   if (!collection) {
     return (
       <div className={["rgl-panel rgl-filter", className].filter(Boolean).join(" ")}>
-        <EmptyState compact icon={<Filter size={22} />} heading="Nothing to filter yet" headingLevel={3}>
-          <p>Turn on a layer of points, lines or areas whose columns are published, then narrow it by its values.</p>
+        <EmptyState compact icon={<Filter size={22} />} heading="Nothing to filter" headingLevel={3}>
+          <p>Turn on a layer with columns.</p>
         </EmptyState>
       </div>
     );

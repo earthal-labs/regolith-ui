@@ -1,7 +1,9 @@
+import { Ruler, Spline, SquareDashed } from "lucide-react";
 import type { GeoJSONSource, MapMouseEvent } from "maplibre-gl";
 import { useEffect, useId, useMemo, useState } from "react";
 import { formatArea, formatDistance, pathLength, ringArea } from "../catalog/geo";
 import { usePortolan } from "../context/PortolanContext";
+import { EmptyState } from "../ui/Skeleton";
 
 export interface MeasureProps {
   units?: "metric" | "imperial";
@@ -95,24 +97,54 @@ export function Measure({ units: initialUnits = "metric", className }: MeasurePr
 
   const start = (m: "distance" | "area") => {
     setPoints([]);
-    setMode(mode === m ? null : m);
+    setMode(m);
   };
+  const done = () => {
+    setPoints([]);
+    setMode(null);
+  };
+  const modeButton = (m: "distance" | "area", primary: boolean) => (
+    <button
+      type="button"
+      className={["rgl-button", primary ? "rgl-button--primary" : ""].filter(Boolean).join(" ")}
+      aria-pressed={primary ? undefined : mode === m}
+      onClick={() => start(m)}
+    >
+      {m === "distance" ? <Spline size={16} aria-hidden="true" /> : <SquareDashed size={16} aria-hidden="true" />}
+      <span className="rgl-trim">{m === "distance" ? "Distance" : "Area"}</span>
+    </button>
+  );
+
+  // Measuring is an action: buttons first, then the readout and its settings once one is pressed.
+  if (!mode) {
+    return (
+      <div className={["rgl-panel rgl-measure", className].filter(Boolean).join(" ")}>
+        <EmptyState
+          compact
+          icon={<Ruler size={22} />}
+          heading="Measure the map"
+          headingLevel={3}
+          action={
+            <div className="rgl-measure__start" role="group" aria-label="Measure">
+              {modeButton("distance", true)}
+              {modeButton("area", true)}
+            </div>
+          }
+        >
+          <p>Pick a distance or an area.</p>
+        </EmptyState>
+      </div>
+    );
+  }
 
   return (
     <div className={["rgl-panel rgl-measure", className].filter(Boolean).join(" ")}>
       <div className="rgl-measure__modes" role="group" aria-label="Measure">
-        <button type="button" className="rgl-button" aria-pressed={mode === "distance"} onClick={() => start("distance")}>
-          Distance
-        </button>
-        <button type="button" className="rgl-button" aria-pressed={mode === "area"} onClick={() => start("area")}>
-          Area
-        </button>
-        <button type="button" className="rgl-button rgl-button--quiet" onClick={() => setPoints([])} disabled={points.length === 0}>
-          Clear
-        </button>
+        {modeButton("distance", false)}
+        {modeButton("area", false)}
       </div>
-      <p className="rgl-muted" aria-live="polite">
-        {mode ? (result ?? `Click the map to add points${mode === "area" ? " (three or more)" : ""}.`) : "Choose Distance or Area, then click the map."}
+      <p className={result ? "rgl-measure__result" : "rgl-muted"} aria-live="polite">
+        {result ?? `Click the map to add points${mode === "area" ? " (three or more)" : ""}.`}
       </p>
       <div className="rgl-field">
         <label htmlFor={unitsId}>Units</label>
@@ -120,6 +152,14 @@ export function Measure({ units: initialUnits = "metric", className }: MeasurePr
           <option value="metric">Metric</option>
           <option value="imperial">Imperial</option>
         </select>
+      </div>
+      <div className="rgl-measure__actions">
+        <button type="button" className="rgl-button rgl-button--quiet" onClick={() => setPoints([])} disabled={points.length === 0}>
+          <span className="rgl-trim">Clear</span>
+        </button>
+        <button type="button" className="rgl-button" onClick={done}>
+          <span className="rgl-trim">Done</span>
+        </button>
       </div>
     </div>
   );

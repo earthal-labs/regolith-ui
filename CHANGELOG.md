@@ -4,6 +4,29 @@ All notable changes to this project are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.21.0] - 2026-12-10
+
+### Added
+
+- `Pagination`: Previous, page numbers and Next under a list of results. `DataCatalog` shows six datasets a page
+  (`pageSize`, 0 for all) in at most three columns, and goes back to page 1 when the search, filters or sort change.
+- `SiteBar` `homeLink` (and `useSiteNav().homeLink`): the site's name links to the portal's first page.
+- Web map item pages get the dataset page's dark header band and at-a-glance tiles (layers, bookmarks, dates, basemap).
+
+### Changed
+
+- The map viewer's top bar has no page tabs: the site's name (a link Home) on the left, the map's title centred and the
+  user menu on the right. `links` still adds tabs when given.
+- Bookmarks and Measure open with a button; the name field and the readout appear once it is pressed.
+- Map panels share one short empty state: a few words and one brief line (Layers, Legend, Bookmarks, Filter, Measure,
+  Details, Download, Save).
+- Portal pages keep room for the scroll bar, so a page that grows past the window no longer shifts sideways.
+
+### Removed
+
+- `SiteBar` and `SitePage` `back` and the `SiteBack` type: no back arrow sits beside the site's name any more (it shifted
+  the name as pages changed). The tabs, the site's name and the browser's Back are the way around.
+
 ## [0.20.0] - 2026-12-10
 
 ### Added
