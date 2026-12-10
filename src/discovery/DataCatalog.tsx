@@ -140,6 +140,7 @@ export function DataCatalog({
           topics={heroProps.topics ?? topics.map((t) => t.value)}
           selectedTopics={selection.keyword ?? []}
           onTopic={(t) => toggle("keyword", t)}
+          loading={loading}
         />
       ) : null}
       {featured && !filtering ? <div className="rgl-discover__featured">{featured}</div> : null}

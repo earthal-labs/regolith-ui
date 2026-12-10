@@ -88,19 +88,26 @@ export function ShareDialog({ open, onClose, itemId, itemTitle, onSaved }: Share
         </>
       }
     >
-      {loading ? (
-        <Skeleton lines={4} />
-      ) : !sharing.data ? (
+      {!loading && !sharing.data ? (
         <Notice kind="error">{sharing.error ?? "You can't change who this item is shared with."}</Notice>
       ) : (
-        <div className="rgl-share">
-          <fieldset className="rgl-share__levels" disabled={!editable}>
+        // While the item's sharing loads, the same form shows, switched off, so the dialog doesn't change size (and jump
+        // on the screen) when the answer arrives.
+        <div className="rgl-share" aria-busy={loading || undefined}>
+          <fieldset className="rgl-share__levels" disabled={loading || !editable}>
             <legend className="rgl-share__legend">Who can see it</legend>
             {LEVELS.map((l) => {
               const ok = allowed.includes(l.access);
               return (
-                <label key={l.access} className={`rgl-choice${access === l.access ? " rgl-choice--on" : ""}${ok ? "" : " rgl-choice--off"}`}>
-                  <input type="radio" name={name} value={l.access} checked={access === l.access} disabled={!ok} onChange={() => setAccess(l.access)} />
+                <label key={l.access} className={`rgl-choice${!loading && access === l.access ? " rgl-choice--on" : ""}${ok ? "" : " rgl-choice--off"}`}>
+                  <input
+                    type="radio"
+                    name={name}
+                    value={l.access}
+                    checked={!loading && access === l.access}
+                    disabled={!ok}
+                    onChange={() => setAccess(l.access)}
+                  />
                   <span className="rgl-choice__icon" aria-hidden="true">
                     {l.icon}
                   </span>
@@ -115,7 +122,7 @@ export function ShareDialog({ open, onClose, itemId, itemTitle, onSaved }: Share
           {access === "public" && original?.access !== "public" ? (
             <Notice kind="warning">Anyone on the internet will be able to find, view and download it.</Notice>
           ) : null}
-          <fieldset className="rgl-share__groups" disabled={!editable || !groupsAllowed}>
+          <fieldset className="rgl-share__groups" disabled={loading || !editable || !groupsAllowed}>
             <legend className="rgl-share__legend">
               <CapIcon>
                 <Users size={16} aria-hidden="true" />
@@ -124,7 +131,7 @@ export function ShareDialog({ open, onClose, itemId, itemTitle, onSaved }: Share
             </legend>
             {!groupsAllowed ? (
               <p className="rgl-muted">Your role doesn't allow sharing with groups.</p>
-            ) : groups.loading && !groups.data ? (
+            ) : loading || (groups.loading && !groups.data) ? (
               <Skeleton lines={2} />
             ) : groups.data?.length ? (
               <ul className="rgl-share__grouplist">

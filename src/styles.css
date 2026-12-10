@@ -79,6 +79,22 @@
   color: var(--rgl-error);
   margin: 0;
 }
+/* Scroll containers are the containing block of the visually hidden text inside them. Without this, an absolutely
+   positioned label deep in a long list sits at its place in the list but escapes the list's clipping, and the whole
+   page grows a scrollbar (the map viewer scrolled 73 px on desktop). */
+.rgl-panel__body,
+.rgl-feature__body,
+.rgl-shell__bottom,
+.rgl-overlay--card,
+.rgl-attrtable__scroll,
+.rgl-dialog__body,
+.rgl-fsearch__list,
+.rgl-timeline__scroll,
+.rgl-ptime__periods,
+.rgl-orgmembers__scroll,
+.rgl-adddata__list {
+  position: relative;
+}
 .rgl-visually-hidden {
   position: absolute !important;
   width: 1px;
@@ -578,6 +594,9 @@
 .rgl-shell--viewport {
   height: 100vh;
   height: 100dvh;
+  /* A full-screen app never scrolls as a page: nothing inside may push the document past the screen. */
+  position: relative;
+  overflow: clip;
 }
 .rgl-shell--parent {
   height: 100%;
@@ -638,6 +657,10 @@
 }
 .rgl-shell__bottom:empty {
   display: none;
+}
+/* A table docked under the map keeps one height from the first frame (loading, then rows): nothing pushes the map up. */
+.rgl-shell__bottom:has(.rgl-attrtable) {
+  block-size: min(22rem, 45%);
 }
 .rgl-shell__bottom > .rgl-panel {
   border: 0;
@@ -746,6 +769,10 @@
 }
 .rgl-actionbar--horizontal {
   flex-direction: row;
+}
+/* While the tools load: the bar's own size (an action's width; the bar's padding adds the rest), empty. */
+.rgl-actionpanels--pending .rgl-actionbar {
+  min-width: 2.75rem;
 }
 .rgl-actionbar__list {
   list-style: none;
@@ -1699,6 +1726,11 @@ fieldset.rgl-segmented {
 }
 .rgl-segmented__options {
   display: inline-flex;
+  /* More options than the width holds scroll sideways inside the control, never the page. */
+  max-inline-size: 100%;
+  box-sizing: border-box;
+  overflow-x: auto;
+  scrollbar-width: none;
   padding: 2px;
   background: var(--rgl-surface);
   border: 1px solid var(--rgl-border);
@@ -1706,6 +1738,7 @@ fieldset.rgl-segmented {
 }
 .rgl-segmented__option {
   position: relative;
+  flex: none;
 }
 .rgl-segmented__option input {
   position: absolute;
@@ -1716,6 +1749,7 @@ fieldset.rgl-segmented {
 }
 .rgl-segmented__option span {
   display: block;
+  white-space: nowrap;
   padding: 0.3rem 0.75rem;
   border-radius: calc(var(--rgl-radius) - 3px);
   font-size: var(--rgl-font-md);
@@ -2131,6 +2165,15 @@ fieldset.rgl-segmented {
   border: 1px solid var(--rgl-border);
   flex: none;
 }
+/* The image's place while it is drawn, or when the item has none: a quiet tile the image's size, so nothing moves. */
+span.rgl-item__thumb {
+  display: block;
+  background:
+    linear-gradient(var(--rgl-border) 1px, transparent 1px) 0 0 / 24px 24px,
+    linear-gradient(90deg, var(--rgl-border) 1px, transparent 1px) 0 0 / 24px 24px,
+    var(--rgl-surface);
+  opacity: 0.7;
+}
 .rgl-item__head {
   min-width: 0;
   display: flex;
@@ -2508,6 +2551,9 @@ fieldset.rgl-segmented {
   .rgl-actionbar__list {
     flex: 1;
     justify-content: space-around;
+  }
+  .rgl-actionpanels--pending .rgl-actionbar {
+    min-height: 3.6rem;
   }
   /* A tab bar: icon over a short label. */
   .rgl-actionbar .rgl-action {
@@ -3395,6 +3441,37 @@ fieldset.rgl-segmented {
   display: flex;
   gap: 2rem;
   margin: 0.6rem 0 0;
+}
+/* Loading: a faint bar the height of the line it stands for (title, text, a row of tags, the numbers). */
+.rgl-hero__pending {
+  display: block;
+  border-radius: 6px;
+  background: rgb(255 255 255 / 0.1);
+}
+.rgl-hero__pending::before {
+  content: "\00a0";
+}
+.rgl-hero__pending--topics {
+  inline-size: min(20rem, 80%);
+  block-size: 1.6rem;
+}
+.rgl-hero__pending--stats {
+  inline-size: 10rem;
+  /* A number over its label, as measured. */
+  block-size: 2.75rem;
+}
+@media (max-width: 720px) {
+  /* Phones wrap the one-line text and the tags onto two lines. */
+  .rgl-hero__text.rgl-hero__pending {
+    block-size: 2.5rem;
+  }
+  .rgl-hero__pending--topics {
+    block-size: 3.4rem;
+  }
+}
+.rgl-hero__pending--topics::before,
+.rgl-hero__pending--stats::before {
+  content: none;
 }
 .rgl-hero__stats > div {
   display: flex;
@@ -4406,6 +4483,13 @@ fieldset.rgl-segmented {
   block-size: 1.75rem;
   inline-size: auto;
 }
+.rgl-portalbar__pending {
+  display: inline-block;
+  inline-size: 7rem;
+  block-size: 0.9em;
+  border-radius: 4px;
+  background: var(--rgl-surface);
+}
 .rgl-portalbar__subtitle {
   padding-inline-start: 0.6rem;
   border-inline-start: 1px solid var(--rgl-border);
@@ -5400,6 +5484,7 @@ a.rgl-button {
   margin-block-start: 0.25rem;
 }
 .rgl-home__buttons .rgl-button {
+  white-space: nowrap;
   block-size: 2.75rem;
   padding-inline: 1.1rem;
   font-size: var(--rgl-font-md);
@@ -5472,6 +5557,7 @@ a.rgl-button {
   min-inline-size: 0;
 }
 .rgl-home__tiletitle {
+  overflow-wrap: anywhere;
   font-weight: 600;
   font-size: var(--rgl-font-md);
   line-height: 1.25;
@@ -5506,6 +5592,19 @@ a.rgl-button {
   .rgl-home__thumb {
     inline-size: 2.75rem;
     block-size: 2.75rem;
+  }
+  /* Two equal buttons side by side, not two ragged ones stacked. */
+  .rgl-home__buttons {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+    inline-size: 100%;
+    max-inline-size: 26rem;
+  }
+}
+/* A small phone: one featured item per row, so titles get the width to be read. */
+@media (max-width: 420px) {
+  .rgl-home__tiles {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 /* Short screens (a phone on its side): the featured row goes first, so the page still never scrolls. */

@@ -46,7 +46,7 @@ export { Shell, HeaderBar } from "./layout/Shell";
 export type { ShellProps, HeaderBarProps } from "./layout/Shell";
 export { Panel } from "./layout/Panel";
 export type { PanelProps } from "./layout/Panel";
-export { MORE_ID, ActionBar, ActionPanels } from "./layout/ActionBar";
+export { MORE_ID, ActionBar, ActionPanels, ActionPanelsPlaceholder } from "./layout/ActionBar";
 export type { ActionBarProps, ActionPanelsProps, ActionItem } from "./layout/ActionBar";
 export { Tabs } from "./layout/Tabs";
 export type { TabsProps, TabItem } from "./layout/Tabs";

@@ -280,6 +280,7 @@ doesn't download them.
 | `pnpm check:git-install` | Install the current commit from git as a consumer would, with the store under `node_modules` |
 | `pnpm build-storybook`   | Build the docs site into `storybook-static/`                                                 |
 | `pnpm smoke`             | Every story at desktop and mobile widths: no errors, axe WCAG 2.2 AA, screenshots            |
+| `pnpm layout`            | Every story at 320, 390, 768 and 1280 px: sideways scroll, stray scrollbars, layout shift    |
 | `pnpm time-catalog`      | Build a synthetic dated catalog for the time stories (below)                                 |
 
 Unit tests run against the reference catalog's JSON in `test/fixtures`. To try everything in a real browser without
@@ -291,7 +292,13 @@ node scripts/serve-static.mjs path/to/portolan-reference 8787 &
 STORYBOOK_CATALOG_URL=http://localhost:8787/catalog.json pnpm build-storybook
 node scripts/serve-static.mjs storybook-static 6006 &
 pnpm smoke
+pnpm layout           # LAYOUT_ONLY=portal,templates for some stories, LAYOUT_SHOTS=1 for screenshots
 ```
+
+`pnpm layout` fails a story when, at any of the four sizes, the page scrolls sideways or an element pokes off screen, a
+full-screen app scrolls as a page, a box scrolls inside a scrolling page, content moves after first paint (cumulative
+layout shift above 0.05), a phone control is smaller than 24 px, or text is cut off without an ellipsis. Run it on any
+layout change, with `pnpm align` for alignment.
 
 The "Time and places" stories need a dated catalog. Build a synthetic one (an animated grid always; with a copy of the
 reference catalog, also a joined county forecast and an hourly PMTiles loop), serve it, and start Storybook on it:

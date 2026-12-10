@@ -10,7 +10,7 @@ import { Map } from "../components/Map";
 import { usePortolan } from "../context/PortolanContext";
 import { CollectionInfo } from "../data/CollectionInfo";
 import { FeatureFilter } from "../data/FeatureFilter";
-import { ActionPanels, type ActionItem } from "../layout/ActionBar";
+import { ActionPanels, ActionPanelsPlaceholder, type ActionItem } from "../layout/ActionBar";
 import { MapOverlay } from "../layout/MapOverlay";
 import { Shell } from "../layout/Shell";
 import { CatalogTimeSlider } from "../components/TimeSlider";
@@ -256,8 +256,11 @@ function Explorer({
   // Five tabs fit a phone, so short sets skip the More menu.
   // Wait for the catalog before drawing the bar, so a catalog that trims the tools never flashes the full set; the key
   // re-opens the first panel if the set changes.
+  // Meanwhile a placeholder keeps the bar's (and the first panel's) place, so the map doesn't shift when it arrives.
   const bar =
-    (status === "loading" && !tools) || session?.status === "loading" ? null : (
+    (status === "loading" && !tools) || session?.status === "loading" ? (
+      <ActionPanelsPlaceholder />
+    ) : (
       <ActionPanels key={items.map((i) => i.id).join()} items={items} label="Map tools" primary={items.length <= 5 ? items.length : 3} />
     );
   const actions =
