@@ -211,7 +211,9 @@ same `auth`, `portal` and `home`), and both show the same bar: Home, Datasets an
 person's menu with Notifications (when you pass `notificationsHref`), My content, Groups, Organization and Settings,
 each only for people who can use it. The way back, on pages inside another, is an arrow at the bar's far left. Wrap a
 page of your own (an Add Data wizard) in `SitePage` for the identical bar, or build it with `useSiteNav`. With `home`,
-the portal opens on a one-screen Home page that administrators design on the Organization page. With `addHref`, an "Add data" button sits
+the portal opens on a one-screen Home page that administrators design on the Organization page, beside a live
+preview. Organization > Site sets the site's name (the bar and the browser tab), logo, tab icon and accent colour for
+every page with a site bar. With `addHref`, an "Add data" button sits
 on the Datasets page for roles that may add content; it is never a tab.
 
 **Web maps.** A web map is a saved arrangement of catalog layers: which ones, in what order, their names, opacity and

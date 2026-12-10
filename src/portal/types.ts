@@ -119,6 +119,20 @@ export interface FeaturedContent {
   groups: string[];
   /** The home page's own text and look. Left out of a save, the current one is kept. */
   home?: HomeContent;
+  /** The site's own name, logo, favicon and accent colour. Left out of a save, the current one is kept. */
+  site?: SiteBrand;
+}
+
+/** How the site presents itself on every page. Every field is optional; empty ones keep the deploy's or the catalog's. */
+export interface SiteBrand {
+  /** The site's name: the site bar and the browser tab. Default: the app's `title`, then the catalog's title. */
+  name?: string;
+  /** Logo before the name in the site bar: an https URL, a path on this site, or a small data: image. */
+  logo?: string;
+  /** The browser tab's icon, the same kinds of address as the logo. */
+  favicon?: string;
+  /** Accent colour (#rrggbb) for buttons, links, focus rings and the Home band. Darkened as needed to stay readable. */
+  accent?: string;
 }
 
 /** The home page an administrator designs: one screen, no scrolling. Every field is optional. */

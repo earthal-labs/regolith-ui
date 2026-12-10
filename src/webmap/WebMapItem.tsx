@@ -11,7 +11,9 @@ import { CapIcon } from "../ui/CapIcon";
 import { Chip } from "../ui/Chip";
 import { ConfirmDialog } from "../ui/ConfirmDialog";
 import { CollectionThumbnail } from "../ui/CollectionThumbnail";
+import { CopyField } from "../ui/CopyField";
 import { Expandable } from "../ui/Expandable";
+import { Tabs } from "../layout/Tabs";
 import { Thumbnail } from "../ui/Thumbnail";
 
 export interface WebMapItemProps {
@@ -53,12 +55,13 @@ export function WebMapItem({ mapId, headingLevel = 2, openHref, onOpen, onOpenLa
   // Plain facts in the side card, as on any item page: what it is, what's in it, who made it and when.
   const owner = record.owner?.name ?? info.publisher?.name;
   const facts: [string, string][] = [
-    ["Type", "Web map"],
-    ["Layers", map.layers.length.toLocaleString()],
     ...(owner ? [["Owner", owner] as [string, string]] : []),
-    ...(info.created ? [["Created", formatDate(info.created)] as [string, string]] : []),
+    ...(info.created ? [["Published", formatDate(info.created)] as [string, string]] : []),
     ...(info.updated ? [["Updated", formatDate(info.updated)] as [string, string]] : []),
+    ["Layers", map.layers.length.toLocaleString()],
   ];
+  // Where the map opens, as a full address people can copy and send, like a dataset's data URLs.
+  const link = openHref && typeof document !== "undefined" ? new URL(openHref, document.baseURI).href : undefined;
 
   const layerList = (
     <ul className="rgl-plain-list rgl-mapitem__layers">
@@ -96,6 +99,30 @@ export function WebMapItem({ mapId, headingLevel = 2, openHref, onOpen, onOpenLa
     </ul>
   );
   const description = map.description || map.summary;
+  // The same tabs as a dataset's page: Overview first, then what the map is made of.
+  const tabs = [
+    {
+      id: "overview",
+      label: "Overview",
+      content: (
+        <Expandable className="rgl-item__prose" height="11rem" fill>
+          {description ? (
+            description
+              .split(/\n\s*\n/)
+              .filter((para) => para.trim())
+              .map((para, i) => <p key={i}>{para.trim()}</p>)
+          ) : (
+            <p className="rgl-muted">No description.</p>
+          )}
+        </Expandable>
+      ),
+    },
+    {
+      id: "layers",
+      label: `Layers (${map.layers.length})`,
+      content: map.layers.length ? layerList : <p className="rgl-muted">This map has no layers yet.</p>,
+    },
+  ];
   return (
     <article className={["rgl-item rgl-mapitem", className].filter(Boolean).join(" ")}>
       <header className="rgl-item__header rgl-hero">
@@ -156,20 +183,7 @@ export function WebMapItem({ mapId, headingLevel = 2, openHref, onOpen, onOpenLa
       </header>
       <div className="rgl-item__body">
         <div className="rgl-item__main">
-          <section className="rgl-mapitem__section" aria-labelledby={`${c.id}-about`}>
-            <Sub id={`${c.id}-about`} className="rgl-mapitem__heading">
-              Description
-            </Sub>
-            <Expandable className="rgl-item__prose" height="8rem" fit="max">
-              {description ? <p>{description}</p> : <p className="rgl-muted">No description.</p>}
-            </Expandable>
-          </section>
-          <section className="rgl-mapitem__section" aria-labelledby={`${c.id}-layers`}>
-            <Sub id={`${c.id}-layers`} className="rgl-mapitem__heading">
-              Layers <span className="rgl-muted">({map.layers.length})</span>
-            </Sub>
-            {map.layers.length ? layerList : <p className="rgl-muted">This map has no layers yet.</p>}
-          </section>
+          <Tabs label="Map" tabs={tabs} />
         </div>
         <aside className="rgl-item__side" aria-label="About this map">
           {facts.length ? (
@@ -195,6 +209,12 @@ export function WebMapItem({ mapId, headingLevel = 2, openHref, onOpen, onOpenLa
                   </li>
                 ))}
               </ul>
+            </section>
+          ) : null}
+          {link ? (
+            <section className="rgl-item__card">
+              <Sub className="rgl-item__subtitle">Share</Sub>
+              <CopyField label="Map link" value={link} />
             </section>
           ) : null}
         </aside>

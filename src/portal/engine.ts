@@ -6,6 +6,7 @@
 // The engine never touches the state it was given: it works on a copy, and a call that throws leaves that copy
 // as it was before the call.
 import { BUILT_IN_ROLES, can, canEditItem, canManageGroup, privilegesOf, shareLevels } from "./privileges";
+import { siteBrandFields } from "./brandCore";
 import {
   PortalError,
   type Access,
@@ -95,7 +96,12 @@ function copyState(s: PortalState): PortalState {
     groups: s.groups.map((g) => ({ ...g, tags: g.tags ? [...g.tags] : undefined })),
     members: Object.fromEntries(Object.entries(s.members).map(([k, list]) => [k, list.map((m) => ({ ...m }))])),
     items: Object.fromEntries(Object.entries(s.items).map(([k, it]) => [k, { ...it, groups: [...it.groups] }])),
-    featured: { items: [...s.featured.items], groups: [...s.featured.groups], ...(s.featured.home ? { home: { ...s.featured.home } } : {}) },
+    featured: {
+      items: [...s.featured.items],
+      groups: [...s.featured.groups],
+      ...(s.featured.home ? { home: { ...s.featured.home } } : {}),
+      ...(s.featured.site ? { site: { ...s.featured.site } } : {}),
+    },
     roles: s.roles.map(copyRole),
   };
 }
@@ -467,6 +473,7 @@ export function createPortalEngine(state: PortalState, options: PortalEngineOpti
           items: s.featured.items.filter((id) => itemVisible(me, id)),
           groups: s.featured.groups.filter((id) => s.groups.some((g) => g.id === id && groupVisible(me, g))),
           ...(s.featured.home ? { home: { ...s.featured.home } } : {}),
+          ...(s.featured.site ? { site: { ...s.featured.site } } : {}),
         };
       }),
     setFeatured: (f) =>
@@ -476,8 +483,10 @@ export function createPortalEngine(state: PortalState, options: PortalEngineOpti
         for (const id of f.items) if ((itemOf(id)?.access ?? "public") !== "public") throw new PortalError("Only items shared with everyone can be featured.");
         for (const id of f.groups) if (findGroup(me, id).access !== "public") throw new PortalError("Only groups everyone can see can be featured.");
         const home = f.home === undefined ? s.featured.home : homeFields(f.home);
-        s.featured = { items: [...new Set(f.items)], groups: [...new Set(f.groups)], ...(home ? { home } : {}) };
-        return { items: [...s.featured.items], groups: [...s.featured.groups], ...(home ? { home: { ...home } } : {}) };
+        const brand = f.site === undefined ? s.featured.site : siteBrandFields(f.site);
+        const site = brand && Object.keys(brand).length ? brand : undefined;
+        s.featured = { items: [...new Set(f.items)], groups: [...new Set(f.groups)], ...(home ? { home } : {}), ...(site ? { site } : {}) };
+        return { items: [...s.featured.items], groups: [...s.featured.groups], ...(home ? { home: { ...home } } : {}), ...(site ? { site: { ...site } } : {}) };
       }, true),
   };
 }

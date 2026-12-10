@@ -4,7 +4,7 @@ All notable changes to this project are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
-## [0.25.0] - 2026-12-10
+## [0.26.0] - 2026-12-10
 
 ### Added
 
@@ -22,6 +22,50 @@ All notable changes to this project are listed here. The format follows
 ### Changed
 
 - Invitations keep names under 200 characters and collapse runs of spaces in them.
+
+## [0.25.0] - 2026-12-10
+
+### Added
+
+- `DataCatalog` `fill`: on wide screens the two rows of cards share the room under the tool bar, so Datasets ends with
+  the window; the portal's Datasets uses it.
+- `Expandable` `fill`: the collapsed box grows to the bottom of the window. The item and web map Overviews use it, with
+  wider text.
+- `ItemSkeleton`: an item page's shape while the catalog loads, instead of a blank page.
+- Home: the numbers are tiles (datasets, maps, sources, latest change) and wide screens show the three most recently
+  updated items beside the title.
+
+### Changed
+
+- Account is a settings page: the person's card with their items, groups and start date, then Profile, Groups,
+  Sign-in and Delete account sections, each with a short explanation beside its card.
+- Web map item page follows the dataset page: Overview and Layers tabs, Details (owner, published, updated, layers),
+  Tags and a Share card with the map's link.
+- Datasets shows only Add data in its tool bar (New map is gone).
+- One loading pattern: content on its way shows placeholders in its own shape with the same shimmer (a `Loader`
+  block is now placeholder lines), and spinners appear only inside buttons and fields or as a short note over a map.
+- Initials made from an email use the part before the @, so the avatar menu and the Account page agree.
+
+### Fixed
+
+- No empty scroll-bar stripe on any portal page (the reserved gutter is gone).
+
+## [0.24.0] - 2026-12-10
+
+### Added
+
+- Organization > Site (`SiteEditor`, needs `portal:configure`): the site's name, shown in the site bar and the browser
+  tab, a logo before it, the tab icon, and an accent colour from ready-made swatches or any colour. A pale colour is
+  darkened just enough to keep white text and links readable (4.5:1), and the Home band's gradient follows it. Logos and
+  icons are an address or a small uploaded file. The page previews the draft while it is open; Save makes it everyone's.
+- `SiteBrand` (`FeaturedContent.site`), kept by the portal engine with `siteBrandFields`, and `useSiteBrand`,
+  `useApplySiteBrand`, `brandColorVars` and `readableAccent` for apps of their own. `SiteBar` uses the brand on every page
+  and remembers it on the device so a return visit shows it at once.
+- `HomePreview`: Organization > Home page shows the Home page as it will look, beside the fields, changing as you type.
+
+### Changed
+
+- The Home page's "Title" field is now "Headline", so it isn't mistaken for the site's name.
 
 ## [0.23.0] - 2026-12-10
 
