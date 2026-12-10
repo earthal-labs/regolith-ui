@@ -115,10 +115,10 @@ describe("portal components", () => {
         <ShareDialog open onClose={() => {}} itemId="parcels" itemTitle="Parcels" />
       </PortalProvider>,
     );
-    const everyone = await screen.findByRole("radio", { name: /^Everyone/ });
-    expect(everyone).toHaveProperty("disabled", true);
-    expect(screen.getByRole("radio", { name: /^Organization/ })).toHaveProperty("disabled", false);
+    // The form renders switched off while the sharing loads, so wait for it to settle before judging what is allowed.
     await screen.findByRole("checkbox", { name: "Staff" });
+    await waitFor(() => expect(screen.getByRole("radio", { name: /^Organization/ })).toHaveProperty("disabled", false));
+    expect(screen.getByRole("radio", { name: /^Everyone/ })).toHaveProperty("disabled", true);
     expect(screen.queryByText("Secret project")).toBeNull();
     fireEvent.click(screen.getByRole("radio", { name: /^Organization/ }));
     fireEvent.click(screen.getByRole("checkbox", { name: "Staff" }));
