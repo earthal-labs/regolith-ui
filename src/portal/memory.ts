@@ -71,6 +71,7 @@ export function createMemoryPortal(seed: MemoryPortalSeed): MemoryPortal {
     roles: call("roles"),
     listUsers: call("listUsers"),
     inviteUser: call("inviteUser"),
+    inviteUsers: call("inviteUsers"),
     updateUser: call("updateUser"),
     removeUser: call("removeUser"),
     deleteAccount: call("deleteAccount"),

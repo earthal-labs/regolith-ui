@@ -195,8 +195,8 @@ dependencies. Tokens stay in the tab's sessionStorage. `roleClaim` (dotted for n
 turns a claim into roles.
 
 **Portal: members, roles, groups and sharing.** Wrap the app in `<PortalProvider adapter={...}>`
-and use `GroupsBrowser`, `GroupCard`, `GroupFormDialog`, `GroupMembers`, `MembersTable`, `InviteDialog`, `RoleSelect`
-and `ShareDialog`, and `<Can privilege="members:manage">`. Roles are lists of privileges (Viewer, Contributor,
+and use `GroupsBrowser`, `GroupCard`, `GroupFormDialog`, `GroupMembers`, `MembersTable`, `InviteDialog`, `BulkInviteDialog` (invite
+from a CSV file), `RoleSelect` and `ShareDialog`, and `<Can privilege="members:manage">`. Roles are lists of privileges (Viewer, Contributor,
 Publisher, Administrator built in). The backend is a `PortalAdapter`: `createHttpPortal({ baseUrl })` speaks the REST
 routes in [docs/portal-api.md](docs/portal-api.md), which also lists the rules a backend must keep (nothing restricted
 leaks, not even its name). `createPortalEngine` (in `/core`) is those rules as a headless function a server runs over one JSON state, with

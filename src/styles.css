@@ -5597,6 +5597,92 @@ button.rgl-stepper__button:hover {
 .rgl-orgmembers__toolbar select {
   min-block-size: 2.5rem;
 }
+.rgl-orgmembers__invite {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+/* Invite members from a CSV file: choose, review every row, send, then what happened. */
+.rgl-bulkinvite {
+  display: grid;
+  gap: 1rem;
+}
+.rgl-bulkinvite__intro {
+  margin: 0;
+  color: var(--rgl-muted);
+}
+.rgl-bulkinvite__intro .rgl-linkbutton {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+.rgl-bulkinvite__summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rgl-bulkinvite__summary strong {
+  font-size: var(--rgl-font-lg);
+}
+.rgl-bulkinvite__summary--error {
+  color: var(--rgl-error);
+}
+.rgl-bulkinvite__scroll {
+  max-block-size: min(22rem, 50vh);
+  overflow: auto;
+  border: 1px solid var(--rgl-border);
+  border-radius: var(--rgl-radius);
+}
+.rgl-bulkinvite__table thead th {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
+}
+.rgl-bulkinvite__table tbody th {
+  font-weight: 400;
+}
+.rgl-bulkinvite__num {
+  color: var(--rgl-muted);
+  font-variant-numeric: tabular-nums;
+}
+.rgl-bulkinvite__status {
+  white-space: normal;
+  min-inline-size: 12rem;
+}
+.rgl-bulkinvite__state {
+  font-weight: 600;
+}
+.rgl-bulkinvite__why {
+  display: block;
+  color: var(--rgl-muted);
+  font-size: var(--rgl-font-sm);
+}
+.rgl-bulkinvite__row--error .rgl-bulkinvite__state {
+  color: var(--rgl-error);
+}
+.rgl-bulkinvite__row--ready .rgl-bulkinvite__state {
+  color: var(--rgl-success);
+}
+.rgl-bulkinvite__row--member,
+.rgl-bulkinvite__row--invited,
+.rgl-bulkinvite__row--duplicate {
+  color: var(--rgl-muted);
+}
+.rgl-bulkinvite__failed {
+  display: grid;
+  gap: 0.5rem;
+  max-block-size: 16rem;
+  overflow: auto;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rgl-bulkinvite__email {
+  overflow-wrap: anywhere;
+}
 /* Organization: section tabs under the heading, on the page's own background, with room for more sections. */
 .rgl-org__tabs > .rgl-tabs__list {
   position: static;

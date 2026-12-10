@@ -13,6 +13,8 @@ import {
   type GroupMember,
   type GroupRole,
   type HomeContent,
+  type Invitation,
+  type InviteOutcome,
   type ItemSharing,
   type PortalAdapter,
   type PortalGroup,
@@ -20,6 +22,11 @@ import {
   type PortalSelf,
   type PortalUser,
 } from "./types";
+
+/** The most invitations one inviteUsers call takes. Bigger lists go in several calls. */
+export const MAX_BULK_INVITES = 100;
+const MAX_NAME = 200;
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /** Everything the portal stores, as JSON. A backend keeps it in one record; `version` is the format, not a revision. */
 export interface PortalState {
@@ -52,6 +59,7 @@ export interface NewItem {
 
 export interface PortalEngine extends PortalAdapter {
   deleteAccount(): Promise<void>;
+  inviteUsers(invitations: Invitation[]): Promise<InviteOutcome[]>;
   /** A copy of the state with every successful change so far. */
   toState(): PortalState;
   /** True once a call has changed the state. */
@@ -192,6 +200,19 @@ export function createPortalEngine(state: PortalState, options: PortalEngineOpti
   }
   const admins = () => adminsIn(s);
 
+  /** Adds one invited member, or throws a PortalError saying what is wrong with the invitation. */
+  function addInvitation(inv: Invitation): PortalUser {
+    const email = typeof inv?.email === "string" ? inv.email.trim().toLowerCase() : "";
+    if (!EMAIL_RE.test(email) || email.length > 254) throw new PortalError("Enter an email address like name@example.org.");
+    if (s.users.some((u) => u.email?.toLowerCase() === email)) throw new PortalError(`${email} is already a member or invited.`, 409);
+    if (!s.roles.some((r) => r.id === inv.role)) throw new PortalError("Choose one of the organization's roles.");
+    const name = typeof inv.name === "string" ? inv.name.trim().replace(/\s+/g, " ") : "";
+    if (name.length > MAX_NAME) throw new PortalError(`Keep the name under ${MAX_NAME} characters.`);
+    const u: PortalUser = { id: newId("user"), email, name: name || undefined, role: inv.role, status: "invited", created: now() };
+    s.users.push(u);
+    return { ...u };
+  }
+
   return {
     toState: () => copyState(s),
     changed: () => dirty,
@@ -211,15 +232,24 @@ export function createPortalEngine(state: PortalState, options: PortalEngineOpti
       }),
     inviteUser: (inv) =>
       run(() => {
-        const me = need();
-        needPrivilege(me, "members:manage", "invite members");
-        const email = inv.email.trim().toLowerCase();
-        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new PortalError("Enter an email address like name@example.org.");
-        if (s.users.some((u) => u.email?.toLowerCase() === email)) throw new PortalError(`${email} is already a member or invited.`, 409);
-        if (!s.roles.some((r) => r.id === inv.role)) throw new PortalError("Choose one of the organization's roles.");
-        const u: PortalUser = { id: newId("user"), email, name: inv.name?.trim() || undefined, role: inv.role, status: "invited", created: now() };
-        s.users.push(u);
-        return { ...u };
+        needPrivilege(need(), "members:manage", "invite members");
+        return addInvitation(inv);
+      }, true),
+    inviteUsers: (list) =>
+      run(() => {
+        needPrivilege(need(), "members:manage", "invite members");
+        if (!Array.isArray(list)) throw new PortalError("Send a list of invitations.");
+        if (list.length > MAX_BULK_INVITES) throw new PortalError(`Invite at most ${MAX_BULK_INVITES} people at a time.`, 413);
+        // Each row stands alone: a bad row is reported and skipped, the others are saved.
+        return list.map((inv): InviteOutcome => {
+          const email = typeof inv?.email === "string" ? inv.email.trim().toLowerCase() : "";
+          try {
+            return { email, ok: true, user: addInvitation(inv) };
+          } catch (e) {
+            if (!(e instanceof PortalError)) throw e;
+            return { email, ok: false, message: e.message, status: e.status };
+          }
+        });
       }, true),
     updateUser: (id, patch) =>
       run(() => {

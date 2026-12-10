@@ -184,6 +184,46 @@ describe("portal components", () => {
   });
 });
 
+describe("BulkInviteDialog", () => {
+  it("reviews a CSV, invites the ready rows and offers the rest to fix", async () => {
+    const portal = createMemoryPortal(seed("ada"));
+    render(
+      <PortalProvider adapter={portal}>
+        <MembersTable />
+      </PortalProvider>,
+    );
+    fireEvent.click(await screen.findByRole("button", { name: /Invite from CSV/ }));
+    const dialog = await screen.findByRole("dialog", { name: "Invite members from a file" });
+    const csv = "email,name,role\nnew@x.org,New One,Publisher\nvic@example.org,Vic,viewer\nbad,,\nnew@x.org,,\n";
+    const input = dialog.querySelector('input[type="file"]') as HTMLInputElement;
+    fireEvent.change(input, { target: { files: [new File([csv], "people.csv", { type: "text/csv" })] } });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Review" }));
+    await within(dialog).findByRole("button", { name: "Invite 1 person" });
+    const rows = within(dialog).getAllByRole("row").slice(1);
+    expect(rows.map((r) => r.querySelector(".rgl-bulkinvite__state")?.textContent)).toEqual(["Needs fixing", "Needs fixing", "Skipped", "Ready"]);
+    fireEvent.click(within(dialog).getByRole("button", { name: "Invite 1 person" }));
+    await within(dialog).findByText("Invited 1 person");
+    expect(within(dialog).getByText("2 rows not invited")).toBeTruthy();
+    expect(within(dialog).getByRole("button", { name: /Download rows to fix/ })).toBeTruthy();
+    const users = await portal.listUsers();
+    expect(users.find((u) => u.email === "new@x.org")).toMatchObject({ name: "New One", role: "publisher", status: "invited" });
+  });
+
+  it("refuses a workbook saved in a spreadsheet's own format", async () => {
+    render(
+      <PortalProvider adapter={createMemoryPortal(seed("ada"))}>
+        <MembersTable />
+      </PortalProvider>,
+    );
+    fireEvent.click(await screen.findByRole("button", { name: /Invite from CSV/ }));
+    const dialog = await screen.findByRole("dialog", { name: "Invite members from a file" });
+    const input = dialog.querySelector('input[type="file"]') as HTMLInputElement;
+    fireEvent.change(input, { target: { files: [new File([new Uint8Array([0x50, 0x4b, 3, 4])], "people.csv")] } });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Review" }));
+    expect(await within(dialog).findByText(/spreadsheet workbook/)).toBeTruthy();
+  });
+});
+
 describe("portal pages", () => {
   it("Settings asks before signing out, and signs out only on confirm", async () => {
     const { AccountSettings } = await import("./settings");
