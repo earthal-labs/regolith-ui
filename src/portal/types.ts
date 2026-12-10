@@ -227,6 +227,33 @@ export interface PortalAdapter {
 
   getFeatured(): Promise<FeaturedContent>;
   setFeatured(featured: FeaturedContent): Promise<FeaturedContent>;
+
+  /**
+   * Save a dataset's details to the catalog (its collection's title, `regolith:summary`, description, `regolith:terms`,
+   * `regolith:acknowledgements`, keywords and licence). Allowed to its owner with "content:edit-own" and to anyone with
+   * "content:edit-any". Optional: without it, item pages offer no Edit for datasets. Web maps save through WebMapAdapter.
+   */
+  updateItemDetails?(itemId: string, details: ItemDetailsEdit): Promise<void>;
+}
+
+/**
+ * The details an editor changes on an item. Absent fields stay as they are; null (or an empty string) clears one. Text
+ * fields other than the title and summary are Markdown.
+ */
+export interface ItemDetailsEdit {
+  title?: string;
+  /** One or two plain sentences (`regolith:summary`), up to 300 characters. */
+  summary?: string | null;
+  /** STAC `description`, Markdown. */
+  description?: string | null;
+  /** `regolith:terms`, Markdown: conditions beyond the licence. */
+  terms?: string | null;
+  /** `regolith:acknowledgements`, Markdown. */
+  acknowledgements?: string | null;
+  /** STAC `keywords`. */
+  keywords?: string[];
+  /** STAC `license`: an SPDX id, "proprietary" or "other". */
+  license?: string;
 }
 
 /** An error with a message fit to show, and the HTTP-like status that caused it. */
