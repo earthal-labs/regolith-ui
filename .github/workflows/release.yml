@@ -1,0 +1,66 @@
+name: Release
+
+# A merged change that bumps package.json's version is the release: once CI passes on main, this tags that commit vX.Y.Z and
+# publishes a GitHub release whose notes are the version's CHANGELOG section. Nobody tags by hand. Consumers keep installing
+# the tag from git (`github:earthal-labs/regolith-ui#vX.Y.Z`); with the repository variable NPM_PUBLISH set to "true" the
+# same version also goes to npm (docs/releasing.md).
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: write
+  id-token: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
+    runs-on: ubuntu-latest
+    env:
+      SHA: ${{ github.event.workflow_run.head_sha }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.SHA }}
+          fetch-depth: 0
+      - name: Is this a new version?
+        id: version
+        run: |
+          node scripts/release.mjs check
+          version=$(node scripts/release.mjs version)
+          echo "tag=v$version" >> "$GITHUB_OUTPUT"
+          if [ "$version" = 0.0.0 ] || git ls-remote --exit-code --tags origin "refs/tags/v$version" >/dev/null; then
+            echo "new=false" >> "$GITHUB_OUTPUT"; echo "v$version is already released (or 0.0.0): nothing to do."
+          else
+            echo "new=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Tag and publish the GitHub release
+        if: steps.version.outputs.new == 'true'
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          node scripts/release.mjs notes > "$RUNNER_TEMP/notes.md"
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" tag -a "$TAG" -m "$TAG" "$SHA"
+          git push origin "refs/tags/$TAG"
+          gh release create "$TAG" --verify-tag --title "$TAG" --notes-file "$RUNNER_TEMP/notes.md"
+      - uses: pnpm/action-setup@v4
+        if: steps.version.outputs.new == 'true' && vars.NPM_PUBLISH == 'true'
+      - uses: actions/setup-node@v4
+        if: steps.version.outputs.new == 'true' && vars.NPM_PUBLISH == 'true'
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+          registry-url: https://registry.npmjs.org
+      - name: Publish to npm (trusted publishing, no token)
+        if: steps.version.outputs.new == 'true' && vars.NPM_PUBLISH == 'true'
+        run: |
+          pnpm install --frozen-lockfile
+          npm install -g npm@latest
+          npm publish --provenance --access public
