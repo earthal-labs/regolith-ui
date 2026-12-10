@@ -6,7 +6,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { zoomToBBox } from "../catalog/geo";
 import type { BBox } from "../catalog/types";
 import { catalogWebMaps, checkWebMap, isWebMap, newWebMap, type WebMap, type WebMapLayer, type WebMapRecord, type WebMapView } from "../catalog/webmap";
-import { usePortolan, type PortolanContextValue } from "../context/PortolanContext";
+import { EXTERNAL_FIELD, isExternal, usePortolan, type PortolanContextValue } from "../context/PortolanContext";
 import { useOptionalPortal } from "../portal/PortalContext";
 import { reconcileOrder } from "../tools/layerOrder";
 
@@ -59,6 +59,8 @@ function currentLayers(ctx: Ctx, layers: string[]): WebMapLayer[] {
   const order = reconcileOrder(ctx.layerOrder, topFirst, off).filter((id) => layers.includes(id));
   return [...order].reverse().map((collection) => {
     const layer: WebMapLayer = { collection };
+    const col = ctx.getCollection(collection);
+    if (isExternal(col)) layer.url = String(col!.raw[EXTERNAL_FIELD]);
     if (!on.has(collection)) layer.visible = false;
     const title = ctx.layerTitles[collection];
     if (title) layer.title = title;
@@ -117,6 +119,8 @@ export function WebMapSessionProvider({ id = null, onSaved, children }: WebMapSe
   const pendingView = useRef<{ view?: WebMapView; bbox?: BBox } | null>(null);
   const settle = useRef(false);
   const [applied, setApplied] = useState(0);
+  // A map with layers from outside the catalog waits for them to load, then opens on the next render.
+  const [pending, setPending] = useState<WebMap | null>(null);
 
   // A new id from outside opens that map, unless it is the map just saved (the app put its id in the URL).
   const recordId = useRef<string | null>(id);
@@ -186,10 +190,13 @@ export function WebMapSessionProvider({ id = null, onSaved, children }: WebMapSe
         setStatus("missing");
         return;
       }
+      const outside = [...new Set(doc.layers.filter((l) => l.url && !ctxRef.current.getCollection(l.collection)).map((l) => l.url!))];
+      // A layer whose address no longer answers is reported missing, like a layer the catalog lost.
+      await Promise.all(outside.map((u) => ctxRef.current.addFromUrl(u).catch(() => [])));
+      if (!live) return;
       setRecord({ ...found, map: doc });
       setSaved(doc);
-      apply(doc);
-      setStatus("ready");
+      setPending(doc);
     })();
     return () => {
       live = false;
@@ -197,6 +204,13 @@ export function WebMapSessionProvider({ id = null, onSaved, children }: WebMapSe
     // The catalog object changes on refresh; a refresh must not reopen the map over someone's edits.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [openId, catalogStatus, webMaps, apply]);
+
+  useEffect(() => {
+    if (!pending) return;
+    setPending(null);
+    apply(pending);
+    setStatus("ready");
+  }, [pending, apply]);
 
   // The view goes on once the map exists (it may be created after the catalog loads).
   useEffect(() => {

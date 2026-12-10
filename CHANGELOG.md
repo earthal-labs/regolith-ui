@@ -18,8 +18,11 @@ All notable changes to this project are listed here. The format follows
     layer), search, the Type filter, featured rows and My content. `isWebMap(collection)` and `webMapOf(collection)`
     tell them apart.
   - `CatalogExplorerApp` becomes a map viewer with `webMaps` (or `mapViewer`): it opens `?webmap=<id>` or a new, empty
-    map instead of the catalog's default layers; layers switched on from the Data panel join the map; the Layers panel
-    lists the map's layers with switches and "Remove from map"; `WebMapControls` in the header shows the title,
+    map instead of the catalog's default layers. A new map starts blank. The Layers panel (the first panel; the Data
+    panel is gone from the map viewer's default tools) lists the map's layers with switches and "Remove from map", and
+    its "Add data" button opens `AddDataDialog`: search the catalog, or paste the URL of a STAC collection or catalog
+    elsewhere. Layers from a URL are saved with their address (`WebMapLayer.url`) and loaded again when the map
+    opens; they never join the catalog's dataset lists. `MapLayersPanel` is that panel; `WebMapControls` in the header shows the title,
     "Unsaved changes", Save, Save a copy, Map details and New map (Save only for roles with `content:create` when a
     `portal` is given). The new map's id goes in the URL after its first save. Leaving with unsaved changes asks first.
   - `WebMapItem`: a map's item page (Open in Map Viewer, its layers, tags, Delete for its owner, Share).

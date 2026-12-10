@@ -30,13 +30,17 @@ const webMaps = useMemo(() => createHttpWebMaps({ baseUrl: "/api/maps", fetch: a
     { "collection": "grid/tmax", "title": "Daily high", "opacity": 0.8, "symbology": { "type": "stretch", "min": 10, "max": 45, "colormap": "inferno" } }
   ],
   "bookmarks": [{ "name": "Downtown", "bbox": [-97.76, 30.25, -97.72, 30.29] }],
-  "tools": ["catalog", "layers", "legend"]
+  "tools": ["layers", "legend"]
 }
 ```
 
 - `layers` are bottom first. `visible` defaults to true, `opacity` to 1, `title` to the collection's title and
   `symbology` to the collection's own (the Symbology panel's JSON, see `regolith:symbology` in
   [catalog-conventions.md](catalog-conventions.md)).
+- A layer from outside the catalog carries `url`, the http(s) address of its STAC collection.json (or the catalog.json
+  it was picked from), at most 2000 characters. The viewer loads it again when the map opens; it is never listed as
+  one of the catalog's datasets. A server that hides layers a reader can't see should keep `url` layers: they point at
+  data anyone with the address can already read.
 - `view` absent: the map fits its layers. `basemap` is a style URL, `null` for none, absent for the app's default.
 - `parseWebMap` reads a document and drops anything malformed; `checkWebMap` also refuses an empty title or a document
   over 256 KB (`MAX_WEBMAP_BYTES`) with a message fit to show. A server should run `checkWebMap` on every save.

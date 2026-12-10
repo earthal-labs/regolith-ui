@@ -211,8 +211,8 @@ symbology, the view and the basemap, as a small JSON document that points at col
 maps (`"regolith:webmaps"` on its root catalog.json); an app saves them through a `WebMapAdapter` (`createHttpWebMaps`
 for the REST routes in [docs/webmap-api.md](docs/webmap-api.md), `createMemoryWebMaps` for demos). Pass `webMaps` to a
 template and maps are listed beside the datasets as items of kind "Map" (cards, search, featured rows, My content).
-`CatalogExplorerApp` with `webMaps` becomes a map viewer: it opens `?webmap=<id>` (or a new, empty map), adds layers from
-the Data panel, and saves with `WebMapControls` (Save, Save a copy, Map details, New map) in its header. `CatalogPortalApp`
+`CatalogExplorerApp` with `webMaps` becomes a map viewer: it opens `?webmap=<id>` (or a new, blank map), adds layers with
+the Layers panel's "Add data" (search the catalog, or paste a STAC URL from elsewhere), and saves with `WebMapControls` (Save, Save a copy, Map details, New map) in its header. `CatalogPortalApp`
 shows a map's item page (`WebMapItem`) and opens it in the viewer through `mapViewerHref`. Headless: `parseWebMap`,
 `checkWebMap`, `catalogWebMaps`, and in `/core` the engine's `canSeeItem`/`canEditItem` for a server that serves maps.
 

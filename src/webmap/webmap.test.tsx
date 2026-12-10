@@ -11,6 +11,30 @@ import { seedPortalState } from "../portal/memory";
 import { LayerList } from "../tools/LayerList";
 import { createHttpWebMaps, createMemoryWebMaps } from "./adapter";
 import { useWebMapSession, WebMapSessionProvider, type WebMapSession } from "./session";
+import { MapLayersPanel } from "./AddData";
+import type { FetchLike } from "../catalog/load";
+
+// jsdom has <dialog> but not showModal(): open it the way a browser would.
+HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
+  this.setAttribute("open", "");
+};
+HTMLDialogElement.prototype.close ??= function (this: HTMLDialogElement) {
+  this.removeAttribute("open");
+};
+
+/** The fixtures, plus one collection on another server: the counties under another id. */
+const OTHER = "https://other.test/stac/counties-copy/collection.json";
+const withOther: FetchLike = async (url, init) => {
+  if (String(url) !== OTHER) return fixtureFetch(url, init);
+  const res = await fixtureFetch(`${BASE}boundaries/us-counties/collection.json`);
+  const json = await res.json();
+  json.id = "counties-copy";
+  json.title = "Counties from elsewhere";
+  json.links = [];
+  // Asset hrefs become absolute so they still point at the fixtures.
+  for (const a of Object.values(json.assets as Record<string, { href: string }>)) a.href = new URL(a.href, `${BASE}boundaries/us-counties/`).href;
+  return new Response(JSON.stringify(json), { status: 200, headers: { "content-type": "application/json" } });
+};
 
 afterEach(cleanup);
 
@@ -274,3 +298,75 @@ function SessionLayers() {
   const s = useWebMapSession()!;
   return <LayerList choices={s.layers} onRemove={s.remove} />;
 }
+
+describe("Add data", () => {
+  let ctx: PortolanContextValue;
+  let session: WebMapSession;
+  function Probe() {
+    const value = usePortolan();
+    const s = useWebMapSession()!;
+    useEffect(() => {
+      ctx = value;
+      session = s;
+    });
+    return null;
+  }
+
+  it("starts a new map empty, then adds from a catalog search", async () => {
+    render(
+      <PortolanProvider catalogUrl={`${BASE}catalog.json`} fetch={fixtureFetch} initialVisible={[]}>
+        <WebMapSessionProvider>
+          <MapLayersPanel />
+          <Probe />
+        </WebMapSessionProvider>
+      </PortolanProvider>,
+    );
+    expect(await screen.findByRole("heading", { name: "No layers yet" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Add data" }));
+    fireEvent.change(screen.getByRole("searchbox", { name: "Search the catalog" }), { target: { value: "counties" } });
+    const list = screen.getByRole("list", { name: "Datasets" });
+    expect(list.textContent).toMatch(/United States Counties/);
+    expect(list.textContent).not.toMatch(/Netherlands/);
+    fireEvent.click(screen.getByRole("button", { name: /Add United States Counties/ }));
+    await waitFor(() => expect(session.layers).toEqual([COUNTIES]));
+    expect(ctx.visible).toEqual([COUNTIES]);
+    expect(screen.getByRole("list", { name: "Datasets" }).textContent).toMatch(/Added/);
+  });
+
+  it("adds a collection from a URL, saves its address, and loads it again when the map opens", async () => {
+    const adapter = createMemoryWebMaps({ owner: { id: "pat" } });
+    const view = render(
+      <PortolanProvider catalogUrl={`${BASE}catalog.json`} fetch={withOther} initialVisible={[]} webMaps={adapter}>
+        <WebMapSessionProvider>
+          <MapLayersPanel />
+          <Probe />
+        </WebMapSessionProvider>
+      </PortolanProvider>,
+    );
+    await screen.findByRole("heading", { name: "No layers yet" });
+    fireEvent.click(screen.getByRole("button", { name: "Add data" }));
+    fireEvent.click(screen.getByRole("radio", { name: "URL" }));
+    fireEvent.change(screen.getByRole("textbox", { name: "URL" }), { target: { value: "ftp://nope" } });
+    fireEvent.click(screen.getByRole("button", { name: "Add" }));
+    expect(await screen.findByText("Use an http or https address.")).toBeTruthy();
+    fireEvent.change(screen.getByRole("textbox", { name: "URL" }), { target: { value: OTHER } });
+    fireEvent.click(screen.getByRole("button", { name: "Add" }));
+    await waitFor(() => expect(session.layers).toEqual(["counties-copy"]));
+    // Added from outside: on the map, but never listed as one of the catalog's datasets.
+    expect(ctx.collections.find((c) => c.id === "counties-copy")?.raw["regolith:listed"]).toBe(false);
+    const saved = await act(() => session.saveAs({ title: "Outside" }));
+    expect(saved.map.layers).toEqual([{ collection: "counties-copy", url: OTHER }]);
+    view.unmount();
+
+    render(
+      <PortolanProvider catalogUrl={`${BASE}catalog.json`} fetch={withOther} initialVisible={[]} webMaps={adapter}>
+        <WebMapSessionProvider id={saved.id}>
+          <Probe />
+        </WebMapSessionProvider>
+      </PortolanProvider>,
+    );
+    await waitFor(() => expect(session.status).toBe("ready"));
+    expect(ctx.visible).toEqual(["counties-copy"]);
+    expect(session.missing).toEqual([]);
+  });
+});

@@ -233,5 +233,8 @@ export type { WebMapSession, WebMapSessionProviderProps, WebMapMeta } from "./we
 export { SaveMapDialog, WebMapControls } from "./webmap/SaveMap";
 export type { SaveMapDialogProps } from "./webmap/SaveMap";
 export { WebMapItem } from "./webmap/WebMapItem";
+export { AddDataDialog, MapLayersPanel } from "./webmap/AddData";
+export type { AddDataDialogProps } from "./webmap/AddData";
+export { isExternal, EXTERNAL_FIELD } from "./context/PortolanContext";
 export type { WebMapItemProps } from "./webmap/WebMapItem";
 export { webMapPageUrl } from "./templates/CatalogExplorerApp";

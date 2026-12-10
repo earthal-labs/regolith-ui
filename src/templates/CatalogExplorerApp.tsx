@@ -31,6 +31,7 @@ import { Notice } from "../layout/feedback";
 import { ToastProvider } from "../ui/Toast";
 import { WebMapControls } from "../webmap/SaveMap";
 import { useWebMapSession, WebMapSessionProvider } from "../webmap/session";
+import { MapLayersPanel } from "../webmap/AddData";
 
 export interface CatalogExplorerAppProps extends AppBaseProps {
   /** Collections shown at start, in draw order (bottom first). Default: the catalog's `"regolith:viewer".visible`. */
@@ -83,6 +84,7 @@ function LayerDetails() {
   return <div className="rgl-stack">{[...visible].reverse().map((id) => (getCollection(id) ? <CollectionInfo key={id} collectionId={id} /> : null))}</div>;
 }
 
+const VIEWER_TOOLS_DEFAULT: ViewerTool[] = ["layers", "legend", "details", "filter", "downloads", "bookmarks", "basemap", "measure"];
 const ALL_TOOLS: ViewerTool[] = ["catalog", "legend", "layers", "details", "filter", "downloads", "bookmarks", "basemap", "measure"];
 
 /**
@@ -212,7 +214,7 @@ function Explorer({
   const panels: Record<ViewerTool, ActionItem> = {
     catalog: { id: "catalog", label: "Data", icon: ListTree, content: <CatalogBrowser showTitle={false} headingLevel={2} /> },
     legend: { id: "legend", label: "Legend", icon: SwatchBook, content: <Legend /> },
-    layers: { id: "layers", label: "Layers", icon: Layers, content: <LayerList choices={choices} onRemove={session?.remove} /> },
+    layers: { id: "layers", label: "Layers", icon: Layers, content: session ? <MapLayersPanel /> : <LayerList choices={choices} /> },
     details: { id: "details", label: "Details", icon: Info, content: <LayerDetails /> },
     filter: { id: "filter", label: "Filter", icon: Filter, content: <FeatureFilter /> },
     downloads: { id: "downloads", label: "Downloads", icon: Download, content: <DownloadPanel />, description: "Files for what's in view." },
@@ -221,7 +223,8 @@ function Explorer({
     measure: { id: "measure", label: "Measure", icon: Ruler, content: <Measure /> },
   };
   // A map's own tool list wins in a map viewer; elsewhere the app's props win over the catalog.
-  const chosen = (session ? (config.tools ?? tools) : (tools ?? config.tools)) ?? ALL_TOOLS;
+  // A map viewer opens on the map's own layers, with "Add data" there; the whole catalog isn't on show.
+  const chosen = (session ? (config.tools ?? tools ?? VIEWER_TOOLS_DEFAULT) : (tools ?? config.tools)) ?? ALL_TOOLS;
   const items = [...chosen.map((t) => panels[t]), ...extraTools];
   // Five tabs fit a phone, so short sets skip the More menu.
   // Wait for the catalog before drawing the bar, so a catalog that trims the tools never flashes the full set; the key

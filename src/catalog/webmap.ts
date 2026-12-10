@@ -10,6 +10,8 @@ import { VIEWER_TOOLS, viewerConfig, type ViewerBookmark, type ViewerTool } from
 export interface WebMapLayer {
   /** The collection id. */
   collection: string;
+  /** For a layer from outside the catalog: the STAC collection.json (or catalog.json) it was added from. */
+  url?: string;
   /** Switched on when the map opens. Default true. */
   visible?: boolean;
   /** The name shown for it in this map, when it isn't the collection's title. */
@@ -99,6 +101,7 @@ function parseBBox(v: unknown): BBox | undefined {
 function parseLayer(v: unknown): WebMapLayer | undefined {
   if (!isObj(v) || typeof v.collection !== "string" || !v.collection) return undefined;
   const layer: WebMapLayer = { collection: v.collection };
+  if (typeof v.url === "string" && /^https?:\/\//i.test(v.url) && v.url.length <= 2000) layer.url = v.url;
   if (v.visible === false) layer.visible = false;
   const title = text(v.title, MAX_TEXT.title);
   if (title) layer.title = title;
@@ -212,7 +215,8 @@ export function webMapFromViewer(catalog: PortolanCatalog): WebMap | null {
   const summary = text(catalog.description, MAX_TEXT.summary);
   if (summary) map.summary = summary;
   if (config.bookmarks?.length) map.bookmarks = config.bookmarks;
-  if (config.tools) map.tools = config.tools;
+  // A map viewer adds data with its own "Add data" button, so the catalog panel isn't carried over.
+  if (config.tools) map.tools = config.tools.filter((t) => t !== "catalog");
   return map;
 }
 
