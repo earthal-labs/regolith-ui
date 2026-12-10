@@ -4,7 +4,33 @@ All notable changes to this project are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.15.0] - 2026-12-10
+
+### Added
+
+- **Web maps**: saved arrangements of catalog layers (which, in what order, names, opacity, symbology), the view and the
+  basemap, as a small JSON document (`WebMap`, format version 1) that points at collections by id.
+  - A catalog publishes maps with `"regolith:webmaps"` on its root catalog.json. A catalog that only has
+    `"regolith:viewer"` gets that as one map, id `catalog-map`, so the map it used to open with is still one click away.
+  - `WebMapAdapter` saves them: `createHttpWebMaps({ baseUrl })` for the REST routes in
+    [docs/webmap-api.md](docs/webmap-api.md), `createMemoryWebMaps` for demos and tests. Templates take `webMaps`.
+  - Maps are listed beside the datasets as items of kind "Map": `DataCatalog` cards (thumbnail from the map's top
+    layer), search, the Type filter, featured rows and My content. `isWebMap(collection)` and `webMapOf(collection)`
+    tell them apart.
+  - `CatalogExplorerApp` becomes a map viewer with `webMaps` (or `mapViewer`): it opens `?webmap=<id>` or a new, empty
+    map instead of the catalog's default layers. A new map starts blank. The Layers panel (the first panel; the Data
+    panel is gone from the map viewer's default tools) lists the map's layers with switches and "Remove from map", and
+    its "Add data" button opens `AddDataDialog`: search the catalog, or paste the URL of a STAC collection or catalog
+    elsewhere. Layers from a URL are saved with their address (`WebMapLayer.url`) and loaded again when the map
+    opens; they never join the catalog's dataset lists. `MapLayersPanel` is that panel; `WebMapControls` in the header shows the title,
+    "Unsaved changes", Save, Save a copy, Map details and New map (Save only for roles with `content:create` when a
+    `portal` is given). The new map's id goes in the URL after its first save. Leaving with unsaved changes asks first.
+  - `WebMapItem`: a map's item page (Open in Map Viewer, its layers, tags, Delete for its owner, Share).
+    `CatalogPortalApp` uses it, with `mapViewerHref` for where Open goes (default: a read-only map page in the portal).
+  - `WebMapSessionProvider`/`useWebMapSession`, `SaveMapDialog`, `parseWebMap`, `checkWebMap`, `catalogWebMaps`,
+    `webMapCollection`, `webMapPageUrl`.
+- Portal engine: `canSeeItem(id)` and `canEditItem(id)`, for a server that serves items itself (saved maps).
+- `LayerList` `onRemove`: "Remove from map" beside the switches of a `choices` list.
 
 ### Changed
 

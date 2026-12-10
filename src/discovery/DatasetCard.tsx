@@ -1,4 +1,4 @@
-import { Database, Files, Grid3x3, LineChart, Shapes, Table2 } from "lucide-react";
+import { Database, Files, Grid3x3, LineChart, Map as MapIcon, Shapes, Table2 } from "lucide-react";
 import type { ElementType, ReactElement, ReactNode } from "react";
 import { AccessBadge } from "../auth/components";
 import { datasetFacts, freshnessLabel } from "../catalog/discovery";
@@ -36,6 +36,7 @@ export interface DatasetCardProps {
 }
 
 const KIND_ICONS: Record<string, ElementType> = {
+  Map: MapIcon,
   Raster: Grid3x3,
   Vector: Shapes,
   Table: Table2,

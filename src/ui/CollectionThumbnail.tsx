@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { autoThumbnail, peekThumbnail } from "../catalog/thumbnails";
 import type { PortolanCollection } from "../catalog/types";
+import { webMapOf } from "../catalog/webmap";
 import { usePortolan } from "../context/PortolanContext";
 import { Thumbnail } from "./Thumbnail";
 
@@ -16,8 +17,15 @@ export interface CollectionThumbnailProps {
  * A collection's thumbnail asset, or, when it has none, one drawn from its data once it scrolls into view (see
  * `autoThumbnail`). Falls back to an empty placeholder while drawing or when nothing can be drawn.
  */
-export function CollectionThumbnail({ collection, className, loading, auto = true }: CollectionThumbnailProps) {
+export function CollectionThumbnail({ collection: given, className, loading, auto = true }: CollectionThumbnailProps) {
   const { getCollection, getItems, fetch } = usePortolan();
+  // A web map has no data of its own: it looks like its top layer that is on at start.
+  const top = webMapOf(given)
+    ?.map.layers.filter((l) => l.visible !== false)
+    .map((l) => getCollection(l.collection))
+    .filter((c): c is PortolanCollection => !!c)
+    .pop();
+  const collection = given.thumbnail || !top ? given : top;
   const wanted = auto && !collection.thumbnail;
   // A finished render is read synchronously, so a card that mounts again (a panel reopened, a list re-sorted) paints
   // its image in the first frame instead of flashing the placeholder while the cached promise settles.

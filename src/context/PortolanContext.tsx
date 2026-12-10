@@ -8,6 +8,8 @@ import { symbologyOf, type Symbology } from "../catalog/symbology";
 import type { SymbologyTarget } from "../catalog/symbologyTarget";
 import { toInstant, type TimePeriod } from "../catalog/time";
 import type { BBox, PortolanCatalog, PortolanCollection, PortolanItem } from "../catalog/types";
+import { catalogWebMaps, webMapCollection, type WebMapRecord } from "../catalog/webmap";
+import type { WebMapAdapter } from "../webmap/adapter";
 
 export interface PortolanContextValue {
   catalogUrl: string;
@@ -122,6 +124,21 @@ export interface PortolanContextValue {
 
   /** Re-read the catalog now, keeping the view, layers and time. Resolves true if anything changed. */
   refreshCatalog: () => Promise<boolean>;
+  /** Where saved web maps live, when the app has a backend for them. */
+  webMaps: WebMapAdapter | null;
+  /**
+   * Every web map the person may open: the catalog's own (`"regolith:webmaps"`) and saved ones. Each is also in
+   * `collections` (kind "Map", no assets), so catalogs, search, featured rows and My content list it beside datasets.
+   */
+  webMapRecords: WebMapRecord[];
+  /** Re-read the saved web maps, after a save or delete. */
+  reloadWebMaps: () => Promise<void>;
+  /**
+   * Load collections from outside the catalog (a STAC collection.json, or a catalog.json and everything under it) so
+   * they can go on the map. They are left out of dataset lists (`isExternal`). Resolves with what was added; rejects
+   * with a message fit to show when nothing could be read.
+   */
+  addFromUrl: (url: string) => Promise<PortolanCollection[]>;
   /** How many times a refresh has brought newer catalog contents (0 until one does). */
   revision: number;
   /** When a refresh last brought newer contents (ms since the epoch), or null. */
@@ -141,6 +158,14 @@ export interface CatalogRefreshOptions {
   interval?: number;
   /** Re-read when the page becomes visible again or the window regains focus. Default true. */
   onFocus?: boolean;
+}
+
+/** Marks a collection added from a URL; holds the address it was added from. */
+export const EXTERNAL_FIELD = "regolith:external";
+
+/** True for a collection added from a URL rather than read from the catalog. */
+export function isExternal(collection: { raw: Record<string, unknown> } | null | undefined): boolean {
+  return typeof collection?.raw?.[EXTERNAL_FIELD] === "string";
 }
 
 const PortolanContext = createContext<PortolanContextValue | null>(null);
@@ -164,6 +189,8 @@ export interface PortolanProviderProps {
   refresh?: number | CatalogRefreshOptions;
   /** Called after a refresh that brought newer catalog contents. */
   onRefresh?: (catalog: PortolanCatalog) => void;
+  /** Saved web maps (createHttpWebMaps, or your own). They are listed beside the catalog's datasets. */
+  webMaps?: WebMapAdapter;
   children?: ReactNode;
 }
 
@@ -184,6 +211,7 @@ export function PortolanProvider({
   onLoad,
   refresh,
   onRefresh,
+  webMaps,
   children,
 }: PortolanProviderProps): ReactElement {
   const [loaded, setCatalog] = useState<PortolanCatalog | null>(null);
@@ -303,8 +331,44 @@ export function PortolanProvider({
     };
   }, [refreshOnFocus, refreshCatalog]);
 
-  const collections = useMemo(() => (catalog ? flattenCollections(catalog) : []), [catalog]);
+  // Saved web maps: read once per person (signing in or out changes which maps they may open), and after a save.
+  const [savedMaps, setSavedMaps] = useState<WebMapRecord[]>([]);
+  const mapsRun = useRef(0);
+  const reloadWebMaps = useCallback(async () => {
+    const run = ++mapsRun.current;
+    if (!webMaps) return setSavedMaps((old) => (old.length ? [] : old));
+    try {
+      const list = await webMaps.list();
+      if (run === mapsRun.current) setSavedMaps(list.filter((r) => r && typeof r.id === "string" && r.map).map((r) => ({ ...r, source: "saved" as const })));
+    } catch {
+      // No saved maps is better than no catalog: the datasets still list, and the viewer reports a failed open itself.
+      if (run === mapsRun.current) setSavedMaps([]);
+    }
+  }, [webMaps]);
+  useEffect(() => {
+    void reloadWebMaps();
+  }, [reloadWebMaps, user?.id]);
+
+  // Collections added from a URL (Add data, or a web map's layer from outside the catalog). Catalog ids win on a clash.
+  const [external, setExternal] = useState<PortolanCollection[]>([]);
+  const dataCollections = useMemo(() => {
+    const own = catalog ? flattenCollections(catalog) : [];
+    const ids = new Set(own.map((c) => c.id));
+    return [...own, ...external.filter((c) => !ids.has(c.id))];
+  }, [catalog, external]);
+  const webMapRecords = useMemo(() => {
+    const own = catalogWebMaps(catalog);
+    const taken = new Set([...dataCollections.map((c) => c.id), ...own.map((r) => r.id)]);
+    // A saved map can't shadow a dataset or a catalog map with the same id.
+    return [...own, ...savedMaps.filter((r) => !taken.has(r.id))];
+  }, [catalog, dataCollections, savedMaps]);
+  const collections = useMemo(() => {
+    const data = new Map(dataCollections.map((c) => [c.id, c]));
+    return [...dataCollections, ...webMapRecords.map((r) => webMapCollection(r, (id) => data.get(id), catalogUrl))];
+  }, [dataCollections, webMapRecords, catalogUrl]);
   const byId = useMemo(() => new Map(collections.map((c) => [c.id, c])), [collections]);
+  // Items only ever come from datasets, so saved maps arriving never restarts item loading.
+  const dataById = useMemo(() => new Map(dataCollections.map((c) => [c.id, c])), [dataCollections]);
   const getCollection = useCallback((id: string) => byId.get(id), [byId]);
 
   const setVisible = useCallback((id: string, on: boolean) => {
@@ -364,13 +428,39 @@ export function PortolanProvider({
     (id: string) => {
       const cached = itemCache.current.get(id);
       if (cached) return cached;
-      const collection = byId.get(id);
+      const collection = dataById.get(id);
       // After a refresh, revalidate items with the server instead of trusting the HTTP cache.
       const promise = collection ? loadItems(collection, { fetch: doFetch, cache: revision > 0 ? "no-cache" : undefined }) : Promise.resolve([]);
       itemCache.current.set(id, promise);
       return promise;
     },
-    [byId, doFetch, revision],
+    [dataById, doFetch, revision],
+  );
+
+  const addFromUrl = useCallback(
+    async (url: string): Promise<PortolanCollection[]> => {
+      let href: string;
+      try {
+        href = new URL(url.trim()).href;
+      } catch {
+        throw new Error("That isn't a web address.");
+      }
+      if (!/^https?:/i.test(href)) throw new Error("Use an http or https address.");
+      let loaded: PortolanCatalog;
+      try {
+        loaded = await loadCatalog(href, { fetch: doFetch });
+      } catch {
+        throw new Error("Couldn't read a STAC catalog or collection there. Check the address, and that the server allows this site (CORS).");
+      }
+      const found = flattenCollections(loaded).map((c) => ({ ...c, path: [], raw: { ...c.raw, [EXTERNAL_FIELD]: href, "regolith:listed": false } }));
+      if (!found.length) throw new Error("There are no collections at that address.");
+      setExternal((list) => {
+        const known = new Set(list.map((c) => c.id));
+        return [...list, ...found.filter((c) => !known.has(c.id))];
+      });
+      return found;
+    },
+    [doFetch],
   );
 
   const value = useMemo<PortolanContextValue>(
@@ -428,6 +518,10 @@ export function PortolanProvider({
       getItems,
       joins,
       setJoin,
+      webMaps: webMaps ?? null,
+      webMapRecords,
+      reloadWebMaps,
+      addFromUrl,
       refreshCatalog,
       revision,
       updatedAt,
@@ -479,6 +573,10 @@ export function PortolanProvider({
       getItems,
       joins,
       setJoin,
+      webMaps,
+      webMapRecords,
+      reloadWebMaps,
+      addFromUrl,
       refreshCatalog,
       revision,
       updatedAt,

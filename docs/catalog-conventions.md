@@ -8,6 +8,7 @@ that reads each field is named in brackets.
 | Field                                                   | Where                 | What it does                                                         |
 | ------------------------------------------------------- | --------------------- | -------------------------------------------------------------------- |
 | [`regolith:viewer`](#regolithviewer)                    | root `catalog.json`   | How the stock explorer opens: layers, tools, header, bookmarks       |
+| [`regolith:webmaps`](#regolithwebmaps)                  | root `catalog.json`   | Web maps the catalog publishes: layers, styles, view, basemap        |
 | [`regolith:join`](#regolithjoin)                        | collection            | Colour fixed boundaries from a table that changes (forecasts, years) |
 | [`regolith:animate`](#regolithanimate-and-regolithzoom) | collection            | Play a series of small single-band COGs as a smooth loop             |
 | [`regolith:zoom`](#regolithanimate-and-regolithzoom)    | collection            | The zooms a collection draws at, for hand-offs between layers        |
@@ -68,6 +69,31 @@ code. [`src/catalog/viewer.ts`]
 
 Ids are collection ids. Unknown values are dropped, never thrown. The app's props win over the catalog (`initialVisible`,
 `tools`, `layerChoices`, `headerActions`, `bookmarks`), and a shared link with layers in its URL wins over `visible`.
+
+## `regolith:webmaps`
+
+On the root catalog.json: a list of web map documents, each with an `id` that no collection uses. They are listed beside
+the datasets as items of kind "Map", and a map viewer opens one with `?webmap=<id>`. The document is described in
+[webmap-api.md](webmap-api.md). [`src/catalog/webmap.ts`] (`catalogWebMaps`)
+
+```json
+"regolith:webmaps": [
+  {
+    "id": "heat-this-week",
+    "title": "Heat this week",
+    "summary": "Daily highs with county outlines",
+    "layers": [{ "collection": "boundaries/counties", "visible": false }, { "collection": "grid/tmax", "opacity": 0.8 }],
+    "view": { "center": [-97.74, 30.27], "zoom": 8.5 },
+    "bookmarks": [{ "name": "Downtown", "bbox": [-97.76, 30.25, -97.72, 30.29] }]
+  }
+]
+```
+
+- A catalog without `regolith:webmaps` but with `regolith:viewer` naming layers gets one map from it, id `catalog-map`,
+  titled after the catalog. A map viewer (`CatalogExplorerApp` with `webMaps` or `mapViewer`) no longer opens with
+  `regolith:viewer`'s layers: it opens a map, or a new one, so publish the map you want people to start from here.
+- Maps people save in an app are kept by its backend (see the API), not in the catalog.
+- Malformed entries, repeated ids and layers the catalog doesn't have are dropped.
 
 ## `regolith:join`
 

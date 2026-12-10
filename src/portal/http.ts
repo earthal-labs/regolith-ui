@@ -12,10 +12,13 @@ export interface HttpPortalOptions {
 
 const enc = encodeURIComponent;
 
-export function createHttpPortal({ baseUrl, fetch: doFetch = (u, i) => fetch(u, i) }: HttpPortalOptions): PortalAdapter {
+/**
+ * One JSON request against `baseUrl` + path: sends `body` as JSON, answers the parsed reply, and rejects with a
+ * PortalError carrying the server's `message` (or a plain one for the status). Statuses in `nullOn` answer null.
+ */
+export function jsonCall(baseUrl: string, doFetch: FetchLike) {
   const base = baseUrl.replace(/\/+$/, "");
-
-  async function call<T>(method: string, path: string, body?: unknown, opts: { nullOn?: number[] } = {}): Promise<T> {
+  return async function call<T>(method: string, path: string, body?: unknown, opts: { nullOn?: number[] } = {}): Promise<T> {
     let res: Response;
     try {
       res = await doFetch(`${base}${path}`, {
@@ -41,7 +44,11 @@ export function createHttpPortal({ baseUrl, fetch: doFetch = (u, i) => fetch(u, 
       throw new PortalError(message || statusMessage(res.status), res.status);
     }
     return json as T;
-  }
+  };
+}
+
+export function createHttpPortal({ baseUrl, fetch: doFetch = (u, i) => fetch(u, i) }: HttpPortalOptions): PortalAdapter {
+  const call = jsonCall(baseUrl, doFetch);
 
   const query = (q: Record<string, string | boolean | undefined>) => {
     const p = new URLSearchParams();
