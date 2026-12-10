@@ -138,7 +138,7 @@ export function FeatureFilter({ collectionId, className }: FeatureFilterProps) {
           </div>
         </div>
         <button type="submit" className="rgl-button" disabled={!col || value.trim() === ""}>
-          Add condition
+          <span className="rgl-trim">Add condition</span>
         </button>
       </form>
 

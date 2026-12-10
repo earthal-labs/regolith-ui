@@ -8,6 +8,8 @@
 //   - layout-shift      content moved after first paint (cumulative layout shift above 0.05)
 //   - tap-target        a button or link smaller than 24 x 24 CSS px on a phone (WCAG 2.5.8)
 //   - clipped-text      text cut off without an ellipsis
+//   - spill             a layout region (sidebar, bottom strip, sheet) whose content runs out of its box and over
+//                       the next region, because the box has a fixed height but doesn't scroll or clip
 //
 //   pnpm build-storybook && node scripts/serve-static.mjs storybook-static 6006 &
 //   pnpm layout                          (LAYOUT_ONLY=portal,templates to pick stories; LAYOUT_SHOTS=1 for screenshots)
@@ -81,6 +83,16 @@ function inspect({ full, touch }) {
   for (const el of offscreen.filter((e) => !offscreen.some((o) => o !== e && o.contains(e))).slice(0, 4)) {
     const r = el.getBoundingClientRect();
     problems.push(`offscreen: ${name(el)} spans ${Math.round(r.left)}..${Math.round(r.right)} on a ${vw}px screen`);
+  }
+
+  // Content spilling out of a fixed-height region that neither scrolls nor clips draws over its neighbours (the data
+  // viewer's table once covered the filter panel on phones).
+  for (const el of document.querySelectorAll(".rgl-shell__start, .rgl-shell__end, .rgl-shell__bottom, .rgl-shell__main, .rgl-panel__body, .rgl-sheet")) {
+    if (!shown(el)) continue;
+    const cs = getComputedStyle(el);
+    if (/(auto|scroll|hidden|clip)/.test(cs.overflowY)) continue;
+    if (el.scrollHeight > el.clientHeight + 2)
+      problems.push(`spill: ${name(el)} holds ${el.scrollHeight}px of content in a ${el.clientHeight}px box that neither scrolls nor clips`);
   }
 
   const pageScrolls = root.scrollHeight > vh + 1;

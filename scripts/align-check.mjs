@@ -36,7 +36,8 @@ function measure(tolerance) {
   };
   const visible = (el) => {
     const r = el.getBoundingClientRect();
-    if (!r.width || !r.height) return false;
+    // 1 x 1 px is the visually hidden pattern (a label kept only as an accessible name), however it is spelled.
+    if (r.width <= 1 || r.height <= 1) return false;
     const cs = getComputedStyle(el);
     return cs.visibility !== "hidden" && cs.display !== "none" && !el.closest(".rgl-visually-hidden,[hidden]");
   };
