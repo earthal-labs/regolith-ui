@@ -20,7 +20,7 @@ export interface ChipProps {
 
 /**
  * A compact label: a tag on a dataset card, a filter that's on, a status. Static, a toggle (`onClick`), or removable
- * (`onRemove`). Calcite's chip, without the colour-only meaning.
+ * (`onRemove`). Meaning never rests on colour alone.
  */
 export function Chip({ children, icon, kind = "neutral", selected, onClick, onRemove, removeLabel, size = "md", className }: ChipProps) {
   const cls = [`rgl-tag rgl-tag--${kind} rgl-tag--${size}`, onClick ? "rgl-tag--toggle" : "", className].filter(Boolean).join(" ");

@@ -130,7 +130,7 @@ lock badges and signed catalog requests.
 | `FeatureFilter`  | Build attribute conditions (is, contains, greater than...) that filter the map and the table                                                                                          | `table:columns` names, types, descriptions |
 | `AttributeTable` | Sortable, searchable, paged rows of the GeoParquet data; only-in-view; zoom to a row; follows the filter                                                                              | the `data` GeoParquet asset                |
 | `ItemDetails`    | A portal-style item page: header with thumbnail and "Open in map", tabs for overview, fields, data and files, and a side column of facts and GIS URLs                                 | everything above                           |
-| `DataUrls`       | Copyable URLs to use the data in QGIS, ArcGIS Pro or code: the STAC collection and each data file, with short how-tos                                                                 | collection URL, asset hrefs                |
+| `DataUrls`       | Copyable URLs to use the data in desktop GIS or code: the STAC collection and each data file, with short how-tos                                                                      | collection URL, asset hrefs                |
 | `FeatureSearch`  | Type-ahead search over attribute values (a WAI-ARIA combobox); picking a result zooms to it                                                                                           | the `data` GeoParquet asset                |
 | `Chart`          | Bar chart of a column: counts or a total/average per category, or a histogram; drawn as a table so the numbers are readable by everyone; follows the filter and, optionally, the view | `table:columns` types                      |
 | `SummaryStats`   | Headline figures: feature count, total, average, smallest, largest; follows the filter and, optionally, the view                                                                      | the `data` GeoParquet asset                |
@@ -158,7 +158,7 @@ lock badges and signed catalog requests.
 | `FacetGroup`                                                 | One filter: checkboxes with counts and "Show all"                                                                                                  |                                                                      |
 | `discover`, `facetOptions`, `datasetFacts`, `freshnessLabel` | The headless logic behind them, also in `/core`                                                                                                    |                                                                      |
 
-**Feedback and states** (after Calcite's): `ProgressBar` (determinate, indeterminate, success, error), `Spinner`, `Avatar` and
+**Feedback and states**: `ProgressBar` (determinate, indeterminate, success, error), `Spinner`, `Avatar` and
 `AvatarGroup` (initials with a steady colour, or a picture), `ToastProvider` and `useToast` (alerts that close themselves and
 pause on hover; errors stay), `ConfirmDialog` (busy while it runs, shows why it failed), `TextField` and `InputMessage` (hint,
 checking, valid, warning, invalid), `ActionButton` (busy, then done or failed), `Chip` (tag, toggle, removable, status),
@@ -194,7 +194,7 @@ For any OpenID Connect provider (Cognito, Keycloak, Auth0, Entra ID, Okta, Clerk
 dependencies. Tokens stay in the tab's sessionStorage. `roleClaim` (dotted for nested claims, e.g. `realm_access.roles`)
 turns a claim into roles.
 
-**Portal: members, roles, groups and sharing.** After ArcGIS Online. Wrap the app in `<PortalProvider adapter={...}>`
+**Portal: members, roles, groups and sharing.** Wrap the app in `<PortalProvider adapter={...}>`
 and use `GroupsBrowser`, `GroupCard`, `GroupFormDialog`, `GroupMembers`, `MembersTable`, `InviteDialog`, `RoleSelect`
 and `ShareDialog`, and `<Can privilege="members:manage">`. Roles are lists of privileges (Viewer, Contributor,
 Publisher, Administrator built in). The backend is a `PortalAdapter`: `createHttpPortal({ baseUrl })` speaks the REST

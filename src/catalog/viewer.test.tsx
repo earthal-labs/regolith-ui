@@ -96,7 +96,7 @@ describe("LayerList choices", () => {
     const titles = () => [...document.querySelectorAll(".rgl-layerrow__title")].map((e) => e.textContent);
     expect(titles()).toEqual(["County forecast", "Temperature grid", "Roads"]);
     expect(screen.queryByRole("button", { name: /Remove/ })).toBeNull();
-    // Switching layers on and off never moves them in the list (Cole, 2026-12-09).
+    // Switching layers on and off never moves them in the list (since v0.6.3).
     fireEvent.click(roads);
     await waitFor(() => expect(document.querySelectorAll(".rgl-layerrow[data-off]").length).toBe(0));
     expect(titles()).toEqual(["County forecast", "Temperature grid", "Roads"]);
