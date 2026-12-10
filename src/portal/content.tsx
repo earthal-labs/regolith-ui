@@ -1,9 +1,10 @@
-import { Building2, Globe2, Lock, Share2 } from "lucide-react";
+import { Building2, Globe2, Lock, Plus, Share2 } from "lucide-react";
 import { useEffect, useId, useMemo, useState } from "react";
 import type { PortolanCollection } from "../catalog/types";
 import { datasetFacts, freshnessLabel } from "../catalog/discovery";
 import { usePortolan } from "../context/PortolanContext";
 import { Notice } from "../layout/feedback";
+import { PageHeader } from "../layout/PageHeader";
 import { ActionButton } from "../ui/ActionButton";
 import { CapIcon } from "../ui/CapIcon";
 import { CollectionThumbnail } from "../ui/CollectionThumbnail";
@@ -54,7 +55,6 @@ export function MyContent({ onOpen, addHref, headingLevel = 2, className }: MyCo
   const [picked, setPicked] = useState<string[]>([]);
   const [sharingOne, setSharingOne] = useState<PortolanCollection | null>(null);
   const [bulk, setBulk] = useState(false);
-  const H = `h${headingLevel}` as "h1" | "h2" | "h3";
   const headId = useId();
 
   const rows = useMemo(() => {
@@ -71,16 +71,22 @@ export function MyContent({ onOpen, addHref, headingLevel = 2, className }: MyCo
 
   return (
     <section className={["rgl-content", className].filter(Boolean).join(" ")} aria-labelledby={headId}>
-      <div className="rgl-orgmembers__head">
-        <H id={headId} className="rgl-orgmembers__title">
-          My content{mine.data ? <span className="rgl-members__count"> ({mine.data.length})</span> : null}
-        </H>
-        {addHref && allowed("content:create") ? (
-          <a className="rgl-button rgl-button--primary" href={addHref}>
-            <span className="rgl-trim">Add data</span>
-          </a>
-        ) : null}
-      </div>
+      <PageHeader
+        id={headId}
+        level={headingLevel}
+        title="My content"
+        count={mine.data?.length}
+        actions={
+          addHref && allowed("content:create") ? (
+            <a className="rgl-button rgl-button--primary" href={addHref}>
+              <CapIcon>
+                <Plus size={16} aria-hidden="true" />
+              </CapIcon>
+              <span className="rgl-trim">Add data</span>
+            </a>
+          ) : null
+        }
+      />
       <div className="rgl-orgmembers__toolbar">
         <SearchBox label="Search my content" value={text} onChange={setText} placeholder="Search my content" />
         <button type="button" className="rgl-button" disabled={!picked.length} onClick={() => setBulk(true)}>

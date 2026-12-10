@@ -186,7 +186,7 @@ export function MapLayersPanel({ fromUrl = true }: { fromUrl?: boolean }): React
   return (
     <div className="rgl-maplayers">
       {empty ? (
-        <EmptyState icon={<LayersIcon size={28} aria-hidden="true" />} heading="No layers yet" headingLevel={3} action={addButton}>
+        <EmptyState compact icon={<LayersIcon size={22} aria-hidden="true" />} heading="No layers yet" headingLevel={3} action={addButton}>
           Add data from the catalog or a URL to start this map.
         </EmptyState>
       ) : (

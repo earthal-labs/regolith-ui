@@ -1,6 +1,5 @@
-import { Search } from "lucide-react";
-import { useId, type ReactNode } from "react";
-import { Chip } from "../ui/Chip";
+import { type ReactNode } from "react";
+import { HeroBackdrop, HeroSearch, HeroStats, HeroTopics, type HeroStat } from "./HeroParts";
 
 export interface CatalogHeroProps {
   title?: ReactNode;
@@ -13,7 +12,7 @@ export interface CatalogHeroProps {
   /** Placeholder for the search. Default "Search datasets, places, variables". */
   placeholder?: string;
   /** Big numbers under the search: 24 datasets, 6 providers. */
-  stats?: { value: number | string; label: string }[];
+  stats?: HeroStat[];
   /** Shortcut tags under the search; they toggle like filters. */
   topics?: string[];
   selectedTopics?: string[];
@@ -26,14 +25,17 @@ export interface CatalogHeroProps {
   className?: string;
 }
 
-/** The top of a data catalog page: title, a big search, topic shortcuts and a few headline numbers, on a dark map-like band. */
+/**
+ * The top of a data catalog page: title, a big search, topic shortcuts and a few headline numbers, on the same dark
+ * contour band as the home page (HomePage), with the same search box.
+ */
 export function CatalogHero({
   title,
   headingLevel = 1,
   text,
   query,
   onQuery,
-  placeholder = "Search datasets, places, variables",
+  placeholder,
   stats,
   topics,
   selectedTopics = [],
@@ -41,10 +43,10 @@ export function CatalogHero({
   loading = false,
   className,
 }: CatalogHeroProps) {
-  const id = useId();
   const H = `h${headingLevel}` as const;
   return (
     <section className={["rgl-hero", className].filter(Boolean).join(" ")} aria-label="Search the catalog">
+      <HeroBackdrop />
       <div className="rgl-hero__inner">
         {title ? (
           <H className="rgl-hero__title">{title}</H>
@@ -56,35 +58,14 @@ export function CatalogHero({
         ) : loading ? (
           <span className="rgl-hero__text rgl-hero__pending" style={{ inlineSize: "min(30rem, 90%)" }} aria-hidden="true" />
         ) : null}
-        <form className="rgl-hero__search" role="search" onSubmit={(e) => e.preventDefault()}>
-          <label htmlFor={id} className="rgl-visually-hidden">
-            Search datasets
-          </label>
-          <Search size={20} aria-hidden="true" className="rgl-hero__searchicon" />
-          <input id={id} type="search" value={query} placeholder={placeholder} onChange={(e) => onQuery(e.target.value)} />
-        </form>
+        <HeroSearch value={query} onChange={onQuery} placeholder={placeholder} />
         {topics?.length && onTopic ? (
-          <ul className="rgl-hero__topics" aria-label="Popular tags">
-            {topics.map((t) => (
-              <li key={t}>
-                <Chip onClick={() => onTopic(t)} selected={selectedTopics.includes(t)}>
-                  {t}
-                </Chip>
-              </li>
-            ))}
-          </ul>
+          <HeroTopics topics={topics} onTopic={onTopic} selected={selectedTopics} />
         ) : loading ? (
           <span className="rgl-hero__topics rgl-hero__pending rgl-hero__pending--topics" aria-hidden="true" />
         ) : null}
         {stats?.length ? (
-          <dl className="rgl-hero__stats">
-            {stats.map((s) => (
-              <div key={s.label}>
-                <dt>{s.label}</dt>
-                <dd>{s.value}</dd>
-              </div>
-            ))}
-          </dl>
+          <HeroStats stats={stats} />
         ) : loading ? (
           <span className="rgl-hero__stats rgl-hero__pending rgl-hero__pending--stats" aria-hidden="true" />
         ) : null}

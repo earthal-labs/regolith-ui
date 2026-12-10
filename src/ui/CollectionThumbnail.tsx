@@ -62,6 +62,7 @@ export function CollectionThumbnail({ collection: given, className, loading, aut
     <Thumbnail
       className={className}
       src={collection.thumbnail ?? generated ?? cached}
+      animatedSrc={collection.animatedThumbnail}
       loading={loading}
       fallback={<span ref={placeholder} className={className} aria-hidden="true" />}
     />

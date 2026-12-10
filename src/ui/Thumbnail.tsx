@@ -9,14 +9,24 @@ export interface ThumbnailProps {
   /** What to show without an image. Defaults to an empty, styled placeholder. Pass null to show nothing. */
   fallback?: ReactNode;
   loading?: "lazy" | "eager";
+  /** An animated version (GIF, animated WebP), shown instead of `src` unless the person prefers reduced motion. */
+  animatedSrc?: string | null;
 }
 
 /** An image that falls back to a placeholder when there is no URL or the image fails to load, so a missing thumbnail never shows as a broken image. */
-export function Thumbnail({ src, className, alt = "", fallback, loading }: ThumbnailProps) {
+export function Thumbnail({ src, className, alt = "", fallback, loading, animatedSrc }: ThumbnailProps) {
   const [failed, setFailed] = useState<string | null>(null);
   if (!src || failed === src) {
     if (fallback !== undefined) return <>{fallback}</>;
     return <span className={className} aria-hidden="true" />;
   }
-  return <img className={className} src={src} alt={alt} loading={loading} onError={() => setFailed(src)} />;
+  const img = <img className={className} src={src} alt={alt} loading={loading} onError={() => setFailed(src)} />;
+  if (!animatedSrc || animatedSrc === src) return img;
+  // The browser picks the animation only when motion is welcome; the still stays the fallback (and the error check).
+  return (
+    <picture className="rgl-thumbnail-picture">
+      <source media="(prefers-reduced-motion: no-preference)" srcSet={animatedSrc} />
+      {img}
+    </picture>
+  );
 }

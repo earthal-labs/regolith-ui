@@ -151,6 +151,10 @@ export { FacetGroup } from "./discovery/FacetGroup";
 export type { FacetGroupProps } from "./discovery/FacetGroup";
 export { CatalogHero } from "./discovery/CatalogHero";
 export type { CatalogHeroProps } from "./discovery/CatalogHero";
+export { HeroBackdrop, HeroSearch, HeroStats, HeroTopics } from "./discovery/HeroParts";
+export type { HeroSearchProps, HeroStat, HeroTopicsProps } from "./discovery/HeroParts";
+export { PageHeader } from "./layout/PageHeader";
+export type { PageHeaderProps } from "./layout/PageHeader";
 
 // Sign-in and access (works with any auth provider through an AuthAdapter)
 export { AuthProvider, useAuth, useAuthFetch, useDemoAuth, hasRole, canAccess, collectionAccess } from "./auth/AuthContext";
@@ -236,7 +240,7 @@ export { createHttpWebMaps, createMemoryWebMaps } from "./webmap/adapter";
 export type { WebMapAdapter, HttpWebMapsOptions, MemoryWebMapsOptions } from "./webmap/adapter";
 export { WebMapSessionProvider, useWebMapSession } from "./webmap/session";
 export type { WebMapSession, WebMapSessionProviderProps, WebMapMeta } from "./webmap/session";
-export { SaveMapDialog, WebMapControls } from "./webmap/SaveMap";
+export { SaveMapDialog, WebMapControls, WebMapSavePanel, WebMapTitle } from "./webmap/SaveMap";
 export type { SaveMapDialogProps } from "./webmap/SaveMap";
 export { WebMapItem } from "./webmap/WebMapItem";
 export { AddDataDialog, MapLayersPanel } from "./webmap/AddData";

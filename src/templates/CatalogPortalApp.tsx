@@ -277,15 +277,13 @@ function Portal({
           />
         ) : page.page === "groups" ? (
           <>
-            <h1 className="rgl-portal__title">Groups</h1>
-            <GroupsBrowser onOpenGroup={openGroup} groupHref={(g) => urlFor({ page: "group", id: g.id }, home)} headingLevel={2} />
+            <GroupsBrowser title="Groups" onOpenGroup={openGroup} groupHref={(g) => urlFor({ page: "group", id: g.id }, home)} headingLevel={2} />
           </>
         ) : page.page === "group" ? (
           <GroupPage groupId={page.id} onOpenItem={openItem} />
         ) : page.page === "settings" ? (
           <>
-            <h1 className="rgl-portal__title">Settings</h1>
-            <AccountSettings accountHref={accountHref} onOpenGroup={openGroup} groupHref={(g) => urlFor({ page: "group", id: g.id }, home)} />
+            <AccountSettings title="Settings" accountHref={accountHref} onOpenGroup={openGroup} groupHref={(g) => urlFor({ page: "group", id: g.id }, home)} />
           </>
         ) : page.page === "content" ? (
           <>

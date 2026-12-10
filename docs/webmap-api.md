@@ -60,7 +60,7 @@ All under one base URL (Regolith uses `/api/maps`). Errors answer `{ "message": 
 | `DELETE /{id}`  |                      | 204                                                                                         |
 
 A `WebMapRecord` is `{ id, map, owner: { id, name?, imageUrl? }, created, updated, revision, canEdit }`. `canEdit` tells
-the viewer whether to offer Save or only Save a copy.
+the viewer whether to offer Save or only Save as.
 
 ## Rules a backend must keep
 

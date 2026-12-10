@@ -62,7 +62,7 @@ export function SaveMapDialog({ open, onClose, mode }: SaveMapDialogProps): Reac
       throw e;
     }
   };
-  const heading = mode === "copy" ? "Save a copy" : mode === "details" ? "Map details" : "Save map";
+  const heading = mode === "copy" ? "Save as" : mode === "details" ? "Map details" : "Save map";
   return (
     <Dialog
       open={open}
@@ -113,25 +113,14 @@ export function SaveMapDialog({ open, onClose, mode }: SaveMapDialogProps): Reac
   );
 }
 
-/**
- * The open map's title (with "Unsaved changes" when there are some) and its Save menu: Save, Save a copy, Map details,
- * New map. Shown in a map viewer's header. Without a place to save maps, only the title shows.
- */
-export function WebMapControls({ newMapHref }: { newMapHref?: string }): ReactElement | null {
+/** Save, Save as, Map details and New map for the open map: the state and actions behind the Save panel. */
+function useSaving(newMapHref?: string) {
   const session = useWebMapSession();
   const [dialog, setDialog] = useState<SaveMapDialogProps["mode"] | null>(null);
   const [status, setStatus] = useState("");
   if (!session || session.status !== "ready") return null;
-  const { saved, record, dirty, canSave, canCreate } = session;
+  const { record, canSave, canCreate } = session;
   const isNew = !record;
-  // A new map asks for its title first; a saved one saves at once.
-  const quickSave = () => {
-    if (isNew || !canSave) {
-      setDialog(isNew ? "save" : "copy");
-      return undefined;
-    }
-    return saveNow();
-  };
   const saveNow = async () => {
     setStatus("");
     try {
@@ -142,11 +131,94 @@ export function WebMapControls({ newMapHref }: { newMapHref?: string }): ReactEl
       throw e;
     }
   };
-  const items: MenuItem[] = [
-    ...(canCreate ? [{ label: isNew ? "Save as new map" : "Save a copy", onSelect: () => setDialog(isNew ? "save" : "copy") }] : []),
+  // A new map asks for its title first; a saved one saves at once.
+  const quickSave = () => {
+    if (isNew || !canSave) {
+      setDialog(isNew ? "save" : "copy");
+      return undefined;
+    }
+    return saveNow();
+  };
+  const more: MenuItem[] = [
+    ...(canCreate ? [{ label: isNew ? "Save as new map" : "Save as", onSelect: () => setDialog(isNew ? "save" : "copy") }] : []),
     ...(canSave && !isNew ? [{ label: "Map details", onSelect: () => setDialog("details") }] : []),
     ...(newMapHref ? [{ label: "New map", onSelect: () => window.location.assign(newMapHref) }] : []),
   ];
+  const dialogs = (
+    <>
+      <span className="rgl-visually-hidden" role="status">
+        {status}
+      </span>
+      <SaveMapDialog open={dialog !== null} mode={dialog ?? "save"} onClose={() => setDialog(null)} />
+    </>
+  );
+  return { session, isNew, quickSave, more, dialogs, canSave, canCreate };
+}
+
+/** The open map's title, with "Unsaved changes" when there are some. Shown in a map viewer's header. */
+export function WebMapTitle(): ReactElement | null {
+  const session = useWebMapSession();
+  if (!session || session.status !== "ready") return null;
+  return (
+    <div className="rgl-webmapbar">
+      <p className="rgl-webmapbar__title">
+        <span className="rgl-webmapbar__name" title={session.saved.title}>
+          {session.saved.title}
+        </span>
+        {session.dirty ? <span className="rgl-webmapbar__state rgl-trim">Unsaved changes</span> : null}
+      </p>
+    </div>
+  );
+}
+
+/**
+ * The map viewer's Save panel, for the tool bar beside the map: Save, then Save as, Map details and New map. Without a
+ * place to save maps it says so.
+ */
+export function WebMapSavePanel({ newMapHref }: { newMapHref?: string }): ReactElement | null {
+  const saving = useSaving(newMapHref);
+  if (!saving) return null;
+  const { session, isNew, quickSave, more, dialogs, canSave, canCreate } = saving;
+  if (!canSave && !canCreate) {
+    return <p className="rgl-muted rgl-savepanel__note">Sign in with a role that can create content to save this map.</p>;
+  }
+  return (
+    <div className="rgl-savepanel">
+      <p className="rgl-savepanel__state">{isNew ? "This map hasn't been saved yet." : session.dirty ? "You have unsaved changes." : "All changes saved."}</p>
+      <ActionButton
+        kind={session.dirty || isNew ? "primary" : "secondary"}
+        onClick={quickSave}
+        busyLabel="Saving"
+        successLabel="Saved"
+        icon={<Save size={16} aria-hidden="true" />}
+      >
+        {canSave || isNew ? "Save" : "Save as"}
+      </ActionButton>
+      {more.length ? (
+        <ul className="rgl-savepanel__more">
+          {more.map((m) => (
+            <li key={m.label}>
+              <button type="button" className="rgl-button" onClick={m.onSelect}>
+                <span className="rgl-trim">{m.label}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      {dialogs}
+    </div>
+  );
+}
+
+/**
+ * The open map's title and a Save menu (Save, Save as, Map details, New map) in one header control. The map viewer
+ * template now puts Save in its tool bar (WebMapSavePanel) and only the title (WebMapTitle) in the header.
+ */
+export function WebMapControls({ newMapHref }: { newMapHref?: string }): ReactElement | null {
+  const saving = useSaving(newMapHref);
+  if (!saving) return null;
+  const { session, isNew, quickSave, more, dialogs, canSave, canCreate } = saving;
+  const { saved, dirty } = session;
   return (
     <div className="rgl-webmapbar">
       <p className="rgl-webmapbar__title">
@@ -164,22 +236,19 @@ export function WebMapControls({ newMapHref }: { newMapHref?: string }): ReactEl
             successLabel="Saved"
             icon={<Save size={16} aria-hidden="true" />}
           >
-            {canSave || isNew ? "Save" : "Save a copy"}
+            {canSave || isNew ? "Save" : "Save as"}
           </ActionButton>
-          {items.length ? (
+          {more.length ? (
             <Dropdown
               label="More save options"
               triggerClassName="rgl-button rgl-webmapbar__more"
               trigger={<ChevronDown size={16} aria-hidden="true" />}
-              items={items}
+              items={more}
             />
           ) : null}
         </div>
       ) : null}
-      <span className="rgl-visually-hidden" role="status">
-        {status}
-      </span>
-      <SaveMapDialog open={dialog !== null} mode={dialog ?? "save"} onClose={() => setDialog(null)} />
+      {dialogs}
     </div>
   );
 }

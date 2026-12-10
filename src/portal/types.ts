@@ -182,6 +182,12 @@ export interface PortalAdapter {
   inviteUser(invitation: Invitation): Promise<PortalUser>;
   updateUser(id: string, patch: { role?: string; status?: Exclude<MemberStatus, "invited"> }): Promise<PortalUser>;
   removeUser(id: string): Promise<void>;
+  /**
+   * The signed-in person leaves the organization for good: their membership and group places go, and the deploy
+   * deletes their sign-in too where it owns it. Refused while they own items or groups, or are the last administrator.
+   * Optional: without it, Settings offers no Delete account.
+   */
+  deleteAccount?(): Promise<void>;
 
   listGroups(query?: GroupQuery): Promise<PortalGroup[]>;
   /** Null when it doesn't exist or the user can't see it: the two must look the same. */

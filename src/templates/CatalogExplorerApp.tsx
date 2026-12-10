@@ -1,6 +1,7 @@
 import { useCallback, useMemo, type ReactElement, type ReactNode } from "react";
 import { viewerConfig, type ViewerTool } from "../catalog/viewer";
-import { Bookmark, Download, Filter, Info, Layers, ListTree, Map as MapIcon, Ruler, SwatchBook } from "lucide-react";
+import { Bookmark, Download, Filter, Info, Layers, ListTree, Map as MapIcon, Ruler, Save, SwatchBook } from "lucide-react";
+import { isNarrowScreen } from "../ui/media";
 import { CatalogBrowser } from "../components/CatalogBrowser";
 import { DownloadPanel } from "../components/DownloadPanel";
 import { FeatureInfo } from "../components/FeatureInfo";
@@ -31,7 +32,7 @@ import type { WebMapRecord } from "../catalog/webmap";
 import { Notice } from "../layout/feedback";
 import { ToastProvider } from "../ui/Toast";
 import { EmptyState } from "../ui/Skeleton";
-import { WebMapControls } from "../webmap/SaveMap";
+import { WebMapSavePanel, WebMapTitle } from "../webmap/SaveMap";
 import { useWebMapSession, WebMapSessionProvider } from "../webmap/session";
 import { MapLayersPanel } from "../webmap/AddData";
 
@@ -250,7 +251,7 @@ function Explorer({
     layers: { id: "layers", label: "Layers", icon: Layers, content: session ? <MapLayersPanel /> : <LayerList choices={choices} /> },
     details: { id: "details", label: "Details", icon: Info, content: <LayerDetails /> },
     filter: { id: "filter", label: "Filter", icon: Filter, content: <FeatureFilter /> },
-    downloads: { id: "downloads", label: "Downloads", icon: Download, content: <DownloadPanel />, description: "Files for what's in view." },
+    downloads: { id: "downloads", label: "Downloads", icon: Download, content: <DownloadPanel /> },
     bookmarks: { id: "bookmarks", label: "Bookmarks", icon: Bookmark, content: <Bookmarks bookmarks={config.bookmarks ?? bookmarks} /> },
     basemap: { id: "basemap", label: "Basemap", icon: MapIcon, content: <BasemapGallery options={basemaps} /> },
     measure: { id: "measure", label: "Measure", icon: Ruler, content: <Measure /> },
@@ -258,7 +259,10 @@ function Explorer({
   // A map's own tool list wins in a map viewer; elsewhere the app's props win over the catalog.
   // A map viewer opens on the map's own layers, with "Add data" there; the whole catalog isn't on show.
   const chosen = (session ? (config.tools ?? tools ?? VIEWER_TOOLS_DEFAULT) : (tools ?? config.tools)) ?? ALL_TOOLS;
-  const items = [...chosen.map((t) => panels[t]), ...extraTools];
+  const mapHome = newMapHref ?? (typeof location === "undefined" ? undefined : webMapPageUrl(null).split("#")[0]);
+  // In a map viewer Save sits first in the tool bar, as in other web map viewers; the header keeps the map's title.
+  const save: ActionItem[] = session ? [{ id: "save", label: "Save", icon: Save, content: <WebMapSavePanel newMapHref={mapHome} /> }] : [];
+  const items = [...save, ...chosen.map((t) => panels[t]), ...extraTools];
   // Five tabs fit a phone, so short sets skip the More menu.
   // Wait for the catalog before drawing the bar, so a catalog that trims the tools never flashes the full set; the key
   // re-opens the first panel if the set changes.
@@ -267,12 +271,19 @@ function Explorer({
     (status === "loading" && !tools) || session?.status === "loading" ? (
       <ActionPanelsPlaceholder />
     ) : (
-      <ActionPanels key={items.map((i) => i.id).join()} items={items} label="Map tools" primary={items.length <= 5 ? items.length : 3} />
+      <ActionPanels
+        key={items.map((i) => i.id).join()}
+        items={items}
+        label="Map tools"
+        primary={items.length <= 5 ? items.length : 3}
+        // Open on the first real tool (Layers), not on Save; phones still start with every panel closed.
+        {...(session && !isNarrowScreen() ? { defaultActive: items[1]?.id ?? null } : {})}
+      />
     );
   const actions =
     header.export || (syncUrl && header.share) || session ? (
       <>
-        {session ? <WebMapControls newMapHref={newMapHref ?? (typeof location === "undefined" ? undefined : webMapPageUrl(null).split("#")[0])} /> : null}
+        {session ? <WebMapTitle /> : null}
         {header.export ? <ExportImage label="Export" /> : null}
         {syncUrl && header.share ? <ShareButton label="Share" /> : null}
       </>

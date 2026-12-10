@@ -1,4 +1,4 @@
-import { Map as MapIcon, Search } from "lucide-react";
+import { Map as MapIcon } from "lucide-react";
 import { useEffect, useId, useState, type ReactElement } from "react";
 import { safeHref } from "../catalog/url";
 import type { PortolanCollection } from "../catalog/types";
@@ -7,6 +7,7 @@ import { datasetFacts, facetOptions, freshnessLabel, isListed } from "../catalog
 import { webMapOf } from "../catalog/webmap";
 import { CapIcon } from "../ui/CapIcon";
 import { CollectionThumbnail } from "../ui/CollectionThumbnail";
+import { HeroBackdrop, HeroSearch, HeroStats, HeroTopics } from "../discovery/HeroParts";
 import { SegmentedControl } from "../ui/SegmentedControl";
 import { Switch } from "../ui/Switch";
 import { TextField } from "../ui/TextField";
@@ -93,52 +94,18 @@ export function HomePage({ onSearch, datasetsHref, onBrowse, mapHref, onOpenItem
       className={["rgl-home", image ? "rgl-home--image" : "", home.align === "center" ? "rgl-home--center" : "", className].filter(Boolean).join(" ")}
       aria-busy={loading || undefined}
     >
-      <section className="rgl-home__hero" aria-labelledby={`${searchId}-title`}>
-        {image ? <img className="rgl-home__image" src={image} alt="" /> : <HomeContours />}
-        {!image && home.align !== "center" && tiles.length >= 2 ? (
-          // Wide screens: a few of the featured datasets fanned out beside the title, as a preview of what's inside.
-          <div className="rgl-home__collage" aria-hidden="true">
-            {tiles.slice(0, 3).map((c) => (
-              <figure key={c.id} className="rgl-home__card">
-                <CollectionThumbnail className="rgl-home__cardimg" collection={c} loading="lazy" />
-                <figcaption className="rgl-home__cardcap">{c.title}</figcaption>
-              </figure>
-            ))}
-          </div>
-        ) : null}
+      <section className="rgl-hero rgl-home__hero" aria-labelledby={`${searchId}-title`}>
+        {image ? <img className="rgl-home__image" src={image} alt="" /> : <HeroBackdrop />}
         <div className="rgl-home__inner">
           <h1 id={`${searchId}-title`} className="rgl-home__title">
             {title}
           </h1>
           {tagline ? <p className="rgl-home__tagline">{tagline}</p> : null}
-          {showSearch ? (
-            <form
-              className="rgl-hero__search"
-              role="search"
-              onSubmit={(e) => {
-                e.preventDefault();
-                onSearch!(query.trim());
-              }}
-            >
-              <label htmlFor={searchId} className="rgl-visually-hidden">
-                Search datasets
-              </label>
-              <Search size={20} aria-hidden="true" className="rgl-hero__searchicon" />
-              <input id={searchId} type="search" value={query} placeholder="Search datasets, places, variables" onChange={(e) => setQuery(e.target.value)} />
-            </form>
-          ) : null}
+          {showSearch ? <HeroSearch value={query} onChange={setQuery} onSubmit={(q) => onSearch!(q)} /> : null}
           {topics.length ? (
-            <ul className="rgl-home__topics" aria-label="Popular tags">
-              {topics.map((t) => (
-                <li key={t.value}>
-                  <button type="button" className="rgl-home__topic" onClick={() => onSearch!(t.value)}>
-                    <span className="rgl-trim">{t.value}</span>
-                  </button>
-                </li>
-              ))}
-            </ul>
+            <HeroTopics topics={topics.map((t) => t.value)} onTopic={(t) => onSearch!(t)} />
           ) : showSearch && pending ? (
-            <span className="rgl-home__pending rgl-home__pending--topics" aria-hidden="true" />
+            <span className="rgl-hero__topics rgl-hero__pending rgl-hero__pending--topics" aria-hidden="true" />
           ) : null}
           <div className="rgl-home__buttons">
             {datasetsHref !== undefined || onBrowse ? (
@@ -168,26 +135,15 @@ export function HomePage({ onSearch, datasetsHref, onBrowse, mapHref, onOpenItem
             ) : null}
           </div>
           {listed.length ? (
-            <dl className="rgl-home__stats">
-              <div>
-                <dt>{datasets === 1 ? "dataset" : "datasets"}</dt>
-                <dd>{datasets}</dd>
-              </div>
-              {maps ? (
-                <div>
-                  <dt>{maps === 1 ? "map" : "maps"}</dt>
-                  <dd>{maps}</dd>
-                </div>
-              ) : null}
-              {fresh ? (
-                <div className="rgl-home__fresh">
-                  <dt>Latest change</dt>
-                  <dd>{fresh.replace(/^Updated /, "")}</dd>
-                </div>
-              ) : null}
-            </dl>
+            <HeroStats
+              stats={[
+                { value: datasets, label: datasets === 1 ? "dataset" : "datasets" },
+                ...(maps ? [{ value: maps, label: maps === 1 ? "map" : "maps" }] : []),
+                ...(fresh ? [{ value: fresh.replace(/^Updated /, ""), label: "Latest change", text: true }] : []),
+              ]}
+            />
           ) : pending ? (
-            <span className="rgl-home__pending rgl-home__pending--stats" aria-hidden="true" />
+            <span className="rgl-hero__stats rgl-hero__pending rgl-hero__pending--stats" aria-hidden="true" />
           ) : null}
         </div>
       </section>
@@ -278,30 +234,5 @@ export function HomeFields({ value, onChange, headingLevel = 3 }: HomeFieldsProp
       <Switch label="Show the dataset search" checked={value.search !== false} onChange={(search) => set({ search })} />
       <Switch label="Show featured datasets" checked={value.featured !== false} onChange={(featured) => set({ featured })} />
     </div>
-  );
-}
-
-/**
- * The default band's decoration: slow-drifting contour lines, like a topographic map, drawn once as SVG. Hidden from
- * assistive technology, still with reduced motion, and dropped in forced-colours mode.
- */
-function HomeContours(): ReactElement {
-  const rings = (cx: number, cy: number, n: number, r0: number, step: number, wobble: number, phase: number) =>
-    Array.from({ length: n }, (_, i) => {
-      const r = r0 + i * step;
-      const pts = Array.from({ length: 48 }, (_, k) => {
-        const a = (k / 48) * Math.PI * 2;
-        const w = 1 + wobble * Math.sin(a * 3 + phase + i * 0.35) + wobble * 0.6 * Math.cos(a * 5 - phase + i * 0.2);
-        return `${(cx + Math.cos(a) * r * w * 1.35).toFixed(1)},${(cy + Math.sin(a) * r * w).toFixed(1)}`;
-      });
-      return `M${pts.join("L")}Z`;
-    });
-  const paths = [...rings(1180, 640, 14, 30, 34, 0.09, 0.4), ...rings(220, 120, 9, 24, 30, 0.12, 1.9)];
-  return (
-    <svg className="rgl-home__contours" viewBox="0 0 1440 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
-      {paths.map((d, i) => (
-        <path key={i} d={d} />
-      ))}
-    </svg>
   );
 }

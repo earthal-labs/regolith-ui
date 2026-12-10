@@ -301,7 +301,7 @@ export function WebMapSessionProvider({ id = null, onSaved, children }: WebMapSe
     async (details: Partial<WebMapMeta> = {}) => {
       if (!webMaps) throw new Error("This app can't save maps.");
       if (!record || record.source !== "saved") return saveAs(details);
-      if (!record.canEdit) throw new Error("Only the map's owner can save over it. Save a copy instead.");
+      if (!record.canEdit) throw new Error("Only the map's owner can save over it. Use Save as to keep your own copy.");
       const checked = checkWebMap(snapshot(details));
       if ("error" in checked) throw new Error(checked.error);
       return finish(await webMaps.update(record.id, checked.map, record.revision), false);

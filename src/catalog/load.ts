@@ -112,7 +112,9 @@ export function parseCollection(json: Json, url: string, path: string[] = []): P
     url,
     bbox: firstBBox(json),
     temporal: interval ? [interval[0] ?? null, interval[1] ?? null] : undefined,
-    thumbnail: assets.find((a) => a.roles.includes("thumbnail"))?.href,
+    // A still thumbnail first; an animated one (roles thumbnail + animated, e.g. a GIF of the forecast) plays where motion is welcome.
+    thumbnail: (assets.find((a) => a.roles.includes("thumbnail") && !a.roles.includes("animated")) ?? assets.find((a) => a.roles.includes("thumbnail")))?.href,
+    animatedThumbnail: assets.find((a) => a.roles.includes("thumbnail") && a.roles.includes("animated"))?.href,
     assets,
     styles,
     itemLinks: links(json)

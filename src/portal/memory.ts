@@ -41,6 +41,7 @@ export function seedPortalState(seed: Omit<MemoryPortalSeed, "signedIn" | "laten
 }
 
 type AdapterMethod = keyof PortalAdapter;
+type Method<K extends AdapterMethod> = NonNullable<PortalAdapter[K]>;
 
 export function createMemoryPortal(seed: MemoryPortalSeed): MemoryPortal {
   let state = seedPortalState(seed);
@@ -53,10 +54,10 @@ export function createMemoryPortal(seed: MemoryPortalSeed): MemoryPortal {
   // Each call gets a fresh engine for whoever is signed in, and keeps its state only if the call succeeded.
   const call =
     <K extends AdapterMethod>(name: K) =>
-    async (...args: Parameters<PortalAdapter[K]>): Promise<Awaited<ReturnType<PortalAdapter[K]>>> => {
+    async (...args: Parameters<Method<K>>): Promise<Awaited<ReturnType<Method<K>>>> => {
       await sleep();
       const engine: PortalEngine = createPortalEngine(state, { userId: signedIn, newId });
-      const value = await (engine[name] as (...a: unknown[]) => ReturnType<PortalAdapter[K]>)(...args);
+      const value = await (engine[name] as (...a: unknown[]) => ReturnType<Method<K>>)(...args);
       if (engine.changed()) state = engine.toState();
       return value;
     };
@@ -72,6 +73,7 @@ export function createMemoryPortal(seed: MemoryPortalSeed): MemoryPortal {
     inviteUser: call("inviteUser"),
     updateUser: call("updateUser"),
     removeUser: call("removeUser"),
+    deleteAccount: call("deleteAccount"),
     listGroups: call("listGroups"),
     getGroup: call("getGroup"),
     createGroup: call("createGroup"),

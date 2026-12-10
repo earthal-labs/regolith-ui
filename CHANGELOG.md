@@ -4,6 +4,33 @@ All notable changes to this project are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.19.0] - 2026-12-10
+
+### Added
+
+- **Delete account in Settings.** `PortalAdapter.deleteAccount()` (optional; `DELETE /me` in the HTTP adapter, and in
+  the engine and memory portal) lets a member leave for good. It is refused while they own items or groups or are the
+  last administrator; Settings shows the button only when the backend offers it, and signs out after.
+- **Animated thumbnails.** An asset with roles `thumbnail` and `animated` (a GIF or animated WebP) plays on cards and
+  rows unless the person prefers reduced motion; `Thumbnail` takes `animatedSrc`. See `docs/catalog-conventions.md`.
+- `PageHeader`, and the hero pieces `HeroSearch`, `HeroTopics`, `HeroStats` and `HeroBackdrop`.
+- `WebMapSavePanel` and `WebMapTitle`.
+
+### Changed
+
+- **Save moved to the map viewer's tool bar.** Save, Save as, Map details and New map sit in a Save panel at the top of
+  the tool bar, as in other web map viewers; the header keeps the map's title and "Unsaved changes". "Save a copy" is
+  now "Save as". `WebMapControls` (the header version) stays for apps that want it.
+- **Home and Datasets share one hero.** Same band, contour backdrop, search box, tag pills and numbers; the catalog's
+  stays shorter. The contour lines are now real contours of a made-up terrain (index lines stronger), not concentric
+  rings. Home drops the fanned dataset cards, and its title lines up with the site name again (the cards' padding had
+  pushed it left).
+- **My content, Groups and Settings look alike.** One page header (title, count, main action on the right); Groups'
+  Create group moved there. Settings uses the full width: Profile (now with last sign-in) and Your groups side by side,
+  then an Account card with Sign out and Delete account.
+- **One empty-state design in the map tools.** The map viewer's Layers panel uses the same compact empty state as
+  Legend, and Downloads lost its subtitle.
+
 ## [0.18.2] - 2026-12-10
 
 ### Fixed
