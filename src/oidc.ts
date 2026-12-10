@@ -123,6 +123,14 @@ function saveSession(tokens: { access_token: string; id_token?: string; refresh_
   return session;
 }
 
+function isCognito(issuer: string): boolean {
+  try {
+    return /^cognito-idp\.[a-z0-9-]+\.amazonaws\.com$/.test(new URL(issuer).hostname);
+  } catch {
+    return false;
+  }
+}
+
 function defaultRedirect(): string {
   const u = new URL(location.href);
   u.search = "";
@@ -186,15 +194,15 @@ export async function signOut(settings: OidcSettings, idToken?: string): Promise
   sessionStorage.removeItem(STORE);
   const d = await discover(settings.issuer).catch(() => null);
   const back = settings.redirectUri ?? defaultRedirect();
-  if (d?.end_session_endpoint) {
+  if (d && isCognito(settings.issuer)) {
+    // Cognito's logout (now also listed as end_session_endpoint) takes its own `logout_uri`, not the standard
+    // `post_logout_redirect_uri`: given the standard one it shows a bare error page and keeps the person signed in.
+    const u = new URL(d.end_session_endpoint ?? new URL("/logout", d.authorization_endpoint).href);
+    u.search = new URLSearchParams({ client_id: settings.clientId, logout_uri: back }).toString();
+    location.assign(u.href);
+  } else if (d?.end_session_endpoint) {
     const u = new URL(d.end_session_endpoint);
     u.search = new URLSearchParams({ client_id: settings.clientId, post_logout_redirect_uri: back, ...(idToken ? { id_token_hint: idToken } : {}) }).toString();
-    location.assign(u.href);
-  } else if (settings.issuer.includes("cognito-idp.")) {
-    // Cognito has no end_session_endpoint in its discovery document; its logout lives beside /oauth2/authorize.
-    const authorize = (await discover(settings.issuer)).authorization_endpoint;
-    const u = new URL("/logout", authorize);
-    u.search = new URLSearchParams({ client_id: settings.clientId, logout_uri: back }).toString();
     location.assign(u.href);
   } else {
     location.reload();

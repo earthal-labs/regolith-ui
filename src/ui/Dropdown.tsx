@@ -35,7 +35,12 @@ export function Dropdown({ trigger, label, items, align = "end", triggerClassNam
 
   useEffect(() => {
     if (!open) return;
-    menuRef.current?.querySelector<HTMLElement>('[role^="menuitem"]:not([aria-disabled="true"])')?.focus();
+    // Start on the page you are on (or the checked choice), so the highlight says where you are, not just "first".
+    const menu = menuRef.current;
+    const enabled = '[role^="menuitem"]:not([aria-disabled="true"])';
+    (
+      menu?.querySelector<HTMLElement>(`${enabled}[aria-current="page"], ${enabled}[aria-checked="true"]`) ?? menu?.querySelector<HTMLElement>(enabled)
+    )?.focus();
     const onDoc = (e: MouseEvent) => {
       if (!menuRef.current?.contains(e.target as Node) && !triggerRef.current?.contains(e.target as Node)) setOpen(false);
     };

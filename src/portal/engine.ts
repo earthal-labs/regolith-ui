@@ -467,6 +467,11 @@ export interface SignInClaims {
   imageUrl?: string;
   /** The deploy's first-administrator email. */
   adminEmail?: string;
+  /**
+   * When the person signed in (ISO time; OIDC `auth_time`, else the token's `iat`). Becomes the member's `lastSeen`.
+   * It stays the same across token refreshes, so the state changes once per sign-in, not on every request.
+   */
+  signedInAt?: string;
 }
 
 export interface ClaimResult {
@@ -491,11 +496,14 @@ export function claimMembership(state: PortalState, claims: SignInClaims, option
   const sub = claims.sub?.trim();
   if (!sub) return { state: s, user: null, changed: false };
   const email = claims.emailVerified ? claims.email?.trim().toLowerCase() || undefined : undefined;
+  const at = claims.signedInAt ? Date.parse(claims.signedInAt) : NaN;
+  const signedInAt = Number.isFinite(at) ? new Date(at).toISOString() : undefined;
   const fill = (u: PortalUser): boolean => {
     const before = JSON.stringify(u);
     if (!u.name && claims.name?.trim()) u.name = claims.name.trim();
     if (!u.imageUrl && claims.imageUrl) u.imageUrl = claims.imageUrl;
     if (!u.email && email) u.email = email;
+    if (signedInAt && (!u.lastSeen || u.lastSeen < signedInAt)) u.lastSeen = signedInAt;
     const changed = JSON.stringify(u) !== before;
     return changed;
   };

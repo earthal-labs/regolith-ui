@@ -4,6 +4,18 @@ All notable changes to this project are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.18.2] - 2026-12-10
+
+### Fixed
+
+- **Sign out works with Cognito again.** Cognito now lists its logout page as the standard `end_session_endpoint`, so
+  `signOut` sent it `post_logout_redirect_uri`, which Cognito answers with a bare error page. A Cognito issuer now always
+  gets its own `logout_uri`.
+- **Members show their real last sign-in.** `claimMembership` takes `signedInAt` (the token's `auth_time`) and keeps it
+  as the member's `lastSeen`, once per sign-in; before, nothing wrote it and every member read "Never".
+- **The user menu opens on the page you are on.** It used to focus (and so highlight) the first entry, My content, on
+  every page. The current page now has its own light fill, and hover uses a neutral one.
+
 ## [0.18.1] - 2026-12-10
 
 ### Fixed
