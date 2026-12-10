@@ -199,7 +199,8 @@ and use `GroupsBrowser`, `GroupCard`, `GroupFormDialog`, `GroupMembers`, `Member
 and `ShareDialog`, and `<Can privilege="members:manage">`. Roles are lists of privileges (Viewer, Contributor,
 Publisher, Administrator built in). The backend is a `PortalAdapter`: `createHttpPortal({ baseUrl })` speaks the REST
 routes in [docs/portal-api.md](docs/portal-api.md), which also lists the rules a backend must keep (nothing restricted
-leaks, not even its name). `createMemoryPortal(seed)` is the in-memory reference for demos and tests. `Stepper` and
+leaks, not even its name). `createPortalEngine` (in `/core`) is those rules as a headless function a server runs over one JSON state, with
+`claimMembership` for sign-in; `createMemoryPortal(seed)` runs the same engine in memory for demos and tests. `Stepper` and
 `FileDrop` build multistep forms such as an Add Data wizard. Pages: `FeaturedContent` (the home page's featured
 datasets and groups) and `FeaturedEditor`, `MyContent` with `BulkShareDialog`, and `GroupPage`. Give `CatalogPortalApp`
 a `portal` and it has them all: featured rows on the catalog, Groups, My content and Organization pages, and Share on
