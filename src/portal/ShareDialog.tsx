@@ -27,7 +27,7 @@ const LEVELS: { access: Access; icon: ReactNode; hint: string }[] = [
 ];
 
 /**
- * Who an item is shared with, after ArcGIS Online's Share dialog: owner only, the organization or everyone, plus any
+ * Who an item is shared with: owner only, the organization or everyone, plus any
  * of the person's groups. Levels their role doesn't allow are shown disabled, with the reason.
  */
 export function ShareDialog({ open, onClose, itemId, itemTitle, onSaved }: ShareDialogProps) {

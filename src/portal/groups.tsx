@@ -68,7 +68,7 @@ export interface GroupsBrowserProps {
 }
 
 /**
- * The groups someone can see, after ArcGIS Online's Groups page: My groups or all groups, a search, and a Create
+ * The groups someone can see: My groups or all groups, a search, and a Create
  * group button for roles that may create one. Groups the person can't see are never listed or counted.
  */
 export function GroupsBrowser({ groupHref, onOpenGroup, onCreated, headingLevel = 3, className }: GroupsBrowserProps) {
