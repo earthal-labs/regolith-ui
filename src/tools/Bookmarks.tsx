@@ -85,7 +85,7 @@ export function Bookmarks({ bookmarks = [], allowAdd = true, storageKey, classNa
             <input id={inputId} value={name} onChange={(e) => setName(e.target.value)} />
           </div>
           <button type="submit" className="rgl-button" disabled={!viewBBox || !name.trim()}>
-            Save view
+            <span className="rgl-trim">Save view</span>
           </button>
         </form>
       ) : null}

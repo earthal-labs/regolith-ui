@@ -691,9 +691,12 @@
     height: 60vh;
     flex: none;
   }
-  /* Stacked on a phone, the strip takes its content's height; letting it shrink squeezed it to nothing. */
-  .rgl-shell__bottom {
+  /* Stacked on a phone, the strip takes its content's height; letting it shrink squeezed it to nothing. The fixed
+     height a docked table gets on wider screens would let the table spill over the panel below it. */
+  .rgl-shell__bottom,
+  .rgl-shell__bottom:has(.rgl-attrtable) {
     flex: none;
+    block-size: auto;
     max-height: none;
     overflow: visible;
   }
@@ -1376,6 +1379,13 @@ fieldset.rgl-basemaps {
   max-height: 360px;
   border: 1px solid var(--rgl-border);
   border-radius: calc(var(--rgl-radius) - 2px);
+}
+/* One line per row, like a spreadsheet: wrapped names made each row three lines tall on phones. */
+.rgl-attrtable__scroll td {
+  max-inline-size: 18rem;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 .rgl-attrtable__scroll td:first-child {
   padding: 0 0.15rem;
@@ -6122,6 +6132,22 @@ a.rgl-button {
 @media (max-width: 720px) {
   .rgl-webmapbar__title {
     display: none;
+  }
+}
+/* Narrow phones: Save and Export become icon buttons (their words stay as the accessible name), so the site's name in the
+   bar isn't cut to a few letters. */
+@media (max-width: 480px) {
+  :is(.rgl-portalbar__actions, .rgl-headerbar__actions) :is(.rgl-webmapbar__save > .rgl-actionbtn .rgl-trim, .rgl-button > .rgl-button__text) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  :is(.rgl-portalbar__actions, .rgl-headerbar__actions) :is(.rgl-webmapbar__save > .rgl-actionbtn, .rgl-button:has(> .rgl-button__text)) {
+    min-inline-size: 2.5rem;
+    padding-inline: 0.6rem;
   }
 }
 

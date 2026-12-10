@@ -4,6 +4,20 @@ All notable changes to this project are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.18.1] - 2026-12-10
+
+### Fixed
+
+- **The data viewer's table no longer draws over the filter on phones.** A docked table keeps a fixed height on wider
+  screens (v0.17.0); stacked on a phone that height let it spill over the panel below. `pnpm layout` now has a `spill`
+  check for any layout region whose content runs out of a box that neither scrolls nor clips.
+- Attribute table rows stay on one line: long values end in an ellipsis and show whole on hover, instead of wrapping each
+  row to three lines on phones. The table keeps its place while its collection loads.
+- On narrow phones (480 px and under), Save and Export in the top bar become icon buttons (their words stay as the
+  accessible name), so the site's name isn't cut to a few letters.
+- "Add condition", "Save view", "Previous" and "Next" labels sit at the optical middle of their buttons.
+- `pnpm align` ignores labels that are visually hidden (kept only as accessible names).
+
 ## [0.18.0] - 2026-12-10
 
 Home with more character, user pages that read well on phones, and widgets that explain themselves when empty.
