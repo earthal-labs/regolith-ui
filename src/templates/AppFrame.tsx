@@ -113,7 +113,7 @@ export interface SiteLink {
 }
 
 /**
- * The app's top bar, after ArcGIS Online: the site's name, then tabs for its pages, then the catalog update notice,
+ * The app's top bar: the site's name, then tabs for its pages, then the catalog update notice,
  * `actions` and sign-in on the right. One line, the full width. The portal and the map explorer share it, so moving
  * between them keeps the same header.
  */

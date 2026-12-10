@@ -124,7 +124,7 @@ function Frame({ portal, children }: { portal: MemoryPortal; children: ReactNode
 }
 
 /**
- * ArcGIS Online's Groups page: My groups or all groups, search, and Create group for roles that may. Switch to the
+ * The groups page: My groups or all groups, search, and Create group for roles that may. Switch to the
  * Viewer: "Board drafts" (members only) disappears entirely, and so does the Create button.
  */
 export const Groups: Story = {

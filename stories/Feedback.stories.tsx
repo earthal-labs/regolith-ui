@@ -117,7 +117,7 @@ function ShowOnMount() {
   return null;
 }
 
-/** Calcite-style alerts: they slide in at the bottom, close themselves (errors stay), pause on hover and focus. */
+/** Alerts: they slide in at the bottom, close themselves (errors stay), pause on hover and focus. */
 export const Toasts: Story = {
   name: "Toast",
   render: () => (

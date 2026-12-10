@@ -8,7 +8,7 @@ All notable changes to this project are listed here. The format follows
 
 ### Added
 
-- **Portal: members, roles, groups and sharing**, after ArcGIS Online, against a provider-neutral `PortalAdapter`
+- **Portal: members, roles, groups and sharing**, against a provider-neutral `PortalAdapter`
   ([docs/portal-api.md](docs/portal-api.md)). `PortalProvider`, `usePortal`, `usePortalQuery`; `ShareDialog` (owner
   only, organization or everyone, plus groups; levels the role can't use are off with the reason); `GroupsBrowser`,
   `GroupCard`, `GroupFormDialog`, `GroupMembers` (add, make manager, remove, join open groups, leave); `MembersTable`,
@@ -28,8 +28,7 @@ All notable changes to this project are listed here. The format follows
 
 ### Added
 
-- Symbology: Layers, ⋯, Symbology opens a panel (`SymbologyPanel`, also usable alone) that restyles a layer live, in the
-  manner of ArcGIS Online's Styles pane.
+- Symbology: Layers, ⋯, Symbology opens a panel (`SymbologyPanel`, also usable alone) that restyles a layer live.
   - Vector layers: one colour, a colour per value (the 24 most common, the rest as Other), classes (natural breaks,
     equal interval, quantile, standard deviation or manual breaks, 2 to 10 classes) or a continuous ramp, by any field,
     joined forecast columns included. Point size and line width. Nulls, blanks and text in a number field are drawn as
@@ -91,7 +90,7 @@ All notable changes to this project are listed here. The format follows
   by a pixel budget, not a count, and the player never reads ahead further than that keeps. On 2000 px deflate
   COGs with overviews, playback went from 13 to about 30 frames a second (software GL) and the heap from 414 MB to
   about 190 MB.
-- The portal has an ArcGIS Online-style top bar: the site's name, tabs ("Datasets" and your `links`, such as
+- The portal has a top bar: the site's name, tabs ("Datasets" and your `links`, such as
   `{ label: "Map", href: "./" }`), the update notice and sign-in, on the page's container. The catalog's hero runs
   the full width. Each page has one h1 (the hero, or the dataset's title).
 - Data thumbnails fill the card instead of sitting in a frame. Wind (`regolith:wind`) thumbnails show speed from u
@@ -108,7 +107,7 @@ All notable changes to this project are listed here. The format follows
 
 ### Added
 
-- Data discovery, after data marketplaces like Earthmover's: `DataCatalog` turns a catalog into a searchable
+- Data discovery: `DataCatalog` turns a catalog into a searchable
   marketplace with filters and counts (type, category, provider, tag, licence), sort (best match, recently updated,
   name), grid or list, and `DatasetCard`s (image, kind, the publisher's avatar and name, tags, and one line on
   freshness: "Published this week" until updated, then "Updated yesterday"). The publisher is the STAC `contacts`
@@ -126,7 +125,7 @@ All notable changes to this project are listed here. The format follows
   Tags and "Use in your GIS" as side cards. Its copy buttons are icons with a label and a tooltip. In the portal
   the header, hero, catalog and item page share one container, and "All datasets" sits above the item.
 - List view: the publisher and freshness are a line under the tags, with no side panel.
-- Feedback and states, after Calcite: `ProgressBar`, `Spinner`, `Avatar`/`AvatarGroup`, `ToastProvider`/`useToast`,
+- Feedback and states: `ProgressBar`, `Spinner`, `Avatar`/`AvatarGroup`, `ToastProvider`/`useToast`,
   `ConfirmDialog`, `TextField`/`InputMessage`, `ActionButton`, `Chip`, `Skeleton`, `EmptyState`.
 - `pnpm smoke` takes `SMOKE_ONLY=<story id prefixes>` to check some stories only.
 - `pnpm align` measures optical alignment over Storybook: icons against the middle of the capitals beside them,
@@ -483,7 +482,7 @@ First release, not published to npm.
   `Legend`, `TimeSlider`, feature info, attribute table, search, filter,
   charts, summary stats, downloads, measure, bookmarks, export and share.
 - Item pages (`ItemDetails`) with fields, files and `DataUrls` for adding the
-  data to QGIS or ArcGIS.
+  data to desktop GIS such as QGIS.
 - App templates: Explorer, Data viewer, Time viewer, Dashboard and Catalog
   portal.
 - Provider-neutral sign-in (`AuthProvider`, `SignedIn`, `SignedOut`, `Can`,

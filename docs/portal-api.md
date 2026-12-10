@@ -2,7 +2,7 @@
 
 regolith-ui's portal components (sharing, groups, members, featured content) talk to a backend through one interface,
 `PortalAdapter` ([`src/portal/types.ts`](../src/portal/types.ts)). You can implement it in the browser however you like,
-or implement the REST routes below once and use `createHttpPortal`. The model follows ArcGIS Online: one organization,
+or implement the REST routes below once and use `createHttpPortal`. The model: one organization,
 members with roles, groups with owners and managers, and items shared with their owner only, groups, the organization or
 everyone.
 
