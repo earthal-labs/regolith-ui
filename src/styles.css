@@ -1007,8 +1007,8 @@
   font-size: var(--rgl-font-md);
 }
 .rgl-loader--block {
-  justify-content: center;
-  padding: 1.5rem 0;
+  display: block;
+  padding: 0.5rem 0;
 }
 .rgl-loader--inline {
   display: inline-flex;
@@ -2348,7 +2348,7 @@ span.rgl-item__thumb {
   font-size: 0.9rem;
 }
 .rgl-item__prose {
-  max-width: 68ch;
+  max-width: 96ch;
   line-height: 1.6;
 }
 .rgl-item__prose p {
@@ -3645,7 +3645,14 @@ span.rgl-item__thumb {
 .rgl-hero__pending {
   display: block;
   border-radius: 6px;
-  background: rgb(255 255 255 / 0.1);
+  /* The same shimmer as every other placeholder (Skeleton), in light-on-dark. */
+  background: linear-gradient(90deg, rgb(255 255 255 / 0.08) 0%, rgb(255 255 255 / 0.18) 40%, rgb(255 255 255 / 0.08) 80%) 0 0 / 300% 100%;
+  animation: rgl-shimmer 1.4s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rgl-hero__pending {
+    animation: none;
+  }
 }
 .rgl-hero__pending::before {
   content: "\00a0";
@@ -6590,103 +6597,212 @@ a.rgl-button {
   display: contents;
 }
 
-/* ---------- Account: the person on the left, their groups (as on Groups) and the danger zone on the right ---------- */
-.rgl-account {
-  display: block;
-}
-.rgl-account__layout {
+/* ---------- Account (v0.24): a settings page. The person at the top, then sections with a short explanation on the
+   left and their card on the right (stacked on narrow screens), the layout people know from account settings. ---------- */
+.rgl-acct {
   display: grid;
-  gap: 1.5rem;
-  align-items: start;
+  gap: 1.75rem;
 }
-@media (min-width: 900px) {
-  .rgl-account__layout {
-    grid-template-columns: 18rem minmax(0, 1fr);
-  }
+.rgl-acct > .rgl-pagehead {
+  margin-block-end: -0.5rem;
 }
-.rgl-account__profile {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.6rem;
-  padding: 1.75rem 1.5rem 1.5rem;
+.rgl-acct__card {
+  margin: 0;
   border: 1px solid var(--rgl-border);
   border-radius: calc(var(--rgl-radius) + 4px);
   background: var(--rgl-bg);
-  text-align: center;
+  box-shadow: var(--rgl-shadow-sm);
 }
-.rgl-account__name {
-  margin: 0.4rem 0 0;
-  font-size: 1.25rem;
-  line-height: 1.25;
-  overflow-wrap: anywhere;
-}
-.rgl-account__email {
-  margin: 0;
-  color: var(--rgl-muted);
-  overflow-wrap: anywhere;
-}
-.rgl-account__profile .rgl-settings__rolepill {
-  margin: 0.25rem 0 0;
-}
-.rgl-account__roletext {
-  margin: 0;
-  color: var(--rgl-muted);
-  font-size: var(--rgl-font-sm);
-}
-.rgl-account__facts {
-  align-self: stretch;
-  margin: 0.5rem 0 0;
-  padding-block-start: 0.75rem;
-  border-block-start: 1px solid var(--rgl-border);
-  display: grid;
-  gap: 0.5rem;
-  text-align: start;
-}
-.rgl-account__facts > div {
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-  font-size: var(--rgl-font-sm);
-}
-.rgl-account__facts dt {
-  color: var(--rgl-muted);
-}
-.rgl-account__facts dd {
-  margin: 0;
-  font-weight: 500;
-  text-align: end;
-}
-.rgl-account__manage {
-  align-self: stretch;
-  justify-content: center;
-}
-.rgl-account__main {
-  display: grid;
-  gap: 1.5rem;
-  min-inline-size: 0;
-}
-.rgl-account__title {
-  margin: 0 0 0.75rem;
-  font-size: var(--rgl-font-lg);
-}
-.rgl-account__danger {
+.rgl-acct__who {
+  position: relative;
+  overflow: hidden;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem 1.5rem;
-  padding: 1.25rem 1.5rem;
-  border: 1px solid color-mix(in srgb, var(--rgl-danger) 35%, var(--rgl-border));
-  border-radius: calc(var(--rgl-radius) + 4px);
-  background: var(--rgl-bg);
+  gap: 1rem 1.25rem;
+  padding: 1.5rem;
 }
-.rgl-account__danger .rgl-account__title {
-  margin-block-end: 0.25rem;
-  color: var(--rgl-danger);
+/* A thin band of the site's hero colour along the top, so the card reads as the person's own, not one more form. */
+.rgl-acct__who::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  block-size: 4px;
+  background: var(--rgl-hero-bg);
 }
-.rgl-account__danger p {
+.rgl-acct__identity {
+  flex: 1 1 14rem;
+  min-inline-size: 0;
+  display: grid;
+  justify-items: start;
+  gap: 0.3rem;
+}
+.rgl-acct__name {
   margin: 0;
+  font-size: 1.4rem;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.rgl-acct__email {
+  margin: 0;
+  color: var(--rgl-muted);
+  overflow-wrap: anywhere;
+}
+.rgl-acct__identity .rgl-settings__rolepill {
+  margin: 0.3rem 0 0;
+}
+/* The person's numbers on the right of their card: what they own and belong to. */
+.rgl-acct__stats {
+  display: flex;
+  gap: 0.5rem;
+  margin: 0;
+}
+.rgl-acct__stats > div {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 0.1rem;
+  min-inline-size: 6.5rem;
+  padding: 0.6rem 0.9rem;
+  border-radius: var(--rgl-radius);
+  background: var(--rgl-surface);
+}
+.rgl-acct__stats dt {
+  color: var(--rgl-muted);
+  font-size: var(--rgl-font-sm);
+}
+.rgl-acct__stats dd {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.rgl-acct__section {
+  display: grid;
+  gap: 0.75rem 2.5rem;
+  padding-block-start: 1.75rem;
+  border-block-start: 1px solid var(--rgl-border);
+}
+@media (min-width: 800px) {
+  .rgl-acct__section {
+    grid-template-columns: 16rem minmax(0, 1fr);
+    align-items: start;
+  }
+}
+.rgl-acct__intro p {
+  margin: 0.35rem 0 0;
+  color: var(--rgl-muted);
+  font-size: var(--rgl-font-sm);
+  line-height: 1.5;
+}
+.rgl-acct__title {
+  margin: 0;
+  font-size: var(--rgl-font-md);
+  font-weight: 600;
+}
+.rgl-acct__rows > div {
+  display: grid;
+  grid-template-columns: 9rem minmax(0, 1fr);
+  gap: 0.25rem 1rem;
+  padding: 0.85rem 1.25rem;
+}
+.rgl-acct__rows > div + div {
+  border-block-start: 1px solid var(--rgl-border);
+}
+.rgl-acct__rows dt {
+  color: var(--rgl-muted);
+  font-size: var(--rgl-font-sm);
+  padding-block-start: 0.1rem;
+}
+.rgl-acct__rows dd {
+  margin: 0;
+  display: grid;
+  gap: 0.15rem;
+}
+.rgl-acct__wrap {
+  overflow-wrap: anywhere;
+}
+.rgl-acct__strong {
+  font-weight: 600;
+}
+.rgl-acct__hint {
+  color: var(--rgl-muted);
+  font-size: var(--rgl-font-sm);
+  line-height: 1.45;
+}
+.rgl-acct__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.rgl-acct__list li + li {
+  border-block-start: 1px solid var(--rgl-border);
+}
+.rgl-acct__listrow {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  inline-size: 100%;
+  padding: 0.75rem 1.25rem;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+}
+.rgl-acct__listrow:hover {
+  background: var(--rgl-surface);
+}
+.rgl-acct__list li:first-child .rgl-acct__listrow {
+  border-start-start-radius: inherit;
+  border-start-end-radius: inherit;
+}
+.rgl-acct__listtext {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  display: grid;
+  gap: 0.1rem;
+}
+.rgl-acct__chevron {
+  flex: none;
+  color: var(--rgl-muted);
+}
+.rgl-acct__card > .rgl-empty {
+  padding-block: 1.5rem;
+}
+.rgl-acct__action {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+  padding: 1rem 1.25rem;
+}
+.rgl-acct__action .rgl-button {
+  flex: none;
+}
+.rgl-acct__danger {
+  border-color: color-mix(in srgb, var(--rgl-danger) 35%, var(--rgl-border));
+}
+@media (max-width: 480px) {
+  .rgl-acct__rows > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rgl-acct__who {
+    padding: 1.25rem;
+  }
+  .rgl-acct__manage {
+    inline-size: 100%;
+    justify-content: center;
+  }
+  .rgl-acct__stats {
+    inline-size: 100%;
+  }
+  .rgl-acct__stats > div {
+    flex: 1 1 0;
+    min-inline-size: 0;
+  }
 }
 
 /* ---------- Expandable: a set height, View more for the rest ---------- */
@@ -6742,12 +6858,6 @@ a.rgl-button {
   padding-block: 1.25rem 1.5rem;
 }
 
-/* Portal pages keep room for the scroll bar, so a page that grows past the window (more results, a longer item page)
-   doesn't nudge everything sideways when the bar appears. Home is one screen and never scrolls, so it keeps no empty
-   stripe for a bar that never comes (v0.23). */
-html:has(.rgl-portal):not(:has(.rgl-home)) {
-  scrollbar-gutter: stable;
-}
 .rgl-mapitem__layertext .rgl-linkbutton {
   display: inline-flex;
   align-items: center;
@@ -7014,4 +7124,197 @@ html:has(.rgl-portal):not(:has(.rgl-home)) {
 }
 .rgl-homepreview > figcaption {
   font-size: var(--rgl-font-sm);
+}
+/* Datasets fills the window (v0.24, DataCatalog `fill`): on wide screens the two rows of cards share the room under the
+   tool bar, the pictures taking what the text leaves, so the page ends with the window instead of half-way down it. */
+@media (min-width: 1100px) {
+  .rgl-discover__grid--fill {
+    /* Each row at least as tall as its cards need; the room left over goes to the pictures. */
+    grid-template-rows: repeat(2, minmax(auto, 1fr));
+    min-block-size: min(var(--rgl-fill, 0px), 56rem);
+  }
+  .rgl-discover__grid--fill .rgl-dcard__main,
+  .rgl-discover__grid--fill .rgl-dcard__body {
+    flex: none;
+  }
+  .rgl-discover .rgl-discover__grid--fill .rgl-dcard__media {
+    flex: 1 1 auto;
+    min-block-size: 6rem;
+    aspect-ratio: auto;
+  }
+  .rgl-discover__grid--fill .rgl-dcard__img {
+    position: absolute;
+    inset: 0;
+  }
+}
+
+/* Home's numbers as tiles (v0.24): glass panels on the band, an icon, a large figure and its label. */
+.rgl-homestats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: 0.75rem 0 0;
+}
+.rgl-homestats__tile {
+  display: grid;
+  grid-template-columns: auto auto;
+  grid-template-areas: "icon value" "icon label";
+  align-items: center;
+  column-gap: 0.75rem;
+  min-inline-size: 9.5rem;
+  padding: 0.85rem 1.1rem;
+  border: 1px solid rgb(255 255 255 / 0.16);
+  border-radius: calc(var(--rgl-radius) + 6px);
+  background: rgb(255 255 255 / 0.08);
+  backdrop-filter: blur(6px);
+}
+.rgl-homestats dt {
+  display: contents;
+}
+.rgl-homestats__icon {
+  grid-area: icon;
+  display: grid;
+  place-items: center;
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  border-radius: 999px;
+  background: rgb(94 234 212 / 0.16);
+  color: #99f6e4;
+}
+.rgl-homestats__label {
+  grid-area: label;
+  color: var(--rgl-hero-muted);
+  font-size: var(--rgl-font-sm);
+}
+.rgl-homestats dd {
+  grid-area: value;
+  margin: 0;
+  font-size: 1.75rem;
+  line-height: 1.15;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.rgl-homestats__tile--text dd {
+  font-size: 1.2rem;
+  line-height: calc(1.75rem * 1.15);
+}
+.rgl-hero__pending--homestats {
+  inline-size: min(34rem, 100%);
+  block-size: 4.5rem;
+  margin-block-start: 0.75rem;
+}
+.rgl-home--center .rgl-homestats {
+  justify-content: center;
+}
+.rgl-home--image .rgl-homestats__label {
+  color: #e2e8f0;
+}
+@media (forced-colors: active) {
+  .rgl-homestats__tile {
+    border-color: CanvasText;
+  }
+}
+
+/* Recently updated, beside the title on wide screens: the newest three items as compact rows on a glass panel. */
+.rgl-home__recent {
+  display: none;
+}
+@media (min-width: 1100px) {
+  .rgl-home__hero:has(.rgl-home__recent) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 22rem;
+    align-items: center;
+    column-gap: 2.5rem;
+    padding-inline: max(1.25rem, calc((100% - 80rem) / 2));
+  }
+  .rgl-home__hero:has(.rgl-home__recent) .rgl-home__inner {
+    max-inline-size: none;
+    margin-inline: 0;
+    padding-inline: 0;
+  }
+  .rgl-home__recent {
+    display: block;
+    padding: 1.1rem 1.1rem 0.6rem;
+    border: 1px solid rgb(255 255 255 / 0.16);
+    border-radius: calc(var(--rgl-radius) + 8px);
+    background: rgb(255 255 255 / 0.08);
+    backdrop-filter: blur(6px);
+    color: var(--rgl-hero-text);
+  }
+}
+.rgl-home__recenttitle {
+  margin: 0 0 0.5rem;
+  font-size: var(--rgl-font-sm);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--rgl-hero-muted);
+}
+.rgl-home__recentlist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.rgl-home__recentlist li + li {
+  border-block-start: 1px solid rgb(255 255 255 / 0.12);
+}
+.rgl-home__recentrow {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.6rem 0.35rem;
+  border-radius: var(--rgl-radius);
+  color: inherit;
+  text-decoration: none;
+}
+.rgl-home__recentrow:hover {
+  background: rgb(255 255 255 / 0.08);
+}
+.rgl-home__recentthumb {
+  flex: none;
+  inline-size: 4.5rem;
+  aspect-ratio: 4 / 3;
+  border-radius: calc(var(--rgl-radius) - 1px);
+  object-fit: cover;
+  background: rgb(255 255 255 / 0.1);
+}
+.rgl-home__recenttext {
+  display: grid;
+  gap: 0.15rem;
+  min-inline-size: 0;
+}
+.rgl-home__recentname {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rgl-home__recentwhen {
+  color: var(--rgl-hero-muted);
+  font-size: var(--rgl-font-sm);
+}
+/* Phones: the tiles share one row, figures over labels, without their icons. */
+@media (max-width: 720px) {
+  .rgl-homestats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+    inline-size: 100%;
+    gap: 0.5rem;
+  }
+  .rgl-homestats__tile {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "value" "label";
+    min-inline-size: 0;
+    padding: 0.6rem 0.7rem;
+  }
+  .rgl-homestats__icon {
+    display: none;
+  }
+  .rgl-homestats dd {
+    font-size: 1.3rem;
+  }
+  .rgl-homestats__tile--text dd {
+    font-size: 1rem;
+    line-height: calc(1.3rem * 1.15);
+  }
 }

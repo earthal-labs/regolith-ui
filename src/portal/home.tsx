@@ -2,9 +2,11 @@ import { useEffect, useId, useState, type ReactElement } from "react";
 import { safeHref } from "../catalog/url";
 import type { PortolanCollection } from "../catalog/types";
 import { usePortolan } from "../context/PortolanContext";
-import { datasetFacts, facetOptions, isListed } from "../catalog/discovery";
+import { datasetFacts, facetOptions, freshnessLabel, isListed } from "../catalog/discovery";
 import { CollectionThumbnail } from "../ui/CollectionThumbnail";
-import { catalogStats, HeroBackdrop, HeroSearch, HeroStats, HeroTopics } from "../discovery/HeroParts";
+import { catalogStats, HeroBackdrop, HeroSearch, HeroTopics } from "../discovery/HeroParts";
+import { Clock, Database, Building2, Map as MapIcon } from "lucide-react";
+import { webMapOf } from "../catalog/webmap";
 import { SegmentedControl } from "../ui/SegmentedControl";
 import { Switch } from "../ui/Switch";
 import { TextField } from "../ui/TextField";
@@ -126,6 +128,13 @@ export function HomePage({ onSearch, datasetsHref, onBrowse, onOpenItem, itemHre
   const tiles = (picks.length ? picks : home.featured === false ? [] : collections.slice(0, 4)).slice(0, 4);
   const listed = collections.filter(isListed);
   const topics = showSearch ? facetOptions(listed, "keyword").slice(0, 5) : [];
+  // The newest three, beside the title on wide screens: what changed lately, one click away.
+  const recent = listed
+    .map((c) => ({ c, f: datasetFacts(c) }))
+    .filter(({ f }) => f.updated || f.created)
+    .sort((a, b) => Date.parse(b.f.updated ?? b.f.created!) - Date.parse(a.f.updated ?? a.f.created!))
+    .slice(0, 3)
+    .map(({ c, f }) => ({ c, when: freshnessLabel(f) }));
 
   return (
     <div
@@ -175,11 +184,46 @@ export function HomePage({ onSearch, datasetsHref, onBrowse, onOpenItem, itemHre
             ) : null}
           </div>
           {listed.length ? (
-            <HeroStats stats={catalogStats(listed)} />
+            <HomeStats collections={listed} />
           ) : pending ? (
-            <span className="rgl-hero__stats rgl-hero__pending rgl-hero__pending--stats" aria-hidden="true" />
+            <span className="rgl-homestats rgl-hero__pending rgl-hero__pending--homestats" aria-hidden="true" />
           ) : null}
         </div>
+        {recent.length && home.align !== "center" ? (
+          <aside className="rgl-home__recent" aria-labelledby={`${searchId}-recent`}>
+            <h2 id={`${searchId}-recent`} className="rgl-home__recenttitle">
+              Recently updated
+            </h2>
+            <ul className="rgl-home__recentlist">
+              {recent.map(({ c, when }) => (
+                <li key={c.id}>
+                  <a
+                    className="rgl-home__recentrow"
+                    href={safeHref(itemHref?.(c) ?? "#")}
+                    onClick={
+                      onOpenItem
+                        ? (e) => {
+                            if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+                            e.preventDefault();
+                            onOpenItem(c);
+                          }
+                        : undefined
+                    }
+                  >
+                    <CollectionThumbnail className="rgl-home__recentthumb" collection={c} loading="lazy" />
+                    <span className="rgl-home__recenttext">
+                      <span className="rgl-home__recentname">{c.title}</span>
+                      <span className="rgl-home__recentwhen">
+                        {datasetFacts(c).kind}
+                        {when ? ` · ${when}` : ""}
+                      </span>
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </aside>
+        ) : null}
       </section>
       {tiles.length ? (
         <section className="rgl-home__featured" aria-labelledby={`${searchId}-featured`}>
@@ -216,6 +260,39 @@ export function HomePage({ onSearch, datasetsHref, onBrowse, onOpenItem, itemHre
         </section>
       ) : null}
     </div>
+  );
+}
+
+/**
+ * The home page's numbers as tiles: datasets, maps, sources and the latest change, each with an icon, large enough to
+ * read across a room. Hidden collections are left out, as everywhere.
+ */
+function HomeStats({ collections }: { collections: PortolanCollection[] }): ReactElement {
+  const base = catalogStats(collections);
+  const maps = collections.filter((c) => webMapOf(c)).length;
+  const datasets = collections.length - maps;
+  const sources = new Set(collections.map((c) => datasetFacts(c).publisher?.name).filter(Boolean)).size;
+  const latest = base.find((s) => s.text);
+  const tiles = [
+    { icon: Database, value: datasets.toLocaleString(), label: datasets === 1 ? "Dataset" : "Datasets" },
+    ...(maps ? [{ icon: MapIcon, value: maps.toLocaleString(), label: maps === 1 ? "Map" : "Maps" }] : []),
+    ...(sources ? [{ icon: Building2, value: sources.toLocaleString(), label: sources === 1 ? "Source" : "Sources" }] : []),
+    ...(latest ? [{ icon: Clock, value: String(latest.value), label: "Latest change", text: true }] : []),
+  ];
+  return (
+    <dl className="rgl-homestats">
+      {tiles.map(({ icon: Icon, value, label, text }) => (
+        <div key={label} className={text ? "rgl-homestats__tile rgl-homestats__tile--text" : "rgl-homestats__tile"}>
+          <dt>
+            <span className="rgl-homestats__icon" aria-hidden="true">
+              <Icon size={18} />
+            </span>
+            <span className="rgl-homestats__label">{label}</span>
+          </dt>
+          <dd>{value}</dd>
+        </div>
+      ))}
+    </dl>
   );
 }
 

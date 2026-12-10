@@ -1,5 +1,5 @@
 import { LayoutGrid, List, SearchX, SlidersHorizontal } from "lucide-react";
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { discover, isListed, facetOptions, FACET_TITLES, toggleFacet, type CatalogSort, type FacetKey, type FacetSelection } from "../catalog/discovery";
 import type { PortolanCollection } from "../catalog/types";
 import { usePortolan } from "../context/PortolanContext";
@@ -40,6 +40,11 @@ export interface DataCatalogProps {
   card?: (collection: PortolanCollection) => Partial<DatasetCardProps>;
   /** Cards per page, with page numbers under them. Default 6 (three columns, two rows); 0 shows them all. */
   pageSize?: number;
+  /**
+   * Size the grid of cards to the window on wide screens, so a page of six fills the space under the tool bar (down to
+   * a sensible minimum, past which the page scrolls). For a page that is the whole screen, like the portal's Datasets.
+   */
+  fill?: boolean;
   className?: string;
 }
 
@@ -72,6 +77,7 @@ export function DataCatalog({
   actions,
   initialQuery,
   pageSize = 6,
+  fill = false,
   className,
 }: DataCatalogProps) {
   const { collections: all, status, error, getCollection, catalog } = usePortolan();
@@ -93,6 +99,26 @@ export function DataCatalog({
   const current = Math.min(page, pages - 1);
   const shown = pageSize > 0 ? results.slice(current * pageSize, (current + 1) * pageSize) : results;
   const resultsRef = useRef<HTMLElement>(null);
+  const gridRef = useRef<HTMLUListElement>(null);
+  const [room, setRoom] = useState<number | null>(null);
+  const filling = fill && layout === "grid";
+  const noResults = results.length === 0;
+  // The room from the top of the grid to the bottom of the window, less the page numbers and the page's padding,
+  // measured before paint so the cards don't visibly resize.
+  useLayoutEffect(() => {
+    if (!filling) return;
+    const measure = () => {
+      const el = gridRef.current;
+      if (!el) return;
+      const top = el.getBoundingClientRect().top + window.scrollY;
+      setRoom(Math.floor(window.innerHeight - top - (pages > 1 ? 88 : 32)));
+    };
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [filling, pages, status, noResults]);
+  const fillStyle = filling && room !== null ? ({ "--rgl-fill": `${room}px` } as CSSProperties) : undefined;
+  const gridClass = `rgl-discover__grid rgl-discover__grid--${layout}${filling ? " rgl-discover__grid--fill" : ""}`;
   const turn = (p: number) => {
     setPage(p);
     // Back to the top of the results, not the top of the page, so the cards just picked are in view.
@@ -175,7 +201,7 @@ export function DataCatalog({
             {heroProps ? null : (
               <SearchBox className="rgl-discover__search" label="Search datasets" placeholder="Search datasets" value={query} onChange={setQuery} />
             )}
-            {/* The page's actions (New map, Add data) lead the row; the count is for screen readers only. */}
+            {/* The page's actions (Add data) lead the row; the count is for screen readers only. */}
             {actions ? <div className="rgl-discover__actions">{actions}</div> : null}
             <p className="rgl-discover__count rgl-visually-hidden" role="status">
               {loading ? "Loading datasets…" : `${results.length} ${results.length === 1 ? "dataset" : "datasets"}`}
@@ -228,7 +254,7 @@ export function DataCatalog({
             </ul>
           ) : null}
           {loading ? (
-            <ul className={`rgl-discover__grid rgl-discover__grid--${layout}`} aria-hidden="true">
+            <ul ref={gridRef} className={gridClass} style={fillStyle} aria-hidden="true">
               {Array.from({ length: pageSize > 0 ? Math.min(pageSize, 6) : 6 }, (_, i) => (
                 <li key={i} className={`rgl-dcard rgl-dcard--${layout} rgl-dcard--skeleton`}>
                   <Skeleton shape="rect" className="rgl-dcard__media" />
@@ -256,7 +282,7 @@ export function DataCatalog({
             </EmptyState>
           ) : (
             <>
-              <ul className={`rgl-discover__grid rgl-discover__grid--${layout}`}>
+              <ul ref={gridRef} className={gridClass} style={fillStyle}>
                 {shown.map((c) => (
                   <li key={c.id}>
                     <CollectionCard collection={c} layout={layout} headingLevel={headingLevel} onOpen={() => onOpen(c)} {...card?.(c)} />

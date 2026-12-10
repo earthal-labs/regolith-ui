@@ -26,7 +26,8 @@ export function avatarColor(name: string): string {
 
 /** Up to two letters: first and last word ("Earthal Labs" → "EL"), or the first two of one word ("NOAA" → "NO"). */
 export function initialsOf(name: string): string {
-  const words = name
+  // An email stands in for a missing name: use the part before the @, as the user menu does ("jo.doe@..." is JD).
+  const words = (name.includes("@") && !/\s/.test(name.trim()) ? name.trim().split("@")[0]! : name)
     .replace(/[^\p{L}\p{N}\s]/gu, " ")
     .split(/\s+/)
     .filter(Boolean);
