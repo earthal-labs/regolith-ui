@@ -150,7 +150,7 @@ export function WebMapControls({ newMapHref }: { newMapHref?: string }): ReactEl
   return (
     <div className="rgl-webmapbar">
       <p className="rgl-webmapbar__title">
-        <span className="rgl-webmapbar__name rgl-trim" title={saved.title}>
+        <span className="rgl-webmapbar__name" title={saved.title}>
           {saved.title}
         </span>
         {dirty ? <span className="rgl-webmapbar__state rgl-trim">Unsaved changes</span> : null}
