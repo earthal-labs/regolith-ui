@@ -16,11 +16,18 @@ that reads each field is named in brackets.
 | [`regolith:access`](#regolithaccess)                    | collection            | Which signed-in users the app shows the collection to                |
 | [`regolith:listed`](#regolithlisted)                    | collection            | Leave a supporting collection out of dataset lists                   |
 | [`regolith:symbology`](#regolithsymbology)              | collection            | How a layer is coloured by default: field, classes, stretch, ramp    |
+| [`regolith:summary`](#item-page-text)                   | collection            | One or two plain sentences for cards and the top of the item page    |
+| [`regolith:terms`](#item-page-text)                     | collection            | Terms of use beyond the licence, in Markdown                         |
+| [`regolith:acknowledgements`](#item-page-text)          | collection            | Credits and how to cite the data, in Markdown                        |
 | [`title` and `unit`](#column-titles-and-units)          | `table:columns` entry | Readable column labels and units in popups, charts and the legend    |
 
 ## Things the library reads from standard metadata
 
 These need no `regolith:` field. They are listed so you know what to publish.
+
+- **Descriptions are Markdown.** A collection's `description` (CommonMark, as STAC says, plus pipe tables) is shown
+  through `Markdown`, which builds elements itself and never turns HTML into markup: tags show as typed and links go
+  through `safeHref`. Cards use `markdownText`, the words without the marks. [`src/ui/Markdown.tsx`]
 
 - **Time series.** A collection with two or more items at distinct dates is a time series. `CollectionLayer` steps
   through it (PMTiles, Web Mercator COG or small GeoParquet per item), and the explorer shows a time slider for it,
@@ -248,3 +255,26 @@ On a `table:columns` entry, next to the STAC table extension's `name`, `type` an
 
 `title` labels the column in popups, "… over time" charts and the legend, falling back to `name`. `unit` follows values.
 `description` shows as a hint on the label.
+
+## Item page text
+
+The item page's standard sections read these collection fields. The item details editor (`ItemDetailsEditor`, saved
+through `PortalAdapter.updateItemDetails`) writes the same ones with `applyItemDetails`.
+
+| Section          | Field                                                                                              |
+| ---------------- | -------------------------------------------------------------------------------------------------- |
+| Summary          | `regolith:summary`: plain text, up to 300 characters; without it, the description's first sentence |
+| Description      | `description`, Markdown                                                                            |
+| Terms of use     | `license` (SPDX id, with its `rel: license` link) and `regolith:terms`, Markdown                   |
+| Acknowledgements | `regolith:acknowledgements`, Markdown; data sources stay in `providers`                            |
+| Tags             | `keywords`                                                                                         |
+| Owner            | The portal's sharing owner; without a portal, the `contacts` publisher                             |
+| Details          | `created`, `updated`, `extent`, and the files' count and size (read-only)                          |
+
+```json
+{
+  "regolith:summary": "Hourly air temperature over the lower 48 states, 3 km.",
+  "regolith:terms": "Experimental. Not for **safety-critical** decisions.",
+  "regolith:acknowledgements": "Contains modified open data from the forecast centre (CC-BY-4.0)."
+}
+```

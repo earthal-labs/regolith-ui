@@ -2,7 +2,17 @@
 // engine.ts and docs/portal-api.md). Never use it to protect anything: everything lives in the browser.
 import { createPortalEngine, emptyPortalState, type PortalEngine, type PortalState } from "./engine";
 import { BUILT_IN_ROLES } from "./privileges";
-import type { FeaturedContent, GroupRole, ItemSharing, PortalAdapter, PortalGroup, PortalRole, PortalUser } from "./types";
+import {
+  PortalError,
+  type FeaturedContent,
+  type GroupRole,
+  type ItemDetailsEdit,
+  type ItemSharing,
+  type PortalAdapter,
+  type PortalGroup,
+  type PortalRole,
+  type PortalUser,
+} from "./types";
 
 export interface MemoryPortalSeed {
   users: PortalUser[];
@@ -23,6 +33,9 @@ export interface MemoryPortal extends PortalAdapter {
   signInAs(userId: string | null): void;
   /** A copy of the current state, in the form a backend stores. */
   toState(): PortalState;
+  updateItemDetails(itemId: string, details: ItemDetailsEdit): Promise<void>;
+  /** The details last saved for an item through updateItemDetails (the memory portal has no catalog to write). */
+  itemDetails(itemId: string): ItemDetailsEdit | undefined;
 }
 
 /** Turn a readable seed into a PortalState. */
@@ -48,6 +61,7 @@ export function createMemoryPortal(seed: MemoryPortalSeed): MemoryPortal {
   let signedIn = seed.signedIn ?? null;
   let seq = 1;
   const latency = seed.latency ?? 0;
+  const details_ = new Map<string, ItemDetailsEdit>();
   const newId = (kind: "user" | "group") => `${kind === "user" ? "u" : "g"}${seq++}`;
   const sleep = () => new Promise<void>((resolve) => setTimeout(resolve, latency));
 
@@ -92,5 +106,12 @@ export function createMemoryPortal(seed: MemoryPortalSeed): MemoryPortal {
     myItems: call("myItems"),
     getFeatured: call("getFeatured"),
     setFeatured: call("setFeatured"),
+    async updateItemDetails(itemId, details) {
+      await sleep();
+      const engine = createPortalEngine(state, { userId: signedIn });
+      if (!engine.canEditItemDetails(itemId)) throw new PortalError("Only the item's owner or an administrator can edit its details.", 403);
+      details_.set(itemId, { ...details_.get(itemId), ...details });
+    },
+    itemDetails: (itemId) => details_.get(itemId),
   };
 }

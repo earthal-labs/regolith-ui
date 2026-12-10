@@ -213,6 +213,7 @@ export type { HttpPortalOptions } from "./portal/http";
 export { PortalError } from "./portal/types";
 export type * from "./portal/types";
 export { brandColorVars, brandImageOk, brandColorOk, contrastRatio, readableAccent, siteBrandFields, BRAND_DATA_URL_MAX } from "./portal/brandCore";
+export { applyItemDetails, itemDetailsFields, itemDetailsOf, parseTags, SUMMARY_MAX } from "./portal/itemDetails";
 
 // Multistep forms
 export { Stepper } from "./ui/Stepper";
@@ -228,6 +229,12 @@ export type { HomePreviewProps } from "./portal/homePreview";
 export { SiteEditor, BrandImageField, AccentPicker, BRAND_SWATCHES } from "./portal/site";
 export type { SiteEditorProps, BrandImageFieldProps, AccentPickerProps } from "./portal/site";
 export { useSiteBrand, useApplySiteBrand, previewSiteBrand } from "./portal/brand";
+export { ItemDetailsEditor } from "./portal/itemEditor";
+export type { ItemDetailsEditorProps } from "./portal/itemEditor";
+export { Markdown, markdownText } from "./ui/Markdown";
+export type { MarkdownProps } from "./ui/Markdown";
+export { MarkdownEditor } from "./ui/MarkdownEditor";
+export type { MarkdownEditorProps } from "./ui/MarkdownEditor";
 export { AccountSettings } from "./portal/settings";
 export type { AccountSettingsProps } from "./portal/settings";
 export { MyContent, BulkShareDialog, sharingSummary } from "./portal/content";

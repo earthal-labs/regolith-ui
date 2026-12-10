@@ -79,6 +79,11 @@ export interface PortalEngine extends PortalAdapter {
   canSeeItem(id: string): boolean;
   /** Whether the signed-in person may change or delete an item (its owner with content:edit-own, or content:edit-any). */
   canEditItem(id: string): boolean;
+  /**
+   * Whether the signed-in person may change an item's details (updateItemDetails): what canEditItem allows, and for
+   * someone with content:edit-any also a catalog item the portal has no record of.
+   */
+  canEditItemDetails(id: string): boolean;
 }
 
 /** The state of an organization with nobody in it yet. claimMembership adds the first administrator. */
@@ -464,6 +469,11 @@ export function createPortalEngine(state: PortalState, options: PortalEngineOpti
     canEditItem: (id) => {
       const it = itemOf(id);
       return !!it && canEditItem(self(), it);
+    },
+    canEditItemDetails: (id) => {
+      const me = self();
+      const it = itemOf(id);
+      return can(me, "content:edit-any") || (!!it && canEditItem(me, it));
     },
 
     getFeatured: () =>

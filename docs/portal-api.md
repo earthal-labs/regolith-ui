@@ -132,6 +132,7 @@ Item ids are collection ids, URL-encoded (they may contain `/`).
 | `GET /items/:id/sharing`             |                                               | `ItemSharing`, or 404/403 when the caller may not see it |
 | `PUT /items/:id/sharing`             | `{ access, groups }`                          | `ItemSharing`                                            |
 | `GET /items/mine`                    |                                               | item ids the caller owns                                 |
+| `PATCH /items/:id/details`           | `ItemDetailsEdit`                             | 204; the dataset's details written to its collection     |
 | `GET /featured`                      |                                               | `FeaturedContent`                                        |
 | `PUT /featured`                      | `FeaturedContent`                             | `FeaturedContent`                                        |
 
@@ -151,6 +152,11 @@ It also carries the site's brand as `site` (`SiteBrand`: `name`, `logo`, `favico
 Site. A `PUT /featured` without `site` keeps the saved one. The engine keeps a name of up to 80 characters, pictures
 only as `https://` addresses, site paths or `data:image/(png|jpeg|gif|webp|svg+xml);base64` of up to 40,000 characters,
 and an accent only as `#rrggbb`. `GET /featured` answers signed-out visitors too, since every page's bar shows the brand.
+
+`PATCH /items/:id/details` is optional (`updateItemDetails`). It is allowed to the item's owner with
+`content:edit-own` and to anyone with `content:edit-any` (`engine.canEditItemDetails`); the backend cleans the body with
+`itemDetailsFields` and writes it into the collection with `applyItemDetails`, both from the core entry. Web maps change
+their details through the web map API instead.
 
 Statuses: 400 bad input, 401 not signed in, 403 not allowed, 404 missing or not visible, 409 a clash (duplicate email,
 last administrator, owner leaving).

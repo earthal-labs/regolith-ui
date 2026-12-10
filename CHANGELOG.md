@@ -23,6 +23,20 @@ All notable changes to this project are listed here. The format follows
 
 - Invitations keep names under 200 characters and collapse runs of spaces in them.
 
+## [0.26.0] - 2026-12-10
+
+### Added
+
+- `Markdown`: catalog text in Markdown (headings, emphasis, links, lists, quotes, code, rules and tables), built as
+  elements without ever turning HTML into markup; links go through `safeHref`. `markdownText` gives the plain words.
+- `MarkdownEditor`: a Markdown text box with a formatting tool bar (headings, bold, italics, strikethrough, code, link,
+  lists, quote, table, divider), Ctrl or Cmd with B, I and K, and a Write/Preview switch.
+- `ItemDetailsEditor`: edit an item's title, summary, description, terms of use, acknowledgements, tags and licence.
+  `PortalAdapter.updateItemDetails` (`PATCH /items/:id/details`) saves a dataset's; `engine.canEditItemDetails` says
+  who may. `applyItemDetails`, `itemDetailsOf` and `itemDetailsFields` (core entry) write and read the fields.
+- Catalog conventions `regolith:summary`, `regolith:terms` and `regolith:acknowledgements` for the item page's
+  standard sections.
+
 ## [0.25.0] - 2026-12-10
 
 ### Added
