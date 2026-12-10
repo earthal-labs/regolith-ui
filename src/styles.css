@@ -4597,45 +4597,6 @@ span.rgl-item__thumb {
   outline: 3px solid #93c5fd;
   outline-offset: 2px;
 }
-.rgl-item__glance {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
-  gap: 0.75rem;
-  margin: 1rem 0;
-}
-.rgl-item__glance > div {
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-  min-inline-size: 0;
-  padding: 0.85rem 1rem;
-  background: var(--rgl-bg);
-  border: 1px solid var(--rgl-border);
-  border-radius: calc(var(--rgl-radius) + 4px);
-}
-.rgl-item__glance dt {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  color: var(--rgl-muted);
-  font-size: var(--rgl-font-sm);
-}
-.rgl-item__glanceicon {
-  display: inline-grid;
-  place-items: center;
-  inline-size: 1.75rem;
-  block-size: 1.75rem;
-  border-radius: 999px;
-  background: var(--rgl-accent-soft);
-  color: var(--rgl-accent);
-  flex: none;
-}
-.rgl-item__glance dd {
-  margin: 0;
-  font-weight: 600;
-  font-size: 1.05rem;
-  overflow-wrap: anywhere;
-}
 .rgl-item__inlinelink {
   color: var(--rgl-accent);
   overflow-wrap: anywhere;
@@ -4643,13 +4604,6 @@ span.rgl-item__thumb {
 @media (max-width: 800px) {
   .rgl-item__header.rgl-hero {
     padding: 1rem 1rem 1.25rem;
-  }
-  .rgl-item__glance {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.5rem;
-  }
-  .rgl-item__glance > div {
-    padding: 0.7rem 0.8rem;
   }
 }
 
@@ -6907,23 +6861,9 @@ a.rgl-button {
   font-weight: 600;
 }
 
-/* Web map item page: a Description and a Layers section in the main column, plain facts beside them. */
-.rgl-mapitem .rgl-item__body {
+/* Every item page (datasets, web maps): the same gap between the hero and the tabbed panel. */
+.rgl-item__header.rgl-hero + .rgl-item__body {
   margin-block-start: 1rem;
-}
-.rgl-mapitem .rgl-item__main {
-  display: grid;
-  align-content: start;
-  padding-block: 1.25rem;
-}
-.rgl-mapitem__section + .rgl-mapitem__section {
-  margin-block-start: 1.25rem;
-  padding-block-start: 1.25rem;
-  border-block-start: 1px solid var(--rgl-border);
-}
-.rgl-mapitem__heading {
-  margin: 0 0 0.75rem;
-  font-size: var(--rgl-font-lg);
 }
 
 /* Datasets on one screen (v0.23): a shorter band and wider card pictures, so the toolbar and both rows of six results fit
@@ -7579,4 +7519,31 @@ a.rgl-button {
 }
 .rgl-profileedit__who p {
   margin: 0;
+}
+
+/* Standard item sections (v0.29): a lead summary, then titled sections divided by thin rules. */
+.rgl-itemsec {
+  display: grid;
+  gap: 1.25rem;
+}
+.rgl-itemsec__lead {
+  margin: 0;
+  font-size: 1.1rem;
+  line-height: 1.55;
+  color: var(--rgl-text);
+}
+.rgl-itemsec__section + .rgl-itemsec__section {
+  padding-block-start: 1.1rem;
+  border-block-start: 1px solid var(--rgl-border);
+}
+.rgl-itemsec__title {
+  margin: 0 0 0.5rem;
+  font-size: var(--rgl-font-sm);
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--rgl-muted);
+}
+.rgl-itemsec__section > p:last-child {
+  margin-block-end: 0;
 }

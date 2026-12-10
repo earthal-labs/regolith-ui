@@ -1,0 +1,179 @@
+import { ExternalLink } from "lucide-react";
+import type { ElementType, ReactElement, ReactNode } from "react";
+import { safeHref } from "../catalog/url";
+import { Chip } from "../ui/Chip";
+import { Markdown } from "../ui/Markdown";
+
+/**
+ * The standard sections of an item page (v0.29), shared by datasets and web maps so every item reads the same way:
+ * the Overview tab holds Summary, Description, the item's own section (Layers for a map), Terms of use and
+ * Acknowledgements; the side column holds Details (always the same rows, "Not given" when unknown), Tags and how to
+ * use the item. Fields are in docs/catalog-conventions.md (`regolith:summary`, `regolith:terms`,
+ * `regolith:acknowledgements`).
+ */
+
+/** Long-form catalog text (Markdown, rendered without raw HTML; bare web addresses become links). */
+export function ItemText({ text, headingBase = 3 }: { text: string; headingBase?: 2 | 3 | 4 }): ReactElement {
+  return <Markdown headingBase={headingBase}>{text}</Markdown>;
+}
+
+/** A string field of the collection, trimmed, or undefined. */
+export function textField(raw: Record<string, unknown>, key: string, max = 20_000): string | undefined {
+  const v = raw[key];
+  return typeof v === "string" && v.trim() ? v.trim().slice(0, max) : undefined;
+}
+
+/** The first sentence of a text, for a summary that wasn't written. */
+export function firstSentence(text: string | undefined): string | undefined {
+  if (!text) return undefined;
+  const first = text
+    .trim()
+    .split(/\n/)[0]!
+    .split(/(?<=[.!?])\s/)[0]!;
+  return first.length > 300 ? `${first.slice(0, 297)}…` : first;
+}
+
+export interface OverviewProps {
+  /** One or two sentences, shown first as the lead. */
+  summary?: string;
+  /** The full description. */
+  description?: string;
+  /** The item's own section after the description, e.g. a web map's layers. */
+  extra?: { title: string; content: ReactNode };
+  /** The licence id or name, and the link to its text. */
+  licence?: string;
+  licenceHref?: string;
+  /** Extra conditions beyond the licence. */
+  terms?: string;
+  /** Credit for the data: the item's own text and its providers. */
+  acknowledgements?: string;
+  providers?: { name: string; url?: string }[];
+  /** Links to more (documentation, the original source). */
+  links?: { label: string; href: string }[];
+  headingLevel: 2 | 3 | 4;
+}
+
+/** The Overview tab: the standard sections, each only when it has something to say, except Description. */
+export function ItemOverview({
+  summary,
+  description,
+  extra,
+  licence,
+  licenceHref,
+  terms,
+  acknowledgements,
+  providers = [],
+  links = [],
+  headingLevel,
+}: OverviewProps): ReactElement {
+  const H = `h${headingLevel}` as ElementType;
+  // Headings inside the text sit under the section titles.
+  const sub = Math.min(4, headingLevel + 1) as 3 | 4;
+  // A summary taken from the description's first sentence would only repeat it, so the lead shows a written one.
+  const lead = summary && !description?.trim().startsWith(summary.trim()) ? summary : undefined;
+  return (
+    <div className="rgl-itemsec">
+      {lead ? <p className="rgl-itemsec__lead">{lead}</p> : null}
+      <section className="rgl-itemsec__section">
+        <H className="rgl-itemsec__title">Description</H>
+        {description ? <ItemText text={description} headingBase={sub} /> : <p className="rgl-muted">No description.</p>}
+        {links.length ? (
+          <ul className="rgl-plain-list rgl-item__links">
+            {links.map((l) => (
+              <li key={l.href}>
+                <a href={safeHref(l.href)}>
+                  {l.label}
+                  <ExternalLink size={14} aria-hidden="true" />
+                </a>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+      </section>
+      {extra ? (
+        <section className="rgl-itemsec__section">
+          <H className="rgl-itemsec__title">{extra.title}</H>
+          {extra.content}
+        </section>
+      ) : null}
+      {licence || terms ? (
+        <section className="rgl-itemsec__section">
+          <H className="rgl-itemsec__title">Terms of use</H>
+          {licence ? (
+            <p>
+              Licence:{" "}
+              {licenceHref ? (
+                <a href={safeHref(licenceHref)} className="rgl-item__inlinelink">
+                  {licence}
+                </a>
+              ) : (
+                <strong>{licence}</strong>
+              )}
+            </p>
+          ) : null}
+          {terms ? <ItemText text={terms} headingBase={sub} /> : null}
+        </section>
+      ) : null}
+      {acknowledgements || providers.length ? (
+        <section className="rgl-itemsec__section">
+          <H className="rgl-itemsec__title">Acknowledgements</H>
+          {acknowledgements ? <ItemText text={acknowledgements} headingBase={sub} /> : null}
+          {providers.length ? (
+            <p>
+              Data from{" "}
+              {providers.map((p, i) => (
+                <span key={p.name}>
+                  {i ? (i === providers.length - 1 ? " and " : ", ") : null}
+                  {p.url ? (
+                    <a href={safeHref(p.url)} className="rgl-item__inlinelink">
+                      {p.name}
+                    </a>
+                  ) : (
+                    p.name
+                  )}
+                </span>
+              ))}
+              .
+            </p>
+          ) : null}
+        </section>
+      ) : null}
+    </div>
+  );
+}
+
+/** The Details card: the same rows on every item, in the same order, "Not given" where the catalog doesn't say. */
+export function ItemFacts({ rows, headingLevel }: { rows: [string, string | undefined][]; headingLevel: 2 | 3 | 4 }): ReactElement {
+  const H = `h${headingLevel}` as ElementType;
+  return (
+    <section className="rgl-item__card">
+      <H className="rgl-item__subtitle">Details</H>
+      <dl className="rgl-item__facts">
+        {rows.map(([k, v]) => (
+          <div key={k}>
+            <dt>{k}</dt>
+            <dd className={v ? undefined : "rgl-muted"}>{v ?? "Not given"}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  );
+}
+
+/** The Tags card, or nothing. */
+export function ItemTags({ tags, headingLevel }: { tags: string[]; headingLevel: 2 | 3 | 4 }): ReactElement | null {
+  const H = `h${headingLevel}` as ElementType;
+  if (!tags.length) return null;
+  return (
+    <section className="rgl-item__card">
+      <H className="rgl-item__subtitle">Tags</H>
+      <ul className="rgl-item__tags">
+        {tags.map((k) => (
+          <li key={k}>
+            <Chip size="sm">{k}</Chip>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}

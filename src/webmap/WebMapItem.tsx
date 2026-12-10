@@ -8,11 +8,11 @@ import { useCollection, usePortolan } from "../context/PortolanContext";
 import { HeroBackdrop } from "../discovery/HeroParts";
 import { Avatar } from "../ui/Avatar";
 import { CapIcon } from "../ui/CapIcon";
-import { Chip } from "../ui/Chip";
 import { ConfirmDialog } from "../ui/ConfirmDialog";
 import { CollectionThumbnail } from "../ui/CollectionThumbnail";
 import { CopyField } from "../ui/CopyField";
 import { Expandable } from "../ui/Expandable";
+import { firstSentence, ItemFacts, ItemOverview, ItemTags, textField } from "../data/itemSections";
 import { Tabs } from "../layout/Tabs";
 import { Thumbnail } from "../ui/Thumbnail";
 
@@ -54,11 +54,14 @@ export function WebMapItem({ mapId, headingLevel = 2, openHref, onOpen, onOpenLa
   const topFirst = [...map.layers].reverse();
   // Plain facts in the side card, as on any item page: what it is, what's in it, who made it and when.
   const owner = record.owner?.name ?? info.publisher?.name;
-  const facts: [string, string][] = [
-    ...(owner ? [["Owner", owner] as [string, string]] : []),
-    ...(info.created ? [["Published", formatDate(info.created)] as [string, string]] : []),
-    ...(info.updated ? [["Updated", formatDate(info.updated)] as [string, string]] : []),
+  // The same rows as a dataset's Details, with Layers in place of format and size.
+  const facts: [string, string | undefined][] = [
+    ["Type", "Web map"],
+    ["Owner", owner],
+    ["Published", info.created ? formatDate(info.created) : undefined],
+    ["Updated", info.updated ? formatDate(info.updated) : undefined],
     ["Layers", map.layers.length.toLocaleString()],
+    ["Licence", c.license],
   ];
   // Where the map opens, as a full address people can copy and send, like a dataset's data URLs.
   const link = openHref && typeof document !== "undefined" ? new URL(openHref, document.baseURI).href : undefined;
@@ -98,7 +101,6 @@ export function WebMapItem({ mapId, headingLevel = 2, openHref, onOpen, onOpenLa
       })}
     </ul>
   );
-  const description = map.description || map.summary;
   // The same tabs as a dataset's page: Overview first, then what the map is made of.
   const tabs = [
     {
@@ -106,14 +108,14 @@ export function WebMapItem({ mapId, headingLevel = 2, openHref, onOpen, onOpenLa
       label: "Overview",
       content: (
         <Expandable className="rgl-item__prose" height="11rem" fill>
-          {description ? (
-            description
-              .split(/\n\s*\n/)
-              .filter((para) => para.trim())
-              .map((para, i) => <p key={i}>{para.trim()}</p>)
-          ) : (
-            <p className="rgl-muted">No description.</p>
-          )}
+          <ItemOverview
+            headingLevel={(headingLevel + 1) as 2 | 3 | 4}
+            summary={map.summary ?? firstSentence(map.description)}
+            description={map.description}
+            licence={c.license}
+            terms={textField(c.raw, "regolith:terms")}
+            acknowledgements={textField(c.raw, "regolith:acknowledgements")}
+          />
         </Expandable>
       ),
     },
@@ -186,31 +188,8 @@ export function WebMapItem({ mapId, headingLevel = 2, openHref, onOpen, onOpenLa
           <Tabs label="Map" tabs={tabs} />
         </div>
         <aside className="rgl-item__side" aria-label="About this map">
-          {facts.length ? (
-            <section className="rgl-item__card">
-              <Sub className="rgl-item__subtitle">Details</Sub>
-              <dl className="rgl-item__facts">
-                {facts.map(([k, v]) => (
-                  <div key={k}>
-                    <dt>{k}</dt>
-                    <dd>{v}</dd>
-                  </div>
-                ))}
-              </dl>
-            </section>
-          ) : null}
-          {map.tags?.length ? (
-            <section className="rgl-item__card">
-              <Sub className="rgl-item__subtitle">Tags</Sub>
-              <ul className="rgl-item__tags">
-                {map.tags.map((k) => (
-                  <li key={k}>
-                    <Chip size="sm">{k}</Chip>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ) : null}
+          <ItemFacts rows={facts} headingLevel={(headingLevel + 1) as 2 | 3 | 4} />
+          <ItemTags tags={map.tags ?? []} headingLevel={(headingLevel + 1) as 2 | 3 | 4} />
           {link ? (
             <section className="rgl-item__card">
               <Sub className="rgl-item__subtitle">Share</Sub>

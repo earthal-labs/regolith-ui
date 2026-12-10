@@ -4,6 +4,23 @@ All notable changes to this project are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.29.0] - 2026-12-10
+
+### Added
+
+- Standard item sections (`src/data/itemSections.tsx`), shared by dataset and web map item pages so every item reads the
+  same way. The Overview tab holds a summary lead (`regolith:summary`, shown only when it says more than the description's
+  opening), Description, Terms of use (licence and `regolith:terms`) and Acknowledgements (`regolith:acknowledgements` and
+  the providers). Description, terms and acknowledgements render as Markdown.
+- `ItemDetails` takes `owner`, the name to show as the item's owner (a portal's sharing owner).
+
+### Changed
+
+- The Details card lists the same rows on every item, in the same order (Type, Owner, Published, Updated, then the
+  item's own rows and Licence), and says "Not given" for what the catalog doesn't record.
+- Dataset item pages drop the Covers/Format/Size/Licence tiles; those facts are in Details.
+- Dataset and web map item pages share one gap between the hero and the tabbed panel.
+
 ## [0.28.0] - 2026-12-10
 
 ### Added
