@@ -201,20 +201,23 @@ describe("portal pages", () => {
     const { CatalogPortalApp } = await import("../templates/CatalogPortalApp");
     const catalog = { type: "Catalog", id: "c", stac_version: "1.0.0", description: "Test", title: "Test catalog", links: [] };
     const fetch = async () => new Response(JSON.stringify(catalog), { status: 200, headers: { "content-type": "application/json" } });
-    const tabs = async (who: string | null) => {
+    // The tabs are the same for everyone (Datasets); a member's pages are in their user menu.
+    const pages = async (who: string | null) => {
       const view = render(<CatalogPortalApp catalogUrl="https://x.test/catalog.json" fetch={fetch} portal={createMemoryPortal(seed(who))} syncUrl={false} />);
-      await view.findByRole("link", { name: "Groups" });
-      await waitFor(() => expect(view.queryByRole("link", { name: who ? "My content" : "Datasets" })).toBeTruthy());
-      const names = view.getAllByRole("link").map((l) => l.textContent);
+      await view.findByRole("link", { name: "Datasets" });
+      if (!who) {
+        await new Promise((r) => setTimeout(r, 20));
+        const none = view.queryByRole("button", { name: /^Account:/ });
+        view.unmount();
+        return none ? ["menu"] : [];
+      }
+      fireEvent.click(await view.findByRole("button", { name: /^Account:/ }));
+      const names = view.getAllByRole("menuitem").map((l) => l.textContent);
       view.unmount();
       return names;
     };
-    expect(await tabs("ada")).toEqual(expect.arrayContaining(["Datasets", "Groups", "My content", "Organization"]));
-    const viewer = await tabs("vic");
-    expect(viewer).toContain("My content");
-    expect(viewer).toContain("Organization");
-    const out = await tabs(null);
-    expect(out).not.toContain("My content");
-    expect(out).not.toContain("Organization");
+    expect(await pages("ada")).toEqual(["My content", "Groups", "Organization", "Settings"]);
+    expect(await pages("vic")).toEqual(["My content", "Groups", "Organization", "Settings"]);
+    expect(await pages(null)).toEqual([]);
   });
 });

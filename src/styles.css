@@ -1637,10 +1637,13 @@ fieldset.rgl-basemaps {
   left: 0;
 }
 .rgl-menu__item {
+  display: block;
   padding: 0.45rem 0.6rem;
   border-radius: 4px;
   cursor: pointer;
   white-space: nowrap;
+  color: inherit;
+  text-decoration: none;
 }
 .rgl-menu__item:hover,
 .rgl-menu__item:focus {
@@ -4247,7 +4250,7 @@ fieldset.rgl-segmented {
   min-height: 3.5rem;
 }
 /* The catalog page runs edge to edge (its hero and layout carry their own container); the others sit in this one. */
-.rgl-portal__main:not(.rgl-portal__main--catalog) {
+.rgl-portal__main:not(.rgl-portal__main--catalog, .rgl-portal__main--home) {
   max-width: 80rem;
   padding: 1.25rem 1.25rem 3rem;
 }
@@ -4278,7 +4281,7 @@ fieldset.rgl-segmented {
 }
 @media (max-width: 720px) {
   .rgl-portal .rgl-shell__header .rgl-headerbar,
-  .rgl-portal__main:not(.rgl-portal__main--catalog) {
+  .rgl-portal__main:not(.rgl-portal__main--catalog, .rgl-portal__main--home) {
     padding-inline: 0.75rem;
   }
 }
@@ -4354,6 +4357,35 @@ fieldset.rgl-segmented {
   margin-inline: auto;
   padding-inline: 1.25rem;
   block-size: 3.5rem;
+}
+.rgl-portalbar__start {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-inline-size: 0;
+}
+/* The way back: an arrow at the bar's far left, never on the right. Its name says where it goes. */
+.rgl-portalbar__back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  margin-inline-start: -0.6rem;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--rgl-text);
+  cursor: pointer;
+}
+.rgl-portalbar__back:hover {
+  background: var(--rgl-accent-soft);
+}
+.rgl-portalbar__back:focus-visible {
+  outline: 2px solid var(--rgl-focus);
+  outline-offset: 0;
 }
 .rgl-portalbar__brand {
   display: flex;
@@ -4432,10 +4464,41 @@ fieldset.rgl-segmented {
   gap: 0.5rem;
   margin-inline-start: auto;
 }
+.rgl-portalbar__tab {
+  white-space: nowrap;
+}
+/* Phones: name and user menu on the first row, the tabs on a second row that scrolls sideways if it must. */
 @media (max-width: 720px) {
   .rgl-portalbar__inner {
-    gap: 0.75rem;
+    flex-wrap: wrap;
+    column-gap: 0.75rem;
+    row-gap: 0;
     padding-inline: 0.75rem;
+    block-size: auto;
+  }
+  .rgl-portalbar__start {
+    block-size: 3rem;
+    flex: 1 1 0;
+  }
+  .rgl-portalbar__back {
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+    margin-inline-start: -0.5rem;
+  }
+  .rgl-portalbar__actions {
+    block-size: 3rem;
+  }
+  .rgl-portalbar__nav {
+    order: 3;
+    flex: 1 0 100%;
+    block-size: 2.75rem;
+    margin-inline: -0.75rem;
+    padding-inline: 0.25rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .rgl-portalbar__nav::-webkit-scrollbar {
+    display: none;
   }
   .rgl-portalbar__subtitle {
     display: none;
@@ -4443,6 +4506,8 @@ fieldset.rgl-segmented {
   .rgl-portalbar__brand {
     font-size: var(--rgl-font-md);
     overflow: hidden;
+    /* Room for descenders: the trimmed label is only as tall as its capitals. */
+    padding-block: 0.35em;
   }
   .rgl-portalbar__tab {
     padding-inline: 0.5rem;
@@ -4450,6 +4515,16 @@ fieldset.rgl-segmented {
   }
   .rgl-portalbar__tab[aria-current]::after {
     inset-inline: 0.5rem;
+  }
+}
+
+/* The site bar's height, for pages that fill the screen under it (the home page). */
+.rgl-portal {
+  --rgl-sitebar-h: calc(3.5rem + 1px);
+}
+@media (max-width: 720px) {
+  .rgl-portal {
+    --rgl-sitebar-h: calc(5.75rem + 1px);
   }
 }
 
@@ -5230,4 +5305,290 @@ a.rgl-button {
 .rgl-featurededit {
   color: var(--rgl-text);
   font-size: var(--rgl-font-md);
+}
+
+/* ---------- Home page (v0.14): one screen under the site bar, never scrolls ---------- */
+.rgl-portal__main--home {
+  max-width: none;
+  padding: 0;
+}
+.rgl-home {
+  display: flex;
+  flex-direction: column;
+  block-size: calc(100dvh - var(--rgl-sitebar-h, 3.5rem));
+  min-block-size: 22rem;
+  overflow: hidden;
+  font-family: var(--rgl-font);
+}
+.rgl-home__hero {
+  position: relative;
+  isolation: isolate;
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  min-block-size: 0;
+  overflow: hidden;
+  background: var(--rgl-hero-bg);
+  color: var(--rgl-hero-text);
+}
+/* The same faint graticule as the catalog hero; decoration only. */
+.rgl-home__hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image:
+    linear-gradient(rgb(255 255 255 / 0.06) 1px, transparent 1px), linear-gradient(90deg, rgb(255 255 255 / 0.06) 1px, transparent 1px),
+    radial-gradient(60% 80% at 90% 110%, rgb(45 212 191 / 0.28), transparent 70%);
+  background-size:
+    48px 48px,
+    48px 48px,
+    100% 100%;
+}
+.rgl-home__image {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+/* A picture gets a dark wash so white text stays readable on any photo. */
+.rgl-home--image .rgl-home__hero::before {
+  background: linear-gradient(90deg, rgb(2 8 23 / 0.78), rgb(2 8 23 / 0.45));
+}
+.rgl-home--image.rgl-home--center .rgl-home__hero::before {
+  background: rgb(2 8 23 / 0.6);
+}
+/* Same 80rem column as the site bar, so the title lines up under the site's name. */
+.rgl-home__inner {
+  display: grid;
+  justify-items: start;
+  align-content: center;
+  gap: 1rem;
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  max-inline-size: 80rem;
+  margin-inline: auto;
+  padding: 2rem 1.25rem;
+}
+.rgl-home--center .rgl-home__inner {
+  justify-items: center;
+  text-align: center;
+}
+.rgl-home__title {
+  margin: 0;
+  max-inline-size: 48rem;
+  font-size: clamp(1.9rem, 4.5vw, 3.25rem);
+  line-height: 1.1;
+  letter-spacing: -0.015em;
+  font-weight: 700;
+}
+.rgl-home__tagline {
+  margin: 0;
+  max-inline-size: 42rem;
+  color: var(--rgl-hero-muted);
+  font-size: clamp(1rem, 1.6vw, 1.2rem);
+}
+.rgl-home--image .rgl-home__tagline {
+  color: #e2e8f0;
+}
+.rgl-home__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-block-start: 0.25rem;
+}
+.rgl-home__buttons .rgl-button {
+  block-size: 2.75rem;
+  padding-inline: 1.1rem;
+  font-size: var(--rgl-font-md);
+}
+.rgl-home__secondary,
+.rgl-home__edit {
+  background: rgb(255 255 255 / 0.12);
+  border-color: rgb(255 255 255 / 0.4);
+  color: #fff;
+}
+.rgl-home__secondary:hover,
+.rgl-home__edit:hover {
+  background: rgb(255 255 255 / 0.2);
+}
+.rgl-home__buttons .rgl-button:focus-visible,
+.rgl-home__edit:focus-visible {
+  outline: 3px solid #93c5fd;
+  outline-offset: 2px;
+}
+.rgl-home__edit {
+  position: absolute;
+  inset-block-start: 1rem;
+  inset-inline-end: max(1.25rem, calc((100% - 80rem) / 2));
+}
+.rgl-home__featured {
+  flex: none;
+  background: var(--rgl-bg);
+  border-block-start: 1px solid var(--rgl-border);
+}
+.rgl-home__featuredinner {
+  max-inline-size: 80rem;
+  margin-inline: auto;
+  padding: 1rem 1.25rem 1.25rem;
+}
+.rgl-home__featuredtitle {
+  margin: 0 0 0.75rem;
+  font-size: var(--rgl-font-md);
+  font-weight: 650;
+  color: var(--rgl-muted);
+}
+.rgl-home__tiles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rgl-home__tile {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem;
+  border: 1px solid var(--rgl-border);
+  border-radius: var(--rgl-radius);
+  background: var(--rgl-bg);
+  color: var(--rgl-text);
+  text-decoration: none;
+}
+.rgl-home__tile:hover {
+  background: var(--rgl-accent-soft);
+}
+.rgl-home__tile:focus-visible {
+  outline: 2px solid var(--rgl-focus);
+  outline-offset: 2px;
+}
+.rgl-home__thumb {
+  flex: none;
+  inline-size: 3.5rem;
+  block-size: 3.5rem;
+  border-radius: 4px;
+  object-fit: cover;
+  background: var(--rgl-surface);
+}
+.rgl-home__tiletext {
+  display: grid;
+  gap: 0.15rem;
+  min-inline-size: 0;
+}
+.rgl-home__tiletitle {
+  font-weight: 600;
+  font-size: var(--rgl-font-md);
+  line-height: 1.25;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.rgl-home__tilekind {
+  color: var(--rgl-muted);
+  font-size: var(--rgl-font-sm);
+}
+@media (max-width: 960px) {
+  .rgl-home__tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .rgl-home__tiles li:nth-child(n + 3) {
+    display: none;
+  }
+}
+@media (max-width: 720px) {
+  .rgl-home__inner {
+    padding: 1.25rem 0.75rem;
+    gap: 0.8rem;
+  }
+  .rgl-home__edit {
+    inset-block: auto 0.75rem;
+    inset-inline-end: 0.75rem;
+  }
+  .rgl-home__featuredinner {
+    padding: 0.75rem 0.75rem 0.9rem;
+  }
+  .rgl-home__tiles {
+    gap: 0.5rem;
+  }
+  .rgl-home__thumb {
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+  }
+}
+/* Short screens (a phone on its side): the featured row goes first, so the page still never scrolls. */
+@media (max-height: 560px) {
+  .rgl-home__featured {
+    display: none;
+  }
+}
+
+/* ---------- Settings (v0.14) ---------- */
+.rgl-settings {
+  display: grid;
+  gap: 1rem;
+  max-inline-size: 44rem;
+}
+.rgl-settings__card {
+  padding: 1.25rem;
+  border: 1px solid var(--rgl-border);
+  border-radius: var(--rgl-radius);
+  background: var(--rgl-bg);
+}
+.rgl-settings__title {
+  margin: 0 0 1rem;
+  font-size: var(--rgl-font-lg);
+}
+.rgl-settings__who {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+.rgl-settings__who p {
+  margin: 0;
+}
+.rgl-settings__name {
+  font-weight: 650;
+  font-size: var(--rgl-font-lg);
+}
+.rgl-settings__facts {
+  display: grid;
+  gap: 0.6rem;
+  margin: 1rem 0 0;
+}
+.rgl-settings__facts div {
+  display: grid;
+  grid-template-columns: 9rem 1fr;
+  gap: 1rem;
+}
+.rgl-settings__facts dt {
+  color: var(--rgl-muted);
+}
+.rgl-settings__facts dd {
+  margin: 0;
+}
+.rgl-settings__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-block-start: 1.25rem;
+}
+.rgl-settings__groups {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0;
+  padding-inline-start: 1.1rem;
+}
+@media (max-width: 720px) {
+  .rgl-settings__facts div {
+    grid-template-columns: 1fr;
+    gap: 0.1rem;
+  }
+}
+.rgl-settings__groups a {
+  color: var(--rgl-accent);
 }

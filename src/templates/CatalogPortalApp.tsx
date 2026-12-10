@@ -1,4 +1,4 @@
-import { ArrowLeft, Share2 } from "lucide-react";
+import { Plus, Share2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { FeatureInfo } from "../components/FeatureInfo";
 import { CollectionLayer } from "../components/layers";
@@ -11,7 +11,11 @@ import { MapOverlay } from "../layout/MapOverlay";
 import { Shell } from "../layout/Shell";
 import { CapIcon } from "../ui/CapIcon";
 import { EmptyState } from "../ui/Skeleton";
-import { AppProviders, SiteBar, type AppBaseProps, type SiteLink } from "./AppFrame";
+import { AppProviders, SiteBar, type AppBaseProps, type SiteBack, type SiteLink } from "./AppFrame";
+import { useSiteNav, type PortalSection } from "./site";
+import { HomePage } from "../portal/home";
+import { AccountSettings } from "../portal/settings";
+import { safeHref } from "../catalog/url";
 import { MyContent } from "../portal/content";
 import { FeaturedContent, FeaturedEditor } from "../portal/featured";
 import { GroupPage } from "../portal/GroupPage";
@@ -41,24 +45,46 @@ export interface CatalogPortalAppProps extends AppBaseProps {
    * person's role can't use are left out of the bar.
    */
   portal?: PortalAdapter;
-  /** Where "Add data" on My content goes (e.g. an Add Data wizard). */
+  /**
+   * Where "Add data" goes (e.g. an Add Data wizard). The button shows on Datasets and My content, only to people whose
+   * role may add content ("content:create"), so it needs `portal`.
+   */
   addHref?: string;
+  /** Where the map (CatalogExplorerApp) is, e.g. "./": adds the Map tab, so the portal and the map share one bar. */
+  mapHref?: string;
+  /**
+   * Open on a Home page: a one-screen landing page an administrator designs (title, tagline, picture, featured
+   * datasets) with "Edit home page". The catalog moves to `#datasets`. Pass `home` to the map and your own pages too.
+   */
+  home?: boolean;
+  /** Your notifications page, for the user menu. */
+  notificationsHref?: string;
+  /** Your own settings page, instead of the built-in one (profile, role, groups, Sign out). */
+  settingsHref?: string;
+  /** Where people change their name or password (your sign-in provider's account page), linked from Settings. */
+  accountHref?: string;
 }
 
 function viewFromHash(hash: string): View | null {
   const m = /^#(item|map|group)=(.+)$/.exec(hash);
   if (m) return { page: m[1] as "item" | "map" | "group", id: decodeURIComponent(m[2]!) };
-  const p = /^#(groups|content|organization)$/.exec(hash);
-  return p ? { page: p[1] as "groups" | "content" | "organization" } : null;
+  const q = /^#datasets(?:=(.*))?$/.exec(hash);
+  if (q) return q[1] ? { page: "gallery", query: decodeURIComponent(q[1]) } : { page: "gallery" };
+  const p = /^#(groups|content|organization|settings)$/.exec(hash);
+  return p ? { page: p[1] as "groups" | "content" | "organization" | "settings" } : null;
 }
 
-function urlFor(view: View): string {
-  if (view.page === "gallery") return location.pathname + location.search;
+/** The page's address. With a Home page, the bare address is Home and the catalog is #datasets. */
+function urlFor(view: View, home: boolean): string {
+  if (view.page === "home" || (view.page === "gallery" && !home && !view.query)) return location.pathname + location.search;
+  if (view.page === "gallery") return view.query ? `#datasets=${encodeURIComponent(view.query)}` : "#datasets";
   return "id" in view ? `#${view.page}=${encodeURIComponent(view.id)}` : `#${view.page}`;
 }
 
 type View =
-  | { page: "gallery" }
+  | { page: "home" }
+  | { page: "gallery"; query?: string }
+  | { page: "settings" }
   | { page: "groups" }
   | { page: "content" }
   | { page: "organization" }
@@ -74,13 +100,20 @@ function Portal({
   syncUrl = true,
   links = [],
   addHref,
-}: Pick<CatalogPortalAppProps, "title" | "subtitle" | "logo" | "initialItem" | "syncUrl" | "links" | "addHref">) {
+  mapHref,
+  home = false,
+  notificationsHref,
+  settingsHref,
+  accountHref,
+}: Pick<
+  CatalogPortalAppProps,
+  "title" | "subtitle" | "logo" | "initialItem" | "syncUrl" | "links" | "addHref" | "mapHref" | "home" | "notificationsHref" | "settingsHref" | "accountHref"
+>) {
+  const start: View = home ? { page: "home" } : { page: "gallery" };
   const { setVisible, visible, getCollection, status } = usePortolan();
   const portal = useOptionalPortal();
   const [view, setView] = useState<View>(
-    () =>
-      (syncUrl && typeof location !== "undefined" ? viewFromHash(location.hash) : null) ??
-      (initialItem ? { page: "item", id: initialItem } : { page: "gallery" }),
+    () => (syncUrl && typeof location !== "undefined" ? viewFromHash(location.hash) : null) ?? (initialItem ? { page: "item", id: initialItem } : start),
   );
 
   // Show only the chosen collection on the map page.
@@ -93,68 +126,82 @@ function Portal({
 
   useEffect(() => {
     if (!syncUrl) return;
-    const onPop = () => setView(viewFromHash(location.hash) ?? { page: "gallery" });
+    const onPop = () => setView(viewFromHash(location.hash) ?? (home ? { page: "home" } : { page: "gallery" }));
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
-  }, [syncUrl]);
+  }, [syncUrl, home]);
 
   const go = (next: View) => {
     setView(next);
     if (syncUrl) {
       try {
-        history.pushState(null, "", urlFor(next));
+        history.pushState(null, "", urlFor(next, home));
       } catch {
         // The browser refused (rate limit or sandbox); the page still changes.
       }
     }
     window.scrollTo?.(0, 0);
   };
-  // The way back sits with the content it leaves: above the item page, and in the header on the full-screen map.
-  const back = (label: string, next: View, className = "rgl-button rgl-button--quiet") => (
-    <button type="button" className={className} onClick={() => go(next)}>
-      <CapIcon>
-        <ArrowLeft size={16} aria-hidden="true" />
-      </CapIcon>
-      <span className="rgl-trim">{label}</span>
-    </button>
-  );
   const here = typeof location === "undefined" ? "#" : location.pathname + location.search;
   const self = portal?.self;
   const showOrg = !!portal && (portal.can("members:view") || portal.can("portal:configure"));
-  // Pages for people who can't use them are left out of the bar, and their URLs fall back to the catalog.
+  // Pages for people who can't use them are left out of the bar, and their URLs fall back to the start page.
   const allowed = (v: View) =>
-    v.page === "content" ? !!self : v.page === "organization" ? showOrg : v.page === "groups" || v.page === "group" ? !!portal : true;
-  const page: View = allowed(view) || (portal && self === undefined) ? view : { page: "gallery" };
-  const tab = (label: string, target: View, isHere: boolean | "section"): SiteLink => ({
-    label,
-    href: urlFor(target),
-    current: isHere,
-    onClick: () => go(target),
+    v.page === "content" || v.page === "settings"
+      ? !!self
+      : v.page === "organization"
+        ? showOrg
+        : v.page === "groups" || v.page === "group"
+          ? !!portal
+          : v.page === "home"
+            ? home
+            : true;
+  const page: View = allowed(view) || (portal && self === undefined) ? view : start;
+  const section: PortalSection =
+    page.page === "group" ? "groups" : page.page === "item" || page.page === "map" || page.page === "gallery" ? "datasets" : page.page;
+  const nav = useSiteNav({
+    portalHref: here,
+    home,
+    mapHref,
+    notificationsHref,
+    settingsHref,
+    current: section,
+    // Item pages and their maps belong to Datasets, a group's page to Groups: the tab stays marked and leads back.
+    inside: page.page === "item" || page.page === "map" || page.page === "group",
+    onNavigate: (s) => go(s === "datasets" ? { page: "gallery" } : { page: s }),
+    links,
   });
-  const header = (
-    <SiteBar
-      title={title}
-      subtitle={subtitle}
-      logo={logo}
-      links={[
-        // Item pages and their maps belong to Datasets: the tab stays marked, and takes you back to the list.
-        {
-          label: "Datasets",
-          href: here,
-          current: page.page === "gallery" ? true : page.page === "item" || page.page === "map" ? "section" : false,
-          onClick: () => go({ page: "gallery" }),
-        },
-        ...(portal ? [tab("Groups", { page: "groups" }, page.page === "groups" ? true : page.page === "group" ? "section" : false)] : []),
-        ...(self ? [tab("My content", { page: "content" }, page.page === "content")] : []),
-        ...(showOrg ? [tab("Organization", { page: "organization" }, page.page === "organization")] : []),
-        ...links,
-      ]}
-      actions={page.page === "map" ? back("Item details", { page: "item", id: page.id }) : null}
-    />
-  );
+  // The way back is always the bar's first thing, at the far left: an arrow, with where it goes as its name.
+  const backTo = (label: string, next: View): SiteBack => ({ label, href: urlFor(next, home), onClick: () => go(next) });
+  const back =
+    page.page === "map"
+      ? backTo("Back to item details", { page: "item", id: page.id })
+      : page.page === "item"
+        ? backTo("Back to all datasets", { page: "gallery" })
+        : page.page === "group"
+          ? backTo("Back to all groups", { page: "groups" })
+          : undefined;
+  const header = <SiteBar title={title} subtitle={subtitle} logo={logo} links={nav.links} menu={nav.menu} back={back} />;
   const openItem = (c: { id: string }) => go({ page: "item", id: c.id });
   const openGroup = (g: { id: string }) => go({ page: "group", id: g.id });
 
+  if (page.page === "home") {
+    return (
+      <div className="rgl-portal">
+        {header}
+        <main className="rgl-portal__main rgl-portal__main--home">
+          <HomePage
+            onSearch={(q) => go({ page: "gallery", query: q || undefined })}
+            datasetsHref={urlFor({ page: "gallery" }, home)}
+            onBrowse={() => go({ page: "gallery" })}
+            mapHref={mapHref}
+            onOpenItem={openItem}
+            itemHref={(c) => urlFor({ page: "item", id: c.id }, home)}
+          />
+        </main>
+      </div>
+    );
+  }
   if (page.page === "map") {
     return (
       <Shell header={header}>
@@ -174,19 +221,33 @@ function Portal({
       <main className={page.page === "gallery" ? "rgl-portal__main rgl-portal__main--catalog" : "rgl-portal__main"}>
         {page.page === "gallery" ? (
           <DataCatalog
+            key={page.query ?? ""}
+            initialQuery={page.query}
             hero={{ title: "Find data", headingLevel: 1 }}
             onOpen={openItem}
             featured={portal ? <FeaturedContent onOpenItem={openItem} onOpenGroup={openGroup} /> : undefined}
+            actions={
+              addHref && portal?.can("content:create") ? (
+                <a className="rgl-button rgl-button--primary" href={safeHref(addHref)}>
+                  <CapIcon>
+                    <Plus size={16} aria-hidden="true" />
+                  </CapIcon>
+                  <span className="rgl-trim">Add data</span>
+                </a>
+              ) : undefined
+            }
           />
         ) : page.page === "groups" ? (
           <>
             <h1 className="rgl-portal__title">Groups</h1>
-            <GroupsBrowser onOpenGroup={openGroup} groupHref={(g) => urlFor({ page: "group", id: g.id })} headingLevel={2} />
+            <GroupsBrowser onOpenGroup={openGroup} groupHref={(g) => urlFor({ page: "group", id: g.id }, home)} headingLevel={2} />
           </>
         ) : page.page === "group" ? (
+          <GroupPage groupId={page.id} onOpenItem={openItem} />
+        ) : page.page === "settings" ? (
           <>
-            {back("All groups", { page: "groups" }, "rgl-portal__back")}
-            <GroupPage groupId={page.id} onOpenItem={openItem} />
+            <h1 className="rgl-portal__title">Settings</h1>
+            <AccountSettings accountHref={accountHref} onOpenGroup={openGroup} groupHref={(g) => urlFor({ page: "group", id: g.id }, home)} />
           </>
         ) : page.page === "content" ? (
           <>
@@ -203,7 +264,6 @@ function Portal({
           </>
         ) : (
           <>
-            {back("All datasets", { page: "gallery" }, "rgl-portal__back")}
             {getCollection(page.id) ? (
               <ItemDetails
                 collectionId={page.id}
@@ -228,8 +288,23 @@ function Portal({
  * A data portal: the catalog as a searchable marketplace (filters, cards, sort), an item page for each (overview, fields, data, files,
  * and URLs for desktop GIS), and a map page. The pattern for publishing a catalog to the public.
  */
-export function CatalogPortalApp({ title, subtitle, logo, initialItem, syncUrl, links, portal, addHref, ...data }: CatalogPortalAppProps) {
-  const page = <Portal title={title} subtitle={subtitle} logo={logo} initialItem={initialItem} syncUrl={syncUrl} links={links} addHref={addHref} />;
+export function CatalogPortalApp({
+  title,
+  subtitle,
+  logo,
+  initialItem,
+  syncUrl,
+  links,
+  portal,
+  addHref,
+  mapHref,
+  home,
+  notificationsHref,
+  settingsHref,
+  accountHref,
+  ...data
+}: CatalogPortalAppProps) {
+  const page = <Portal {...{ title, subtitle, logo, initialItem, syncUrl, links, addHref, mapHref, home, notificationsHref, settingsHref, accountHref }} />;
   return <AppProviders {...data}>{portal ? <PortalProvider adapter={portal}>{page}</PortalProvider> : page}</AppProviders>;
 }
 

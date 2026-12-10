@@ -4,7 +4,36 @@ All notable changes to this project are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
-## [0.13.1] - 2026-12-10
+## [0.14.0] - 2026-12-10
+
+### Added
+
+- **One top bar on every page, with Home, Datasets and Map.** `useSiteNav({ portalHref, home, mapHref, current })`
+  gives the bar's tabs (Home, Datasets, Map) and the signed-in person's menu: Notifications (with
+  `notificationsHref`), My content, Groups, Organization (people who can see members or configure the portal),
+  Settings, then Sign out, each only for people who can use it. `CatalogPortalApp` takes `home`, `mapHref`,
+  `notificationsHref`, `settingsHref` and `accountHref`; `CatalogExplorerApp` takes `portalHref`, `portal`, `home`,
+  `notificationsHref` and `settingsHref`, so the map shows the same bar. `SitePage` puts a page of your own (an Add
+  Data wizard) under the identical bar; `AppProviders` is exported too.
+- **A Home page** (`CatalogPortalApp` `home`, or `HomePage` on its own): one screen, never scrolling, with the
+  organization's title, tagline and picture, a dataset search that opens Datasets, "Browse datasets" and "Open the
+  map", and up to four featured datasets. Administrators ("portal:configure") get "Edit home page" (`HomeEditor`); it
+  saves to the portal's featured record as `home` (`HomeContent`), which the engine cleans (text length, https or
+  site-path pictures only). With `home`, the catalog moves to `#datasets` (`#datasets=<query>` opens a search).
+- **Settings** (`#settings`, or `AccountSettings` on its own): the person's name, email, role and what it allows,
+  member since, their groups, a link to change their sign-in (`accountHref`) and Sign out.
+- **The way back sits at the bar's far left**: `SiteBar` `back` is an arrow named for where it goes ("Back to item
+  details"). Item pages, a dataset's map and group pages use it in place of the "All datasets" link and the
+  "Item details" button on the right.
+- **"Add data" on the Datasets page**: with `addHref`, a button in the results toolbar for roles with `content:create`
+  (never shown otherwise, or without a `portal`). `DataCatalog` takes `actions` for such buttons, and `initialQuery`.
+- Menu items (`Dropdown`, `UserMenu`) can be links: `href`, plus `current`. `UserMenu` shows the portal's member when
+  there is no sign-in provider.
+
+### Changed
+
+- Groups, My content and Organization moved from the tabs to the user menu. Signed-out visitors see Datasets and Map.
+- On phones the top bar has two rows: the way back, name and user menu, then the tabs. Tab labels never wrap.
 
 ### Fixed
 

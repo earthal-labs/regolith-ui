@@ -1,7 +1,7 @@
 import { Lock, LogIn } from "lucide-react";
 import type { ReactNode } from "react";
 import type { PortolanCollection } from "../catalog/types";
-import { Dropdown } from "../ui/Dropdown";
+import { Dropdown, type MenuItem } from "../ui/Dropdown";
 import { canAccess, collectionAccess, hasRole, useAuth } from "./AuthContext";
 import { Thumbnail } from "../ui/Thumbnail";
 import { useOptionalPortal } from "../portal/PortalContext";
@@ -51,22 +51,29 @@ function initials(name: string | undefined, email: string | undefined): string {
 }
 
 export interface UserMenuProps {
-  /** More menu entries (profile, settings…). */
-  items?: { label: string; onSelect: () => void }[];
+  /** More menu entries (pages such as My content and Settings), above Sign out. An entry with `href` is a link. */
+  items?: MenuItem[];
 }
 
-/** A Sign in button, or the signed-in user's avatar with a menu (their name, your entries, Sign out). */
+/**
+ * A Sign in button, or the signed-in user's avatar with a menu (their name, your entries, Sign out). Without a sign-in
+ * provider, the portal's member (a <PortalProvider>) is shown with your entries and no Sign out.
+ */
 export function UserMenu({ items = [] }: UserMenuProps) {
   const auth = useAuth();
-  if (!auth || auth.status === "loading") return null;
-  if (auth.status === "signed-out" || !auth.user) {
+  const portal = useOptionalPortal();
+  if (auth?.status === "loading") return null;
+  if (auth && (auth.status === "signed-out" || !auth.user)) {
     return (
       <button type="button" className="rgl-button" onClick={auth.signIn}>
         <LogIn size={16} aria-hidden="true" /> Sign in
       </button>
     );
   }
-  const u = auth.user;
+  const u = auth?.user ?? portal?.self;
+  if (!u) return null;
+  const entries = auth ? [...items, { label: "Sign out", onSelect: auth.signOut }] : items;
+  if (!entries.length) return null;
   return (
     <Dropdown
       label={`Account: ${u.name ?? u.email ?? "signed in"}`}
@@ -82,7 +89,7 @@ export function UserMenu({ items = [] }: UserMenuProps) {
           }
         />
       }
-      items={[{ group: u.name ?? u.email ?? "Account", items: [...items, { label: "Sign out", onSelect: auth.signOut }] }]}
+      items={[{ group: u.name ?? u.email ?? "Account", items: entries }]}
     />
   );
 }

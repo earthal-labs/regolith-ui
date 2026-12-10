@@ -9,6 +9,9 @@ import { HeaderBar } from "../layout/Shell";
 import { Notice } from "../layout/feedback";
 import { ErrorBoundary } from "../ui/ErrorBoundary";
 import { safeHref } from "../catalog/url";
+import { ChevronLeft } from "lucide-react";
+import { useOptionalPortal } from "../portal/PortalContext";
+import type { MenuItem } from "../ui/Dropdown";
 
 /** Options every template shares: where the data is, how to reach it, and how the header looks. */
 export interface AppBaseProps {
@@ -112,8 +115,16 @@ export interface SiteLink {
   onClick?: () => void;
 }
 
+/** The way back from a page inside another (a dataset's map to its item page): a link, or a button with `onClick`. */
+export interface SiteBack {
+  /** Where it goes, e.g. "Item details". Read by screen readers and shown as a tooltip; the bar shows only an arrow. */
+  label: string;
+  href?: string;
+  onClick?: () => void;
+}
+
 /**
- * The app's top bar: the site's name, then tabs for its pages, then the catalog update notice,
+ * The app's top bar: the way back (when there is one) at the far left, the site's name, then tabs for its pages, then the catalog update notice,
  * `actions` and sign-in on the right. One line, the full width. The portal and the map explorer share it, so moving
  * between them keeps the same header.
  */
@@ -122,25 +133,60 @@ export function SiteBar({
   subtitle,
   logo,
   links,
+  menu,
+  back,
   actions,
 }: {
   title?: ReactNode;
   subtitle?: ReactNode;
   logo?: ReactNode;
   links: SiteLink[];
+  /** The user menu's pages (useSiteNav gives them). Sign out is added after them. */
+  menu?: MenuItem[];
+  /** A way back, always at the far left: back actions never sit on the right. */
+  back?: SiteBack;
   actions?: ReactNode;
 }): ReactElement {
   const { catalog } = usePortolan();
   const auth = useAuth();
+  const portal = useOptionalPortal();
   const name = title ?? catalog?.title ?? "Catalog";
+  const backIcon = <ChevronLeft size={22} aria-hidden="true" />;
   return (
-    <header className="rgl-portalbar">
+    <header className={back ? "rgl-portalbar rgl-portalbar--back" : "rgl-portalbar"}>
       <div className="rgl-portalbar__inner">
-        <p className="rgl-portalbar__brand">
-          {logo ? <span className="rgl-portalbar__logo">{logo}</span> : null}
-          <span className="rgl-trim">{name}</span>
-          {subtitle ? <span className="rgl-portalbar__subtitle rgl-trim">{subtitle}</span> : null}
-        </p>
+        <div className="rgl-portalbar__start">
+          {back ? (
+            back.href !== undefined ? (
+              <a
+                className="rgl-portalbar__back"
+                href={safeHref(back.href)}
+                aria-label={back.label}
+                title={back.label}
+                onClick={
+                  back.onClick
+                    ? (e) => {
+                        if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+                        e.preventDefault();
+                        back.onClick!();
+                      }
+                    : undefined
+                }
+              >
+                {backIcon}
+              </a>
+            ) : (
+              <button type="button" className="rgl-portalbar__back" aria-label={back.label} title={back.label} onClick={back.onClick}>
+                {backIcon}
+              </button>
+            )
+          ) : null}
+          <p className="rgl-portalbar__brand">
+            {logo ? <span className="rgl-portalbar__logo">{logo}</span> : null}
+            <span className="rgl-trim">{name}</span>
+            {subtitle ? <span className="rgl-portalbar__subtitle rgl-trim">{subtitle}</span> : null}
+          </p>
+        </div>
         {links.length ? (
           <nav className="rgl-portalbar__nav" aria-label="Site">
             <ul className="rgl-portalbar__tabs">
@@ -170,7 +216,7 @@ export function SiteBar({
         <div className="rgl-portalbar__actions">
           <CatalogUpdateNotice variant="inline" />
           {actions}
-          {auth ? <UserMenu /> : null}
+          {auth || portal?.self ? <UserMenu items={menu} /> : null}
         </div>
       </div>
     </header>

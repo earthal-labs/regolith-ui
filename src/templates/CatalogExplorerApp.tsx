@@ -17,6 +17,9 @@ import { CatalogTimeSlider } from "../components/TimeSlider";
 import { HoverInfo } from "../components/HoverInfo";
 import { MapLoading } from "../components/MapLoading";
 import { AppHeader, AppProviders, SiteBar, type AppBaseProps, type SiteLink } from "./AppFrame";
+import { useSiteNav } from "./site";
+import { PortalProvider } from "../portal/PortalContext";
+import type { PortalAdapter } from "../portal/types";
 import { BasemapGallery, type BasemapOption } from "../tools/BasemapGallery";
 import { Bookmarks, type Bookmark as BookmarkT } from "../tools/Bookmarks";
 import { Coordinates } from "../tools/Coordinates";
@@ -47,9 +50,22 @@ export interface CatalogExplorerAppProps extends AppBaseProps {
   /** Show a feature's name and value next to the mouse (HoverInfo). Default true. */
   hoverInfo?: boolean;
   /**
-   * Your app's pages as tabs in a full-width top bar, the same bar CatalogPortalApp uses, e.g.
-   * `[{ label: "Datasets", href: "./portal.html" }, { label: "Map", href: "./", current: true }]`. Without it the
-   * compact app header is shown.
+   * Where the portal (CatalogPortalApp) is, e.g. "./portal.html". The map then has the portal's top bar with the same
+   * tabs (Home, Datasets, Map) and user menu. Pass the same `portal`, `auth`, `home`, `notificationsHref` and
+   * `settingsHref` as the portal.
+   */
+  portalHref?: string;
+  /** The portal opens on its Home page (its `home` prop): adds the Home tab. */
+  home?: boolean;
+  /** Your notifications page, for the user menu. */
+  notificationsHref?: string;
+  /** Your own settings page, instead of the portal's. */
+  settingsHref?: string;
+  /** The portal backend, so the bar shows the same tabs as the portal for this person's role. */
+  portal?: PortalAdapter;
+  /**
+   * More tabs in the top bar, after the built-in ones. With `links` or `portalHref` the map has the full-width top bar;
+   * with neither, the compact app header.
    */
   links?: SiteLink[];
 }
@@ -81,24 +97,36 @@ export function CatalogExplorerApp({
   hoverInfo = true,
   extraTools = [],
   links,
+  portalHref,
+  home,
+  notificationsHref,
+  settingsHref,
+  portal,
   ...data
 }: CatalogExplorerAppProps): ReactElement {
+  const explorer = (
+    <Explorer
+      title={title}
+      subtitle={subtitle}
+      logo={logo}
+      basemaps={basemaps}
+      bookmarks={bookmarks}
+      tools={tools}
+      headerActions={headerActions}
+      layerChoices={layerChoices}
+      syncUrl={syncUrl}
+      hoverInfo={hoverInfo}
+      extraTools={extraTools}
+      links={links}
+      portalHref={portalHref}
+      home={home}
+      notificationsHref={notificationsHref}
+      settingsHref={settingsHref}
+    />
+  );
   return (
     <AppProviders {...data} initialVisible={initialVisible}>
-      <Explorer
-        title={title}
-        subtitle={subtitle}
-        logo={logo}
-        basemaps={basemaps}
-        bookmarks={bookmarks}
-        tools={tools}
-        headerActions={headerActions}
-        layerChoices={layerChoices}
-        syncUrl={syncUrl}
-        hoverInfo={hoverInfo}
-        extraTools={extraTools}
-        links={links}
-      />
+      {portal ? <PortalProvider adapter={portal}>{explorer}</PortalProvider> : explorer}
     </AppProviders>
   );
 }
@@ -116,7 +144,15 @@ function Explorer({
   hoverInfo,
   extraTools,
   links,
-}: Omit<CatalogExplorerAppProps, "catalogUrl" | "initialVisible" | "extraTools"> & { syncUrl: boolean; hoverInfo: boolean; extraTools: ActionItem[] }) {
+  portalHref,
+  home,
+  notificationsHref,
+  settingsHref,
+}: Omit<CatalogExplorerAppProps, "catalogUrl" | "initialVisible" | "extraTools" | "portal"> & {
+  syncUrl: boolean;
+  hoverInfo: boolean;
+  extraTools: ActionItem[];
+}) {
   const { catalog, status } = usePortolan();
   const config = viewerConfig(catalog);
   const header = { export: true, share: true, ...config.header, ...headerActions };
@@ -148,11 +184,13 @@ function Explorer({
         {syncUrl && header.share ? <ShareButton label="Share" /> : null}
       </>
     ) : undefined;
+  const here = typeof location === "undefined" ? "./" : location.pathname + location.search;
+  const nav = useSiteNav({ portalHref, home, notificationsHref, settingsHref, mapHref: portalHref !== undefined ? here : undefined, current: "map", links });
   return (
     <Shell
       header={
-        links ? (
-          <SiteBar title={title} subtitle={subtitle} logo={logo} links={links} actions={actions} />
+        links || portalHref !== undefined ? (
+          <SiteBar title={title} subtitle={subtitle} logo={logo} links={nav.links} menu={nav.menu} actions={actions} />
         ) : (
           <AppHeader title={title} subtitle={subtitle} logo={logo} actions={actions} />
         )

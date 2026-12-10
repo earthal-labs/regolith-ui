@@ -117,6 +117,24 @@ export interface FeaturedContent {
   items: string[];
   /** Group ids. */
   groups: string[];
+  /** The home page's own text and look. Left out of a save, the current one is kept. */
+  home?: HomeContent;
+}
+
+/** The home page an administrator designs: one screen, no scrolling. Every field is optional. */
+export interface HomeContent {
+  /** The big heading. Default: the catalog's title. */
+  title?: string;
+  /** One or two sentences under it. Default: the catalog's description, first sentence. */
+  tagline?: string;
+  /** Background picture: an https URL or a path on this site. Default: the map-like dark band. */
+  image?: string;
+  /** Where the text sits. Default "start". */
+  align?: "start" | "center";
+  /** Show the dataset search. Default true. */
+  search?: boolean;
+  /** Show up to four featured datasets along the bottom. Default true. */
+  featured?: boolean;
 }
 
 export interface UserQuery {

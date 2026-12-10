@@ -117,7 +117,7 @@ export function FeaturedEditor({ headingLevel = 2, className }: FeaturedEditorPr
   if (!can("portal:configure")) return null;
   if (featured.loading && !featured.data) return <Skeleton lines={4} />;
 
-  const list = (key: keyof Featured, title: (id: string) => string, kind: string) =>
+  const list = (key: "items" | "groups", title: (id: string) => string, kind: string) =>
     draft[key].length ? (
       <ol className="rgl-picklist">
         {draft[key].map((id, i) => (

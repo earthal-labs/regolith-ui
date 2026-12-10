@@ -2,7 +2,11 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Share2 } from "lucide-react";
 import { useMemo, useState, type ReactNode } from "react";
 import {
+  CatalogExplorerApp,
   CatalogPortalApp,
+  SitePage,
+  useDemoAuth,
+  type AuthUser,
   Can,
   FeaturedEditor,
   FileDrop,
@@ -248,15 +252,84 @@ export const MultistepUpload: Story = {
 };
 
 /**
- * `CatalogPortalApp` with a `portal`: featured rows on the catalog, Groups, My content and Organization pages, and Share
- * on item pages for people who may share. Pages a role can't use leave the bar.
+ * `CatalogPortalApp` with a `portal` and `home`: it opens on a one-screen Home page the administrator edits ("Edit home
+ * page"); tabs Home, Datasets, Map; the user menu holds Notifications, My content, Groups, Organization and Settings for
+ * the pages this person's role can use. Item pages and their maps have the way back at the bar's far left.
  */
 export const PortalApp: Story = {
   name: "CatalogPortalApp with a portal",
   parameters: { layout: "fullscreen" },
   render: function Render() {
     const portal = useMemo(() => createMemoryPortal({ ...sampleSeed(), latency: 0 }), []);
-    return <CatalogPortalApp catalogUrl={SAMPLE_CATALOG_URL} fetch={sampleFetch} subtitle="Open data portal" portal={portal} addHref="#add" syncUrl={false} />;
+    const auth = useDemoAuth(SITE_USER);
+    return (
+      <CatalogPortalApp
+        catalogUrl={SAMPLE_CATALOG_URL}
+        fetch={sampleFetch}
+        auth={auth}
+        portal={portal}
+        home
+        mapHref="#map"
+        addHref="#add"
+        notificationsHref="#notifications"
+        syncUrl={false}
+      />
+    );
+  },
+};
+
+const SITE_USER: AuthUser = { id: "ada", name: "Ada Okafor", email: "ada@example.org", roles: ["administrator"] };
+
+/**
+ * The map under the same top bar as the portal: `portalHref` gives it the portal's tabs for this person's role, with Map
+ * marked, and the same user menu.
+ */
+export const MapWithSiteBar: Story = {
+  name: "CatalogExplorerApp with the site bar",
+  parameters: { layout: "fullscreen" },
+  render: function Render() {
+    const portal = useMemo(() => createMemoryPortal({ ...sampleSeed(), latency: 0 }), []);
+    const auth = useDemoAuth(SITE_USER);
+    return (
+      <CatalogExplorerApp
+        catalogUrl={SAMPLE_CATALOG_URL}
+        fetch={sampleFetch}
+        auth={auth}
+        portal={portal}
+        portalHref="#portal"
+        home
+        notificationsHref="#notifications"
+        syncUrl={false}
+      />
+    );
+  },
+};
+
+/** `SitePage`: a page of your own (here an upload wizard's first step) under the identical bar. */
+export const OwnPage: Story = {
+  name: "SitePage (your own page)",
+  parameters: { layout: "fullscreen" },
+  render: function Render() {
+    const portal = useMemo(() => createMemoryPortal({ ...sampleSeed(), latency: 0 }), []);
+    const auth = useDemoAuth(SITE_USER);
+    return (
+      <SitePage
+        catalogUrl={SAMPLE_CATALOG_URL}
+        fetch={sampleFetch}
+        auth={auth}
+        portal={portal}
+        portalHref="#portal"
+        home
+        mapHref="#map"
+        notificationsHref="#notifications"
+        current="datasets"
+        inside
+        back={{ label: "Back to all datasets", href: "#portal" }}
+      >
+        <h1 className="rgl-portal__title">Add data</h1>
+        <p className="rgl-muted">Your page's content goes here, under the same bar as the portal and the map.</p>
+      </SitePage>
+    );
   },
 };
 

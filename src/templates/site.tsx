@@ -1,0 +1,158 @@
+import type { ReactElement, ReactNode } from "react";
+import { PortalProvider, useOptionalPortal } from "../portal/PortalContext";
+import type { PortalAdapter } from "../portal/types";
+import type { MenuItem } from "../ui/Dropdown";
+import { AppProviders, SiteBar, type AppBaseProps, type SiteBack, type SiteLink } from "./AppFrame";
+
+/** The app's pages: tabs in the site bar (home, datasets, map) and pages in the user menu (the rest). */
+export type SiteSection = "home" | "datasets" | "map" | "notifications" | "content" | "groups" | "organization" | "settings";
+
+/** Pages the portal (CatalogPortalApp) shows itself. */
+export type PortalSection = Exclude<SiteSection, "map" | "notifications">;
+
+export interface SiteNavOptions {
+  /** Where the portal (CatalogPortalApp) is, e.g. "./portal.html". Gives the Datasets tab, and the user menu's pages when a portal backend is set. */
+  portalHref?: string;
+  /** The portal opens on its Home page (CatalogPortalApp `home`): adds the Home tab, and Datasets moves to `#datasets`. */
+  home?: boolean;
+  /** Where the map (CatalogExplorerApp) is, e.g. "./". Gives the Map tab. */
+  mapHref?: string;
+  /** Your notifications page. The user menu lists Notifications only when it is set. */
+  notificationsHref?: string;
+  /** Your own settings page, instead of the portal's built-in one. */
+  settingsHref?: string;
+  /** The page to mark as this one. */
+  current?: SiteSection | null;
+  /** This page sits inside `current` (an item page under Datasets) rather than being it. */
+  inside?: boolean;
+  /** Handle a portal page in the app instead of loading it (the portal switches pages this way). Other pages stay links. */
+  onNavigate?: (section: PortalSection) => void;
+  /** More tabs after the built-in ones. */
+  links?: SiteLink[];
+}
+
+export interface SiteNav {
+  /** Tabs: Home, Datasets, Map, then your links. */
+  links: SiteLink[];
+  /** The user menu's pages: Notifications, My content, Groups, Organization, Settings. Sign out is added by the menu. */
+  menu: MenuItem[];
+}
+
+/** The hash of each portal page. Datasets is the portal's own address unless the portal opens on Home. */
+export function portalHash(section: PortalSection, home = false): string {
+  switch (section) {
+    case "home":
+      return "";
+    case "datasets":
+      return home ? "#datasets" : "";
+    default:
+      return `#${section}`;
+  }
+}
+
+/**
+ * The site's navigation, the same on every page. Tabs: Home (when the portal has one), Datasets, Map. The signed-in
+ * user's menu: Notifications (when you have that page), My content, Groups, Organization (people who can see members or
+ * configure the portal) and Settings. A page someone can't use is left out.
+ */
+export function useSiteNav({
+  portalHref,
+  home = false,
+  mapHref,
+  notificationsHref,
+  settingsHref,
+  current,
+  inside = false,
+  onNavigate,
+  links = [],
+}: SiteNavOptions): SiteNav {
+  const portal = useOptionalPortal();
+  const self = portal?.self;
+  const at = (s: PortalSection) => (portalHref ?? "") + portalHash(s, home) || "./";
+  const handler = (s: SiteSection) =>
+    onNavigate && s !== "map" && s !== "notifications" && !(s === "settings" && settingsHref !== undefined) ? () => onNavigate(s) : undefined;
+  const tab = (section: SiteSection, label: string, href: string): SiteLink => {
+    const onClick = handler(section);
+    return { label, href, current: current === section ? (inside ? "section" : true) : false, ...(onClick ? { onClick } : {}) };
+  };
+  const item = (section: SiteSection, label: string, href: string): MenuItem => {
+    const onSelect = handler(section);
+    return { label, href, ...(onSelect ? { onSelect } : {}), ...(current === section ? { current: true } : {}) };
+  };
+
+  const tabs: SiteLink[] = [];
+  if (portalHref !== undefined && home) tabs.push(tab("home", "Home", at("home")));
+  if (portalHref !== undefined) tabs.push(tab("datasets", "Datasets", at("datasets")));
+  if (mapHref !== undefined) tabs.push(tab("map", "Map", mapHref));
+
+  const menu: MenuItem[] = [];
+  if (self) {
+    if (notificationsHref !== undefined) menu.push(item("notifications", "Notifications", notificationsHref));
+    if (portalHref !== undefined) {
+      menu.push(item("content", "My content", at("content")));
+      menu.push(item("groups", "Groups", at("groups")));
+      if (portal.can("members:view") || portal.can("portal:configure")) menu.push(item("organization", "Organization", at("organization")));
+    }
+    if (settingsHref !== undefined || portalHref !== undefined) menu.push(item("settings", "Settings", settingsHref ?? at("settings")));
+  }
+  return { links: [...tabs, ...links], menu };
+}
+
+export interface SitePageProps extends AppBaseProps, Omit<SiteNavOptions, "onNavigate"> {
+  /** The portal backend, for the user menu's pages and the user's role. */
+  portal?: PortalAdapter;
+  /** A way back, at the far left of the bar (an icon on phones). */
+  back?: SiteBack;
+  /** Buttons on the right of the bar, before the user menu. */
+  actions?: ReactNode;
+  children: ReactNode;
+}
+
+/**
+ * A page of your own (an upload wizard, a notifications page) under the same site bar as CatalogPortalApp and
+ * CatalogExplorerApp: same name, tabs and user menu. Pass the same `catalogUrl`, `auth`, `portal`, `portalHref`, `home`
+ * and `mapHref` as the templates.
+ */
+export function SitePage({
+  portal,
+  portalHref,
+  home,
+  mapHref,
+  notificationsHref,
+  settingsHref,
+  current = null,
+  inside,
+  links,
+  back,
+  actions,
+  title,
+  subtitle,
+  logo,
+  children,
+  ...data
+}: SitePageProps): ReactElement {
+  const page = (
+    <SitePageBody {...{ portalHref, home, mapHref, notificationsHref, settingsHref, current, inside, links, back, actions, title, subtitle, logo }}>
+      {children}
+    </SitePageBody>
+  );
+  return <AppProviders {...data}>{portal ? <PortalProvider adapter={portal}>{page}</PortalProvider> : page}</AppProviders>;
+}
+
+function SitePageBody({
+  title,
+  subtitle,
+  logo,
+  back,
+  actions,
+  children,
+  ...nav
+}: Omit<SitePageProps, "portal" | keyof AppBaseProps> & Pick<AppBaseProps, "title" | "subtitle" | "logo">) {
+  const { links, menu } = useSiteNav(nav);
+  return (
+    <div className="rgl-portal">
+      <SiteBar title={title} subtitle={subtitle} logo={logo} links={links} menu={menu} back={back} actions={actions} />
+      <main className="rgl-portal__main">{children}</main>
+    </div>
+  );
+}

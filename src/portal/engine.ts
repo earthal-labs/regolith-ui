@@ -12,6 +12,7 @@ import {
   type FeaturedContent,
   type GroupMember,
   type GroupRole,
+  type HomeContent,
   type ItemSharing,
   type PortalAdapter,
   type PortalGroup,
@@ -78,7 +79,7 @@ function copyState(s: PortalState): PortalState {
     groups: s.groups.map((g) => ({ ...g, tags: g.tags ? [...g.tags] : undefined })),
     members: Object.fromEntries(Object.entries(s.members).map(([k, list]) => [k, list.map((m) => ({ ...m }))])),
     items: Object.fromEntries(Object.entries(s.items).map(([k, it]) => [k, { ...it, groups: [...it.groups] }])),
-    featured: { items: [...s.featured.items], groups: [...s.featured.groups] },
+    featured: { items: [...s.featured.items], groups: [...s.featured.groups], ...(s.featured.home ? { home: { ...s.featured.home } } : {}) },
     roles: s.roles.map(copyRole),
   };
 }
@@ -404,6 +405,7 @@ export function createPortalEngine(state: PortalState, options: PortalEngineOpti
         return {
           items: s.featured.items.filter((id) => itemVisible(me, id)),
           groups: s.featured.groups.filter((id) => s.groups.some((g) => g.id === id && groupVisible(me, g))),
+          ...(s.featured.home ? { home: { ...s.featured.home } } : {}),
         };
       }),
     setFeatured: (f) =>
@@ -412,10 +414,26 @@ export function createPortalEngine(state: PortalState, options: PortalEngineOpti
         needPrivilege(me, "portal:configure", "change the home page");
         for (const id of f.items) if ((itemOf(id)?.access ?? "public") !== "public") throw new PortalError("Only items shared with everyone can be featured.");
         for (const id of f.groups) if (findGroup(me, id).access !== "public") throw new PortalError("Only groups everyone can see can be featured.");
-        s.featured = { items: [...new Set(f.items)], groups: [...new Set(f.groups)] };
-        return { items: [...s.featured.items], groups: [...s.featured.groups] };
+        const home = f.home === undefined ? s.featured.home : homeFields(f.home);
+        s.featured = { items: [...new Set(f.items)], groups: [...new Set(f.groups)], ...(home ? { home } : {}) };
+        return { items: [...s.featured.items], groups: [...s.featured.groups], ...(home ? { home: { ...home } } : {}) };
       }, true),
   };
+}
+
+/** Only the home page fields the editor knows, as plain short strings; a picture only from https or this site. */
+function homeFields(input: HomeContent): HomeContent {
+  const text = (v: unknown, max: number) => (typeof v === "string" && v.trim() ? v.trim().slice(0, max) : undefined);
+  const image = text(input.image, 2000);
+  const out: HomeContent = {
+    title: text(input.title, 120),
+    tagline: text(input.tagline, 300),
+    image: image && (/^https:\/\//i.test(image) || /^\.{0,2}\/(?!\/)/.test(image)) ? image : undefined,
+    align: input.align === "center" ? "center" : input.align === "start" ? "start" : undefined,
+    search: typeof input.search === "boolean" ? input.search : undefined,
+    featured: typeof input.featured === "boolean" ? input.featured : undefined,
+  };
+  return Object.fromEntries(Object.entries(out).filter(([, v]) => v !== undefined)) as HomeContent;
 }
 
 /** Only the fields a caller may set on a group: never its id, owner or created time. */
