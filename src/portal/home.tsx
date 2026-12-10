@@ -1,13 +1,11 @@
-import { Map as MapIcon, Pencil, Search } from "lucide-react";
+import { Map as MapIcon, Search } from "lucide-react";
 import { useEffect, useId, useState, type ReactElement } from "react";
 import { safeHref } from "../catalog/url";
 import type { PortolanCollection } from "../catalog/types";
 import { usePortolan } from "../context/PortolanContext";
 import { datasetFacts } from "../catalog/discovery";
-import { Notice } from "../layout/feedback";
 import { CapIcon } from "../ui/CapIcon";
 import { CollectionThumbnail } from "../ui/CollectionThumbnail";
-import { Dialog } from "../ui/Dialog";
 import { SegmentedControl } from "../ui/SegmentedControl";
 import { Switch } from "../ui/Switch";
 import { TextField } from "../ui/TextField";
@@ -20,10 +18,9 @@ export function homeImageOk(src: string | undefined): boolean {
 }
 
 /** The home page's content, from the portal's featured record, with defaults from the catalog. */
-function useHome(): { featured: FeaturedContent | null; reload: () => void; loading: boolean } {
+function useHome(): { featured: FeaturedContent | null; loading: boolean } {
   const portal = useOptionalPortal();
   const [state, setState] = useState<{ featured: FeaturedContent | null; loading: boolean }>({ featured: null, loading: !!portal });
-  const [tick, setTick] = useState(0);
   const adapter = portal?.adapter;
   const version = portal?.version;
   useEffect(() => {
@@ -36,8 +33,8 @@ function useHome(): { featured: FeaturedContent | null; reload: () => void; load
     return () => {
       live = false;
     };
-  }, [adapter, version, tick]);
-  return { ...state, reload: () => setTick((t) => t + 1) };
+  }, [adapter, version]);
+  return state;
 }
 
 export interface HomePageProps {
@@ -60,15 +57,13 @@ export interface HomePageProps {
 
 /**
  * A one-screen landing page: a big title and tagline over the organization's picture (or the default band), a dataset
- * search, buttons to the catalog and the map, and up to four featured datasets. An administrator ("portal:configure")
- * gets "Edit home page", which saves to the portal's featured record; everyone else sees the result. It fills the space
- * under the site bar and never scrolls: on short screens the featured row goes first.
+ * search, buttons to the catalog and the map, and up to four featured datasets. Administrators design it on the
+ * Organization page (FeaturedEditor), so the page itself looks the same for everyone. It fills the space under the site
+ * bar and never scrolls: on short screens the featured row goes first.
  */
 export function HomePage({ onSearch, datasetsHref, onBrowse, mapHref, onOpenItem, itemHref, content, className }: HomePageProps): ReactElement {
   const { catalog, getCollection, collections } = usePortolan();
-  const portal = useOptionalPortal();
-  const { featured, reload, loading } = useHome();
-  const [editing, setEditing] = useState(false);
+  const { featured, loading } = useHome();
   const [query, setQuery] = useState("");
   const searchId = useId();
   const home: HomeContent = content ?? featured?.home ?? {};
@@ -79,7 +74,6 @@ export function HomePage({ onSearch, datasetsHref, onBrowse, mapHref, onOpenItem
   const picks = home.featured === false ? [] : (featured?.items ?? []).map((id) => getCollection(id)).filter((c): c is PortolanCollection => !!c);
   // Nothing picked: show the newest few, so a fresh catalog's home page isn't bare.
   const tiles = (picks.length ? picks : home.featured === false ? [] : collections.slice(0, 4)).slice(0, 4);
-  const canEdit = !content && !!portal?.can("portal:configure");
 
   return (
     <div
@@ -137,14 +131,6 @@ export function HomePage({ onSearch, datasetsHref, onBrowse, mapHref, onOpenItem
             ) : null}
           </div>
         </div>
-        {canEdit ? (
-          <button type="button" className="rgl-button rgl-home__edit" onClick={() => setEditing(true)}>
-            <CapIcon>
-              <Pencil size={16} aria-hidden="true" />
-            </CapIcon>
-            <span className="rgl-trim">Edit home page</span>
-          </button>
-        ) : null}
       </section>
       {tiles.length ? (
         <section className="rgl-home__featured" aria-labelledby={`${searchId}-featured`}>
@@ -180,100 +166,58 @@ export function HomePage({ onSearch, datasetsHref, onBrowse, mapHref, onOpenItem
           </div>
         </section>
       ) : null}
-      {canEdit ? <HomeEditor open={editing} onClose={() => setEditing(false)} onSaved={reload} current={featured?.home ?? {}} /> : null}
     </div>
   );
 }
 
-export interface HomeEditorProps {
-  open: boolean;
-  onClose: () => void;
-  /** Called after a save. */
-  onSaved?: () => void;
-  /** What is saved now. */
-  current: HomeContent;
+export interface HomeFieldsProps {
+  value: HomeContent;
+  onChange: (value: HomeContent) => void;
+  /** Level of the fields' heading. Default 3. */
+  headingLevel?: 3 | 4;
 }
 
-/** The home page's settings in a dialog: title, tagline, picture, text position, search and featured on or off. */
-export function HomeEditor({ open, onClose, onSaved, current }: HomeEditorProps): ReactElement | null {
-  const portal = useOptionalPortal();
+/**
+ * The home page's own design, as form fields: title, tagline, picture, text position, search and featured on or off.
+ * FeaturedEditor shows them on the Organization page, so the home page itself stays clean for everyone.
+ */
+export function HomeFields({ value, onChange, headingLevel = 3 }: HomeFieldsProps): ReactElement {
   const { catalog } = usePortolan();
-  const [draft, setDraft] = useState<HomeContent>(current);
-  const [error, setError] = useState<string | null>(null);
-  const [saving, setSaving] = useState(false);
-  useEffect(() => {
-    if (open) {
-      setDraft(current);
-      setError(null);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- reset when the dialog opens
-  }, [open]);
-  if (!portal) return null;
-  const imageBad = !!draft.image?.trim() && !homeImageOk(draft.image.trim());
-  const set = (patch: Partial<HomeContent>) => setDraft((d) => ({ ...d, ...patch }));
-  const save = async () => {
-    setSaving(true);
-    setError(null);
-    try {
-      const now = await portal.adapter.getFeatured();
-      await portal.adapter.setFeatured({ ...now, home: { ...draft, image: draft.image?.trim() || undefined } });
-      onSaved?.();
-      onClose();
-    } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
-    } finally {
-      setSaving(false);
-    }
-  };
+  const imageBad = !!value.image?.trim() && !homeImageOk(value.image.trim());
+  const set = (patch: Partial<HomeContent>) => onChange({ ...value, ...patch });
+  const H = `h${headingLevel}` as "h3" | "h4";
   return (
-    <Dialog
-      open={open}
-      onClose={onClose}
-      heading="Edit home page"
-      footer={
-        <>
-          <button type="button" className="rgl-button" onClick={onClose}>
-            Cancel
-          </button>
-          <button type="button" className="rgl-button rgl-button--primary" disabled={saving || imageBad} onClick={() => void save()}>
-            {saving ? "Saving…" : "Save"}
-          </button>
-        </>
-      }
-    >
-      <div className="rgl-stack">
-        {error ? <Notice kind="error">{error}</Notice> : null}
-        <TextField
-          label="Title"
-          value={draft.title ?? ""}
-          onChange={(title) => set({ title })}
-          placeholder={catalog?.title}
-          hint="Leave empty to use the catalog's title."
-        />
-        <TextField label="Tagline" value={draft.tagline ?? ""} onChange={(tagline) => set({ tagline })} hint="One or two sentences." />
-        <TextField
-          label="Background picture"
-          value={draft.image ?? ""}
-          onChange={(image) => set({ image })}
-          inputMode="url"
-          placeholder="https://…"
-          hint="An https address, or a path on this site. Leave empty for the default band."
-          status={imageBad ? "invalid" : "idle"}
-          message={imageBad ? "Use an https:// address or a path such as /images/home.jpg." : undefined}
-        />
-        <SegmentedControl
-          label="Text position"
-          options={[
-            { value: "start", label: "Left" },
-            { value: "center", label: "Centre" },
-          ]}
-          value={draft.align ?? "start"}
-          onChange={(align) => set({ align })}
-        />
-        <Switch label="Show the dataset search" checked={draft.search !== false} onChange={(search) => set({ search })} />
-        <Switch label="Show featured datasets" checked={draft.featured !== false} onChange={(featured) => set({ featured })} />
-        <p className="rgl-muted">Choose which datasets are featured on the Organization page.</p>
-      </div>
-    </Dialog>
+    <div className="rgl-homefields">
+      <H className="rgl-featurededit__subtitle">Look</H>
+      <TextField
+        label="Title"
+        value={value.title ?? ""}
+        onChange={(title) => set({ title })}
+        placeholder={catalog?.title}
+        hint="Leave empty to use the catalog's title."
+      />
+      <TextField label="Tagline" value={value.tagline ?? ""} onChange={(tagline) => set({ tagline })} hint="One or two sentences." />
+      <TextField
+        label="Background picture"
+        value={value.image ?? ""}
+        onChange={(image) => set({ image })}
+        inputMode="url"
+        placeholder="https://…"
+        hint="An https address, or a path on this site. Leave empty for the default band."
+        status={imageBad ? "invalid" : "idle"}
+        message={imageBad ? "Use an https:// address or a path such as /images/home.jpg." : undefined}
+      />
+      <SegmentedControl
+        label="Text position"
+        options={[
+          { value: "start", label: "Left" },
+          { value: "center", label: "Centre" },
+        ]}
+        value={value.align ?? "start"}
+        onChange={(align) => set({ align })}
+      />
+      <Switch label="Show the dataset search" checked={value.search !== false} onChange={(search) => set({ search })} />
+      <Switch label="Show featured datasets" checked={value.featured !== false} onChange={(featured) => set({ featured })} />
+    </div>
   );
 }

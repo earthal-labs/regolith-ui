@@ -17,8 +17,9 @@ All notable changes to this project are listed here. The format follows
   Data wizard) under the identical bar; `AppProviders` is exported too.
 - **A Home page** (`CatalogPortalApp` `home`, or `HomePage` on its own): one screen, never scrolling, with the
   organization's title, tagline and picture, a dataset search that opens Datasets, "Browse datasets" and "Open the
-  map", and up to four featured datasets. Administrators ("portal:configure") get "Edit home page" (`HomeEditor`); it
-  saves to the portal's featured record as `home` (`HomeContent`), which the engine cleans (text length, https or
+  map", and up to four featured datasets. Administrators design it on the Organization page (`FeaturedEditor` now
+  includes `HomeFields`), so Home looks the same for everyone; it saves to the portal's featured record as `home`
+  (`HomeContent`), which the engine cleans (text length, https or
   site-path pictures only). With `home`, the catalog moves to `#datasets` (`#datasets=<query>` opens a search).
 - **Settings** (`#settings`, or `AccountSettings` on its own): the person's name, email, role and what it allows,
   member since, their groups, a link to change their sign-in (`accountHref`) and Sign out.

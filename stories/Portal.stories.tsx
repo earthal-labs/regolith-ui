@@ -252,9 +252,10 @@ export const MultistepUpload: Story = {
 };
 
 /**
- * `CatalogPortalApp` with a `portal` and `home`: it opens on a one-screen Home page the administrator edits ("Edit home
- * page"); tabs Home, Datasets, Map; the user menu holds Notifications, My content, Groups, Organization and Settings for
- * the pages this person's role can use. Item pages and their maps have the way back at the bar's far left.
+ * `CatalogPortalApp` with a `portal` and `home`: it opens on a one-screen Home page, designed on the Organization page
+ * and the same for everyone; tabs Home, Datasets, Map; the user menu holds Notifications, My content, Groups,
+ * Organization and Settings for the pages this person's role can use. Item pages and their maps have the way back at
+ * the bar's far left.
  */
 export const PortalApp: Story = {
   name: "CatalogPortalApp with a portal",

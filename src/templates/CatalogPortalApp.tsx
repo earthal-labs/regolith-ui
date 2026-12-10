@@ -58,7 +58,7 @@ export interface CatalogPortalAppProps extends AppBaseProps {
   mapHref?: string;
   /**
    * Open on a Home page: a one-screen landing page an administrator designs (title, tagline, picture, featured
-   * datasets) with "Edit home page". The catalog moves to `#datasets`. Pass `home` to the map and your own pages too.
+   * datasets), designed on the Organization page. The catalog moves to `#datasets`. Pass `home` to the map and your own pages too.
    */
   home?: boolean;
   /** Your notifications page, for the user menu. */

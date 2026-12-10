@@ -104,24 +104,21 @@ describe("the way back", () => {
 });
 
 describe("home page", () => {
-  it("shows the saved title and lets an administrator edit it; a viewer can't", async () => {
+  it("shows the saved design, edited on the Organization page, with no edit button on Home for anyone", async () => {
     const portal = createMemoryPortal(seed("ada"));
     await portal.setFeatured({ items: [], groups: [], home: { title: "County open data", tagline: "Maps and tables." } });
     render(<CatalogPortalApp catalogUrl={`${BASE}catalog.json`} fetch={fixtureFetch} portal={portal} home syncUrl={false} />);
     expect(await screen.findByRole("heading", { level: 1, name: "County open data" })).toBeTruthy();
-    fireEvent.click(await screen.findByRole("button", { name: "Edit home page" }));
-    const title = screen.getByLabelText("Title");
+    // Administrators get the same clean page as everyone else.
+    expect(screen.queryByRole("button", { name: /edit home page/i })).toBeNull();
+    fireEvent.click(await screen.findByRole("button", { name: /^Account:/ }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Organization" }));
+    const title = await screen.findByLabelText("Title");
     fireEvent.change(title, { target: { value: "Thurston data" } });
-    // jsdom has no showModal, so the dialog's contents count as hidden.
-    fireEvent.click(screen.getByRole("button", { name: "Save", hidden: true }));
+    fireEvent.click(screen.getByRole("button", { name: "Save home page" }));
+    await waitFor(async () => expect((await portal.getFeatured()).home?.title).toBe("Thurston data"));
+    fireEvent.click(screen.getByRole("link", { name: "Home" }));
     expect(await screen.findByRole("heading", { level: 1, name: "Thurston data" })).toBeTruthy();
-    expect((await portal.getFeatured()).home?.title).toBe("Thurston data");
-    cleanup();
-
-    render(<CatalogPortalApp catalogUrl={`${BASE}catalog.json`} fetch={fixtureFetch} portal={createMemoryPortal(seed("vic"))} home syncUrl={false} />);
-    await screen.findByRole("heading", { level: 1 });
-    await waitFor(() => expect(tabs()).toContain("Home*"));
-    expect(screen.queryByRole("button", { name: "Edit home page" })).toBeNull();
   });
 
   it("searches into Datasets", async () => {

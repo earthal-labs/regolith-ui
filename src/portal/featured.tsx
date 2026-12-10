@@ -7,6 +7,7 @@ import { ActionButton } from "../ui/ActionButton";
 import { Combobox } from "../ui/Combobox";
 import { EmptyState, Skeleton } from "../ui/Skeleton";
 import { GroupCard } from "./groups";
+import { HomeFields, homeImageOk } from "./home";
 import { usePortal, usePortalQuery } from "./PortalContext";
 import type { FeaturedContent as Featured, PortalGroup } from "./types";
 import type { PortolanCollection } from "../catalog/types";
@@ -161,7 +162,11 @@ export function FeaturedEditor({ headingLevel = 2, className }: FeaturedEditorPr
       <H id="rgl-featured-edit" className="rgl-featurededit__title">
         Home page
       </H>
-      <p className="rgl-muted">Feature datasets and groups at the top of the catalog, in this order. Only ones everyone can see can be featured.</p>
+      <p className="rgl-muted">
+        What everyone sees on the Home page, and the datasets and groups featured there and at the top of the catalog, in this order. Only ones everyone can see
+        can be featured.
+      </p>
+      <HomeFields value={draft.home ?? {}} onChange={(home) => setDraft((d) => ({ ...d, home }))} headingLevel={(headingLevel + 1) as 3 | 4} />
       <div className="rgl-featurededit__cols">
         <div className="rgl-featurededit__col">
           <H2 className="rgl-featurededit__subtitle">Featured datasets</H2>
@@ -205,7 +210,7 @@ export function FeaturedEditor({ headingLevel = 2, className }: FeaturedEditorPr
         </button>
         <ActionButton
           kind="primary"
-          disabled={!dirty}
+          disabled={!dirty || (!!draft.home?.image?.trim() && !homeImageOk(draft.home.image.trim()))}
           busyLabel="Saving"
           onClick={async () => {
             setError(null);

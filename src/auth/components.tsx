@@ -84,7 +84,8 @@ export function UserMenu({ items = [] }: UserMenuProps) {
           src={u.imageUrl}
           fallback={
             <span className="rgl-avatar" aria-hidden="true">
-              {initials(u.name, u.email)}
+              {/* Trimmed to the capitals, so the letters sit in the optical middle of the circle. */}
+              <span className="rgl-trim">{initials(u.name, u.email)}</span>
             </span>
           }
         />
