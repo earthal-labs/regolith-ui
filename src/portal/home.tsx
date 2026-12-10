@@ -1,10 +1,8 @@
-import { Map as MapIcon } from "lucide-react";
 import { useEffect, useId, useState, type ReactElement } from "react";
 import { safeHref } from "../catalog/url";
 import type { PortolanCollection } from "../catalog/types";
 import { usePortolan } from "../context/PortolanContext";
 import { datasetFacts, facetOptions, isListed } from "../catalog/discovery";
-import { CapIcon } from "../ui/CapIcon";
 import { CollectionThumbnail } from "../ui/CollectionThumbnail";
 import { catalogStats, HeroBackdrop, HeroSearch, HeroStats, HeroTopics } from "../discovery/HeroParts";
 import { SegmentedControl } from "../ui/SegmentedControl";
@@ -18,10 +16,34 @@ export function homeImageOk(src: string | undefined): boolean {
   return !!src && (/^https:\/\//i.test(src) || /^\.{0,2}\/(?!\/)/.test(src));
 }
 
+const HOME_CACHE = "regolith:home-text";
+
+/** The title and tagline last seen, so a return visit shows them at once instead of a placeholder. Text only. */
+function cachedHome(): HomeContent | null {
+  try {
+    const raw = typeof localStorage === "undefined" ? null : localStorage.getItem(HOME_CACHE);
+    const v = raw ? (JSON.parse(raw) as HomeContent) : null;
+    return v && typeof v === "object"
+      ? { title: typeof v.title === "string" ? v.title : undefined, tagline: typeof v.tagline === "string" ? v.tagline : undefined }
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+function rememberHome(home: HomeContent | undefined) {
+  try {
+    if (typeof localStorage !== "undefined") localStorage.setItem(HOME_CACHE, JSON.stringify({ title: home?.title, tagline: home?.tagline }));
+  } catch {
+    // Storage full or blocked: the next visit shows the placeholder instead.
+  }
+}
+
 /** The home page's content, from the portal's featured record, with defaults from the catalog. */
-function useHome(): { featured: FeaturedContent | null; loading: boolean } {
+function useHome(): { featured: FeaturedContent | null; loading: boolean; cached: HomeContent | null } {
   const portal = useOptionalPortal();
   const [state, setState] = useState<{ featured: FeaturedContent | null; loading: boolean }>({ featured: null, loading: !!portal });
+  const [cached] = useState(() => (portal ? cachedHome() : null));
   const adapter = portal?.adapter;
   const version = portal?.version;
   useEffect(() => {
@@ -29,21 +51,28 @@ function useHome(): { featured: FeaturedContent | null; loading: boolean } {
     let live = true;
     adapter
       .getFeatured()
-      .then((f) => live && setState({ featured: f, loading: false }))
+      .then((f) => {
+        rememberHome(f.home);
+        if (live) setState({ featured: f, loading: false });
+      })
       .catch(() => live && setState({ featured: null, loading: false }));
     return () => {
       live = false;
     };
   }, [adapter, version]);
-  return state;
+  return { ...state, cached };
 }
 
 /**
  * The title and tagline an administrator set for the home page (undefined where they kept the catalog's own), so the
- * Datasets hero can say the same thing as Home.
+ * Datasets hero can say the same thing as Home. While the portal answers, `loading` is true and the text is the one
+ * last seen on this device, if any: never the defaults, which would flash and then change.
  */
 export function useHomeText(defaults?: HomeContent): { title?: string; tagline?: string; loading: boolean } {
-  const { featured, loading } = useHome();
+  const { featured, loading, cached } = useHome();
+  if (loading) {
+    return cached ? { title: cached.title || defaults?.title, tagline: cached.tagline || defaults?.tagline, loading: false } : { loading: true };
+  }
   return {
     title: featured?.home?.title || defaults?.title || undefined,
     tagline: featured?.home?.tagline || defaults?.tagline || undefined,
@@ -58,7 +87,7 @@ export interface HomePageProps {
   datasetsHref?: string;
   /** Open the catalog in the app instead of following the link. */
   onBrowse?: () => void;
-  /** The map ("Open the map"). */
+  /** Unused: the home page no longer links the map (kept so older callers still compile). */
   mapHref?: string;
   /** Opens a featured dataset. */
   onOpenItem?: (collection: PortolanCollection) => void;
@@ -77,16 +106,19 @@ export interface HomePageProps {
  * Organization page (FeaturedEditor), so the page itself looks the same for everyone. It fills the space under the site
  * bar and never scrolls: on short screens the featured row goes first.
  */
-export function HomePage({ onSearch, datasetsHref, onBrowse, mapHref, onOpenItem, itemHref, content, defaults, className }: HomePageProps): ReactElement {
+export function HomePage({ onSearch, datasetsHref, onBrowse, onOpenItem, itemHref, content, defaults, className }: HomePageProps): ReactElement {
   const { catalog, getCollection, collections, status } = usePortolan();
   // Until the catalog arrives, quiet bars hold the place of the tags and numbers so the page doesn't jump.
   const pending = status === "loading" && !collections.length;
-  const { featured, loading } = useHome();
+  const { featured, loading, cached } = useHome();
   const [query, setQuery] = useState("");
   const searchId = useId();
   const home: HomeContent = content ?? featured?.home ?? {};
-  const title = home.title || defaults?.title || catalog?.title || "Data catalog";
-  const tagline = home.tagline || defaults?.tagline || catalog?.description?.split(/(?<=\.)\s/)[0];
+  // While the saved design loads, show what this device saw last, or quiet bars: never the defaults, which would flash.
+  const waiting = !content && loading;
+  const shownText: HomeContent = waiting ? (cached ?? {}) : home;
+  const title = waiting && !cached ? undefined : shownText.title || defaults?.title || catalog?.title || "Data catalog";
+  const tagline = waiting && !cached ? undefined : shownText.tagline || defaults?.tagline || catalog?.description?.split(/(?<=\.)\s/)[0];
   const image = homeImageOk(home.image) ? home.image : undefined;
   const showSearch = home.search !== false && !!onSearch;
   const picks = home.featured === false ? [] : (featured?.items ?? []).map((id) => getCollection(id)).filter((c): c is PortolanCollection => !!c);
@@ -103,9 +135,19 @@ export function HomePage({ onSearch, datasetsHref, onBrowse, mapHref, onOpenItem
       <section className="rgl-hero rgl-home__hero" aria-labelledby={`${searchId}-title`}>
         {image ? <img className="rgl-home__image" src={image} alt="" /> : <HeroBackdrop />}
         <div className="rgl-home__inner">
-          <h1 id={`${searchId}-title`} className="rgl-hero__title">
-            {title}
-          </h1>
+          {title !== undefined ? (
+            <h1 id={`${searchId}-title`} className="rgl-hero__title">
+              {title}
+            </h1>
+          ) : (
+            <>
+              <h1 id={`${searchId}-title`} className="rgl-visually-hidden">
+                Home
+              </h1>
+              <span className="rgl-hero__title rgl-hero__pending" style={{ inlineSize: "min(22rem, 70%)" }} aria-hidden="true" />
+              <span className="rgl-hero__text rgl-hero__pending" style={{ inlineSize: "min(30rem, 90%)" }} aria-hidden="true" />
+            </>
+          )}
           {tagline ? <p className="rgl-hero__text">{tagline}</p> : null}
           {showSearch ? <HeroSearch value={query} onChange={setQuery} onSubmit={(q) => onSearch!(q)} /> : null}
           {topics.length ? (
@@ -129,14 +171,6 @@ export function HomePage({ onSearch, datasetsHref, onBrowse, mapHref, onOpenItem
                 }
               >
                 <span className="rgl-trim">Browse datasets</span>
-              </a>
-            ) : null}
-            {mapHref !== undefined ? (
-              <a className="rgl-button rgl-home__secondary" href={safeHref(mapHref)}>
-                <CapIcon>
-                  <MapIcon size={16} aria-hidden="true" />
-                </CapIcon>
-                <span className="rgl-trim">Open the map</span>
               </a>
             ) : null}
           </div>

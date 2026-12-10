@@ -1,4 +1,4 @@
-import { Plus, Share2 } from "lucide-react";
+import { Map as MapIcon, Plus, Share2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { FeatureInfo } from "../components/FeatureInfo";
 import { CollectionLayer } from "../components/layers";
@@ -17,10 +17,10 @@ import { HomePage, useHomeText } from "../portal/home";
 import { AccountSettings } from "../portal/settings";
 import { safeHref } from "../catalog/url";
 import { MyContent } from "../portal/content";
-import { FeaturedContent, FeaturedEditor } from "../portal/featured";
+import { FeaturedContent } from "../portal/featured";
 import { GroupPage } from "../portal/GroupPage";
 import { GroupsBrowser } from "../portal/groups";
-import { MembersTable } from "../portal/members";
+import { OrganizationPage } from "../portal/organization";
 import { PortalProvider, useOptionalPortal, usePortal, usePortalQuery } from "../portal/PortalContext";
 import { canEditItem } from "../portal/privileges";
 import { ShareDialog } from "../portal/ShareDialog";
@@ -54,7 +54,7 @@ export interface CatalogPortalAppProps extends AppBaseProps {
    * role may add content ("content:create"), so it needs `portal`.
    */
   addHref?: string;
-  /** Where the map (CatalogExplorerApp) is, e.g. "./": adds the Map tab, so the portal and the map share one bar. */
+  /** Where the map (CatalogExplorerApp) is, e.g. "./". Not a tab any more: maps open from their item pages. */
   mapHref?: string;
   /**
    * Open on a Home page: a one-screen landing page an administrator designs (title, tagline, picture, featured
@@ -262,13 +262,26 @@ function Portal({
             onOpen={openItem}
             featured={portal ? <FeaturedContent onOpenItem={openItem} onOpenGroup={openGroup} /> : undefined}
             actions={
-              addHref && portal?.can("content:create") ? (
-                <a className="rgl-button rgl-button--primary" href={safeHref(addHref)}>
-                  <CapIcon>
-                    <Plus size={16} aria-hidden="true" />
-                  </CapIcon>
-                  <span className="rgl-trim">Add data</span>
-                </a>
+              portal?.can("content:create") && (addHref || mapHref !== undefined) ? (
+                <>
+                  {/* With no Map tab, a new map starts here, beside Add data. */}
+                  {mapHref !== undefined ? (
+                    <a className="rgl-button" href={safeHref(mapHref)}>
+                      <CapIcon>
+                        <MapIcon size={16} aria-hidden="true" />
+                      </CapIcon>
+                      <span className="rgl-trim">New map</span>
+                    </a>
+                  ) : null}
+                  {addHref ? (
+                    <a className="rgl-button rgl-button--primary" href={safeHref(addHref)}>
+                      <CapIcon>
+                        <Plus size={16} aria-hidden="true" />
+                      </CapIcon>
+                      <span className="rgl-trim">Add data</span>
+                    </a>
+                  ) : null}
+                </>
               ) : undefined
             }
           />
@@ -280,7 +293,7 @@ function Portal({
           <GroupPage groupId={page.id} onOpenItem={openItem} />
         ) : page.page === "settings" ? (
           <>
-            <AccountSettings title="Settings" accountHref={accountHref} onOpenGroup={openGroup} groupHref={(g) => urlFor({ page: "group", id: g.id }, home)} />
+            <AccountSettings title="Account" accountHref={accountHref} onOpenGroup={openGroup} groupHref={(g) => urlFor({ page: "group", id: g.id }, home)} />
           </>
         ) : page.page === "content" ? (
           <>
@@ -293,13 +306,7 @@ function Portal({
             />
           </>
         ) : page.page === "organization" ? (
-          <>
-            <h1 className="rgl-portal__title">Organization</h1>
-            <div className="rgl-portal__stack">
-              <MembersTable headingLevel={2} />
-              <FeaturedEditor headingLevel={2} />
-            </div>
-          </>
+          <OrganizationPage />
         ) : (
           <>
             {isWebMap(getCollection(page.id)) ? (

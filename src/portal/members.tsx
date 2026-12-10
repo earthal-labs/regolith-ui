@@ -1,6 +1,7 @@
 import { MoreHorizontal, UserPlus, Users } from "lucide-react";
-import { useEffect, useId, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useState, type ReactNode } from "react";
 import { Notice } from "../layout/feedback";
+import { PageHeader } from "../layout/PageHeader";
 import { ActionButton } from "../ui/ActionButton";
 import { Avatar } from "../ui/Avatar";
 import { CapIcon } from "../ui/CapIcon";
@@ -60,6 +61,13 @@ export function RoleSelect({ value, onChange, roles, label = "Role", hideLabel, 
 
 export interface MembersTableProps {
   headingLevel?: 2 | 3 | 4;
+  /**
+   * Make it a page: this title (with the member count and Invite members) as the page heading, laid out like the
+   * Groups page. Without it, a "Members" section heading.
+   */
+  pageTitle?: string;
+  /** Something before the search box on the tool row, e.g. the Organization page's section toggle. */
+  toolbarStart?: ReactNode;
   className?: string;
 }
 
@@ -80,7 +88,7 @@ function seen(iso: string | undefined): string {
  * The organization's members. Anyone with "members:view" sees names and roles;
  * administrators ("members:manage") also see emails, invite people, change roles, and disable or remove members.
  */
-export function MembersTable({ headingLevel = 2, className }: MembersTableProps) {
+export function MembersTable({ headingLevel = 2, pageTitle, toolbarStart, className }: MembersTableProps) {
   const { adapter, self, roles, can, changed, refresh } = usePortal();
   const [text, setText] = useState("");
   const [roleFilter, setRoleFilter] = useState("");
@@ -112,23 +120,30 @@ export function MembersTable({ headingLevel = 2, className }: MembersTableProps)
   };
 
   if (!can("members:view")) return null;
+  const invite = manage ? (
+    <button type="button" className="rgl-button rgl-button--primary" onClick={() => setInviting(true)}>
+      <CapIcon>
+        <UserPlus size={16} aria-hidden="true" />
+      </CapIcon>
+      <span className="rgl-trim">Invite members</span>
+    </button>
+  ) : null;
 
   return (
     <section className={["rgl-orgmembers", className].filter(Boolean).join(" ")} aria-labelledby={filterId + "h"}>
-      <div className="rgl-orgmembers__head">
-        <H id={filterId + "h"} className="rgl-orgmembers__title">
-          Members{users.data ? <span className="rgl-members__count"> ({users.data.length})</span> : null}
-        </H>
-        {manage ? (
-          <button type="button" className="rgl-button rgl-button--primary" onClick={() => setInviting(true)}>
-            <CapIcon>
-              <UserPlus size={16} aria-hidden="true" />
-            </CapIcon>
-            <span className="rgl-trim">Invite members</span>
-          </button>
-        ) : null}
-      </div>
+      {/* Invite members: the page's main action, at the right of its heading. */}
+      {pageTitle ? (
+        <PageHeader id={filterId + "h"} title={pageTitle} count={users.data?.length} actions={invite} />
+      ) : (
+        <div className="rgl-orgmembers__head">
+          <H id={filterId + "h"} className="rgl-orgmembers__title">
+            Members{users.data ? <span className="rgl-members__count"> ({users.data.length})</span> : null}
+          </H>
+          {invite}
+        </div>
+      )}
       <div className="rgl-orgmembers__toolbar">
+        {toolbarStart}
         <SearchBox label="Search members" value={text} onChange={setText} placeholder="Search by name or email" />
         <div className="rgl-field">
           <label htmlFor={filterId}>Role</label>

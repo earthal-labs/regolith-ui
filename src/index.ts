@@ -197,6 +197,8 @@ export { GroupCard, GroupsBrowser, GroupFormDialog, GroupMembers } from "./porta
 export type { GroupCardProps, GroupsBrowserProps, GroupFormDialogProps, GroupMembersProps } from "./portal/groups";
 export { MembersTable, InviteDialog, RoleSelect } from "./portal/members";
 export type { MembersTableProps, InviteDialogProps, RoleSelectProps } from "./portal/members";
+export { OrganizationPage } from "./portal/organization";
+export type { OrganizationPageProps } from "./portal/organization";
 export { BUILT_IN_ROLES, privilegesOf, can, canEditItem, canManageGroup, shareLevels, widerAccess, accessLabel } from "./portal/privileges";
 export { createMemoryPortal, seedPortalState } from "./portal/memory";
 export type { MemoryPortal, MemoryPortalSeed } from "./portal/memory";

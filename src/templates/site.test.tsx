@@ -33,8 +33,8 @@ describe("one site bar on every page", () => {
   it("gives the portal and an app page the same tabs and the same user menu, by role", async () => {
     const portal = createMemoryPortal(seed("ada"));
     render(<CatalogPortalApp catalogUrl={`${BASE}catalog.json`} fetch={fixtureFetch} portal={portal} home mapHref="./" syncUrl={false} />);
-    await waitFor(() => expect(tabs()).toEqual(["Home*", "Datasets", "Map"]));
-    expect(await menuEntries()).toEqual(["My content", "Groups", "Organization", "Settings"]);
+    await waitFor(() => expect(tabs()).toEqual(["Datasets"]));
+    expect(await menuEntries()).toEqual(["My content", "Groups", "Organization", "Account"]);
     cleanup();
 
     render(
@@ -50,9 +50,9 @@ describe("one site bar on every page", () => {
         <h1>Add data</h1>
       </SitePage>,
     );
-    await waitFor(() => expect(tabs()).toEqual(["Home", "Datasets", "Map"]));
+    await waitFor(() => expect(tabs()).toEqual(["Datasets"]));
     expect(screen.getByRole("link", { name: "Datasets" }).getAttribute("href")).toBe("./portal.html#datasets");
-    expect(await menuEntries()).toEqual(["Notifications", "My content", "Groups", "Organization", "Settings"]);
+    expect(await menuEntries()).toEqual(["Notifications", "My content", "Groups", "Organization", "Account"]);
     expect(screen.getByRole("menuitem", { name: "Groups" }).getAttribute("href")).toBe("./portal.html#groups");
   });
 
@@ -63,7 +63,7 @@ describe("one site bar on every page", () => {
       </SitePage>,
     );
     // Viewers may see the member list, so Organization stays; they can't change it (the page's own controls check).
-    expect(await menuEntries()).toEqual(["My content", "Groups", "Organization", "Settings"]);
+    expect(await menuEntries()).toEqual(["My content", "Groups", "Organization", "Account"]);
     cleanup();
     render(
       <SitePage
@@ -77,7 +77,7 @@ describe("one site bar on every page", () => {
         <p>map</p>
       </SitePage>,
     );
-    await waitFor(() => expect(tabs()).toEqual(["Datasets", "Map*"]));
+    await waitFor(() => expect(tabs()).toEqual(["Datasets"]));
     expect(screen.queryByRole("button", { name: /^Account:/ })).toBeNull();
   });
 });
@@ -94,7 +94,7 @@ describe("the site's name", () => {
         syncUrl={false}
       />,
     );
-    await waitFor(() => expect(tabs()).toEqual(["Home", "Datasets*"]));
+    await waitFor(() => expect(tabs()).toEqual(["Datasets*"]));
     const bar = screen.getByRole("navigation", { name: "Site" }).closest("header")!;
     expect(within(bar).queryByRole("link", { name: /^Back/ })).toBeNull();
     expect(within(bar).queryByRole("button", { name: /^Back/ })).toBeNull();
@@ -102,7 +102,8 @@ describe("the site's name", () => {
     const name = bar.querySelector("a, button")!;
     expect(name.className).toBe("rgl-portalbar__home");
     fireEvent.click(name);
-    await waitFor(() => expect(tabs()).toEqual(["Home*", "Datasets"]));
+    await waitFor(() => expect(screen.queryByRole("link", { name: "Browse datasets" })).toBeTruthy());
+    expect(tabs()).toEqual(["Datasets"]);
   });
 });
 
@@ -116,11 +117,13 @@ describe("home page", () => {
     expect(screen.queryByRole("button", { name: /edit home page/i })).toBeNull();
     fireEvent.click(await screen.findByRole("button", { name: /^Account:/ }));
     fireEvent.click(screen.getByRole("menuitem", { name: "Organization" }));
+    // Organization is laid out like Groups: a toggle between Members and the Home page's design.
+    fireEvent.click(await screen.findByRole("radio", { name: "Home page" }));
     const title = await screen.findByLabelText("Title");
     fireEvent.change(title, { target: { value: "Thurston data" } });
     fireEvent.click(screen.getByRole("button", { name: "Save home page" }));
     await waitFor(async () => expect((await portal.getFeatured()).home?.title).toBe("Thurston data"));
-    fireEvent.click(screen.getByRole("link", { name: "Home" }));
+    fireEvent.click(document.querySelector(".rgl-portalbar__home")!);
     expect(await screen.findByRole("heading", { level: 1, name: "Thurston data" })).toBeTruthy();
   });
 
