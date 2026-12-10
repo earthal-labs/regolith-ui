@@ -290,10 +290,13 @@ state), `src/components` (map and layers), `src/tools`, `src/data`, `src/places`
 
 ## Releasing
 
-1. Bump `version` in `package.json`, the tag in the install example above, and add a [CHANGELOG.md](CHANGELOG.md)
-   entry, in a pull request.
-2. Merge it to `main`.
-3. Tag the merge commit `vX.Y.Z` (a GitHub release on `main` does this). Consumers pin that tag.
+A release is a pull request that bumps `version` in `package.json` (and the tag in the install example above) and adds a
+`## [X.Y.Z] - YYYY-MM-DD` section to [CHANGELOG.md](CHANGELOG.md). `pnpm check` fails if the version has no section.
+
+Once it merges and CI passes on `main`, the Release workflow tags that commit `vX.Y.Z` and publishes a GitHub release
+with the changelog section as its notes. Nobody tags by hand. Consumers pin the tag. With the repository variable
+`NPM_PUBLISH=true` and npm trusted publishing set up for this repository, the same workflow also publishes to npm (the
+package must exist on npm once before trusted publishing can be configured).
 
 ## Licence
 
