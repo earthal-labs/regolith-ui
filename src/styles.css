@@ -1694,8 +1694,13 @@ fieldset.rgl-basemaps {
 }
 .rgl-menu__item:hover,
 .rgl-menu__item:focus {
-  background: var(--rgl-accent-soft);
+  background: var(--rgl-surface);
   outline: none;
+}
+.rgl-menu__item[aria-current="page"] {
+  background: var(--rgl-accent-soft);
+  color: var(--rgl-accent);
+  font-weight: 600;
 }
 .rgl-menu__item:focus-visible {
   outline: 2px solid var(--rgl-focus);

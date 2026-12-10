@@ -96,6 +96,18 @@ describe("claimMembership", () => {
     expect(claimMembership(r.state, { sub: "viewer", name: "Other" }).changed).toBe(false);
   });
 
+  it("records each new sign-in as the member's last sign-in, once per sign-in", () => {
+    const first = claimMembership(org(), { sub: "pub", signedInAt: "2026-12-10T14:00:00Z" });
+    expect(first.changed).toBe(true);
+    expect(first.user?.lastSeen).toBe("2026-12-10T14:00:00.000Z");
+    // The same sign-in (a refreshed token keeps its auth_time) writes nothing; an older or broken time never wins.
+    expect(claimMembership(first.state, { sub: "pub", signedInAt: "2026-12-10T14:00:00Z" }).changed).toBe(false);
+    expect(claimMembership(first.state, { sub: "pub", signedInAt: "2026-12-01T00:00:00Z" }).changed).toBe(false);
+    expect(claimMembership(first.state, { sub: "pub", signedInAt: "not a date" }).changed).toBe(false);
+    const next = claimMembership(first.state, { sub: "pub", signedInAt: "2026-12-11T09:30:00Z" });
+    expect(next.user?.lastSeen).toBe("2026-12-11T09:30:00.000Z");
+  });
+
   it("turns down a disabled member", () => {
     const s = org();
     s.users[1]!.status = "disabled";

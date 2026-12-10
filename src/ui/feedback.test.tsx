@@ -190,3 +190,24 @@ describe("Chip", () => {
     expect(remove).toHaveBeenCalled();
   });
 });
+
+describe("Dropdown", () => {
+  it("opens on the page you are on, not on the first entry", async () => {
+    const { Dropdown } = await import("./Dropdown");
+    render(
+      <Dropdown
+        label="Account"
+        trigger="Account"
+        items={[
+          { label: "My content", href: "#content" },
+          { label: "Groups", href: "#groups" },
+          { label: "Settings", href: "#settings", current: true },
+        ]}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Account" }));
+    const settings = await screen.findByRole("menuitem", { name: "Settings" });
+    expect(settings.getAttribute("aria-current")).toBe("page");
+    expect(document.activeElement).toBe(settings);
+  });
+});
