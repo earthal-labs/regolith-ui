@@ -1,0 +1,101 @@
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, describe, expect, it } from "vitest";
+import { applyItemDetails, itemDetailsFields, itemDetailsOf, parseTags } from "./itemDetails";
+import { ItemDetailsEditor } from "./itemEditor";
+import { createMemoryPortal } from "./memory";
+import type { ItemDetailsEdit } from "./types";
+
+afterEach(cleanup);
+
+HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
+  this.setAttribute("open", "");
+};
+HTMLDialogElement.prototype.close ??= function (this: HTMLDialogElement) {
+  this.removeAttribute("open");
+};
+
+describe("item details", () => {
+  it("cleans what an editor sends", () => {
+    expect(parseTags("heat, Heat , forecast,,\nwind")).toEqual(["heat", "forecast", "wind"]);
+    expect(
+      itemDetailsFields({ title: "  Heat ", summary: "", description: " **x** ", license: "CC-BY-4.0; rm -rf", keywords: ["a", "A", "b"], terms: null }),
+    ).toEqual({ title: "Heat", summary: null, description: "**x**", keywords: ["a", "b"], terms: null });
+    expect(itemDetailsFields({ title: " " })).toEqual({});
+  });
+
+  it("writes details into a collection and keeps everything else", () => {
+    const c = {
+      type: "Collection",
+      id: "heat",
+      title: "Old",
+      description: "Old",
+      keywords: ["x"],
+      license: "CC0-1.0",
+      extent: { spatial: {} },
+      "regolith:terms": "t",
+    };
+    const out = applyItemDetails(c, { title: "New", summary: "Short.", keywords: [], terms: null, description: null }, "2026-12-10T00:00:00Z");
+    expect(out).toEqual({
+      type: "Collection",
+      id: "heat",
+      title: "New",
+      description: "",
+      license: "CC0-1.0",
+      extent: { spatial: {} },
+      "regolith:summary": "Short.",
+      updated: "2026-12-10T00:00:00Z",
+    });
+    expect(itemDetailsOf(out)).toMatchObject({ title: "New", summary: "Short.", keywords: [], license: "CC0-1.0" });
+  });
+
+  it("lets owners with edit-own and administrators edit, and nobody else", async () => {
+    const p = createMemoryPortal({
+      users: [
+        { id: "ada", name: "Ada", email: "a@x.org", role: "administrator", status: "active" },
+        { id: "pat", name: "Pat", email: "p@x.org", role: "publisher", status: "active" },
+        { id: "vic", name: "Vic", email: "v@x.org", role: "viewer", status: "active" },
+      ],
+      items: { mine: { owner: "pat", access: "public", groups: [] } },
+    });
+    p.signInAs("vic");
+    await expect(p.updateItemDetails("mine", { title: "x" })).rejects.toThrow("owner or an administrator");
+    p.signInAs("pat");
+    await p.updateItemDetails("mine", { title: "Pat's" });
+    await expect(p.updateItemDetails("catalog-only", { title: "x" })).rejects.toThrow("owner or an administrator");
+    p.signInAs("ada");
+    await p.updateItemDetails("catalog-only", { title: "Ada's" });
+    expect([p.itemDetails("mine")?.title, p.itemDetails("catalog-only")?.title]).toEqual(["Pat's", "Ada's"]);
+  });
+
+  it("the editor saves changed fields, with tags as a list", async () => {
+    let saved: ItemDetailsEdit | null = null;
+    render(
+      <ItemDetailsEditor
+        open
+        onClose={() => {}}
+        kind="dataset"
+        value={{ title: "Heat", description: "Old", keywords: ["a"], license: "CC0-1.0" }}
+        onSave={async (d) => {
+          saved = d;
+        }}
+      />,
+    );
+    fireEvent.change(screen.getByLabelText("Summary"), { target: { value: "Hourly heat." } });
+    fireEvent.change(screen.getByLabelText("Tags"), { target: { value: "a, b" } });
+    fireEvent.change(screen.getByLabelText("Description"), { target: { value: "| a | b |\n| --- | --- |\n| 1 | 2 |" } });
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Save details" })));
+    await waitFor(() => expect(saved).not.toBeNull());
+    expect(saved).toMatchObject({
+      title: "Heat",
+      summary: "Hourly heat.",
+      keywords: ["a", "b"],
+      license: "CC0-1.0",
+      description: "| a | b |\n| --- | --- |\n| 1 | 2 |",
+    });
+  });
+
+  it("won't save without a title", () => {
+    render(<ItemDetailsEditor open onClose={() => {}} value={{ title: "" }} onSave={async () => {}} />);
+    expect((screen.getByRole("button", { name: "Save details" }) as HTMLButtonElement).disabled).toBe(true);
+  });
+});

@@ -82,6 +82,7 @@ export function createHttpPortal({ baseUrl, fetch: doFetch = (u, i) => fetch(u, 
     myItems: () => call("GET", "/items/mine"),
     getFeatured: () => call("GET", "/featured"),
     setFeatured: (f) => call("PUT", "/featured", f),
+    updateItemDetails: (id, details) => call("PATCH", `/items/${enc(id)}/details`, details),
   };
 }
 
