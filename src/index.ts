@@ -216,3 +216,31 @@ export { MyContent, BulkShareDialog, sharingSummary } from "./portal/content";
 export type { MyContentProps, BulkShareDialogProps } from "./portal/content";
 export { GroupPage } from "./portal/GroupPage";
 export type { GroupPageProps } from "./portal/GroupPage";
+
+// Web maps: saved arrangements of catalog layers
+export {
+  parseWebMap,
+  checkWebMap,
+  newWebMap,
+  catalogWebMaps,
+  webMapFromViewer,
+  isWebMap,
+  webMapOf,
+  webMapCollection,
+  CATALOG_MAP_ID,
+  WEBMAP_FIELD,
+  MAX_WEBMAP_BYTES,
+} from "./catalog/webmap";
+export type { WebMap, WebMapLayer, WebMapView, WebMapRecord } from "./catalog/webmap";
+export { createHttpWebMaps, createMemoryWebMaps } from "./webmap/adapter";
+export type { WebMapAdapter, HttpWebMapsOptions, MemoryWebMapsOptions } from "./webmap/adapter";
+export { WebMapSessionProvider, useWebMapSession } from "./webmap/session";
+export type { WebMapSession, WebMapSessionProviderProps, WebMapMeta } from "./webmap/session";
+export { SaveMapDialog, WebMapControls } from "./webmap/SaveMap";
+export type { SaveMapDialogProps } from "./webmap/SaveMap";
+export { WebMapItem } from "./webmap/WebMapItem";
+export { AddDataDialog, MapLayersPanel } from "./webmap/AddData";
+export type { AddDataDialogProps } from "./webmap/AddData";
+export { isExternal, EXTERNAL_FIELD } from "./context/PortolanContext";
+export type { WebMapItemProps } from "./webmap/WebMapItem";
+export { webMapPageUrl } from "./templates/CatalogExplorerApp";

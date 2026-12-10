@@ -62,6 +62,13 @@ export interface PortalEngine extends PortalAdapter {
   addItem(id: string, sharing?: NewItem): Promise<ItemSharing>;
   /** Forget an item's sharing (the owner or content:edit-any), and drop it from the featured list. */
   removeItem(id: string): Promise<void>;
+  /**
+   * Whether the signed-in person (or nobody) may see an item: for a backend that serves items itself, such as saved
+   * web maps. An item with no sharing record counts as public, so record every item you serve with addItem.
+   */
+  canSeeItem(id: string): boolean;
+  /** Whether the signed-in person may change or delete an item (its owner with content:edit-own, or content:edit-any). */
+  canEditItem(id: string): boolean;
 }
 
 /** The state of an organization with nobody in it yet. claimMembership adds the first administrator. */
@@ -398,6 +405,12 @@ export function createPortalEngine(state: PortalState, options: PortalEngineOpti
         delete s.items[id];
         s.featured.items = s.featured.items.filter((x) => x !== id);
       }, true),
+
+    canSeeItem: (id) => itemVisible(self(), id),
+    canEditItem: (id) => {
+      const it = itemOf(id);
+      return !!it && canEditItem(self(), it);
+    },
 
     getFeatured: () =>
       run(() => {

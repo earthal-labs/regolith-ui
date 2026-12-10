@@ -20,6 +20,11 @@ export interface LayerListProps {
    * switching a layer on or off keeps its place in the list.
    */
   choices?: string[];
+  /**
+   * Take a layer out of the list for good, for lists with `choices` such as a web map's layers: adds "Remove from map"
+   * to the ⋯ menu beside the switch. Without `choices`, Remove just switches the layer off.
+   */
+  onRemove?: (id: string) => void;
   className?: string;
 }
 
@@ -38,6 +43,7 @@ interface RowProps {
   count: number;
   showOpacity: boolean;
   removable: boolean;
+  onRemove?: () => void;
   onSymbology?: () => void;
   toggle: boolean;
   drag: Drag | null;
@@ -55,6 +61,7 @@ function LayerRow({
   count,
   showOpacity,
   removable,
+  onRemove,
   onSymbology,
   toggle,
   drag,
@@ -89,7 +96,7 @@ function LayerRow({
     { label: "Rename", onSelect: () => setRenaming(true) },
     ...(onSymbology ? [{ label: "Symbology", onSelect: onSymbology, disabled: !on }] : []),
     ...(showOpacity ? [{ label: showSlider ? "Hide opacity" : "Opacity", onSelect: () => setShowSlider(!showSlider), disabled: !on }] : []),
-    ...(removable && !toggle ? [{ label: "Remove from map", onSelect: () => setVisible(id, false) }] : []),
+    ...(removable && (onRemove || !toggle) ? [{ label: "Remove from map", onSelect: onRemove ?? (() => setVisible(id, false)) }] : []),
   ];
 
   return (
@@ -208,7 +215,7 @@ function RenameField({ initial, onDone }: { initial: string; onDone: (name: stri
  * Opacity and Remove. With `choices`, every choice is listed with a switch, and a layer keeps its place in the list
  * when it is switched on or off.
  */
-export function LayerList({ opacity = true, removable = true, symbology = true, choices, className }: LayerListProps) {
+export function LayerList({ opacity = true, removable = true, symbology = true, choices, onRemove, className }: LayerListProps) {
   const [styling, setStyling] = useState<string | null>(null);
   const { visible, getCollection, setVisible, setVisibleOrder, layerOrder, setLayerOrder } = usePortolan();
   // The provider lists draw order bottom first; people expect the top layer first.
@@ -295,6 +302,7 @@ export function LayerList({ opacity = true, removable = true, symbology = true, 
                 count={order.length}
                 showOpacity={opacity}
                 removable={removable}
+                onRemove={onRemove ? () => onRemove(id) : undefined}
                 onSymbology={symbology ? () => setStyling(id) : undefined}
                 toggle={toggle}
                 drag={drag}

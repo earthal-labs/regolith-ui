@@ -27,7 +27,7 @@ import {
 } from "../src";
 import { CapIcon } from "../src/ui/CapIcon";
 import { SAMPLE_CATALOG_URL, sampleFetch } from "./sampleCatalog";
-import { PortolanProvider } from "../src";
+import { PortolanProvider, createMemoryWebMaps } from "../src";
 
 const meta = { title: "Portal", parameters: { layout: "padded" } } satisfies Meta;
 export default meta;
@@ -282,7 +282,7 @@ const SITE_USER: AuthUser = { id: "ada", name: "Ada Okafor", email: "ada@example
 
 /**
  * The map under the same top bar as the portal: `portalHref` gives it the portal's tabs for this person's role, with Map
- * marked, and the same user menu.
+ * marked, and the same user menu. With `webMaps` it is a map viewer, and its Save controls sit in the same bar.
  */
 export const MapWithSiteBar: Story = {
   name: "CatalogExplorerApp with the site bar",
@@ -290,12 +290,15 @@ export const MapWithSiteBar: Story = {
   render: function Render() {
     const portal = useMemo(() => createMemoryPortal({ ...sampleSeed(), latency: 0 }), []);
     const auth = useDemoAuth(SITE_USER);
+    const webMaps = useMemo(() => createMemoryWebMaps({ owner: { id: SITE_USER.id, name: SITE_USER.name } }), []);
     return (
       <CatalogExplorerApp
         catalogUrl={SAMPLE_CATALOG_URL}
         fetch={sampleFetch}
         auth={auth}
         portal={portal}
+        webMaps={webMaps}
+        webMap={null}
         portalHref="#portal"
         home
         notificationsHref="#notifications"

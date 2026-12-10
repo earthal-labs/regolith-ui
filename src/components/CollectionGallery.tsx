@@ -1,5 +1,6 @@
 import { useMemo, useState, type ElementType } from "react";
 import { isListed } from "../catalog/discovery";
+import { isWebMap } from "../catalog/webmap";
 import type { PortolanCollection } from "../catalog/types";
 import { usePortolan } from "../context/PortolanContext";
 import { Loader, Notice } from "../layout/feedback";
@@ -28,11 +29,13 @@ export function CollectionGallery({ onOpen, headingLevel = 3, searchable = true,
   const { collections, status, error, getCollection } = usePortolan();
   const [query, setQuery] = useState("");
   const Title = `h${headingLevel}` as ElementType;
+  // Datasets only: web maps open in a map viewer, not as a dataset.
+  const datasets = useMemo(() => collections.filter((c) => isListed(c) && !isWebMap(c)), [collections]);
   const list = useMemo(() => {
-    const base = collectionIds ? collectionIds.map(getCollection).filter((c): c is PortolanCollection => !!c) : collections.filter(isListed);
+    const base = collectionIds ? collectionIds.map(getCollection).filter((c): c is PortolanCollection => !!c) : datasets;
     const q = query.trim().toLowerCase();
     return q ? base.filter((c) => `${c.title} ${c.description ?? ""} ${c.keywords.join(" ")}`.toLowerCase().includes(q)) : base;
-  }, [collections, collectionIds, getCollection, query]);
+  }, [datasets, collectionIds, getCollection, query]);
 
   if (status === "loading") return <Loader label="Loading catalog" />;
   if (status === "error")
@@ -48,7 +51,7 @@ export function CollectionGallery({ onOpen, headingLevel = 3, searchable = true,
         <SearchBox
           className="rgl-gallery__search"
           label="Search datasets"
-          placeholder={`Search ${collections.filter(isListed).length} datasets`}
+          placeholder={`Search ${datasets.length} datasets`}
           value={query}
           onChange={setQuery}
         />
