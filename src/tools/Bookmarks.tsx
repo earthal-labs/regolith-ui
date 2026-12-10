@@ -3,6 +3,7 @@ import { useEffect, useId, useState } from "react";
 import type { BBox } from "../catalog/types";
 import { zoomToBBox } from "../catalog/geo";
 import { usePortolan } from "../context/PortolanContext";
+import { EmptyState } from "../ui/Skeleton";
 
 export interface Bookmark {
   name: string;
@@ -44,7 +45,11 @@ export function Bookmarks({ bookmarks = [], allowAdd = true, storageKey, classNa
   const all = [...bookmarks.map((b) => ({ ...b, fixed: true })), ...saved.map((b) => ({ ...b, fixed: false }))];
   return (
     <div className={["rgl-panel rgl-bookmarks", className].filter(Boolean).join(" ")}>
-      {all.length === 0 ? <p className="rgl-muted">No saved views yet.</p> : null}
+      {all.length === 0 ? (
+        <EmptyState compact icon={<BookmarkIcon size={22} />} heading="No saved views yet" headingLevel={3}>
+          <p>Move the map to a place you come back to, then save it here.</p>
+        </EmptyState>
+      ) : null}
       <ul className="rgl-bookmarks__list">
         {all.map((b, i) => (
           <li key={`${b.name}-${i}`}>

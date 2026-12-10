@@ -4,6 +4,35 @@ All notable changes to this project are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.18.0] - 2026-12-10
+
+Home with more character, user pages that read well on phones, and widgets that explain themselves when empty.
+
+### Added
+
+- **Home page:** slowly drifting contour lines behind the band when there is no picture, a fanned stack of the first
+  featured datasets on wide screens, the catalog's most used keywords as one-tap searches, and counts of datasets, maps
+  and the latest change. Still one screen: the extras step aside on short or narrow windows, and motion stops for
+  people who ask for reduced motion.
+- `EmptyState` `compact`, for empty panels. `Legend`, `LayerList`, `FeatureFilter`, `Bookmarks`, `DownloadPanel` and the
+  explorer's layer details now say what they are for and how to fill them instead of showing an empty box. `Legend`
+  takes `empty` to replace or (with `null`) hide its message.
+- `MyContent` rows carry the item's thumbnail.
+- Story "Tools / Empty states".
+
+### Changed
+
+- **Organization members and My content are cards on phones:** each row stacks its name, role or sharing and dates in
+  one block, with the actions at the top right, instead of a table that scrolls sideways.
+- The My content page's visible title is the page heading (`MyContent` `headingLevel` accepts 1).
+
+### Fixed
+
+- Tap targets of at least 24 px (WCAG 2.2) for tag buttons, "Show all" in facets, table sort buttons, download links
+  and the links in `CollectionInfo`.
+- Home no longer jumps when the catalog arrives: placeholders hold the place of the tags and numbers, phones show three
+  tags on one row, and the band's text starts at the top on phones.
+
 ## [0.17.0] - 2026-12-10
 
 A layout pass for phones, tablets and desktops, measured with the new `pnpm layout` check (182 story/size pairs with

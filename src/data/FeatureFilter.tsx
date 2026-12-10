@@ -1,9 +1,10 @@
-import { X } from "lucide-react";
+import { Filter, X } from "lucide-react";
 import { useEffect, useId, useMemo, useState } from "react";
 import { guessLabelColumn } from "./useFeatureRows";
 import { conditionsToFilter, filterableColumns, isNumericColumn, type FilterCondition } from "../catalog/filter";
 import { renderPath } from "../catalog/render";
 import { usePortolan } from "../context/PortolanContext";
+import { EmptyState } from "../ui/Skeleton";
 
 export interface FeatureFilterProps {
   /** Filter this collection. Without it, the person picks one of the visible vector collections. */
@@ -59,7 +60,9 @@ export function FeatureFilter({ collectionId, className }: FeatureFilterProps) {
   if (!collection) {
     return (
       <div className={["rgl-panel rgl-filter", className].filter(Boolean).join(" ")}>
-        <p className="rgl-muted">Turn on a vector layer with published columns to filter it.</p>
+        <EmptyState compact icon={<Filter size={22} />} heading="Nothing to filter yet" headingLevel={3}>
+          <p>Turn on a layer of points, lines or areas whose columns are published, then narrow it by its values.</p>
+        </EmptyState>
       </div>
     );
   }

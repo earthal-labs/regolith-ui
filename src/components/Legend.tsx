@@ -1,9 +1,11 @@
-import { useMemo, type ElementType } from "react";
+import { SwatchBook } from "lucide-react";
+import { useMemo, type ElementType, type ReactNode } from "react";
 import { rampLegend, type RasterRamp } from "../catalog/colormap";
 import { formatNumber, legendFromClasses, legendFromLayers, type LegendSection } from "../catalog/legend";
 import { renderPath } from "../catalog/render";
 import { RAMP_META_KEY, RAMP_TITLE_META_KEY } from "../catalog/style";
 import { usePortolan } from "../context/PortolanContext";
+import { EmptyState } from "../ui/Skeleton";
 
 export interface LegendProps {
   /** Collections to show; defaults to every visible one. */
@@ -11,6 +13,8 @@ export interface LegendProps {
   /** Most entries per section before "and N more". Default 12. */
   maxEntries?: number;
   headingLevel?: 2 | 3 | 4 | 5;
+  /** What shows when no layer is on: a short empty state by default; `null` shows nothing (a legend over the map). */
+  empty?: ReactNode;
   className?: string;
 }
 
@@ -65,7 +69,7 @@ function rasterSection(ramp: RasterRamp, title?: string): LegendSection {
 }
 
 /** A legend for the collections on the map, built from the styles actually drawn and the catalog's metadata. */
-export function Legend({ collectionIds, maxEntries, headingLevel = 3, className }: LegendProps) {
+export function Legend({ collectionIds, maxEntries, headingLevel = 3, empty, className }: LegendProps) {
   const { visible, getCollection, renderedLayers, styleKeys, titleOf } = usePortolan();
   const ids = collectionIds ?? visible;
   const Heading = `h${headingLevel}` as ElementType;
@@ -107,7 +111,16 @@ export function Legend({ collectionIds, maxEntries, headingLevel = 3, className 
     [ids, getCollection, renderedLayers, styleKeys, maxEntries, titleOf],
   );
 
-  if (blocks.length === 0) return null;
+  if (blocks.length === 0) {
+    if (empty !== undefined) return <>{empty}</>;
+    return (
+      <div className={["rgl-panel rgl-legend", className].filter(Boolean).join(" ")}>
+        <EmptyState compact icon={<SwatchBook size={22} />} heading="Nothing to explain yet" headingLevel={Math.min(headingLevel, 4) as 2 | 3 | 4}>
+          <p>Turn on a layer and its colours and symbols show here.</p>
+        </EmptyState>
+      </div>
+    );
+  }
   return (
     <div className={["rgl-panel rgl-legend", className].filter(Boolean).join(" ")}>
       {blocks.map((b) => (

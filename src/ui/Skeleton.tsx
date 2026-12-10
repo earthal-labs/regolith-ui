@@ -34,14 +34,16 @@ export interface EmptyStateProps {
   children?: ReactNode;
   /** A button or link that gets the person out of the empty state ("Clear filters"). */
   action?: ReactNode;
+  /** The small form, for a tool panel beside the map: less padding, a smaller icon and heading. */
+  compact?: boolean;
   className?: string;
 }
 
 /** What shows where results would be: nothing matched, nothing yet, or no access. One line and one way out. */
-export function EmptyState({ icon, heading, headingLevel = 3, children, action, className }: EmptyStateProps) {
+export function EmptyState({ icon, heading, headingLevel = 3, children, action, compact = false, className }: EmptyStateProps) {
   const H = `h${headingLevel}` as const;
   return (
-    <div className={["rgl-empty", className].filter(Boolean).join(" ")}>
+    <div className={["rgl-empty", compact ? "rgl-empty--compact" : "", className].filter(Boolean).join(" ")}>
       {icon ? (
         <span className="rgl-empty__icon" aria-hidden="true">
           {icon}

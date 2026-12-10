@@ -148,7 +148,7 @@ export function MembersTable({ headingLevel = 2, className }: MembersTableProps)
         <Skeleton lines={5} />
       ) : shown.length ? (
         <div className="rgl-orgmembers__scroll">
-          <table className="rgl-orgmembers__table">
+          <table className="rgl-orgmembers__table rgl-orgmembers__table--people">
             <thead>
               <tr>
                 <th scope="col">Name</th>
@@ -175,7 +175,7 @@ export function MembersTable({ headingLevel = 2, className }: MembersTableProps)
                 }
                 return (
                   <tr key={u.id} className={u.status === "disabled" ? "rgl-orgmembers__row--off" : undefined}>
-                    <th scope="row">
+                    <th scope="row" className="rgl-orgmembers__whocell">
                       <span className="rgl-orgmembers__person">
                         <Avatar name={name} src={u.imageUrl} size="sm" decorative />
                         <span className="rgl-orgmembers__who">
@@ -187,7 +187,7 @@ export function MembersTable({ headingLevel = 2, className }: MembersTableProps)
                         </span>
                       </span>
                     </th>
-                    <td>
+                    <td className="rgl-orgmembers__rolecell">
                       {manage ? (
                         <RoleSelect
                           label={`Role of ${name}`}
@@ -200,8 +200,13 @@ export function MembersTable({ headingLevel = 2, className }: MembersTableProps)
                         titleOf(u.role)
                       )}
                     </td>
-                    {manage ? <td>{STATUS_LABEL[u.status]}</td> : null}
-                    {manage ? <td>{u.status === "invited" ? "—" : seen(u.lastSeen)}</td> : null}
+                    {manage ? <td className="rgl-orgmembers__status">{STATUS_LABEL[u.status]}</td> : null}
+                    {manage ? (
+                      <td className="rgl-orgmembers__seen">
+                        <span className="rgl-orgmembers__seenlabel">Last sign-in </span>
+                        {u.status === "invited" ? "—" : seen(u.lastSeen)}
+                      </td>
+                    ) : null}
                     {manage ? (
                       <td className="rgl-orgmembers__actions">
                         {items.length ? <Dropdown label={`Change ${name}`} trigger={<MoreHorizontal size={18} aria-hidden="true" />} items={items} /> : null}
