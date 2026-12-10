@@ -18,8 +18,39 @@ const portal = useMemo(() => createHttpPortal({ baseUrl: "/api/portal", fetch: a
 </AuthProvider>;
 ```
 
-`createMemoryPortal(seed)` is an in-memory implementation for Storybook, tests and demos. It applies every rule on this
-page, and its tests (`src/portal/portal.test.ts`) are the reference for a real backend.
+`createMemoryPortal(seed)` is an in-memory implementation for Storybook, tests and demos. It runs the same rules engine
+a server can run (below), and its tests (`src/portal/portal.test.ts`, `src/portal/engine.test.ts`) are the reference for
+a real backend.
+
+## Running the rules on a server
+
+Every rule on this page lives in one headless function, exported from `@earthal-labs/regolith-ui/core` (no React), so a
+backend doesn't have to write them again:
+
+```ts
+import { claimMembership, createPortalEngine, emptyPortalState } from "@earthal-labs/regolith-ui/core";
+
+let state = (await load()) ?? emptyPortalState(); // a new deploy starts with nothing
+// On sign-in: match the verified token to a member (or refuse them).
+const claim = claimMembership(state, { sub, email, emailVerified, name, adminEmail });
+if (claim.changed) await save(claim.state); // only write when something changed
+if (!claim.user) return unauthorized();
+// Per request: run one call for that member, save only if it changed the state.
+const engine = createPortalEngine(claim.state, { userId: claim.user.id });
+const body = await engine.listGroups({ member: true });
+if (engine.changed()) await save(engine.toState());
+```
+
+- `PortalState` is plain JSON: users, groups, members per group, sharing per item, featured content and roles. Store it
+  as one record with a revision check, so two concurrent saves can't overwrite each other.
+- The engine never changes the state it was given, and a call that throws keeps nothing it did before throwing.
+- `claimMembership` matches, in order: a member whose id is the token's `sub` (null if disabled); an invited member
+  with the same **verified** email, who becomes active with `sub` as their id (groups, memberships and items move with
+  them); the deploy's admin email while the organization has no active administrator, who becomes one. Anyone else is
+  null and is treated as signed out. An unverified email never matches.
+- `engine.addItem(id, sharing?)` (needs `content:create`, private by default) and `engine.removeItem(id)` record items
+  added and deleted through the backend's own flow. They aren't part of `PortalAdapter`.
+- `newId` (default `crypto.randomUUID()`) and `now` are options, for tests and for ids a backend already has.
 
 ## Rules a backend must keep
 

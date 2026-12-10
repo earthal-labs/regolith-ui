@@ -96,8 +96,10 @@ export {
 } from "./catalog/discovery";
 export type { CatalogSort, DatasetFacts, DatasetKind, DiscoverOptions, FacetKey, FacetOption, FacetSelection } from "./catalog/discovery";
 export { BUILT_IN_ROLES, privilegesOf, can, canEditItem, canManageGroup, shareLevels, widerAccess, accessLabel } from "./portal/privileges";
-export { createMemoryPortal } from "./portal/memory";
+export { createMemoryPortal, seedPortalState } from "./portal/memory";
 export type { MemoryPortal, MemoryPortalSeed } from "./portal/memory";
+export { createPortalEngine, emptyPortalState, claimMembership } from "./portal/engine";
+export type { PortalEngine, PortalEngineOptions, PortalState, NewItem, SignInClaims, ClaimResult } from "./portal/engine";
 export { createHttpPortal } from "./portal/http";
 export type { HttpPortalOptions } from "./portal/http";
 export { PortalError } from "./portal/types";

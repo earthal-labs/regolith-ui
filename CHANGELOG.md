@@ -4,6 +4,25 @@ All notable changes to this project are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.13.0] - 2026-12-10
+
+### Added
+
+- **The portal's rules as a headless engine** for servers (`/core`, no React): `createPortalEngine(state, { userId })`
+  runs any `PortalAdapter` call over a JSON `PortalState` and hands back `toState()` and `changed()`;
+  `emptyPortalState()`; `claimMembership(state, claims)` matches a sign-in to a member, an invitation (by verified
+  email) or the first administrator. `engine.addItem` and `engine.removeItem` record items a backend adds or deletes.
+  See "Running the rules on a server" in [docs/portal-api.md](docs/portal-api.md).
+- `seedPortalState(seed)` and `MemoryPortal.toState()`.
+
+### Changed
+
+- `createMemoryPortal` runs the engine, so a demo and a server enforce the same code. A call that fails part way now
+  keeps nothing (adding several group members, one of them unknown, used to add the ones before it).
+- Narrowing a featured item's sharing below everyone takes it off the home page.
+- `updateUser` changes only `role` and `status`, `createGroup` and `updateGroup` only the group's own fields: an id,
+  owner or created time in the request is ignored.
+
 ## [0.12.0] - 2026-12-10
 
 ### Added
