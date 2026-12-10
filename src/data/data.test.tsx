@@ -95,7 +95,19 @@ describe("ItemDetails and DataUrls", () => {
     render(wrap(<ItemDetails collectionId={ID} headingLevel={1} onOpenInMap={open} />));
     expect(await screen.findByRole("heading", { level: 1, name: "Boston Open Space" })).toBeTruthy();
     expect(screen.getAllByRole("tab").map((t) => t.textContent)).toEqual(["Overview", expect.stringMatching(/^Fields \(\d+\)$/), "Data", "Files"]);
-    expect(screen.getByText("Records").nextElementSibling!.textContent).toBe("1,012");
+    // Details has the same rows on every item page, "Not given" where the catalog doesn't say.
+    const details = screen.getByRole("heading", { name: "Details" }).parentElement!;
+    expect([...details.querySelectorAll("dt")].map((d) => d.textContent)).toEqual([
+      "Type",
+      "Owner",
+      "Published",
+      "Updated",
+      "Covers",
+      "Format",
+      "Size",
+      "Licence",
+    ]);
+    expect(screen.getByRole("heading", { name: "Description" })).toBeTruthy();
     expect(screen.getByText("STAC collection").getAttribute("title")).toBe(`${BASE}boundaries/boston-open-space/collection.json`);
     expect(screen.getByRole("button", { name: "Copy URL for GeoParquet" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Copy URL for PMTiles" })).toBeTruthy();
@@ -114,5 +126,24 @@ describe("CollectionGallery", () => {
     expect(screen.getAllByRole("listitem").length).toBe(1);
     fireEvent.click(screen.getByRole("button", { name: "Boston Open Space" }));
     expect(onOpen).toHaveBeenCalledWith(expect.objectContaining({ id: ID }));
+  });
+});
+
+describe("item sections", () => {
+  it("shows the summary as a lead, terms and acknowledgements only when given, and Not given for missing details", async () => {
+    const { ItemOverview, ItemFacts, firstSentence } = await import("./itemSections");
+    expect(firstSentence("One. Two.")).toBe("One.");
+    const { container, rerender } = render(<ItemOverview headingLevel={2} summary="Short." description="Long text." />);
+    expect(container.querySelector(".rgl-itemsec__lead")!.textContent).toBe("Short.");
+    expect(screen.queryByRole("heading", { name: "Terms of use" })).toBeNull();
+    rerender(<ItemOverview headingLevel={2} summary="Long text." description="Long text. More." />);
+    expect(container.querySelector(".rgl-itemsec__lead")).toBeNull();
+    rerender(<ItemOverview headingLevel={2} description="Long text." licence="CC-BY-4.0" terms="Cite us." providers={[{ name: "NOAA" }]} />);
+    expect(screen.getByRole("heading", { name: "Terms of use" })).toBeTruthy();
+    expect(screen.getByText("Cite us.")).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Acknowledgements" })).toBeTruthy();
+    cleanup();
+    render(<ItemFacts headingLevel={2} rows={[["Owner", undefined]]} />);
+    expect(screen.getByText("Not given")).toBeTruthy();
   });
 });

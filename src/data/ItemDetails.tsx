@@ -1,26 +1,13 @@
-import {
-  CalendarRange,
-  Database,
-  ExternalLink,
-  FileType,
-  Files,
-  Grid3x3,
-  HardDrive,
-  LineChart,
-  Map as MapIcon,
-  Rows3,
-  Scale,
-  Shapes,
-  Table2,
-} from "lucide-react";
+import { Database, Files, Grid3x3, LineChart, Map as MapIcon, Shapes, Table2 } from "lucide-react";
 import { datasetFacts, freshnessLabel } from "../catalog/discovery";
 import type { ElementType, ReactElement, ReactNode } from "react";
 import { Skeleton } from "../ui/Skeleton";
 import { HeroBackdrop } from "../discovery/HeroParts";
 import { Expandable } from "../ui/Expandable";
+import { firstSentence, ItemFacts, ItemOverview, ItemTags, textField } from "./itemSections";
 import { downloadableAssets, formatBytes, formatLabel, isGeoParquet, renderPath } from "../catalog/render";
 import type { StacLink } from "../catalog/types";
-import { resolveHref, safeHref } from "../catalog/url";
+import { resolveHref } from "../catalog/url";
 import { DownloadPanel } from "../components/DownloadPanel";
 import { FieldsTable } from "./FieldsTable";
 import { useCollection } from "../context/PortolanContext";
@@ -29,7 +16,6 @@ import { AttributeTable } from "./AttributeTable";
 import { AccessBadge } from "../auth/components";
 import { DataUrls } from "./DataUrls";
 import { Avatar } from "../ui/Avatar";
-import { Chip } from "../ui/Chip";
 import { CollectionThumbnail } from "../ui/CollectionThumbnail";
 
 export interface ItemDetailsProps {
@@ -40,6 +26,8 @@ export interface ItemDetailsProps {
   onOpenInMap?: () => void;
   /** More buttons beside "Open in map" (share, edit, request access…). */
   actions?: ReactNode;
+  /** The item's owner as people know them (a portal's sharing owner). Without it, the catalog's publisher. */
+  owner?: string;
   /** Show the Data tab (the attribute table) for GeoParquet collections. Default true. */
   showData?: boolean;
   className?: string;
@@ -63,27 +51,6 @@ function formatYear(iso: string): string {
   return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString(undefined, { year: "numeric", month: "short" });
 }
 
-/** Web addresses in a description become links (through safeHref); everything else stays text. */
-function linkified(text: string): ReactNode[] {
-  const out: ReactNode[] = [];
-  const re = /https?:\/\/[^\s<>"]+/g;
-  let last = 0;
-  for (const m of text.matchAll(re)) {
-    // A sentence's full stop or a closing bracket after an address isn't part of it.
-    const url = m[0].replace(/[.,;:!?)\]]+$/, "");
-    const at = m.index ?? 0;
-    out.push(text.slice(last, at));
-    out.push(
-      <a key={at} href={safeHref(url)} className="rgl-item__inlinelink">
-        {url.replace(/^https?:\/\//, "")}
-      </a>,
-    );
-    last = at + url.length;
-  }
-  out.push(text.slice(last));
-  return out;
-}
-
 const LINK_LABELS: Record<string, string> = {
   describedby: "Documentation",
   via: "Original source",
@@ -95,40 +62,33 @@ const LINK_LABELS: Record<string, string> = {
  * tabs for the overview, fields, data and files; and a side column with the facts and the URLs to use it
  * in desktop GIS or code.
  */
-export function ItemDetails({ collectionId, headingLevel = 2, onOpenInMap, actions, showData = true, className }: ItemDetailsProps) {
+export function ItemDetails({ collectionId, headingLevel = 2, onOpenInMap, actions, owner, showData = true, className }: ItemDetailsProps) {
   const c = useCollection(collectionId);
   // Collections the user can't open never reach here: the provider leaves them out, so this is null for them.
   if (!c) return null;
   const mappable = renderPath(c).kind !== "none";
   const Heading = `h${headingLevel}` as ElementType;
-  const Sub = `h${headingLevel + 1}` as ElementType;
   const providers = (Array.isArray(c.raw.providers) ? c.raw.providers : []) as Provider[];
   const links = ((Array.isArray(c.raw.links) ? c.raw.links : []) as StacLink[]).filter((l) => LINK_LABELS[l.rel]);
   const files = downloadableAssets(c);
   const formats = [...new Set(files.map((a) => formatLabel(a, c)))];
   const totalSize = files.reduce((n, a) => n + (a.size ?? 0), 0);
-  const rows = typeof c.raw["table:row_count"] === "number" ? (c.raw["table:row_count"] as number) : undefined;
   const [start, end] = c.temporal ?? [null, null];
   const producer = providers.find((p) => p.roles?.includes("producer") || p.roles?.includes("licensor")) ?? providers[0];
   const info = datasetFacts(c);
   const KindIcon = KIND_ICONS[info.kind as keyof typeof KIND_ICONS] ?? Database;
   const freshness = freshnessLabel(info);
-  // The few facts people look for first, as tiles under the header; the rest go in the Details card.
-  const glance: { icon: ElementType; label: string; value: string }[] = [
-    ...(start || end ? [{ icon: CalendarRange, label: "Covers", value: `${start ? formatYear(start) : "Open"} to ${end ? formatYear(end) : "now"}` }] : []),
-    { icon: FileType, label: "Format", value: formats.join(", ") || "None" },
-    ...(totalSize ? [{ icon: HardDrive, label: "Size", value: formatBytes(totalSize)! }] : []),
-    ...(rows !== undefined ? [{ icon: Rows3, label: "Records", value: rows.toLocaleString() }] : []),
-    ...(c.license ? [{ icon: Scale, label: "Licence", value: c.license }] : []),
-  ].slice(0, 4);
-  const shown = new Set(glance.map((g) => g.label));
-  const facts: [string, string][] = [
-    ...(producer ? [["Source", producer.name] as [string, string]] : []),
-    ...(info.created ? [["Published", formatDate(info.created)] as [string, string]] : []),
-    ...(info.updated ? [["Updated", formatDate(info.updated)] as [string, string]] : []),
-    ...(files.length ? [["Files", files.length.toLocaleString()] as [string, string]] : []),
-    ...(rows !== undefined && !shown.has("Records") ? [["Records", rows.toLocaleString()] as [string, string]] : []),
-    ...(c.license && !shown.has("Licence") ? [["Licence", c.license] as [string, string]] : []),
+  const licenceLink = ((Array.isArray(c.raw.links) ? c.raw.links : []) as StacLink[]).find((l) => l.rel === "license");
+  // The same rows on every item page, in the same order (see itemSections).
+  const facts: [string, string | undefined][] = [
+    ["Type", info.kind],
+    ["Owner", owner ?? info.publisher?.name ?? producer?.name],
+    ["Published", info.created ? formatDate(info.created) : undefined],
+    ["Updated", info.updated ? formatDate(info.updated) : undefined],
+    ["Covers", start || end ? `${start ? formatYear(start) : "Open"} to ${end ? formatYear(end) : "now"}` : undefined],
+    ["Format", formats.join(", ") || undefined],
+    ["Size", totalSize ? formatBytes(totalSize) : undefined],
+    ["Licence", c.license],
   ];
   const hasTable = showData && c.assets.some((a) => a.roles.includes("data") && isGeoParquet(a));
 
@@ -138,26 +98,17 @@ export function ItemDetails({ collectionId, headingLevel = 2, onOpenInMap, actio
       label: "Overview",
       content: (
         <Expandable className="rgl-item__prose" height="11rem" fill>
-          {c.description ? (
-            c.description
-              .split(/\n\s*\n/)
-              .filter((para) => para.trim())
-              .map((para, i) => <p key={i}>{linkified(para.trim())}</p>)
-          ) : (
-            <p className="rgl-muted">No description.</p>
-          )}
-          {links.length ? (
-            <ul className="rgl-plain-list rgl-item__links">
-              {links.map((l) => (
-                <li key={l.href}>
-                  <a href={safeHref(resolveHref(l.href, c.url))}>
-                    {LINK_LABELS[l.rel]}
-                    <ExternalLink size={14} aria-hidden="true" />
-                  </a>
-                </li>
-              ))}
-            </ul>
-          ) : null}
+          <ItemOverview
+            headingLevel={(headingLevel + 1) as 2 | 3 | 4}
+            summary={textField(c.raw, "regolith:summary", 300) ?? firstSentence(c.description)}
+            description={c.description}
+            licence={c.license}
+            licenceHref={licenceLink ? resolveHref(licenceLink.href, c.url) : undefined}
+            terms={textField(c.raw, "regolith:terms")}
+            acknowledgements={textField(c.raw, "regolith:acknowledgements")}
+            providers={providers.filter((p) => typeof p?.name === "string").map((p) => ({ name: p.name, url: p.url }))}
+            links={links.filter((l) => l.rel !== "license").map((l) => ({ label: LINK_LABELS[l.rel]!, href: resolveHref(l.href, c.url) }))}
+          />
         </Expandable>
       ),
     },
@@ -221,49 +172,13 @@ export function ItemDetails({ collectionId, headingLevel = 2, onOpenInMap, actio
         </div>
         <CollectionThumbnail className="rgl-item__thumb" collection={c} loading="eager" />
       </header>
-      <dl className="rgl-item__glance">
-        {glance.map(({ icon: Icon, label, value }) => (
-          <div key={label}>
-            <dt>
-              <span className="rgl-item__glanceicon" aria-hidden="true">
-                <Icon size={16} />
-              </span>
-              {label}
-            </dt>
-            <dd>{value}</dd>
-          </div>
-        ))}
-      </dl>
       <div className="rgl-item__body">
         <div className="rgl-item__main">
           <Tabs label="Item" tabs={tabs} />
         </div>
         <aside className="rgl-item__side" aria-label="About this item">
-          {facts.length ? (
-            <section className="rgl-item__card">
-              <Sub className="rgl-item__subtitle">Details</Sub>
-              <dl className="rgl-item__facts">
-                {facts.map(([k, v]) => (
-                  <div key={k}>
-                    <dt>{k}</dt>
-                    <dd>{v}</dd>
-                  </div>
-                ))}
-              </dl>
-            </section>
-          ) : null}
-          {c.keywords.length ? (
-            <section className="rgl-item__card">
-              <Sub className="rgl-item__subtitle">Tags</Sub>
-              <ul className="rgl-item__tags">
-                {c.keywords.map((k) => (
-                  <li key={k}>
-                    <Chip size="sm">{k}</Chip>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ) : null}
+          <ItemFacts rows={facts} headingLevel={(headingLevel + 1) as 2 | 3 | 4} />
+          <ItemTags tags={c.keywords} headingLevel={(headingLevel + 1) as 2 | 3 | 4} />
           <div className="rgl-item__card">
             <DataUrls collectionId={c.id} headingLevel={(headingLevel + 1) as 2} />
           </div>
