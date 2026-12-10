@@ -1,5 +1,6 @@
 import type { RequestTransformFunction } from "maplibre-gl";
-import type { ReactElement, ReactNode } from "react";
+import { Menu, X } from "lucide-react";
+import { useEffect, useId, useRef, useState, type ReactElement, type ReactNode } from "react";
 import { AuthProvider, useAuth, useAuthFetch, type AuthAdapter, type AuthFetchOptions } from "../auth/AuthContext";
 import { UserMenu } from "../auth/components";
 import type { FetchLike } from "../catalog/load";
@@ -9,6 +10,7 @@ import { HeaderBar } from "../layout/Shell";
 import { Notice } from "../layout/feedback";
 import { ErrorBoundary } from "../ui/ErrorBoundary";
 import { safeHref } from "../catalog/url";
+import { PHONE_SHEET_EVENT } from "../ui/phoneSheet";
 
 /** Options every template shares: where the data is, how to reach it, and how the header looks. */
 export interface AppBaseProps {
@@ -133,32 +135,71 @@ export function SiteBar({
   const { catalog } = usePortolan();
   const auth = useAuth();
   const name = title ?? catalog?.title ?? "Catalog";
+  // Phones: the tabs fold into a menu button that opens them as a list under the bar (a disclosure, not a menu).
+  const [open, setOpen] = useState(false);
+  const listId = useId();
+  const barRef = useRef<HTMLElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    window.dispatchEvent(new CustomEvent(PHONE_SHEET_EVENT, { detail: "site-menu" }));
+    const onSheet = (e: Event) => {
+      if ((e as CustomEvent).detail !== "site-menu") setOpen(false);
+    };
+    const onDoc = (e: MouseEvent) => {
+      if (!barRef.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setOpen(false);
+      buttonRef.current?.focus();
+    };
+    window.addEventListener(PHONE_SHEET_EVENT, onSheet);
+    document.addEventListener("mousedown", onDoc);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener(PHONE_SHEET_EVENT, onSheet);
+      document.removeEventListener("mousedown", onDoc);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
   return (
-    <header className="rgl-portalbar">
+    <header className="rgl-portalbar" ref={barRef}>
       <div className="rgl-portalbar__inner">
+        {links.length ? (
+          <button
+            ref={buttonRef}
+            type="button"
+            className="rgl-icon-button rgl-portalbar__menu"
+            aria-label="Pages"
+            aria-expanded={open}
+            aria-controls={listId}
+            onClick={() => setOpen((o) => !o)}
+          >
+            {open ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
+          </button>
+        ) : null}
         <p className="rgl-portalbar__brand">
           {logo ? <span className="rgl-portalbar__logo">{logo}</span> : null}
           <span className="rgl-trim">{name}</span>
           {subtitle ? <span className="rgl-portalbar__subtitle rgl-trim">{subtitle}</span> : null}
         </p>
         {links.length ? (
-          <nav className="rgl-portalbar__nav" aria-label="Site">
-            <ul className="rgl-portalbar__tabs">
+          <nav className="rgl-portalbar__nav" aria-label="Site" data-open={open || undefined}>
+            <ul className="rgl-portalbar__tabs" id={listId}>
               {links.map((l) => (
                 <li key={l.href + l.label}>
                   <a
                     className="rgl-portalbar__tab"
                     href={safeHref(l.href)}
                     aria-current={l.current === "section" ? "true" : l.current ? "page" : undefined}
-                    onClick={
-                      l.onClick
-                        ? (e) => {
-                            if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
-                            e.preventDefault();
-                            l.onClick!();
-                          }
-                        : undefined
-                    }
+                    onClick={(e) => {
+                      if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+                      setOpen(false);
+                      if (!l.onClick) return;
+                      e.preventDefault();
+                      l.onClick();
+                    }}
                   >
                     <span className="rgl-trim">{l.label}</span>
                   </a>

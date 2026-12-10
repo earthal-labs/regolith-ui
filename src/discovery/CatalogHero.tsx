@@ -18,6 +18,8 @@ export interface CatalogHeroProps {
   topics?: string[];
   selectedTopics?: string[];
   onTopic?: (topic: string) => void;
+  /** Buttons across from the title, e.g. "Add data". */
+  actions?: ReactNode;
   className?: string;
 }
 
@@ -33,6 +35,7 @@ export function CatalogHero({
   topics,
   selectedTopics = [],
   onTopic,
+  actions,
   className,
 }: CatalogHeroProps) {
   const id = useId();
@@ -40,7 +43,14 @@ export function CatalogHero({
   return (
     <section className={["rgl-hero", className].filter(Boolean).join(" ")} aria-label="Search the catalog">
       <div className="rgl-hero__inner">
-        {title ? <H className="rgl-hero__title">{title}</H> : null}
+        {actions ? (
+          <div className="rgl-hero__head">
+            {title ? <H className="rgl-hero__title">{title}</H> : <span />}
+            <div className="rgl-hero__actions">{actions}</div>
+          </div>
+        ) : title ? (
+          <H className="rgl-hero__title">{title}</H>
+        ) : null}
         {text ? <p className="rgl-hero__text">{text}</p> : null}
         <form className="rgl-hero__search" role="search" onSubmit={(e) => e.preventDefault()}>
           <label htmlFor={id} className="rgl-visually-hidden">

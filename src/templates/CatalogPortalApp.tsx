@@ -1,4 +1,4 @@
-import { ArrowLeft, Share2 } from "lucide-react";
+import { ArrowLeft, Plus, Share2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { FeatureInfo } from "../components/FeatureInfo";
 import { CollectionLayer } from "../components/layers";
@@ -12,6 +12,7 @@ import { Shell } from "../layout/Shell";
 import { CapIcon } from "../ui/CapIcon";
 import { EmptyState } from "../ui/Skeleton";
 import { AppProviders, SiteBar, type AppBaseProps, type SiteLink } from "./AppFrame";
+import { useSiteLinks, type SiteSection } from "./siteLinks";
 import { MyContent } from "../portal/content";
 import { FeaturedContent, FeaturedEditor } from "../portal/featured";
 import { GroupPage } from "../portal/GroupPage";
@@ -35,13 +36,15 @@ export interface CatalogPortalAppProps extends AppBaseProps {
    * Plain links, so they work without this app.
    */
   links?: SiteLink[];
+  /** The map page (CatalogExplorerApp), e.g. "./". Adds the Map tab every page's bar shares. */
+  mapHref?: string;
   /**
    * The portal backend (members, groups, sharing, featured content). With it the portal gains Groups, My content and
    * Organization pages, featured rows on the catalog, and Share on item pages for people who may share. Pages a
    * person's role can't use are left out of the bar.
    */
   portal?: PortalAdapter;
-  /** Where "Add data" on My content goes (e.g. an Add Data wizard). */
+  /** Where "Add data" on Datasets and My content goes (e.g. an Add Data wizard). Shown only to roles with content:create. */
   addHref?: string;
 }
 
@@ -73,8 +76,9 @@ function Portal({
   initialItem,
   syncUrl = true,
   links = [],
+  mapHref,
   addHref,
-}: Pick<CatalogPortalAppProps, "title" | "subtitle" | "logo" | "initialItem" | "syncUrl" | "links" | "addHref">) {
+}: Pick<CatalogPortalAppProps, "title" | "subtitle" | "logo" | "initialItem" | "syncUrl" | "links" | "mapHref" | "addHref">) {
   const { setVisible, visible, getCollection, status } = usePortolan();
   const portal = useOptionalPortal();
   const [view, setView] = useState<View>(
@@ -125,30 +129,31 @@ function Portal({
   const allowed = (v: View) =>
     v.page === "content" ? !!self : v.page === "organization" ? showOrg : v.page === "groups" || v.page === "group" ? !!portal : true;
   const page: View = allowed(view) || (portal && self === undefined) ? view : { page: "gallery" };
-  const tab = (label: string, target: View, isHere: boolean | "section"): SiteLink => ({
-    label,
-    href: urlFor(target),
-    current: isHere,
-    onClick: () => go(target),
+  const sectionOf: Record<View["page"], SiteSection> = {
+    gallery: "datasets",
+    item: "datasets",
+    map: "datasets",
+    groups: "groups",
+    group: "groups",
+    content: "content",
+    organization: "organization",
+  };
+  const exact = page.page === "gallery" || page.page === "groups" || page.page === "content" || page.page === "organization";
+  // Item pages and their maps belong to Datasets, a group's page to Groups: the tab stays marked, and leads back.
+  const tabs = useSiteLinks({
+    portalHref: here,
+    mapHref,
+    current: exact ? sectionOf[page.page] : undefined,
+    inside: exact ? undefined : sectionOf[page.page],
+    onNavigate: (s) => go(s === "datasets" ? { page: "gallery" } : { page: s }),
+    links,
   });
   const header = (
     <SiteBar
       title={title}
       subtitle={subtitle}
       logo={logo}
-      links={[
-        // Item pages and their maps belong to Datasets: the tab stays marked, and takes you back to the list.
-        {
-          label: "Datasets",
-          href: here,
-          current: page.page === "gallery" ? true : page.page === "item" || page.page === "map" ? "section" : false,
-          onClick: () => go({ page: "gallery" }),
-        },
-        ...(portal ? [tab("Groups", { page: "groups" }, page.page === "groups" ? true : page.page === "group" ? "section" : false)] : []),
-        ...(self ? [tab("My content", { page: "content" }, page.page === "content")] : []),
-        ...(showOrg ? [tab("Organization", { page: "organization" }, page.page === "organization")] : []),
-        ...links,
-      ]}
+      links={tabs}
       actions={page.page === "map" ? back("Item details", { page: "item", id: page.id }) : null}
     />
   );
@@ -177,6 +182,7 @@ function Portal({
             hero={{ title: "Find data", headingLevel: 1 }}
             onOpen={openItem}
             featured={portal ? <FeaturedContent onOpenItem={openItem} onOpenGroup={openGroup} /> : undefined}
+            actions={addHref && portal?.can("content:create") ? <AddDataButton href={addHref} /> : undefined}
           />
         ) : page.page === "groups" ? (
           <>
@@ -228,8 +234,10 @@ function Portal({
  * A data portal: the catalog as a searchable marketplace (filters, cards, sort), an item page for each (overview, fields, data, files,
  * and URLs for desktop GIS), and a map page. The pattern for publishing a catalog to the public.
  */
-export function CatalogPortalApp({ title, subtitle, logo, initialItem, syncUrl, links, portal, addHref, ...data }: CatalogPortalAppProps) {
-  const page = <Portal title={title} subtitle={subtitle} logo={logo} initialItem={initialItem} syncUrl={syncUrl} links={links} addHref={addHref} />;
+export function CatalogPortalApp({ title, subtitle, logo, initialItem, syncUrl, links, mapHref, portal, addHref, ...data }: CatalogPortalAppProps) {
+  const page = (
+    <Portal title={title} subtitle={subtitle} logo={logo} initialItem={initialItem} syncUrl={syncUrl} links={links} mapHref={mapHref} addHref={addHref} />
+  );
   return <AppProviders {...data}>{portal ? <PortalProvider adapter={portal}>{page}</PortalProvider> : page}</AppProviders>;
 }
 
@@ -249,5 +257,17 @@ function ShareAction({ itemId, title }: { itemId: string; title?: string }) {
       </button>
       <ShareDialog open={open} onClose={() => setOpen(false)} itemId={itemId} itemTitle={title} />
     </>
+  );
+}
+
+/** "Add data" beside the catalog's results: a link to the app's own add-data page. */
+function AddDataButton({ href }: { href: string }) {
+  return (
+    <a className="rgl-button rgl-button--primary" href={href}>
+      <CapIcon>
+        <Plus size={16} aria-hidden="true" />
+      </CapIcon>
+      <span className="rgl-trim">Add data</span>
+    </a>
   );
 }

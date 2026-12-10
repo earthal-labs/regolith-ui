@@ -17,6 +17,9 @@ import { CatalogTimeSlider } from "../components/TimeSlider";
 import { HoverInfo } from "../components/HoverInfo";
 import { MapLoading } from "../components/MapLoading";
 import { AppHeader, AppProviders, SiteBar, type AppBaseProps, type SiteLink } from "./AppFrame";
+import { useSiteLinks } from "./siteLinks";
+import { PortalProvider } from "../portal/PortalContext";
+import type { PortalAdapter } from "../portal/types";
 import { BasemapGallery, type BasemapOption } from "../tools/BasemapGallery";
 import { Bookmarks, type Bookmark as BookmarkT } from "../tools/Bookmarks";
 import { Coordinates } from "../tools/Coordinates";
@@ -52,6 +55,15 @@ export interface CatalogExplorerAppProps extends AppBaseProps {
    * compact app header is shown.
    */
   links?: SiteLink[];
+  /**
+   * The portal page (CatalogPortalApp), e.g. "./portal.html". With it the map shows the same site bar as the portal:
+   * Datasets, Groups, My content, Organization (each only for roles that can use it), then Map, then `links`.
+   */
+  portalHref?: string;
+  /** This page's own address for the Map tab. Default: the current page. */
+  mapHref?: string;
+  /** The portal backend, so the bar shows the same tabs as the portal does for this person. */
+  portal?: PortalAdapter;
 }
 
 function LayerDetails() {
@@ -81,24 +93,32 @@ export function CatalogExplorerApp({
   hoverInfo = true,
   extraTools = [],
   links,
+  portalHref,
+  mapHref,
+  portal,
   ...data
 }: CatalogExplorerAppProps): ReactElement {
+  const explorer = (
+    <Explorer
+      title={title}
+      subtitle={subtitle}
+      logo={logo}
+      basemaps={basemaps}
+      bookmarks={bookmarks}
+      tools={tools}
+      headerActions={headerActions}
+      layerChoices={layerChoices}
+      syncUrl={syncUrl}
+      hoverInfo={hoverInfo}
+      extraTools={extraTools}
+      links={links}
+      portalHref={portalHref}
+      mapHref={mapHref}
+    />
+  );
   return (
     <AppProviders {...data} initialVisible={initialVisible}>
-      <Explorer
-        title={title}
-        subtitle={subtitle}
-        logo={logo}
-        basemaps={basemaps}
-        bookmarks={bookmarks}
-        tools={tools}
-        headerActions={headerActions}
-        layerChoices={layerChoices}
-        syncUrl={syncUrl}
-        hoverInfo={hoverInfo}
-        extraTools={extraTools}
-        links={links}
-      />
+      {portal ? <PortalProvider adapter={portal}>{explorer}</PortalProvider> : explorer}
     </AppProviders>
   );
 }
@@ -116,8 +136,17 @@ function Explorer({
   hoverInfo,
   extraTools,
   links,
-}: Omit<CatalogExplorerAppProps, "catalogUrl" | "initialVisible" | "extraTools"> & { syncUrl: boolean; hoverInfo: boolean; extraTools: ActionItem[] }) {
+  portalHref,
+  mapHref,
+}: Omit<CatalogExplorerAppProps, "catalogUrl" | "initialVisible" | "extraTools" | "portal"> & {
+  syncUrl: boolean;
+  hoverInfo: boolean;
+  extraTools: ActionItem[];
+}) {
   const { catalog, status } = usePortolan();
+  const here = typeof location === "undefined" ? "#" : location.pathname + location.search;
+  const shared = portalHref !== undefined;
+  const tabs = useSiteLinks({ portalHref, mapHref: shared ? (mapHref ?? here) : mapHref, current: "map", links });
   const config = viewerConfig(catalog);
   const header = { export: true, share: true, ...config.header, ...headerActions };
   const choices = layerChoices ?? config.layers;
@@ -151,8 +180,8 @@ function Explorer({
   return (
     <Shell
       header={
-        links ? (
-          <SiteBar title={title} subtitle={subtitle} logo={logo} links={links} actions={actions} />
+        links || shared || mapHref !== undefined ? (
+          <SiteBar title={title} subtitle={subtitle} logo={logo} links={tabs} actions={actions} />
         ) : (
           <AppHeader title={title} subtitle={subtitle} logo={logo} actions={actions} />
         )

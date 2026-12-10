@@ -2,8 +2,10 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Share2 } from "lucide-react";
 import { useMemo, useState, type ReactNode } from "react";
 import {
+  CatalogExplorerApp,
   CatalogPortalApp,
   Can,
+  SitePage,
   FeaturedEditor,
   FileDrop,
   GroupMembers,
@@ -256,7 +258,64 @@ export const PortalApp: Story = {
   parameters: { layout: "fullscreen" },
   render: function Render() {
     const portal = useMemo(() => createMemoryPortal({ ...sampleSeed(), latency: 0 }), []);
-    return <CatalogPortalApp catalogUrl={SAMPLE_CATALOG_URL} fetch={sampleFetch} subtitle="Open data portal" portal={portal} addHref="#add" syncUrl={false} />;
+    return (
+      <CatalogPortalApp
+        catalogUrl={SAMPLE_CATALOG_URL}
+        fetch={sampleFetch}
+        subtitle="Open data portal"
+        portal={portal}
+        addHref="#add"
+        mapHref="#map"
+        syncUrl={false}
+      />
+    );
+  },
+};
+
+/** The map with the portal's bar: `portalHref` and `portal` give it the same tabs, in the same order, as every other page. */
+export const ExplorerBar: Story = {
+  name: "CatalogExplorerApp with the site bar",
+  parameters: { layout: "fullscreen" },
+  render: function Render() {
+    const portal = useMemo(() => createMemoryPortal({ ...sampleSeed(), latency: 0 }), []);
+    return (
+      <div style={{ height: "100vh" }}>
+        <CatalogExplorerApp
+          catalogUrl={SAMPLE_CATALOG_URL}
+          fetch={sampleFetch}
+          subtitle="Open data portal"
+          portal={portal}
+          portalHref="#datasets"
+          syncUrl={false}
+        />
+      </div>
+    );
+  },
+};
+
+/**
+ * `SitePage`: a page of your own app (here a stand-in for an add-data form) under the same bar as the portal and the
+ * map, with the same tabs and user menu.
+ */
+export const CustomPage: Story = {
+  name: "SitePage (custom page, same bar)",
+  parameters: { layout: "fullscreen" },
+  render: function Render() {
+    const portal = useMemo(() => createMemoryPortal({ ...sampleSeed(), latency: 0 }), []);
+    return (
+      <SitePage
+        catalogUrl={SAMPLE_CATALOG_URL}
+        fetch={sampleFetch}
+        subtitle="Open data portal"
+        portal={portal}
+        portalHref="#datasets"
+        mapHref="#map"
+        section="datasets"
+      >
+        <h1 className="rgl-portal__title">Add data</h1>
+        <p className="rgl-muted">Your form goes here.</p>
+      </SitePage>
+    );
   },
 };
 

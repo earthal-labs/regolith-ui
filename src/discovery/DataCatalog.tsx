@@ -31,6 +31,8 @@ export interface DataCatalogProps {
    * goes away once someone searches, so results come first.
    */
   featured?: ReactNode;
+  /** Buttons for the page, e.g. "Add data" for people who may add: across from the hero's title, or at the end of the results toolbar without a hero. */
+  actions?: ReactNode;
   /** Change what a card shows, e.g. add a badge or swap the description. */
   card?: (collection: PortolanCollection) => Partial<DatasetCardProps>;
   className?: string;
@@ -62,6 +64,7 @@ export function DataCatalog({
   headingLevel = 3,
   card,
   featured,
+  actions,
   className,
 }: DataCatalogProps) {
   const { collections: all, status, error, getCollection, catalog } = usePortolan();
@@ -134,6 +137,7 @@ export function DataCatalog({
           topics={heroProps.topics ?? topics.map((t) => t.value)}
           selectedTopics={selection.keyword ?? []}
           onTopic={(t) => toggle("keyword", t)}
+          actions={actions}
         />
       ) : null}
       {featured && !filtering ? <div className="rgl-discover__featured">{featured}</div> : null}
@@ -186,6 +190,7 @@ export function DataCatalog({
                   <List size={16} aria-hidden="true" />
                 </button>
               </div>
+              {heroProps ? null : actions}
             </div>
           </div>
           {active.length ? (

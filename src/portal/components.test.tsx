@@ -217,4 +217,61 @@ describe("portal pages", () => {
     expect(out).not.toContain("My content");
     expect(out).not.toContain("Organization");
   });
+
+  it("shows Add data on Datasets only to roles that can add", async () => {
+    const { CatalogPortalApp } = await import("../templates/CatalogPortalApp");
+    const catalog = { type: "Catalog", id: "c", stac_version: "1.0.0", description: "Test", title: "Test catalog", links: [] };
+    const fetch = async () => new Response(JSON.stringify(catalog), { status: 200, headers: { "content-type": "application/json" } });
+    const add = async (who: string | null, addHref?: string) => {
+      const view = render(
+        <CatalogPortalApp
+          catalogUrl="https://x.test/catalog.json"
+          fetch={fetch}
+          portal={createMemoryPortal(seed(who))}
+          addHref={addHref}
+          mapHref="./"
+          syncUrl={false}
+        />,
+      );
+      await view.findByRole("link", { name: "Map" });
+      await waitFor(() => expect(view.queryByRole("link", { name: who ? "My content" : "Groups" })).toBeTruthy());
+      const link = view.queryByRole("link", { name: "Add data" })?.getAttribute("href") ?? null;
+      const tabs = within(view.getByRole("navigation", { name: "Site" }))
+        .getAllByRole("link")
+        .map((l) => l.textContent);
+      view.unmount();
+      return { link, tabs };
+    };
+    const admin = await add("ada", "./add.html");
+    expect(admin.link).toBe("./add.html");
+    expect(admin.tabs).toEqual(["Datasets", "Groups", "My content", "Organization", "Map"]);
+    // Contributors can't add data in the built-in roles.
+    expect((await add("cora", "./add.html")).link).toBeNull();
+    expect((await add("vic", "./add.html")).link).toBeNull();
+    expect((await add(null, "./add.html")).link).toBeNull();
+    expect((await add("ada")).link).toBeNull();
+  });
+
+  it("SitePage gives a custom page the same bar", async () => {
+    const { SitePage } = await import("../templates/SitePage");
+    const catalog = { type: "Catalog", id: "c", stac_version: "1.0.0", description: "Test", title: "Test catalog", links: [] };
+    const fetch = async () => new Response(JSON.stringify(catalog), { status: 200, headers: { "content-type": "application/json" } });
+    const view = render(
+      <SitePage
+        catalogUrl="https://x.test/catalog.json"
+        fetch={fetch}
+        portal={createMemoryPortal(seed("ada"))}
+        portalHref="./portal.html"
+        mapHref="./"
+        section="datasets"
+      >
+        <h1>Add data</h1>
+      </SitePage>,
+    );
+    await waitFor(() => expect(view.queryByRole("link", { name: "Organization" })).toBeTruthy());
+    const nav = within(view.getByRole("navigation", { name: "Site" }));
+    expect(nav.getAllByRole("link").map((l) => l.textContent)).toEqual(["Datasets", "Groups", "My content", "Organization", "Map"]);
+    expect(nav.getByRole("link", { name: "Datasets" }).getAttribute("aria-current")).toBe("true");
+    expect(view.getByRole("heading", { name: "Add data" })).toBeTruthy();
+  });
 });

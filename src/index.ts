@@ -160,7 +160,11 @@ export type { CanProps, UserMenuProps, AccessBadgeProps } from "./auth/component
 
 // Templates: whole apps from a catalog URL
 export type { AppBaseProps, SiteLink } from "./templates/AppFrame";
-export { SiteBar } from "./templates/AppFrame";
+export { SiteBar, AppProviders } from "./templates/AppFrame";
+export { SitePage } from "./templates/SitePage";
+export type { SitePageProps } from "./templates/SitePage";
+export { siteLinks, useSiteLinks } from "./templates/siteLinks";
+export type { SiteSection, SiteLinksOptions, SiteLinksPortal } from "./templates/siteLinks";
 export { CatalogExplorerApp } from "./templates/CatalogExplorerApp";
 export type { CatalogExplorerAppProps } from "./templates/CatalogExplorerApp";
 export { DataViewerApp } from "./templates/DataViewerApp";
