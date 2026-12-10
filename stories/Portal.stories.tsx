@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Share2 } from "lucide-react";
 import { useMemo, useState, type ReactNode } from "react";
 import {
+  BulkInviteDialog,
   CatalogExplorerApp,
   CatalogPortalApp,
   SitePage,
@@ -189,6 +190,22 @@ export const Members: Story = {
       <Frame portal={portal}>
         <MembersTable />
         <Can privilege="members:view" fallback={<Notice>Sign in to see the organization's members.</Notice>} />
+      </Frame>
+    );
+  },
+};
+
+/** Invite many people from a CSV file: a template, a check of every row before sending, then what happened. */
+export const InviteFromCsv: Story = {
+  render: function Render() {
+    const portal = usePortalDemo();
+    const [open, setOpen] = useState(true);
+    return (
+      <Frame portal={portal}>
+        <button type="button" className="rgl-button" onClick={() => setOpen(true)}>
+          Invite from CSV
+        </button>
+        <BulkInviteDialog open={open} onClose={() => setOpen(false)} />
       </Frame>
     );
   },

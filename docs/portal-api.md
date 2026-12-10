@@ -107,34 +107,43 @@ Who may see what:
 All JSON. Errors answer `{ "message": "…" }` with a message fit to show to the person, and the status below.
 Item ids are collection ids, URL-encoded (they may contain `/`).
 
-| Method and path                      | Body                                         | Answer                                                   |
-| ------------------------------------ | -------------------------------------------- | -------------------------------------------------------- |
-| `GET /me`                            |                                              | `PortalSelf`, or 401 when nobody is signed in            |
-| `PATCH /me`                          | `ProfileEdit` (`name`, `imageUrl`)           | `PortalSelf`; the caller's own name and https picture    |
-| `DELETE /me`                         |                                              | 204; the caller leaves (Settings, Delete account)        |
-| `GET /roles`                         |                                              | `PortalRole[]`                                           |
-| `GET /users?query=&role=&status=`    |                                              | `PortalUser[]`                                           |
-| `POST /users`                        | `{ email, name?, role }`                     | the invited `PortalUser` (status `invited`)              |
-| `PATCH /users/:id`                   | `{ role?, status?: "active" \| "disabled" }` | `PortalUser`                                             |
-| `DELETE /users/:id`                  |                                              | 204                                                      |
-| `GET /groups?query=&member=true`     |                                              | `PortalGroup[]` with `memberCount`, `itemCount`          |
-| `GET /groups/:id`                    |                                              | `PortalGroup`, or 404                                    |
-| `POST /groups`                       | `NewGroup`                                   | `PortalGroup` (caller is owner)                          |
-| `PATCH /groups/:id`                  | part of `NewGroup`                           | `PortalGroup`                                            |
-| `DELETE /groups/:id`                 |                                              | 204; also removes it from items and featured content     |
-| `GET /groups/:id/members`            |                                              | `GroupMember[]`                                          |
-| `POST /groups/:id/members`           | `{ userIds: string[] }`                      | `GroupMember[]`                                          |
-| `PATCH /groups/:id/members/:userId`  | `{ role: "manager" \| "member" }`            | `GroupMember[]`                                          |
-| `DELETE /groups/:id/members/:userId` |                                              | `GroupMember[]`                                          |
-| `POST /groups/:id/join`              |                                              | 204; only for `join: "open"` groups                      |
-| `POST /groups/:id/leave`             |                                              | 204                                                      |
-| `GET /groups/:id/items`              |                                              | item ids (`string[]`)                                    |
-| `GET /items/:id/sharing`             |                                              | `ItemSharing`, or 404/403 when the caller may not see it |
-| `PUT /items/:id/sharing`             | `{ access, groups }`                         | `ItemSharing`                                            |
-| `GET /items/mine`                    |                                              | item ids the caller owns                                 |
-| `PATCH /items/:id/details`           | `ItemDetailsEdit`                            | 204; the dataset's details written to its collection     |
-| `GET /featured`                      |                                              | `FeaturedContent`                                        |
-| `PUT /featured`                      | `FeaturedContent`                            | `FeaturedContent`                                        |
+| Method and path                      | Body                                          | Answer                                                   |
+| ------------------------------------ | --------------------------------------------- | -------------------------------------------------------- |
+| `GET /me`                            |                                               | `PortalSelf`, or 401 when nobody is signed in            |
+| `PATCH /me`                          | `ProfileEdit` (`name`, `imageUrl`)            | `PortalSelf`; the caller's own name and https picture    |
+| `DELETE /me`                         |                                               | 204; the caller leaves (Settings, Delete account)        |
+| `GET /roles`                         |                                               | `PortalRole[]`                                           |
+| `GET /users?query=&role=&status=`    |                                               | `PortalUser[]`                                           |
+| `POST /users`                        | `{ email, name?, role }`                      | the invited `PortalUser` (status `invited`)              |
+| `POST /users/bulk`                   | `{ invitations: Invitation[] }` (at most 100) | `InviteOutcome[]`, one per invitation, in order          |
+| `PATCH /users/:id`                   | `{ role?, status?: "active" \| "disabled" }`  | `PortalUser`                                             |
+| `DELETE /users/:id`                  |                                               | 204                                                      |
+| `GET /groups?query=&member=true`     |                                               | `PortalGroup[]` with `memberCount`, `itemCount`          |
+| `GET /groups/:id`                    |                                               | `PortalGroup`, or 404                                    |
+| `POST /groups`                       | `NewGroup`                                    | `PortalGroup` (caller is owner)                          |
+| `PATCH /groups/:id`                  | part of `NewGroup`                            | `PortalGroup`                                            |
+| `DELETE /groups/:id`                 |                                               | 204; also removes it from items and featured content     |
+| `GET /groups/:id/members`            |                                               | `GroupMember[]`                                          |
+| `POST /groups/:id/members`           | `{ userIds: string[] }`                       | `GroupMember[]`                                          |
+| `PATCH /groups/:id/members/:userId`  | `{ role: "manager" \| "member" }`             | `GroupMember[]`                                          |
+| `DELETE /groups/:id/members/:userId` |                                               | `GroupMember[]`                                          |
+| `POST /groups/:id/join`              |                                               | 204; only for `join: "open"` groups                      |
+| `POST /groups/:id/leave`             |                                               | 204                                                      |
+| `GET /groups/:id/items`              |                                               | item ids (`string[]`)                                    |
+| `GET /items/:id/sharing`             |                                               | `ItemSharing`, or 404/403 when the caller may not see it |
+| `PUT /items/:id/sharing`             | `{ access, groups }`                          | `ItemSharing`                                            |
+| `GET /items/mine`                    |                                               | item ids the caller owns                                 |
+| `PATCH /items/:id/details`           | `ItemDetailsEdit`                             | 204; the dataset's details written to its collection     |
+| `GET /featured`                      |                                               | `FeaturedContent`                                        |
+| `PUT /featured`                      | `FeaturedContent`                             | `FeaturedContent`                                        |
+
+`POST /users/bulk` invites several people at once (the `BulkInviteDialog`, from a CSV file). Each invitation stands
+alone: the answer is `{ email, ok: true, user }` or `{ email, ok: false, message, status }` for each, and the valid ones
+are saved even when others are refused (409 already a member or invited, 400 a bad email or role). A list over 100 is
+refused whole (413); the dialog sends batches of 50. A backend that also creates sign-ins (and sends their emails) does
+it per invitation, and answers `ok: false` with the reason for any it couldn't, without saving that one. The route is
+optional: a backend without it answers 404 on `POST /users/bulk`, and `PortalAdapter.inviteUsers` may be left out, in
+which case the dialog calls `POST /users` once per person.
 
 `FeaturedContent` also carries the Home page's own design as `home` (`HomeContent`: `title`, `tagline`, `image`,
 `align`, `search`, `featured`). A `PUT /featured` without `home` keeps the saved one. The engine trims the text, keeps a

@@ -1,4 +1,4 @@
-import { MoreHorizontal, UserPlus, Users } from "lucide-react";
+import { FileUp, MoreHorizontal, UserPlus, Users } from "lucide-react";
 import { useEffect, useId, useMemo, useState, type ReactNode } from "react";
 import { Notice } from "../layout/feedback";
 import { PageHeader } from "../layout/PageHeader";
@@ -11,6 +11,7 @@ import { Dropdown, type MenuItem } from "../ui/Dropdown";
 import { SearchBox } from "../ui/SearchBox";
 import { EmptyState, Skeleton } from "../ui/Skeleton";
 import { TextField } from "../ui/TextField";
+import { BulkInviteDialog } from "./bulkInvite";
 import { usePortal, usePortalQuery } from "./PortalContext";
 import type { PortalRole, PortalUser } from "./types";
 
@@ -93,6 +94,7 @@ export function MembersTable({ headingLevel = 2, pageTitle, toolbarStart, classN
   const [text, setText] = useState("");
   const [roleFilter, setRoleFilter] = useState("");
   const [inviting, setInviting] = useState(false);
+  const [bulk, setBulk] = useState(false);
   const [removing, setRemoving] = useState<PortalUser | null>(null);
   const [error, setError] = useState<string | null>(null);
   const users = usePortalQuery((a) => (can("members:view") ? a.listUsers() : Promise.resolve([])), [self?.id]);
@@ -121,12 +123,20 @@ export function MembersTable({ headingLevel = 2, pageTitle, toolbarStart, classN
 
   if (!can("members:view")) return null;
   const invite = manage ? (
-    <button type="button" className="rgl-button rgl-button--primary" onClick={() => setInviting(true)}>
-      <CapIcon>
-        <UserPlus size={16} aria-hidden="true" />
-      </CapIcon>
-      <span className="rgl-trim">Invite members</span>
-    </button>
+    <span className="rgl-orgmembers__invite">
+      <button type="button" className="rgl-button" onClick={() => setBulk(true)}>
+        <CapIcon>
+          <FileUp size={16} aria-hidden="true" />
+        </CapIcon>
+        <span className="rgl-trim">Invite from CSV</span>
+      </button>
+      <button type="button" className="rgl-button rgl-button--primary" onClick={() => setInviting(true)}>
+        <CapIcon>
+          <UserPlus size={16} aria-hidden="true" />
+        </CapIcon>
+        <span className="rgl-trim">Invite members</span>
+      </button>
+    </span>
   ) : null;
 
   return (
@@ -239,6 +249,7 @@ export function MembersTable({ headingLevel = 2, pageTitle, toolbarStart, classN
         </EmptyState>
       )}
       <InviteDialog open={inviting} onClose={() => setInviting(false)} />
+      {manage ? <BulkInviteDialog open={bulk} onClose={() => setBulk(false)} /> : null}
       <ConfirmDialog
         open={!!removing}
         onClose={() => setRemoving(null)}

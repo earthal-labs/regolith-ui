@@ -187,6 +187,12 @@ export interface Invitation {
   role: string;
 }
 
+/** What became of one invitation in a bulk invite: the new member, or why it wasn't sent. */
+export type InviteOutcome =
+  | { email: string; ok: true; user: PortalUser }
+  /** `message` is fit to show; `status` is the HTTP-like status (409: already a member or invited). */
+  | { email: string; ok: false; message: string; status?: number };
+
 /**
  * What a portal backend provides. Every list it returns holds only what the current user may see: a group or item
  * someone can't see is left out entirely, never returned with a flag. The library's components decide what to show;
@@ -201,6 +207,11 @@ export interface PortalAdapter {
 
   listUsers(query?: UserQuery): Promise<PortalUser[]>;
   inviteUser(invitation: Invitation): Promise<PortalUser>;
+  /**
+   * Invite several people in one call (at most 100; send more in several calls). Each invitation succeeds or fails on
+   * its own, in order. Optional: without it, BulkInviteDialog calls inviteUser once per person.
+   */
+  inviteUsers?(invitations: Invitation[]): Promise<InviteOutcome[]>;
   updateUser(id: string, patch: { role?: string; status?: Exclude<MemberStatus, "invited"> }): Promise<PortalUser>;
   removeUser(id: string): Promise<void>;
   /**

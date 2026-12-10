@@ -199,12 +199,14 @@ export { GroupCard, GroupsBrowser, GroupFormDialog, GroupMembers } from "./porta
 export type { GroupCardProps, GroupsBrowserProps, GroupFormDialogProps, GroupMembersProps } from "./portal/groups";
 export { MembersTable, InviteDialog, RoleSelect } from "./portal/members";
 export type { MembersTableProps, InviteDialogProps, RoleSelectProps } from "./portal/members";
+export { BulkInviteDialog, sendInvitations } from "./portal/bulkInvite";
+export type { BulkInviteDialogProps } from "./portal/bulkInvite";
 export { OrganizationPage } from "./portal/organization";
 export type { OrganizationPageProps, OrganizationSection } from "./portal/organization";
 export { BUILT_IN_ROLES, privilegesOf, can, canEditItem, canManageGroup, shareLevels, widerAccess, accessLabel } from "./portal/privileges";
 export { createMemoryPortal, seedPortalState } from "./portal/memory";
 export type { MemoryPortal, MemoryPortalSeed } from "./portal/memory";
-export { createPortalEngine, emptyPortalState, claimMembership } from "./portal/engine";
+export { createPortalEngine, emptyPortalState, claimMembership, MAX_BULK_INVITES } from "./portal/engine";
 export type { PortalEngine, PortalEngineOptions, PortalState, NewItem, SignInClaims, ClaimResult } from "./portal/engine";
 export { createHttpPortal } from "./portal/http";
 export type { HttpPortalOptions } from "./portal/http";

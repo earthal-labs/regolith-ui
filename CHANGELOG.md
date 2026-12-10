@@ -4,6 +4,25 @@ All notable changes to this project are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.28.0] - 2026-12-10
+
+### Added
+
+- `BulkInviteDialog`: administrators invite many people from a CSV file, from an Invite from CSV button beside Invite
+  members. It offers a template, reads a header row in any column order (email, name or first and last name, role) or
+  none, and checks every row before sending: bad emails, unknown roles, people listed twice, people already members or
+  invited, and the template's example rows. It sends in batches with a progress bar, then lists what wasn't invited
+  and why, with a download of those rows to fix and upload again. Workbooks that aren't CSV are refused with how to save one.
+- `PortalAdapter.inviteUsers` (optional) and `POST /users/bulk`: one call for many invitations, each succeeding or failing
+  on its own. `createPortalEngine`, `createMemoryPortal` and `createHttpPortal` have it; without it the dialog invites
+  one person at a time.
+- In `/core`: `parseCsv`, `toCsv` (which defuses spreadsheet formulas), `planInvites`, `inviteTemplateCsv` and
+  `MAX_BULK_INVITES`.
+
+### Changed
+
+- Invitations keep names under 200 characters and collapse runs of spaces in them.
+
 ## [0.27.0] - 2026-12-10
 
 ### Added
