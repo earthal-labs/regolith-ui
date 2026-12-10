@@ -164,3 +164,57 @@ describe("portal components", () => {
     expect(screen.queryByRole("button", { name: /Invite members/ })).toBeNull();
   });
 });
+
+describe("portal pages", () => {
+  it("summarises sharing in a few words", async () => {
+    const { sharingSummary } = await import("./content");
+    expect(sharingSummary({ access: "private", groups: [] })).toBe("Owner only");
+    expect(sharingSummary({ access: "private", groups: ["a"] })).toBe("1 group");
+    expect(sharingSummary({ access: "org", groups: ["a", "b"] })).toBe("Organization, 2 groups");
+    expect(sharingSummary({ access: "public", groups: [] })).toBe("Everyone");
+  });
+
+  it("BulkShareDialog widens access and adds groups without removing any", async () => {
+    const { BulkShareDialog } = await import("./content");
+    const portal = createMemoryPortal({
+      ...seed("cora"),
+      items: { a: { owner: "cora", access: "private", groups: [] }, b: { owner: "cora", access: "private", groups: ["staff"] } },
+    });
+    portal.signInAs("ada");
+    await portal.updateGroup("secret", { access: "private" });
+    await portal.setSharing("b", { access: "private", groups: ["staff", "secret"] });
+    portal.signInAs("cora");
+    render(
+      <PortalProvider adapter={portal}>
+        <BulkShareDialog open onClose={() => {}} itemIds={["a", "b"]} />
+      </PortalProvider>,
+    );
+    fireEvent.click(await screen.findByRole("radio", { name: /^Organization/ }));
+    fireEvent.click(await screen.findByRole("checkbox", { name: "Staff" }));
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Share" })));
+    portal.signInAs("ada");
+    await waitFor(async () => expect(await portal.getSharing("a")).toMatchObject({ access: "org", groups: ["staff"] }));
+    expect((await portal.getSharing("b"))?.groups.sort()).toEqual(["secret", "staff"]);
+  });
+
+  it("CatalogPortalApp shows only the pages a role can use", async () => {
+    const { CatalogPortalApp } = await import("../templates/CatalogPortalApp");
+    const catalog = { type: "Catalog", id: "c", stac_version: "1.0.0", description: "Test", title: "Test catalog", links: [] };
+    const fetch = async () => new Response(JSON.stringify(catalog), { status: 200, headers: { "content-type": "application/json" } });
+    const tabs = async (who: string | null) => {
+      const view = render(<CatalogPortalApp catalogUrl="https://x.test/catalog.json" fetch={fetch} portal={createMemoryPortal(seed(who))} syncUrl={false} />);
+      await view.findByRole("link", { name: "Groups" });
+      await waitFor(() => expect(view.queryByRole("link", { name: who ? "My content" : "Datasets" })).toBeTruthy());
+      const names = view.getAllByRole("link").map((l) => l.textContent);
+      view.unmount();
+      return names;
+    };
+    expect(await tabs("ada")).toEqual(expect.arrayContaining(["Datasets", "Groups", "My content", "Organization"]));
+    const viewer = await tabs("vic");
+    expect(viewer).toContain("My content");
+    expect(viewer).toContain("Organization");
+    const out = await tabs(null);
+    expect(out).not.toContain("My content");
+    expect(out).not.toContain("Organization");
+  });
+});

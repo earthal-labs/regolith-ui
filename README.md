@@ -200,7 +200,10 @@ and `ShareDialog`, and `<Can privilege="members:manage">`. Roles are lists of pr
 Publisher, Administrator built in). The backend is a `PortalAdapter`: `createHttpPortal({ baseUrl })` speaks the REST
 routes in [docs/portal-api.md](docs/portal-api.md), which also lists the rules a backend must keep (nothing restricted
 leaks, not even its name). `createMemoryPortal(seed)` is the in-memory reference for demos and tests. `Stepper` and
-`FileDrop` build multistep forms such as an Add Data wizard.
+`FileDrop` build multistep forms such as an Add Data wizard. Pages: `FeaturedContent` (the home page's featured
+datasets and groups) and `FeaturedEditor`, `MyContent` with `BulkShareDialog`, and `GroupPage`. Give `CatalogPortalApp`
+a `portal` and it has them all: featured rows on the catalog, Groups, My content and Organization pages, and Share on
+item pages, each shown only to roles that can use it.
 
 These components only decide what to show. **They do not protect data**: files in a public bucket stay public to
 anyone with the URL. Keep restricted data private and have the server that serves it check the user (for example,

@@ -12,7 +12,7 @@ import { Thumbnail } from "../ui/Thumbnail";
 
 export interface DatasetCardProps {
   title: string;
-  /** Where the card goes. Checked with `safeHref`; use `onOpen` for in-app navigation instead. */
+  /** Where the card goes. Checked with `safeHref`. With `onOpen` too, a plain click calls `onOpen` and the link serves new tabs. */
   href?: string;
   onOpen?: () => void;
   description?: string;
@@ -95,7 +95,20 @@ export function DatasetCard({
         <div className="rgl-dcard__body">
           <Title className="rgl-dcard__title">
             {link ? (
-              <a className="rgl-dcard__link" href={link}>
+              <a
+                className="rgl-dcard__link"
+                href={link}
+                onClick={
+                  onOpen
+                    ? (e) => {
+                        // With both, a plain click stays in the app; a new-tab click follows the link.
+                        if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+                        e.preventDefault();
+                        onOpen();
+                      }
+                    : undefined
+                }
+              >
                 {title}
               </a>
             ) : (
