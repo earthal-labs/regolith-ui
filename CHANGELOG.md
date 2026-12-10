@@ -4,6 +4,15 @@ All notable changes to this project are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.13.1] - 2026-12-10
+
+### Fixed
+
+- In the map explorer, a layer switched off right after the page opened came back on by itself once the basemap had
+  loaded (only the first time). `UrlStateSync` sat inside `<Map>`, which renders its children only after the basemap
+  loads, so it restored the link's layers late, over the user's change. It now sits outside the map, restores layers and
+  time as soon as the catalog is ready, and restores the view once the map exists.
+
 ## [0.13.0] - 2026-12-10
 
 ### Added

@@ -160,6 +160,8 @@ function Explorer({
       start={bar}
       bottom={<CatalogTimeSlider />}
     >
+      {/* Outside the map, which renders its children only once the basemap has loaded: links restore layers at once. */}
+      {syncUrl ? <UrlStateSync /> : null}
       <Map label="Catalog map">
         <CatalogLayers />
         <FeatureInfo />
@@ -168,7 +170,6 @@ function Explorer({
         <MapOverlay position="bottom-right" card={false}>
           <Coordinates />
         </MapOverlay>
-        {syncUrl ? <UrlStateSync /> : null}
       </Map>
     </Shell>
   );
