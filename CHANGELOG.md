@@ -107,7 +107,7 @@ All notable changes to this project are listed here. The format follows
 
 ### Added
 
-- Data discovery, after data marketplaces like Earthmover's: `DataCatalog` turns a catalog into a searchable
+- Data discovery: `DataCatalog` turns a catalog into a searchable
   marketplace with filters and counts (type, category, provider, tag, licence), sort (best match, recently updated,
   name), grid or list, and `DatasetCard`s (image, kind, the publisher's avatar and name, tags, and one line on
   freshness: "Published this week" until updated, then "Updated yesterday"). The publisher is the STAC `contacts`
