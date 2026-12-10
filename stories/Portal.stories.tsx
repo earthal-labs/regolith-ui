@@ -2,7 +2,9 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Share2 } from "lucide-react";
 import { useMemo, useState, type ReactNode } from "react";
 import {
+  CatalogPortalApp,
   Can,
+  FeaturedEditor,
   FileDrop,
   GroupMembers,
   GroupsBrowser,
@@ -20,6 +22,8 @@ import {
   type PortalGroup,
 } from "../src";
 import { CapIcon } from "../src/ui/CapIcon";
+import { SAMPLE_CATALOG_URL, sampleFetch } from "./sampleCatalog";
+import { PortolanProvider } from "../src";
 
 const meta = { title: "Portal", parameters: { layout: "padded" } } satisfies Meta;
 export default meta;
@@ -77,8 +81,14 @@ function sampleSeed(): MemoryPortalSeed {
       "us-counties": { owner: "pat", access: "public", groups: ["heat"] },
       parcels: { owner: "pat", access: "private", groups: ["planning"] },
       "heat-index": { owner: "ada", access: "org", groups: ["heat", "board"] },
+      // The sample catalog's datasets, owned and shared in different ways.
+      "weather/hrrr-temperature": { owner: "ada", access: "public", groups: ["heat"] },
+      "weather/wind-gusts": { owner: "pat", access: "public", groups: [] },
+      "boundaries/heat-index-blocks": { owner: "ada", access: "public", groups: ["heat", "planning"] },
+      "boundaries/counties": { owner: "pat", access: "public", groups: ["planning"] },
+      "earth-observation/land-cover": { owner: "pat", access: "public", groups: [] },
     },
-    featured: { items: ["us-counties"], groups: ["heat"] },
+    featured: { items: ["us-counties", "weather/hrrr-temperature", "boundaries/heat-index-blocks"], groups: ["heat"] },
   };
 }
 
@@ -233,6 +243,34 @@ export const MultistepUpload: Story = {
           </button>
         </div>
       </div>
+    );
+  },
+};
+
+/**
+ * `CatalogPortalApp` with a `portal`: featured rows on the catalog, Groups, My content and Organization pages, and Share
+ * on item pages for people who may share. Pages a role can't use leave the bar.
+ */
+export const PortalApp: Story = {
+  name: "CatalogPortalApp with a portal",
+  parameters: { layout: "fullscreen" },
+  render: function Render() {
+    const portal = useMemo(() => createMemoryPortal({ ...sampleSeed(), latency: 0 }), []);
+    return <CatalogPortalApp catalogUrl={SAMPLE_CATALOG_URL} fetch={sampleFetch} subtitle="Open data portal" portal={portal} addHref="#add" syncUrl={false} />;
+  },
+};
+
+/** The administrator's home page editor: feature public datasets and groups, in order. */
+export const Featured: Story = {
+  name: "Featured content editor",
+  render: function Render() {
+    const portal = usePortalDemo();
+    return (
+      <PortolanProvider catalogUrl={SAMPLE_CATALOG_URL} fetch={sampleFetch}>
+        <Frame portal={portal}>
+          <FeaturedEditor />
+        </Frame>
+      </PortolanProvider>
     );
   },
 };

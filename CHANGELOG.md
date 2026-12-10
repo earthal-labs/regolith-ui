@@ -4,6 +4,23 @@ All notable changes to this project are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.12.0] - 2026-12-10
+
+### Added
+
+- Portal pages. `CatalogPortalApp` takes a `portal` (and `addHref`): featured datasets and groups above the catalog,
+  Groups and a page per group (its datasets, searchable, and its members), My content, and Organization (members and
+  the home page editor), plus Share on item pages for people who may share. Pages a role can't use leave the top bar.
+- `FeaturedContent` and `FeaturedEditor` (only public datasets and groups can be featured), `MyContent` (your items,
+  who each is shared with, Share one or several), `BulkShareDialog` (adds groups, never removes any), `GroupPage`,
+  `sharingSummary`.
+- `CollectionCard`: a dataset card filled from a collection, as `DataCatalog` shows it. `DataCatalog` takes `featured`,
+  shown between the hero and the results while nobody searches.
+
+### Changed
+
+- `DatasetCard` with both `href` and `onOpen` calls `onOpen` on a plain click and keeps the link for new tabs.
+
 ## [0.11.0] - 2026-12-10
 
 ### Added

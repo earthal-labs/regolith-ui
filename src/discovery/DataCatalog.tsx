@@ -1,28 +1,15 @@
 import { LayoutGrid, List, SearchX, SlidersHorizontal } from "lucide-react";
-import { useMemo, useState } from "react";
-import { AccessBadge } from "../auth/components";
-import {
-  datasetFacts,
-  discover,
-  isListed,
-  facetOptions,
-  FACET_TITLES,
-  toggleFacet,
-  freshnessLabel,
-  type CatalogSort,
-  type FacetKey,
-  type FacetSelection,
-} from "../catalog/discovery";
+import { useMemo, useState, type ReactNode } from "react";
+import { discover, isListed, facetOptions, FACET_TITLES, toggleFacet, type CatalogSort, type FacetKey, type FacetSelection } from "../catalog/discovery";
 import type { PortolanCollection } from "../catalog/types";
 import { usePortolan } from "../context/PortolanContext";
 import { Notice } from "../layout/feedback";
 import { Chip } from "../ui/Chip";
-import { CollectionThumbnail } from "../ui/CollectionThumbnail";
 import { Dialog } from "../ui/Dialog";
 import { SearchBox } from "../ui/SearchBox";
 import { EmptyState, Skeleton } from "../ui/Skeleton";
 import { CatalogHero, type CatalogHeroProps } from "./CatalogHero";
-import { DatasetCard, type DatasetCardProps } from "./DatasetCard";
+import { CollectionCard, type DatasetCardProps } from "./DatasetCard";
 import { FacetGroup } from "./FacetGroup";
 
 export interface DataCatalogProps {
@@ -39,6 +26,11 @@ export interface DataCatalogProps {
   collectionIds?: string[];
   /** Heading level of the card titles. Default 3 (2 when there's no hero and the page has its own h1). */
   headingLevel?: 2 | 3 | 4;
+  /**
+   * Shown between the hero and the results while nobody is searching or filtering, e.g. <FeaturedContent />. It
+   * goes away once someone searches, so results come first.
+   */
+  featured?: ReactNode;
   /** Change what a card shows, e.g. add a badge or swap the description. */
   card?: (collection: PortolanCollection) => Partial<DatasetCardProps>;
   className?: string;
@@ -69,6 +61,7 @@ export function DataCatalog({
   collectionIds,
   headingLevel = 3,
   card,
+  featured,
   className,
 }: DataCatalogProps) {
   const { collections: all, status, error, getCollection, catalog } = usePortolan();
@@ -143,6 +136,7 @@ export function DataCatalog({
           onTopic={(t) => toggle("keyword", t)}
         />
       ) : null}
+      {featured && !filtering ? <div className="rgl-discover__featured">{featured}</div> : null}
       <div className="rgl-discover__layout">
         <aside className="rgl-discover__side" aria-label="Filters">
           <div className="rgl-discover__sidehead">
@@ -239,27 +233,11 @@ export function DataCatalog({
             </EmptyState>
           ) : (
             <ul className={`rgl-discover__grid rgl-discover__grid--${layout}`}>
-              {results.map((c) => {
-                const f = datasetFacts(c);
-                return (
-                  <li key={c.id}>
-                    <DatasetCard
-                      layout={layout}
-                      headingLevel={headingLevel}
-                      title={c.title}
-                      onOpen={() => onOpen(c)}
-                      description={firstSentence(c.description)}
-                      thumbnail={<CollectionThumbnail className="rgl-dcard__img" collection={c} loading="lazy" />}
-                      publisher={f.publisher}
-                      kind={f.kind}
-                      tags={f.keywords}
-                      badge={<AccessBadge collection={c} />}
-                      meta={[freshnessLabel(f)]}
-                      {...card?.(c)}
-                    />
-                  </li>
-                );
-              })}
+              {results.map((c) => (
+                <li key={c.id}>
+                  <CollectionCard collection={c} layout={layout} headingLevel={headingLevel} onOpen={() => onOpen(c)} {...card?.(c)} />
+                </li>
+              ))}
             </ul>
           )}
         </section>
