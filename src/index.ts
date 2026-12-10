@@ -180,7 +180,7 @@ export { registerProtocols, getPMTiles, colorCog } from "./protocols";
 export { readTable, loadJoinTable, joinFromCollection, autoJoinColor, groupByTime, joinColumns, joinColorExpression } from "./catalog/table";
 export type { TableJoin, CatalogJoinSpec, JoinColor, JoinedTable, TableRow } from "./catalog/table";
 
-// Portal: roles, members, groups and sharing, after ArcGIS Online (backend through a PortalAdapter)
+// Portal: roles, members, groups and sharing (backend through a PortalAdapter)
 export { PortalProvider, usePortal, useOptionalPortal, usePortalQuery } from "./portal/PortalContext";
 export type { PortalContextValue, PortalProviderProps, PortalQuery } from "./portal/PortalContext";
 export { ShareDialog } from "./portal/ShareDialog";

@@ -127,7 +127,7 @@ export const CollectionGalleryStory: Story = {
   ),
 };
 
-/** URLs to paste into QGIS, ArcGIS Pro or code: the STAC collection and each data file. */
+/** URLs to paste into desktop GIS or code: the STAC collection and each data file. */
 export const DataUrlsStory: Story = {
   name: "DataUrls",
   render: () => (

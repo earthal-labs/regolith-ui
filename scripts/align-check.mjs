@@ -86,7 +86,7 @@ function measure(tolerance) {
     for (const icon of root.querySelectorAll(icons)) {
       if (!visible(icon) || (icon.tagName === "svg" && icon.parentElement.closest(icons))) continue;
       const r = icon.getBoundingClientRect();
-      // Notices and toasts centre their icon and close button on the whole text block (title and message): Cole, v0.8.
+      // Notices and toasts centre their icon and close button on the whole text block (title and message): v0.8.
       if (root.matches(".rgl-notice, .rgl-toast")) {
         const first = texts.reduce((a, b) => (b.rect.top < a.rect.top ? b : a));
         const last = texts.reduce((a, b) => (b.rect.bottom > a.rect.bottom ? b : a));

@@ -36,7 +36,7 @@ const ICONS = { info: Info, success: CheckCircle2, warning: AlertTriangle, error
 
 export interface ToastProviderProps {
   children?: ReactNode;
-  /** Where toasts appear. Default "bottom" (centred; full width on phones), like Calcite's alerts. */
+  /** Where toasts appear. Default "bottom" (centred; full width on phones). */
   placement?: "bottom" | "bottom-end" | "top-end";
   /** Most shown at once; older ones close first. Default 3. */
   max?: number;
