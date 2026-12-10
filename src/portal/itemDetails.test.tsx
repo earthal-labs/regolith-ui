@@ -136,3 +136,48 @@ describe("Edit profile", () => {
     await waitFor(async () => expect((await p.me())?.name).toBe("Pat Lee"));
   });
 });
+
+describe("Edit on the item page", () => {
+  const root = {
+    type: "Catalog",
+    id: "c",
+    stac_version: "1.0.0",
+    description: "Test",
+    title: "Test catalog",
+    links: [{ rel: "child", href: "./parks/collection.json" }],
+  };
+  const parks = {
+    type: "Collection",
+    id: "parks",
+    stac_version: "1.0.0",
+    title: "Parks",
+    description: "Old **text**",
+    license: "CC0-1.0",
+    extent: { spatial: { bbox: [[-1, -1, 1, 1]] }, temporal: { interval: [[null, null]] } },
+    links: [],
+  };
+  const fetch = async (url: string | URL | Request) =>
+    new Response(JSON.stringify(String(url).includes("parks") ? parks : root), { status: 200, headers: { "content-type": "application/json" } });
+  const users = [
+    { id: "ada", name: "Ada", email: "a@x.org", role: "administrator", status: "active" as const },
+    { id: "vic", name: "Vic", email: "v@x.org", role: "viewer", status: "active" as const },
+  ];
+
+  it("shows Edit to an administrator and saves through the portal; a viewer gets no Edit", async () => {
+    const { CatalogPortalApp } = await import("../templates/CatalogPortalApp");
+    const p = createMemoryPortal({ signedIn: "ada", users });
+    const view = render(<CatalogPortalApp catalogUrl="https://x.test/catalog.json" fetch={fetch} portal={p} syncUrl={false} initialItem="parks" />);
+    fireEvent.click(await view.findByRole("button", { name: "Edit" }, { timeout: 5000 }));
+    expect((view.getByLabelText(/^Title/) as HTMLInputElement).value).toBe("Parks");
+    fireEvent.change(view.getByLabelText(/^Title/), { target: { value: "City parks" } });
+    await act(async () => fireEvent.click(view.getByRole("button", { name: "Save details" })));
+    await waitFor(() => expect(p.itemDetails("parks")?.title).toBe("City parks"));
+    view.unmount();
+
+    p.signInAs("vic");
+    const other = render(<CatalogPortalApp catalogUrl="https://x.test/catalog.json" fetch={fetch} portal={p} syncUrl={false} initialItem="parks" />);
+    await other.findByRole("heading", { name: "Parks" }, { timeout: 5000 });
+    await new Promise((r) => setTimeout(r, 50));
+    expect(other.queryByRole("button", { name: "Edit" })).toBeNull();
+  });
+});

@@ -1,4 +1,4 @@
-import { Plus, Share2 } from "lucide-react";
+import { Pencil, Plus, Share2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { FeatureInfo } from "../components/FeatureInfo";
 import { CollectionLayer } from "../components/layers";
@@ -26,7 +26,9 @@ import { canEditItem } from "../portal/privileges";
 import { ShareDialog } from "../portal/ShareDialog";
 import type { HomeContent, PortalAdapter } from "../portal/types";
 import { CatalogLayers } from "../components/layers";
-import { isWebMap } from "../catalog/webmap";
+import { isWebMap, webMapOf } from "../catalog/webmap";
+import { itemDetailsOf } from "../portal/itemDetails";
+import { ItemDetailsEditor } from "../portal/itemEditor";
 import { WebMapItem } from "../webmap/WebMapItem";
 import { WebMapSessionProvider } from "../webmap/session";
 
@@ -334,14 +336,26 @@ function Portal({
                 onOpen={mapViewerHref ? undefined : () => go({ page: "map", id: page.id })}
                 onOpenLayer={(id) => go({ page: "item", id })}
                 onDeleted={() => go({ page: "gallery" })}
-                actions={portal ? <ShareAction itemId={page.id} title={getCollection(page.id)?.title} /> : undefined}
+                actions={
+                  <>
+                    <EditMapAction mapId={page.id} />
+                    {portal ? <ShareAction itemId={page.id} title={getCollection(page.id)?.title} /> : null}
+                  </>
+                }
               />
             ) : getCollection(page.id) ? (
               <ItemDetails
                 collectionId={page.id}
                 headingLevel={1}
                 onOpenInMap={() => go({ page: "map", id: page.id })}
-                actions={portal ? <ShareAction itemId={page.id} title={getCollection(page.id)?.title} /> : undefined}
+                actions={
+                  portal ? (
+                    <>
+                      <EditDatasetAction itemId={page.id} />
+                      <ShareAction itemId={page.id} title={getCollection(page.id)?.title} />
+                    </>
+                  ) : undefined
+                }
               />
             ) : status === "loading" ? (
               <ItemSkeleton />
@@ -403,6 +417,80 @@ export function CatalogPortalApp({
     />
   );
   return <AppProviders {...data}>{portal ? <PortalProvider adapter={portal}>{page}</PortalProvider> : page}</AppProviders>;
+}
+
+function EditButton({ onClick }: { onClick: () => void }) {
+  return (
+    <button type="button" className="rgl-button" onClick={onClick}>
+      <CapIcon>
+        <Pencil size={16} aria-hidden="true" />
+      </CapIcon>
+      <span className="rgl-trim">Edit</span>
+    </button>
+  );
+}
+
+/**
+ * Edit on a dataset's page: its owner (with content:edit-own) or anyone with content:edit-any, when the backend saves
+ * details (updateItemDetails). After a save the catalog is read again, a few times, while the CDN catches up.
+ */
+function EditDatasetAction({ itemId }: { itemId: string }) {
+  const { self, adapter, can } = usePortal();
+  const { getCollection, refreshCatalog } = usePortolan();
+  const sharing = usePortalQuery((a) => (self ? a.getSharing(itemId) : Promise.resolve(null)), [itemId, self?.id]);
+  const [open, setOpen] = useState(false);
+  const collection = getCollection(itemId);
+  if (!adapter.updateItemDetails || !collection || !(can("content:edit-any") || canEditItem(self, sharing.data))) return null;
+  return (
+    <>
+      <EditButton onClick={() => setOpen(true)} />
+      <ItemDetailsEditor
+        open={open}
+        onClose={() => setOpen(false)}
+        kind="dataset"
+        value={itemDetailsOf(collection.raw)}
+        onSave={async (details) => {
+          await adapter.updateItemDetails!(itemId, details);
+          void (async () => {
+            for (const wait of [0, 2000, 5000, 15000]) {
+              await new Promise((r) => setTimeout(r, wait));
+              if (await refreshCatalog().catch(() => false)) return;
+            }
+          })();
+        }}
+      />
+    </>
+  );
+}
+
+/** Edit on a saved web map's page, for people who may save over it: title, summary, description and tags. */
+function EditMapAction({ mapId }: { mapId: string }) {
+  const { getCollection, webMaps, reloadWebMaps } = usePortolan();
+  const [open, setOpen] = useState(false);
+  const record = webMapOf(getCollection(mapId));
+  if (!webMaps || !record || record.source !== "saved" || !record.canEdit) return null;
+  const { map } = record;
+  return (
+    <>
+      <EditButton onClick={() => setOpen(true)} />
+      <ItemDetailsEditor
+        open={open}
+        onClose={() => setOpen(false)}
+        kind="map"
+        fields={["title", "summary", "description", "keywords"]}
+        value={{ title: map.title, summary: map.summary, description: map.description, keywords: map.tags ?? [] }}
+        onSave={async (d) => {
+          const next = { ...map };
+          if (d.title) next.title = d.title;
+          if (d.summary !== undefined) next.summary = d.summary ?? undefined;
+          if (d.description !== undefined) next.description = d.description ?? undefined;
+          if (d.keywords !== undefined) next.tags = d.keywords;
+          await webMaps.update(record.id, next, record.revision);
+          await reloadWebMaps();
+        }}
+      />
+    </>
+  );
 }
 
 /** Share on an item page, only for someone who may change the item's sharing. */
