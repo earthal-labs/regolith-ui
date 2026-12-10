@@ -39,7 +39,7 @@ export { PlaceSearch, goToPlace } from "./places/PlaceSearch";
 export type { PlaceSearchProps } from "./places/PlaceSearch";
 export { CatalogUpdateNotice } from "./components/CatalogUpdateNotice";
 export type { CatalogUpdateNoticeProps } from "./components/CatalogUpdateNotice";
-export { applyJoin, useJoinTable, setJoinedState } from "./components/useTableJoin";
+export { applyJoin, useJoinTable, setJoinedState, setJoinedStep } from "./components/useTableJoin";
 
 // Layout
 export { Shell, HeaderBar } from "./layout/Shell";

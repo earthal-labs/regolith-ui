@@ -12,6 +12,9 @@ All notable changes to this project are listed here. The format follows
   loaded (only the first time). `UrlStateSync` sat inside `<Map>`, which renders its children only after the basemap
   loads, so it restored the link's layers late, over the user's change. It now sits outside the map, restores layers and
   time as soon as the catalog is ready, and restores the view once the map exists.
+- West of Greenwich, a daily table under an hourly slider coloured the map with the previous day: the hook re-resolved
+  the table step it had already picked (midnight UTC, the evening before locally). The map, the popup and the chart now
+  show the same day as the slider. New `setJoinedStep` writes one table step; `setJoinedState` still takes a slider time.
 
 ## [0.13.0] - 2026-12-10
 

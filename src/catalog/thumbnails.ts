@@ -1,6 +1,6 @@
 import type { StyleSpecification } from "maplibre-gl";
 import { getPMTiles, registerProtocols } from "../protocols";
-import { applyJoin, joinStep, setJoinedState } from "../components/useTableJoin";
+import { applyJoin, setJoinedStep } from "../components/useTableJoin";
 import type { LayerSet } from "../components/useMapLayers";
 import { itemsRamp } from "./colormap";
 import type { FetchLike } from "./load";
@@ -179,7 +179,7 @@ async function vectorThumbnail(pmtilesUrl: string, bbox: BBox, collection: Porto
       await new Promise<void>((resolve, reject) => {
         const timer = setTimeout(() => reject(new Error("timed out")), 15000);
         map.once("load", () => {
-          if (join && table) setJoinedState(map, set, join, table, joinStep(join, table, table.times[table.times.length - 1] ?? null));
+          if (join && table) setJoinedStep(map, set, join, table, table.times[table.times.length - 1] ?? "");
           map.once("idle", () => {
             clearTimeout(timer);
             resolve();

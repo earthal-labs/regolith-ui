@@ -76,10 +76,18 @@ export function joinedValuesAt(join: TableJoin, table: JoinedTable, featureKey: 
   return Object.fromEntries(Object.entries(row).filter(([c]) => c !== join.key && c !== join.timeColumn));
 }
 
-/** Write the joined values for the current time into feature state on the map. */
+/** Write the joined values for the slider's `time` into feature state on the map. */
 export function setJoinedState(map: MapLibreMap, set: LayerSet, join: TableJoin, table: JoinedTable, time: string | null): void {
-  const t = joinStep(join, table, time);
-  const rows = table.rows.get(t) ?? [];
+  setJoinedStep(map, set, join, table, joinStep(join, table, time));
+}
+
+/**
+ * Write one table step's values (a time from `table.times`, as `joinStep` returns) into feature state. Never pass a step
+ * back through `setJoinedState`: a daily step is midnight UTC, which is the evening before in the Americas, so it would
+ * resolve to the previous day (v0.13.1).
+ */
+export function setJoinedStep(map: MapLibreMap, set: LayerSet, join: TableJoin, table: JoinedTable, step: string): void {
+  const rows = table.rows.get(step) ?? [];
   const valueColumns = Object.keys(rows[0] ?? {}).filter((c) => c !== join.key && c !== join.timeColumn);
   for (const [sourceId, source] of Object.entries(set.sources)) {
     if (source.type !== "vector" || !map.getSource(sourceId)) continue;
@@ -112,7 +120,7 @@ export function useTableJoin(collectionId: string, set: LayerSet | null, join: T
   const step = join && table ? joinStep(join, table, time) : "";
   useEffect(() => {
     if (!map || !set || !join || !table) return;
-    const apply = () => setJoinedState(map, set, join, table, step);
+    const apply = () => setJoinedStep(map, set, join, table, step);
     // Sources are added by useMapLayers in the same commit; wait for the style to have them.
     if (Object.keys(set.sources).every((id) => map.getSource(id))) apply();
     else map.once("idle", apply);
