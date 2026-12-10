@@ -6754,7 +6754,7 @@ html:has(.rgl-portal):not(:has(.rgl-home)) {
   min-block-size: 1.5rem;
 }
 
-/* ---------- Site brand (v0.25): Organization > Site, the site bar's logo, the Home page editor's preview ---------- */
+/* ---------- Site brand (v0.24): Organization > Site, the site bar's logo, the Home page editor's preview ---------- */
 .rgl-portalbar__logo .rgl-portalbar__logoimg {
   block-size: 1.75rem;
   max-inline-size: 10rem;
