@@ -8,8 +8,9 @@ import { Combobox } from "../ui/Combobox";
 import { EmptyState, Skeleton } from "../ui/Skeleton";
 import { GroupCard } from "./groups";
 import { HomeFields, homeImageOk } from "./home";
+import { HomePreview } from "./homePreview";
 import { usePortal, usePortalQuery } from "./PortalContext";
-import type { FeaturedContent as Featured, PortalGroup } from "./types";
+import type { FeaturedContent as Featured, HomeContent, PortalGroup } from "./types";
 import type { PortolanCollection } from "../catalog/types";
 
 export interface FeaturedContentProps {
@@ -71,6 +72,8 @@ export function FeaturedContent({ onOpenItem, onOpenGroup, headingLevel = 2, cla
 
 export interface FeaturedEditorProps {
   headingLevel?: 2 | 3;
+  /** What Home says until an administrator writes their own, for the preview (CatalogPortalApp `homeDefaults`). */
+  homeDefaults?: HomeContent;
   className?: string;
 }
 
@@ -78,7 +81,7 @@ export interface FeaturedEditorProps {
  * Pick and order the home page's featured datasets and groups (needs "portal:configure"). Offers only what everyone
  * can see: public datasets and public groups.
  */
-export function FeaturedEditor({ headingLevel = 2, className }: FeaturedEditorProps) {
+export function FeaturedEditor({ headingLevel = 2, homeDefaults, className }: FeaturedEditorProps) {
   const { adapter, can, changed } = usePortal();
   const { collections } = usePortolan();
   const featured = usePortalQuery((a) => a.getFeatured(), []);
@@ -166,7 +169,10 @@ export function FeaturedEditor({ headingLevel = 2, className }: FeaturedEditorPr
         What everyone sees on the Home page, and the datasets and groups featured there and at the top of the catalog, in this order. Only ones everyone can see
         can be featured.
       </p>
-      <HomeFields value={draft.home ?? {}} onChange={(home) => setDraft((d) => ({ ...d, home }))} headingLevel={(headingLevel + 1) as 3 | 4} />
+      <div className="rgl-homeedit__cols">
+        <HomeFields value={draft.home ?? {}} onChange={(home) => setDraft((d) => ({ ...d, home }))} headingLevel={(headingLevel + 1) as 3 | 4} />
+        <HomePreview home={draft.home ?? {}} defaults={homeDefaults} />
+      </div>
       <div className="rgl-featurededit__cols">
         <div className="rgl-featurededit__col">
           <H2 className="rgl-featurededit__subtitle">Featured datasets</H2>

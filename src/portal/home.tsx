@@ -239,11 +239,11 @@ export function HomeFields({ value, onChange, headingLevel = 3 }: HomeFieldsProp
     <div className="rgl-homefields">
       <H className="rgl-featurededit__subtitle">Look</H>
       <TextField
-        label="Title"
+        label="Headline"
         value={value.title ?? ""}
         onChange={(title) => set({ title })}
         placeholder={catalog?.title}
-        hint="Leave empty to use the catalog's title."
+        hint="The big words on the Home page. The site's name, in the bar and the browser tab, is set under Site."
       />
       <TextField label="Tagline" value={value.tagline ?? ""} onChange={(tagline) => set({ tagline })} hint="One or two sentences." />
       <TextField

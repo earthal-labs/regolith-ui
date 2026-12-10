@@ -104,6 +104,7 @@ export { createHttpPortal } from "./portal/http";
 export type { HttpPortalOptions } from "./portal/http";
 export { PortalError } from "./portal/types";
 export type * from "./portal/types";
+export { brandColorVars, brandImageOk, brandColorOk, contrastRatio, readableAccent, siteBrandFields, BRAND_DATA_URL_MAX } from "./portal/brandCore";
 
 // Web maps: saved arrangements of catalog layers
 export {

@@ -4,6 +4,23 @@ All notable changes to this project are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.24.0] - 2026-12-10
+
+### Added
+
+- Organization > Site (`SiteEditor`, needs `portal:configure`): the site's name, shown in the site bar and the browser
+  tab, a logo before it, the tab icon, and an accent colour from ready-made swatches or any colour. A pale colour is
+  darkened just enough to keep white text and links readable (4.5:1), and the Home band's gradient follows it. Logos and
+  icons are an address or a small uploaded file. The page previews the draft while it is open; Save makes it everyone's.
+- `SiteBrand` (`FeaturedContent.site`), kept by the portal engine with `siteBrandFields`, and `useSiteBrand`,
+  `useApplySiteBrand`, `brandColorVars` and `readableAccent` for apps of their own. `SiteBar` uses the brand on every page
+  and remembers it on the device so a return visit shows it at once.
+- `HomePreview`: Organization > Home page shows the Home page as it will look, beside the fields, changing as you type.
+
+### Changed
+
+- The Home page's "Title" field is now "Headline", so it isn't mistaken for the site's name.
+
 ## [0.23.0] - 2026-12-10
 
 ### Added

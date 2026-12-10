@@ -4,9 +4,10 @@ import { Tabs, type TabItem } from "../layout/Tabs";
 import { FeaturedEditor } from "./featured";
 import { MembersTable } from "./members";
 import { usePortal } from "./PortalContext";
-import type { Privilege } from "./types";
+import { SiteEditor } from "./site";
+import type { HomeContent, Privilege } from "./types";
 
-/** One more section of the Organization page, after Members and Home page: an install receipt, billing, and so on. */
+/** One more section of the Organization page, after Members, Site and Home page: an install receipt, billing, and so on. */
 export interface OrganizationSection {
   id: string;
   label: string;
@@ -20,18 +21,25 @@ export interface OrganizationPageProps {
   title?: string;
   /** More sections, as tabs after the built-in ones. */
   sections?: OrganizationSection[];
+  /** What Home says until an administrator writes their own (CatalogPortalApp `homeDefaults`), for the Home page preview. */
+  homeDefaults?: HomeContent;
   className?: string;
 }
 
 /**
  * The Organization page: its heading, like Groups and My content, then a row of section tabs that has room for more
- * (Members, Home page, then yours). Each built-in section shows only to people who may use it.
+ * (Members, Site, Home page, then yours). Each built-in section shows only to people who may use it.
  */
-export function OrganizationPage({ title = "Organization", sections = [], className }: OrganizationPageProps): ReactElement | null {
+export function OrganizationPage({ title = "Organization", sections = [], homeDefaults, className }: OrganizationPageProps): ReactElement | null {
   const { can } = usePortal();
   const tabs: TabItem[] = [
     ...(can("members:view") ? [{ id: "members", label: "Members", content: <MembersTable headingLevel={2} /> }] : []),
-    ...(can("portal:configure") ? [{ id: "home", label: "Home page", content: <FeaturedEditor headingLevel={2} /> }] : []),
+    ...(can("portal:configure")
+      ? [
+          { id: "site", label: "Site", content: <SiteEditor headingLevel={2} /> },
+          { id: "home", label: "Home page", content: <FeaturedEditor headingLevel={2} homeDefaults={homeDefaults} /> },
+        ]
+      : []),
     ...sections.filter((s) => !s.privilege || can(s.privilege)).map(({ id, label, content }) => ({ id, label, content })),
   ];
   if (!tabs.length) return null;
