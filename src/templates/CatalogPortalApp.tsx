@@ -1,4 +1,4 @@
-import { Map as MapIcon, Plus, Share2 } from "lucide-react";
+import { Plus, Share2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { FeatureInfo } from "../components/FeatureInfo";
 import { CollectionLayer } from "../components/layers";
@@ -7,7 +7,7 @@ import { CatalogTimeSlider } from "../components/TimeSlider";
 import { Map } from "../components/Map";
 import { usePortolan } from "../context/PortolanContext";
 import { DataCatalog } from "../discovery/DataCatalog";
-import { ItemDetails } from "../data/ItemDetails";
+import { ItemDetails, ItemSkeleton } from "../data/ItemDetails";
 import { MapOverlay } from "../layout/MapOverlay";
 import { Shell } from "../layout/Shell";
 import { CapIcon } from "../ui/CapIcon";
@@ -288,28 +288,17 @@ function Portal({
             key={page.query ?? ""}
             initialQuery={page.query}
             hero={{ title: homeText.title, text: homeText.tagline, headingLevel: 1, loading: homeText.loading }}
+            fill
             onOpen={openItem}
             actions={
-              portal?.can("content:create") && (addHref || mapHref !== undefined) ? (
-                <>
-                  {/* With no Map tab, a new map starts here, beside Add data. */}
-                  {mapHref !== undefined ? (
-                    <a className="rgl-button" href={safeHref(mapHref)}>
-                      <CapIcon>
-                        <MapIcon size={16} aria-hidden="true" />
-                      </CapIcon>
-                      <span className="rgl-trim">New map</span>
-                    </a>
-                  ) : null}
-                  {addHref ? (
-                    <a className="rgl-button rgl-button--primary" href={safeHref(addHref)}>
-                      <CapIcon>
-                        <Plus size={16} aria-hidden="true" />
-                      </CapIcon>
-                      <span className="rgl-trim">Add data</span>
-                    </a>
-                  ) : null}
-                </>
+              // Only Add data here (the owner's call): a new map starts from the map viewer or an item's Open in map.
+              portal?.can("content:create") && addHref ? (
+                <a className="rgl-button rgl-button--primary" href={safeHref(addHref)}>
+                  <CapIcon>
+                    <Plus size={16} aria-hidden="true" />
+                  </CapIcon>
+                  <span className="rgl-trim">Add data</span>
+                </a>
               ) : undefined
             }
           />
@@ -354,6 +343,8 @@ function Portal({
                 onOpenInMap={() => go({ page: "map", id: page.id })}
                 actions={portal ? <ShareAction itemId={page.id} title={getCollection(page.id)?.title} /> : undefined}
               />
+            ) : status === "loading" ? (
+              <ItemSkeleton />
             ) : status === "ready" ? (
               // Missing, or one the user can't open: the same answer, so a link gives nothing away.
               <EmptyState heading="Dataset not found" headingLevel={2}>

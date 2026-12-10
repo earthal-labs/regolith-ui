@@ -29,6 +29,7 @@ describe("Avatar", () => {
   it("makes initials and a colour that stays the same for a name", () => {
     expect(initialsOf("Earthal Labs")).toBe("EL");
     expect(initialsOf("NOAA")).toBe("NO");
+    expect(initialsOf("jo.doe42@example.org")).toBe("JD");
     expect(initialsOf("US Census Bureau")).toBe("UB");
     expect(initialsOf("  ")).toBe("?");
     expect(avatarColor("NOAA")).toBe(avatarColor("NOAA"));

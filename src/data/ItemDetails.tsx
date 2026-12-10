@@ -14,7 +14,8 @@ import {
   Table2,
 } from "lucide-react";
 import { datasetFacts, freshnessLabel } from "../catalog/discovery";
-import type { ElementType, ReactNode } from "react";
+import type { ElementType, ReactElement, ReactNode } from "react";
+import { Skeleton } from "../ui/Skeleton";
 import { HeroBackdrop } from "../discovery/HeroParts";
 import { Expandable } from "../ui/Expandable";
 import { downloadableAssets, formatBytes, formatLabel, isGeoParquet, renderPath } from "../catalog/render";
@@ -136,7 +137,7 @@ export function ItemDetails({ collectionId, headingLevel = 2, onOpenInMap, actio
       id: "overview",
       label: "Overview",
       content: (
-        <Expandable className="rgl-item__prose" height="11rem">
+        <Expandable className="rgl-item__prose" height="11rem" fill>
           {c.description ? (
             c.description
               .split(/\n\s*\n/)
@@ -269,5 +270,37 @@ export function ItemDetails({ collectionId, headingLevel = 2, onOpenInMap, actio
         </aside>
       </div>
     </article>
+  );
+}
+
+/**
+ * An item page while its catalog loads: the dark band, the side cards and the tabs as placeholders in their own shape,
+ * so the page lands without a jump and never shows a blank screen.
+ */
+export function ItemSkeleton({ label = "Loading the item", className }: { label?: string; className?: string }): ReactElement {
+  return (
+    <div className={["rgl-item rgl-item--skeleton", className].filter(Boolean).join(" ")} role="status">
+      <span className="rgl-visually-hidden">{label}&hellip;</span>
+      <div className="rgl-item__header rgl-hero" aria-hidden="true">
+        <HeroBackdrop />
+        <div className="rgl-item__head">
+          <span className="rgl-hero__text rgl-hero__pending" style={{ inlineSize: "6rem", blockSize: "1.5rem" }} />
+          <span className="rgl-hero__title rgl-hero__pending" style={{ inlineSize: "min(26rem, 80%)" }} />
+          <span className="rgl-hero__text rgl-hero__pending" style={{ inlineSize: "12rem", blockSize: "1.25rem" }} />
+        </div>
+        <span className="rgl-item__thumb rgl-hero__pending" style={{ aspectRatio: "16 / 9" }} />
+      </div>
+      <div className="rgl-item__body" aria-hidden="true">
+        <div className="rgl-item__main">
+          <Skeleton width="14rem" height="1.25rem" />
+          <Skeleton lines={5} />
+        </div>
+        <aside className="rgl-item__side">
+          <div className="rgl-item__card">
+            <Skeleton lines={4} />
+          </div>
+        </aside>
+      </div>
+    </div>
   );
 }
