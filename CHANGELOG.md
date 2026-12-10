@@ -4,6 +4,23 @@ All notable changes to this project are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.22.0] - 2026-12-10
+
+### Added
+
+- `OrganizationPage`: the Organization page laid out like Groups and My content, with its heading and Invite members,
+  then a Members / Home page toggle beside the search. `MembersTable` takes `pageTitle` and `toolbarStart` for it.
+- A New map button beside Add data on Datasets (with `mapHref`), now that the map has no tab.
+
+### Changed
+
+- The site bar's only built-in tab is Datasets: the site's name leads Home, and the Home and Map tabs are gone.
+- The home page drops its "Open the map" button (`mapHref` on `HomePage` is ignored).
+- Home and Datasets no longer flash the default title and tagline while the saved home page loads: they show quiet
+  placeholders, or the text this device saw last.
+- Settings is now Account: a profile card with role, last sign-in and groups as rows, then Sign-in and a separate
+  Delete account card.
+
 ## [0.21.0] - 2026-12-10
 
 ### Added

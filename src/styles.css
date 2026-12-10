@@ -5414,14 +5414,18 @@ button.rgl-stepper__button:hover {
 :is(.rgl-groups__toolbar, .rgl-orgmembers__toolbar) .rgl-search {
   margin-bottom: 0;
 }
-.rgl-groups__toolbar .rgl-search input {
+.rgl-groups__toolbar .rgl-search input,
+.rgl-orgmembers__toolbar .rgl-search input,
+.rgl-orgmembers__toolbar select {
   block-size: 2.5rem;
 }
-.rgl-groups__toolbar .rgl-segmented__options {
+.rgl-groups__toolbar .rgl-segmented__options,
+.rgl-orgmembers__toolbar .rgl-segmented__options {
   block-size: 2.5rem;
   align-items: stretch;
 }
-.rgl-groups__toolbar .rgl-segmented__option span {
+.rgl-groups__toolbar .rgl-segmented__option span,
+.rgl-orgmembers__toolbar .rgl-segmented__option span {
   display: flex;
   align-items: center;
   block-size: 100%;
@@ -5574,7 +5578,10 @@ button.rgl-stepper__button:hover {
   display: inline-flex;
 }
 .rgl-orgmembers__toolbar select {
-  min-block-size: 2.25rem;
+  min-block-size: 2.5rem;
+}
+.rgl-org__home > .rgl-groups__toolbar {
+  margin-block-end: 1.25rem;
 }
 /* My content: a small picture beside each title, as an item list does. */
 .rgl-content__item {
@@ -6563,4 +6570,138 @@ a.rgl-button {
    doesn't nudge everything sideways when the bar appears. */
 html:has(.rgl-portal) {
   scrollbar-gutter: stable;
+}
+
+/* ---------- Account: one column of cards, each a list of label and value rows ---------- */
+.rgl-account {
+  max-inline-size: 56rem;
+}
+.rgl-account__card {
+  padding: 0;
+  overflow: hidden;
+}
+.rgl-account__who {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.5rem;
+  border-block-end: 1px solid var(--rgl-border);
+}
+.rgl-account__identity {
+  display: grid;
+  gap: 0.3rem;
+  min-inline-size: 0;
+}
+.rgl-account__name {
+  margin: 0;
+  font-size: 1.35rem;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.rgl-account__email {
+  margin: 0;
+  color: var(--rgl-muted);
+  overflow-wrap: anywhere;
+}
+.rgl-account__rows {
+  margin: 0;
+}
+.rgl-account__rows > div {
+  display: grid;
+  grid-template-columns: 10rem minmax(0, 1fr);
+  gap: 1rem;
+  align-items: baseline;
+  padding: 0.9rem 1.5rem;
+}
+.rgl-account__rows > div + div {
+  border-block-start: 1px solid var(--rgl-border);
+}
+.rgl-account__rows dt {
+  color: var(--rgl-muted);
+  font-size: var(--rgl-font-sm);
+}
+.rgl-account__rows dd {
+  margin: 0;
+  font-weight: 500;
+}
+.rgl-account__role {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  font-weight: 400;
+}
+.rgl-account__groups {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rgl-account__group {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-block-size: 2rem;
+  padding: 0.2rem 0.75rem 0.2rem 0.25rem;
+  border: 1px solid var(--rgl-border);
+  border-radius: 999px;
+  color: var(--rgl-text);
+  text-decoration: none;
+}
+a.rgl-account__group:hover {
+  background: var(--rgl-surface);
+}
+.rgl-account__title {
+  margin: 0;
+  padding: 1rem 1.5rem;
+  font-size: var(--rgl-font-lg);
+  border-block-end: 1px solid var(--rgl-border);
+}
+.rgl-account__actions {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rgl-account__actions li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  padding: 1rem 1.5rem;
+}
+.rgl-account__actions li + li {
+  border-block-start: 1px solid var(--rgl-border);
+}
+.rgl-account__actiontext {
+  display: grid;
+  gap: 0.2rem;
+  min-inline-size: 0;
+  flex: 1 1 16rem;
+}
+.rgl-account__actionname {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 600;
+}
+.rgl-account__danger {
+  border-color: color-mix(in srgb, var(--rgl-danger, #b91c1c) 35%, var(--rgl-border));
+}
+.rgl-account__danger .rgl-account__title {
+  color: var(--rgl-danger, #b91c1c);
+}
+@media (max-width: 720px) {
+  .rgl-account__who,
+  .rgl-account__rows > div,
+  .rgl-account__title,
+  .rgl-account__actions li {
+    padding-inline: 1rem;
+  }
+  .rgl-account__rows > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.25rem;
+  }
 }

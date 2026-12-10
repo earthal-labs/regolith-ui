@@ -199,7 +199,7 @@ describe("portal pages", () => {
     render(
       <AuthProvider adapter={auth}>
         <PortalProvider adapter={createMemoryPortal(seed("ada"))}>
-          <AccountSettings title="Settings" />
+          <AccountSettings title="Account" />
         </PortalProvider>
       </AuthProvider>,
     );
@@ -263,8 +263,8 @@ describe("portal pages", () => {
       view.unmount();
       return names;
     };
-    expect(await pages("ada")).toEqual(["My content", "Groups", "Organization", "Settings"]);
-    expect(await pages("vic")).toEqual(["My content", "Groups", "Organization", "Settings"]);
+    expect(await pages("ada")).toEqual(["My content", "Groups", "Organization", "Account"]);
+    expect(await pages("vic")).toEqual(["My content", "Groups", "Organization", "Account"]);
     expect(await pages(null)).toEqual([]);
   });
 });
