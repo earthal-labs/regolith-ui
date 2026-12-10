@@ -145,8 +145,8 @@ export type { SkeletonProps, EmptyStateProps } from "./ui/Skeleton";
 // Data discovery: a catalog as a marketplace
 export { DataCatalog } from "./discovery/DataCatalog";
 export type { DataCatalogProps } from "./discovery/DataCatalog";
-export { DatasetCard } from "./discovery/DatasetCard";
-export type { DatasetCardProps } from "./discovery/DatasetCard";
+export { DatasetCard, CollectionCard } from "./discovery/DatasetCard";
+export type { DatasetCardProps, CollectionCardProps } from "./discovery/DatasetCard";
 export { FacetGroup } from "./discovery/FacetGroup";
 export type { FacetGroupProps } from "./discovery/FacetGroup";
 export { CatalogHero } from "./discovery/CatalogHero";

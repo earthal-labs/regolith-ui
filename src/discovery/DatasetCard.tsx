@@ -1,5 +1,9 @@
 import { Database, Files, Grid3x3, LineChart, Shapes, Table2 } from "lucide-react";
-import type { ElementType, ReactNode } from "react";
+import type { ElementType, ReactElement, ReactNode } from "react";
+import { AccessBadge } from "../auth/components";
+import { datasetFacts, freshnessLabel } from "../catalog/discovery";
+import type { PortolanCollection } from "../catalog/types";
+import { CollectionThumbnail } from "../ui/CollectionThumbnail";
 import { safeHref } from "../catalog/url";
 import { Avatar } from "../ui/Avatar";
 import { CapIcon } from "../ui/CapIcon";
@@ -132,5 +136,30 @@ export function DatasetCard({
         ) : null}
       </div>
     </article>
+  );
+}
+
+export interface CollectionCardProps extends Partial<DatasetCardProps> {
+  collection: PortolanCollection;
+}
+
+/**
+ * A DatasetCard filled from a collection: its thumbnail, uploader, kind, tags and freshness, as in DataCatalog. Any
+ * DatasetCard prop overrides what it read.
+ */
+export function CollectionCard({ collection: c, ...rest }: CollectionCardProps): ReactElement {
+  const f = datasetFacts(c);
+  return (
+    <DatasetCard
+      title={c.title}
+      description={c.description?.split(/(?<=\.)\s/)[0]}
+      thumbnail={<CollectionThumbnail className="rgl-dcard__img" collection={c} loading="lazy" />}
+      publisher={f.publisher}
+      kind={f.kind}
+      tags={f.keywords}
+      badge={<AccessBadge collection={c} />}
+      meta={[freshnessLabel(f)]}
+      {...rest}
+    />
   );
 }
