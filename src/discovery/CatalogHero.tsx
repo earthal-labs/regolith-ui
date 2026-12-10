@@ -18,6 +18,11 @@ export interface CatalogHeroProps {
   topics?: string[];
   selectedTopics?: string[];
   onTopic?: (topic: string) => void;
+  /**
+   * The catalog is still loading: hold the place of a missing title, text, topics and stats with quiet bars of the same
+   * height, so the search box and everything under the hero don't jump down when they arrive.
+   */
+  loading?: boolean;
   className?: string;
 }
 
@@ -33,6 +38,7 @@ export function CatalogHero({
   topics,
   selectedTopics = [],
   onTopic,
+  loading = false,
   className,
 }: CatalogHeroProps) {
   const id = useId();
@@ -40,8 +46,16 @@ export function CatalogHero({
   return (
     <section className={["rgl-hero", className].filter(Boolean).join(" ")} aria-label="Search the catalog">
       <div className="rgl-hero__inner">
-        {title ? <H className="rgl-hero__title">{title}</H> : null}
-        {text ? <p className="rgl-hero__text">{text}</p> : null}
+        {title ? (
+          <H className="rgl-hero__title">{title}</H>
+        ) : loading ? (
+          <span className="rgl-hero__title rgl-hero__pending" style={{ inlineSize: "min(22rem, 70%)" }} aria-hidden="true" />
+        ) : null}
+        {text ? (
+          <p className="rgl-hero__text">{text}</p>
+        ) : loading ? (
+          <span className="rgl-hero__text rgl-hero__pending" style={{ inlineSize: "min(30rem, 90%)" }} aria-hidden="true" />
+        ) : null}
         <form className="rgl-hero__search" role="search" onSubmit={(e) => e.preventDefault()}>
           <label htmlFor={id} className="rgl-visually-hidden">
             Search datasets
@@ -59,6 +73,8 @@ export function CatalogHero({
               </li>
             ))}
           </ul>
+        ) : loading ? (
+          <span className="rgl-hero__topics rgl-hero__pending rgl-hero__pending--topics" aria-hidden="true" />
         ) : null}
         {stats?.length ? (
           <dl className="rgl-hero__stats">
@@ -69,6 +85,8 @@ export function CatalogHero({
               </div>
             ))}
           </dl>
+        ) : loading ? (
+          <span className="rgl-hero__stats rgl-hero__pending rgl-hero__pending--stats" aria-hidden="true" />
         ) : null}
       </div>
     </section>

@@ -9,6 +9,7 @@ import { Avatar } from "../ui/Avatar";
 import { CapIcon } from "../ui/CapIcon";
 import { Chip } from "../ui/Chip";
 import { ConfirmDialog } from "../ui/ConfirmDialog";
+import { CollectionThumbnail } from "../ui/CollectionThumbnail";
 import { Thumbnail } from "../ui/Thumbnail";
 
 export interface WebMapItemProps {
@@ -156,7 +157,7 @@ export function WebMapItem({ mapId, headingLevel = 2, openHref, onOpen, onOpenLa
             ) : null}
           </div>
         </div>
-        <Thumbnail className="rgl-item__thumb" src={c.thumbnail} fallback={null} />
+        <CollectionThumbnail className="rgl-item__thumb" collection={c} loading="eager" />
       </header>
       <div className="rgl-item__body">
         <div className="rgl-item__main">

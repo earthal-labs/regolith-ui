@@ -127,6 +127,24 @@ describe("portal components", () => {
     await waitFor(async () => expect(await portal.getSharing("parcels")).toMatchObject({ access: "org", groups: ["staff"] }));
   });
 
+  it("ShareDialog keeps its size while the sharing loads: the same form, switched off, nothing picked", async () => {
+    const portal = createMemoryPortal(seed("cora"));
+    let release: () => void = () => {};
+    const gate = new Promise<void>((r) => (release = r));
+    const slow = { ...portal, getSharing: async (id: string) => (await gate, portal.getSharing(id)) };
+    render(
+      <PortalProvider adapter={slow}>
+        <ShareDialog open onClose={() => {}} itemId="parcels" itemTitle="Parcels" />
+      </PortalProvider>,
+    );
+    const org = await screen.findByRole("radio", { name: /^Organization/ });
+    expect(org).toHaveProperty("checked", false);
+    expect(org.closest("fieldset")).toHaveProperty("disabled", true);
+    await act(async () => release());
+    await waitFor(() => expect(screen.getByRole("radio", { name: /^Owner only/ })).toHaveProperty("checked", true));
+    expect(org.closest("fieldset")).toHaveProperty("disabled", false);
+  });
+
   it("GroupsBrowser never shows a private group to a non-member", async () => {
     const portal = createMemoryPortal(seed("vic"));
     render(

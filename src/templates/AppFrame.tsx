@@ -152,9 +152,12 @@ export function SiteBar({
   back?: SiteBack;
   actions?: ReactNode;
 }): ReactElement {
-  const { catalog } = usePortolan();
+  const { catalog, status } = usePortolan();
   const auth = useAuth();
   const portal = useOptionalPortal();
+  // While the catalog loads, a quiet bar holds the name's place: showing "Catalog" and then swapping in the real name
+  // would flash the wrong word and shove the tabs sideways.
+  const pending = title === undefined && !catalog?.title && status === "loading";
   const name = title ?? catalog?.title ?? "Catalog";
   const backIcon = <ChevronLeft size={22} aria-hidden="true" />;
   return (
@@ -188,7 +191,7 @@ export function SiteBar({
           ) : null}
           <p className="rgl-portalbar__brand">
             {logo ? <span className="rgl-portalbar__logo">{logo}</span> : null}
-            <span className="rgl-trim">{name}</span>
+            {pending ? <span className="rgl-portalbar__pending" aria-hidden="true" /> : <span className="rgl-trim">{name}</span>}
             {subtitle ? <span className="rgl-portalbar__subtitle rgl-trim">{subtitle}</span> : null}
           </p>
         </div>

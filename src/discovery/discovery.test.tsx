@@ -4,6 +4,7 @@ import { SAMPLE_CATALOG_URL, sampleFetch } from "../../stories/sampleCatalog";
 import { AuthProvider, type AuthAdapter } from "../auth/AuthContext";
 import { PortolanProvider } from "../context/PortolanContext";
 import { DataCatalog } from "./DataCatalog";
+import { CatalogHero } from "./CatalogHero";
 import { DatasetCard } from "./DatasetCard";
 
 afterEach(cleanup);
@@ -127,5 +128,18 @@ describe("DatasetCard", () => {
     expect(tags.map((t) => t.textContent)).toEqual(["a", "b", "c"]);
     const footer = screen.getByRole("link", { name: "Counties" }).closest("article")!.querySelector("footer")!;
     expect(footer.textContent).toBe("ARAna RuizUpdated today");
+  });
+});
+
+describe("CatalogHero", () => {
+  it("holds the place of a title, text, tags and numbers while the catalog loads, and drops the bars once they arrive", () => {
+    const { container, rerender } = render(<CatalogHero query="" onQuery={() => {}} loading />);
+    expect(container.querySelectorAll(".rgl-hero__pending")).toHaveLength(4);
+    expect(screen.queryByRole("heading")).toBeNull();
+    rerender(
+      <CatalogHero query="" onQuery={() => {}} title="Data" text="All of it." topics={["a"]} onTopic={() => {}} stats={[{ value: 1, label: "dataset" }]} />,
+    );
+    expect(container.querySelectorAll(".rgl-hero__pending")).toHaveLength(0);
+    expect(screen.getByRole("heading", { name: "Data" })).toBeTruthy();
   });
 });

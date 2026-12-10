@@ -13,7 +13,7 @@ import { AccessBadge } from "../auth/components";
 import { DataUrls } from "./DataUrls";
 import { Avatar } from "../ui/Avatar";
 import { Chip } from "../ui/Chip";
-import { Thumbnail } from "../ui/Thumbnail";
+import { CollectionThumbnail } from "../ui/CollectionThumbnail";
 
 export interface ItemDetailsProps {
   collectionId: string;
@@ -166,7 +166,7 @@ export function ItemDetails({ collectionId, headingLevel = 2, onOpenInMap, actio
             </div>
           ) : null}
         </div>
-        <Thumbnail className="rgl-item__thumb" src={c.thumbnail} fallback={null} />
+        <CollectionThumbnail className="rgl-item__thumb" collection={c} loading="eager" />
       </header>
       <div className="rgl-item__body">
         <div className="rgl-item__main">

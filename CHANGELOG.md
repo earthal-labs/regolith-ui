@@ -4,6 +4,41 @@ All notable changes to this project are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.17.0] - 2026-12-10
+
+A layout pass for phones, tablets and desktops, measured with the new `pnpm layout` check (182 story/size pairs with
+problems before, about 20 after, all of them small shifts while a catalog loads).
+
+### Added
+
+- `pnpm layout` (`scripts/layout-check.mjs`): every story at 320, 390, 768 and 1280 px, failing on sideways scrolling,
+  elements off screen, a full-screen app that scrolls as a page, a scrollbar inside a scrolling page, layout shift
+  (CLS above 0.05), phone controls under 24 px and text cut off without an ellipsis.
+- `CatalogHero` `loading`: quiet bars hold the place of the title, text, tags and numbers until the catalog arrives.
+  `DataCatalog` passes it.
+- `ActionPanelsPlaceholder`: the action bar's (and the first panel's) place while a template waits for its tools.
+
+### Fixed
+
+- **The map viewer no longer scrolls as a page on desktop.** Visually hidden labels deep in a long Data list escaped
+  the list's clipping and made the whole page 73 px taller than the screen. Scroll containers now contain them, and a
+  full-screen shell clips anything that still pokes out.
+- **The map no longer jumps sideways when the catalog loads.** `CatalogExplorerApp` drew no tool bar until the catalog
+  arrived, then pushed the map 340 px right; a placeholder now keeps the bar's and the panel's place (layout shift
+  0.28 to 0 on tablets and desktops).
+- **Item pages no longer jump when their image arrives.** Dataset and map pages use `CollectionThumbnail`, which keeps
+  the picture's box from the first frame (and draws one from the data when the catalog has none, as the cards do).
+- **The share dialog no longer jumps.** It shows its form, switched off, while the item's sharing loads, instead of a
+  short skeleton that grew and re-centred the dialog.
+- **The top bar's tabs no longer slide sideways** when the catalog's name arrives: a quiet bar holds its place, in
+  place of the word "Catalog".
+- **A table docked under the map keeps one height** from loading to full, so rows arriving don't push the map up.
+- Segmented controls with more options than fit (the role picker) scroll inside themselves instead of making a phone
+  page scroll sideways.
+- Home page on phones: "Browse datasets" and "Open the map" are two equal buttons side by side (stacked on the
+  smallest phones) instead of two ragged ones, and featured items get one row each under 420 px so their titles can be
+  read.
+
 ## [0.16.0] - 2026-12-10
 
 ### Added

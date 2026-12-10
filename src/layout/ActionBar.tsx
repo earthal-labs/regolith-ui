@@ -173,3 +173,17 @@ export function ActionPanels({ items, defaultActive, label, primary = 4, classNa
     </div>
   );
 }
+
+/**
+ * Holds the place of an ActionPanels that is still waiting for its tool list (a catalog that hasn't loaded): the bar's
+ * width, or its height on a phone, and on wide screens the panel that will open, so the map beside it doesn't jump
+ * sideways when the tools arrive.
+ */
+export function ActionPanelsPlaceholder({ panel = true }: { panel?: boolean }) {
+  return (
+    <div className="rgl-actionpanels rgl-actionpanels--pending" aria-hidden="true">
+      <div className="rgl-actionbar rgl-actionbar--vertical" />
+      {panel && !narrowScreen() ? <div className="rgl-panel rgl-panel--framed rgl-actionpanels__panel" /> : null}
+    </div>
+  );
+}
