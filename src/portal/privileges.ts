@@ -1,7 +1,7 @@
 import type { Access, GroupMember, ItemSharing, PortalGroup, PortalRole, PortalSelf, Privilege } from "./types";
 
 /**
- * The built-in roles, after ArcGIS Online's Viewer, User, Publisher and Administrator. A backend may send its own
+ * The built-in roles: Viewer, Contributor, Publisher and Administrator. A backend may send its own
  * roles instead; components only look at privileges.
  */
 export const BUILT_IN_ROLES: PortalRole[] = [

@@ -158,7 +158,7 @@ lock badges and signed catalog requests.
 | `FacetGroup`                                                 | One filter: checkboxes with counts and "Show all"                                                                                                  |                                                                      |
 | `discover`, `facetOptions`, `datasetFacts`, `freshnessLabel` | The headless logic behind them, also in `/core`                                                                                                    |                                                                      |
 
-**Feedback and states** (after Calcite's): `ProgressBar` (determinate, indeterminate, success, error), `Spinner`, `Avatar` and
+**Feedback and states**: `ProgressBar` (determinate, indeterminate, success, error), `Spinner`, `Avatar` and
 `AvatarGroup` (initials with a steady colour, or a picture), `ToastProvider` and `useToast` (alerts that close themselves and
 pause on hover; errors stay), `ConfirmDialog` (busy while it runs, shows why it failed), `TextField` and `InputMessage` (hint,
 checking, valid, warning, invalid), `ActionButton` (busy, then done or failed), `Chip` (tag, toggle, removable, status),
@@ -194,7 +194,7 @@ For any OpenID Connect provider (Cognito, Keycloak, Auth0, Entra ID, Okta, Clerk
 dependencies. Tokens stay in the tab's sessionStorage. `roleClaim` (dotted for nested claims, e.g. `realm_access.roles`)
 turns a claim into roles.
 
-**Portal: members, roles, groups and sharing.** After ArcGIS Online. Wrap the app in `<PortalProvider adapter={...}>`
+**Portal: members, roles, groups and sharing.** The usual web GIS portal model. Wrap the app in `<PortalProvider adapter={...}>`
 and use `GroupsBrowser`, `GroupCard`, `GroupFormDialog`, `GroupMembers`, `MembersTable`, `InviteDialog`, `RoleSelect`
 and `ShareDialog`, and `<Can privilege="members:manage">`. Roles are lists of privileges (Viewer, Contributor,
 Publisher, Administrator built in). The backend is a `PortalAdapter`: `createHttpPortal({ baseUrl })` speaks the REST

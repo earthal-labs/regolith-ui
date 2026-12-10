@@ -145,8 +145,8 @@ export type { SkeletonProps, EmptyStateProps } from "./ui/Skeleton";
 // Data discovery: a catalog as a marketplace
 export { DataCatalog } from "./discovery/DataCatalog";
 export type { DataCatalogProps } from "./discovery/DataCatalog";
-export { DatasetCard } from "./discovery/DatasetCard";
-export type { DatasetCardProps } from "./discovery/DatasetCard";
+export { DatasetCard, CollectionCard } from "./discovery/DatasetCard";
+export type { DatasetCardProps, CollectionCardProps } from "./discovery/DatasetCard";
 export { FacetGroup } from "./discovery/FacetGroup";
 export type { FacetGroupProps } from "./discovery/FacetGroup";
 export { CatalogHero } from "./discovery/CatalogHero";
@@ -180,7 +180,7 @@ export { registerProtocols, getPMTiles, colorCog } from "./protocols";
 export { readTable, loadJoinTable, joinFromCollection, autoJoinColor, groupByTime, joinColumns, joinColorExpression } from "./catalog/table";
 export type { TableJoin, CatalogJoinSpec, JoinColor, JoinedTable, TableRow } from "./catalog/table";
 
-// Portal: roles, members, groups and sharing, after ArcGIS Online (backend through a PortalAdapter)
+// Portal: roles, members, groups and sharing (backend through a PortalAdapter)
 export { PortalProvider, usePortal, useOptionalPortal, usePortalQuery } from "./portal/PortalContext";
 export type { PortalContextValue, PortalProviderProps, PortalQuery } from "./portal/PortalContext";
 export { ShareDialog } from "./portal/ShareDialog";
