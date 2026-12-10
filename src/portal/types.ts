@@ -1,6 +1,5 @@
 // The portal model: who someone is in an organization, what they may do, the groups they belong to, who an item is
-// shared with, and what the home page features. Modelled on ArcGIS Online's organization, roles, groups and sharing,
-// kept small and provider-neutral: a backend implements PortalAdapter, and every portal component reads it.
+// shared with, and what the home page features. Kept small and provider-neutral: a backend implements PortalAdapter, and every portal component reads it.
 
 /**
  * Something a role allows. Built-in privileges are below; a backend may add its own strings, and components ignore

@@ -33,7 +33,7 @@ the tag. Never copy library code into another repository, and never put app-spec
 - MapLibre 6 needs `setWorkerUrl` under bundlers. The browser COG plugin only draws EPSG:3857.
 - Auth components only decide what to show; they never protect data. Enforcement belongs in the deploy.
 - Design: no left-edge accent bars anywhere (active items use a light fill), simple low-text layouts, centred button content.
-  Calcite and ArcGIS Experience Builder are the reference points.
+  Aim for the look of a mature design system for GIS apps: quiet, consistent, dense where data needs it.
 - Never write browser history per frame or per time step: Safari throws after 100 `replaceState` calls in 10 seconds and
   the app went blank on phones (v0.4.3). Throttle anything that follows playback.
 - Catalog text is untrusted: render it as text, and put catalog URLs in links only through `safeHref`.

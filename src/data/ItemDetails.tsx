@@ -55,7 +55,7 @@ const LINK_LABELS: Record<string, string> = {
 /**
  * A page about one collection, like a portal's item page: a header with the thumbnail, title and actions;
  * tabs for the overview, fields, data and files; and a side column with the facts and the URLs to use it
- * in QGIS, ArcGIS Pro or code.
+ * in desktop GIS or code.
  */
 export function ItemDetails({ collectionId, headingLevel = 2, onOpenInMap, actions, showData = true, className }: ItemDetailsProps) {
   const c = useCollection(collectionId);

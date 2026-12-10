@@ -59,7 +59,7 @@ export interface TextFieldProps {
 
 const STATUS_ICONS = { invalid: XCircle, valid: CheckCircle2, warning: AlertTriangle };
 
-/** A labelled text input with hint, validation state and message, in the manner of Calcite's input. */
+/** A labelled text input with hint, validation state and message. */
 export function TextField({
   label,
   value,

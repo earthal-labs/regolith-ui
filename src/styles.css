@@ -2834,7 +2834,7 @@ fieldset.rgl-segmented {
   margin-inline-start: -0.25rem;
 }
 
-/* Toasts (Calcite-style alerts) */
+/* Toasts */
 .rgl-toasts {
   position: fixed;
   z-index: 1000;
@@ -4337,7 +4337,7 @@ fieldset.rgl-segmented {
   transform: none;
 }
 
-/* ---------- Portal top bar (v0.8.1), after ArcGIS Online: name, tabs, sign-in; one line across the full width ---------- */
+/* ---------- Portal top bar (v0.8.1): name, tabs, sign-in; one line across the full width ---------- */
 .rgl-portalbar {
   position: sticky;
   top: 0;
@@ -4395,7 +4395,7 @@ fieldset.rgl-segmented {
 .rgl-portalbar__tabs li {
   display: flex;
 }
-/* Tabs: the current page has an accent line along the bar's bottom edge (Calcite's tab style), no fill. */
+/* Tabs: the current page has an accent line along the bar's bottom edge, no fill. */
 .rgl-portalbar__tab {
   position: relative;
   display: flex;
