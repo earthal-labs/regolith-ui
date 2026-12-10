@@ -8,6 +8,7 @@ import {
   CatalogLayers,
   CollectionInfo,
   Coordinates,
+  DownloadPanel,
   ExportImage,
   FeatureFilter,
   FeatureInfo,
@@ -220,6 +221,35 @@ export const ChartStory: Story = {
           <Chart collectionId={openSpace} column="DISTRICT" valueColumn="ACRES" aggregate="sum" title="Acres by district" />
           <Chart collectionId={openSpace} column="TypeLong" columnPicker />
           <Chart collectionId={openSpace} column="ACRES" title="Size of open spaces (acres)" />
+        </>
+      }
+    />
+  ),
+};
+
+/** Every widget with nothing on the map: each says what it is for and how to fill it, instead of an empty box. */
+export const EmptyWidgets: Story = {
+  name: "Empty states",
+  render: () => (
+    <WithMap
+      visible={[]}
+      side={
+        <>
+          <Panel heading="Layers">
+            <LayerList />
+          </Panel>
+          <Panel heading="Legend">
+            <Legend headingLevel={3} />
+          </Panel>
+          <Panel heading="Filter">
+            <FeatureFilter />
+          </Panel>
+          <Panel heading="Bookmarks">
+            <Bookmarks storageKey="story-empty-bookmarks" />
+          </Panel>
+          <Panel heading="Download">
+            <DownloadPanel />
+          </Panel>
         </>
       }
     />

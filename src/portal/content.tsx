@@ -6,6 +6,7 @@ import { usePortolan } from "../context/PortolanContext";
 import { Notice } from "../layout/feedback";
 import { ActionButton } from "../ui/ActionButton";
 import { CapIcon } from "../ui/CapIcon";
+import { CollectionThumbnail } from "../ui/CollectionThumbnail";
 import { Dialog } from "../ui/Dialog";
 import { SearchBox } from "../ui/SearchBox";
 import { EmptyState, Skeleton } from "../ui/Skeleton";
@@ -28,7 +29,8 @@ export interface MyContentProps {
   onOpen?: (collection: PortolanCollection) => void;
   /** Shows an "Add data" button, e.g. a link to the Add Data wizard. Only for roles with "content:create". */
   addHref?: string;
-  headingLevel?: 2 | 3;
+  /** 1 when My content is the page itself (the portal's own page). Default 2. */
+  headingLevel?: 1 | 2 | 3;
   className?: string;
 }
 
@@ -52,7 +54,7 @@ export function MyContent({ onOpen, addHref, headingLevel = 2, className }: MyCo
   const [picked, setPicked] = useState<string[]>([]);
   const [sharingOne, setSharingOne] = useState<PortolanCollection | null>(null);
   const [bulk, setBulk] = useState(false);
-  const H = `h${headingLevel}` as "h2" | "h3";
+  const H = `h${headingLevel}` as "h1" | "h2" | "h3";
   const headId = useId();
 
   const rows = useMemo(() => {
@@ -93,7 +95,7 @@ export function MyContent({ onOpen, addHref, headingLevel = 2, className }: MyCo
         <Skeleton lines={4} />
       ) : rows.length ? (
         <div className="rgl-orgmembers__scroll">
-          <table className="rgl-orgmembers__table">
+          <table className="rgl-orgmembers__table rgl-orgmembers__table--content">
             <thead>
               <tr>
                 <th scope="col" className="rgl-content__pick">
@@ -128,16 +130,25 @@ export function MyContent({ onOpen, addHref, headingLevel = 2, className }: MyCo
                       />
                     </td>
                     <th scope="row" className="rgl-content__title">
-                      {c && onOpen ? (
-                        <button type="button" className="rgl-linkbutton" onClick={() => onOpen(c)}>
-                          {title}
-                        </button>
-                      ) : (
-                        title
-                      )}
-                      {!c && status === "ready" ? <span className="rgl-muted"> (not in the catalog yet)</span> : null}
+                      <span className="rgl-content__item">
+                        {c ? (
+                          <CollectionThumbnail className="rgl-content__thumb" collection={c} loading="lazy" />
+                        ) : (
+                          <span className="rgl-content__thumb" aria-hidden="true" />
+                        )}
+                        <span>
+                          {c && onOpen ? (
+                            <button type="button" className="rgl-linkbutton" onClick={() => onOpen(c)}>
+                              {title}
+                            </button>
+                          ) : (
+                            title
+                          )}
+                          {!c && status === "ready" ? <span className="rgl-muted"> (not in the catalog yet)</span> : null}
+                        </span>
+                      </span>
                     </th>
-                    <td>
+                    <td className="rgl-content__shared">
                       {s && Icon ? (
                         <span className="rgl-content__access">
                           <CapIcon>
@@ -151,7 +162,7 @@ export function MyContent({ onOpen, addHref, headingLevel = 2, className }: MyCo
                         "—"
                       )}
                     </td>
-                    <td>{c ? freshnessLabel(datasetFacts(c)) : "—"}</td>
+                    <td className="rgl-content__updated">{c ? freshnessLabel(datasetFacts(c)) : "—"}</td>
                     <td className="rgl-orgmembers__actions">
                       <button type="button" className="rgl-icon-button" aria-label={`Share ${title}`} onClick={() => c && setSharingOne(c)} disabled={!c}>
                         <Share2 size={16} aria-hidden="true" />

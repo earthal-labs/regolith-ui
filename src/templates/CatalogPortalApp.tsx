@@ -289,8 +289,7 @@ function Portal({
           </>
         ) : page.page === "content" ? (
           <>
-            <h1 className="rgl-visually-hidden">My content</h1>
-            <MyContent onOpen={openItem} addHref={addHref} headingLevel={2} />
+            <MyContent onOpen={openItem} addHref={addHref} headingLevel={1} className="rgl-content--page" />
           </>
         ) : page.page === "organization" ? (
           <>

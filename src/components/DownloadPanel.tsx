@@ -1,9 +1,11 @@
+import { Download } from "lucide-react";
 import { useMemo, type ElementType } from "react";
 import { bboxIntersects, downloadableAssets, formatBytes, formatLabel } from "../catalog/render";
 import { itemsAt } from "../catalog/time";
 import type { PortolanAsset, PortolanCollection } from "../catalog/types";
 import { useItems, usePortolan } from "../context/PortolanContext";
 import { safeHref } from "../catalog/url";
+import { EmptyState } from "../ui/Skeleton";
 
 export interface DownloadPanelProps {
   /** Which collections: the visible ones (default), every one, or a list of ids. */
@@ -81,7 +83,14 @@ export function DownloadPanel({
   return (
     <div className={["rgl-panel rgl-downloads", className].filter(Boolean).join(" ")}>
       {list.length === 0 ? (
-        <p className="rgl-muted">{which === "visible" ? "Turn on a layer to see its files." : "Nothing in view."}</p>
+        <EmptyState
+          compact
+          icon={<Download size={22} />}
+          heading={which === "visible" ? "No files to download yet" : "Nothing in view"}
+          headingLevel={Math.min(headingLevel, 4) as 2 | 3 | 4}
+        >
+          <p>{which === "visible" ? "Turn on a layer and its files show here." : "Move the map to where the data is."}</p>
+        </EmptyState>
       ) : (
         list.map((c) => (
           <section key={c.id} className="rgl-downloads__block">

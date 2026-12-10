@@ -1,10 +1,11 @@
-import { Eye, EyeOff, GripVertical, MoreHorizontal } from "lucide-react";
+import { Eye, EyeOff, GripVertical, Layers, MoreHorizontal } from "lucide-react";
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { zoomToBBox } from "../catalog/geo";
 import { usePortolan } from "../context/PortolanContext";
 import { Dropdown, type MenuItem } from "../ui/Dropdown";
 import { Switch } from "../ui/Switch";
 import { Flow } from "../ui/Flow";
+import { EmptyState } from "../ui/Skeleton";
 import { SymbologyPanel } from "./SymbologyPanel";
 import { drawOrderFor, moveTo, reconcileOrder } from "./layerOrder";
 
@@ -290,7 +291,9 @@ export function LayerList({ opacity = true, removable = true, symbology = true, 
         detail={stylingId ? <SymbologyPanel collectionId={stylingId} /> : undefined}
       >
         {order.length === 0 ? (
-          <p className="rgl-muted">No layers on the map yet.</p>
+          <EmptyState compact icon={<Layers size={22} />} heading="No layers on the map" headingLevel={3}>
+            <p>Turn on a dataset in Data, or add one, and it shows here to reorder, restyle or fade.</p>
+          </EmptyState>
         ) : (
           <ol className="rgl-layerlist__list" ref={list} data-dragging={drag ? "" : undefined}>
             {order.map((id, i) => (

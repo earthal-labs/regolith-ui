@@ -441,6 +441,8 @@
   flex-direction: column;
 }
 .rgl-downloads__link {
+  display: inline-block;
+  padding-block: 0.125rem;
   color: var(--rgl-accent);
   overflow-wrap: anywhere;
 }
@@ -1316,6 +1318,11 @@ fieldset.rgl-basemaps {
   font-size: var(--rgl-font-md);
   margin: 0;
 }
+/* Links in a list are targets, not words in a sentence: give each the 24 px WCAG 2.2 asks for. */
+.rgl-info :where(.rgl-plain-list, .rgl-info__links) a {
+  display: inline-block;
+  padding-block: 0.2rem;
+}
 .rgl-info__links {
   display: grid;
   gap: 0.25rem;
@@ -1379,6 +1386,9 @@ fieldset.rgl-basemaps {
   display: inline-flex;
   align-items: center;
   gap: 0.2rem;
+  /* WCAG 2.2 target size: at least 24 px, even for a short column name like "id". */
+  min-block-size: 1.5rem;
+  min-inline-size: 1.5rem;
   cursor: pointer;
 }
 .rgl-sort:focus-visible {
@@ -3190,6 +3200,8 @@ span.rgl-item__thumb {
   all: unset;
   display: inline-flex;
   align-items: center;
+  box-sizing: border-box;
+  min-block-size: 1.5rem;
   padding: 0.25rem 0.7rem;
   cursor: pointer;
   border-radius: 999px;
@@ -3319,6 +3331,21 @@ span.rgl-item__thumb {
 }
 .rgl-empty__action {
   margin-block-start: 0.5rem;
+}
+/* In a tool panel: the same message, sized for a 340 px column. */
+.rgl-empty--compact {
+  gap: 0.35rem;
+  padding: 1.75rem 0.75rem;
+}
+.rgl-empty--compact .rgl-empty__icon {
+  inline-size: 3rem;
+  block-size: 3rem;
+}
+.rgl-empty--compact .rgl-empty__heading {
+  font-size: var(--rgl-font-md);
+}
+.rgl-empty--compact .rgl-empty__text {
+  font-size: var(--rgl-font-sm);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -3582,6 +3609,8 @@ span.rgl-item__thumb {
 }
 .rgl-facet__more {
   all: unset;
+  box-sizing: border-box;
+  min-block-size: 1.5rem;
   cursor: pointer;
   color: var(--rgl-accent);
   font-size: var(--rgl-font-sm);
@@ -5082,6 +5111,12 @@ button.rgl-stepper__button:hover {
 .rgl-groups__grid > li {
   display: grid;
 }
+@media (max-width: 720px) {
+  /* A group's picture is its initials: a short band is enough on a phone. */
+  .rgl-groups__grid .rgl-dcard--grid .rgl-dcard__media {
+    aspect-ratio: 3 / 1;
+  }
+}
 .rgl-grouppic {
   display: grid;
   place-items: center;
@@ -5208,6 +5243,142 @@ button.rgl-stepper__button:hover {
 }
 .rgl-orgmembers__toolbar select {
   min-block-size: 2.25rem;
+}
+/* My content as the page itself: its heading matches the other portal pages' titles. */
+.rgl-content--page .rgl-orgmembers__head {
+  margin-block-start: 0.75rem;
+}
+.rgl-content--page .rgl-orgmembers__title {
+  font-size: 1.6rem;
+  line-height: 1.2;
+}
+/* My content: a small picture beside each title, as an item list does. */
+.rgl-content__item {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  white-space: normal;
+}
+.rgl-content__thumb {
+  flex: none;
+  inline-size: 2.75rem;
+  aspect-ratio: 3 / 2;
+  border-radius: 4px;
+  object-fit: cover;
+  background: var(--rgl-surface);
+  border: 1px solid var(--rgl-border);
+}
+span.rgl-content__thumb {
+  display: block;
+}
+.rgl-orgmembers__seenlabel {
+  display: none;
+}
+
+/* Phones: each row of a people or content table becomes a two-line entry, so nothing hides past the right edge. */
+@media (max-width: 720px) {
+  .rgl-orgmembers__table:is(.rgl-orgmembers__table--people, .rgl-orgmembers__table--content),
+  .rgl-orgmembers__table:is(.rgl-orgmembers__table--people, .rgl-orgmembers__table--content) tbody {
+    display: block;
+  }
+  .rgl-orgmembers__table--people thead,
+  .rgl-orgmembers__table--content thead th:not(.rgl-content__pick) {
+    display: none;
+  }
+  .rgl-orgmembers__table--content thead,
+  .rgl-orgmembers__table--content thead tr {
+    display: block;
+  }
+  .rgl-orgmembers__table--content thead .rgl-content__pick {
+    display: block;
+    border: 0;
+  }
+  .rgl-orgmembers__table:is(.rgl-orgmembers__table--people, .rgl-orgmembers__table--content) tbody tr {
+    display: grid;
+    align-items: center;
+    column-gap: 0.6rem;
+    row-gap: 0.35rem;
+    padding: 0.6rem 0.75rem;
+  }
+  .rgl-orgmembers__table:is(.rgl-orgmembers__table--people, .rgl-orgmembers__table--content) tbody tr + tr,
+  .rgl-orgmembers__table--content tbody tr:first-child {
+    border-top: 1px solid var(--rgl-border);
+  }
+  /* :nth-child(n) outweighs the desktop rule that borders the first row's cells. */
+  .rgl-orgmembers__table:is(.rgl-orgmembers__table--people, .rgl-orgmembers__table--content) tbody tr:nth-child(n) :where(th, td) {
+    display: block;
+    padding: 0;
+    border: 0;
+    white-space: normal;
+  }
+  .rgl-orgmembers__table--people tbody tr {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "who actions"
+      "role role"
+      "status seen";
+  }
+  .rgl-orgmembers__whocell {
+    grid-area: who;
+  }
+  .rgl-orgmembers__rolecell {
+    grid-area: role;
+  }
+  .rgl-orgmembers__rolecell .rgl-roleselect,
+  .rgl-orgmembers__rolecell .rgl-roleselect select {
+    inline-size: 100%;
+  }
+  .rgl-orgmembers__status {
+    grid-area: status;
+  }
+  .rgl-orgmembers__seen {
+    grid-area: seen;
+    text-align: end;
+  }
+  .rgl-orgmembers__table--people .rgl-orgmembers__actions {
+    grid-area: actions;
+    justify-self: end;
+  }
+  .rgl-orgmembers__status,
+  .rgl-orgmembers__seen {
+    color: var(--rgl-muted);
+    font-size: var(--rgl-font-sm);
+  }
+  .rgl-orgmembers__seenlabel {
+    display: inline;
+  }
+  .rgl-orgmembers__table--content tbody tr {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      "pick title actions"
+      "pick shared shared"
+      "pick updated updated";
+  }
+  .rgl-orgmembers__table--content .rgl-content__pick {
+    grid-area: pick;
+    align-self: start;
+    padding-block-start: 0.5rem;
+  }
+  .rgl-content__title {
+    grid-area: title;
+  }
+  .rgl-content__shared {
+    grid-area: shared;
+  }
+  .rgl-content__updated {
+    grid-area: updated;
+    color: var(--rgl-muted);
+    font-size: var(--rgl-font-sm);
+  }
+  .rgl-orgmembers__table--content .rgl-orgmembers__actions {
+    grid-area: actions;
+    inline-size: auto;
+    justify-self: end;
+  }
+  .rgl-content__shared,
+  .rgl-content__updated {
+    padding-inline-start: 3.35rem;
+  }
 }
 @media (max-width: 720px) {
   .rgl-filedrop__status {
@@ -5415,6 +5586,12 @@ a.rgl-button {
   background: var(--rgl-hero-bg);
   color: var(--rgl-hero-text);
 }
+/* Phones: the band starts at the top, so its text stays put when the featured row arrives below it. */
+@media (max-width: 720px) {
+  .rgl-home__hero {
+    align-items: flex-start;
+  }
+}
 /* The same faint graticule as the catalog hero; decoration only. */
 .rgl-home__hero::before {
   content: "";
@@ -5428,6 +5605,211 @@ a.rgl-button {
     48px 48px,
     48px 48px,
     100% 100%;
+}
+/* Contour lines over the default band: a quiet map texture that drifts. */
+.rgl-home__contours {
+  position: absolute;
+  /* A fixed corner, so the lines don't count as moving when the band grows as the catalog loads. */
+  inset-block-start: -2rem;
+  inset-inline-start: -2rem;
+  z-index: -1;
+  inline-size: calc(100% + 4rem);
+  block-size: calc(100% + 4rem);
+  fill: none;
+  stroke: rgb(255 255 255 / 0.09);
+  stroke-width: 1.2;
+  animation: rgl-home-drift 60s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+.rgl-home__contours path:nth-child(5n) {
+  stroke: rgb(45 212 191 / 0.22);
+  stroke-width: 1.6;
+}
+@keyframes rgl-home-drift {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(-2%, 1.5%, 0) scale(1.03);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rgl-home__contours {
+    animation: none;
+  }
+}
+@media (forced-colors: active) {
+  .rgl-home__contours {
+    display: none;
+  }
+}
+/* The fanned preview cards, right of the title on wide screens only. */
+.rgl-home__collage {
+  display: none;
+}
+@media (min-width: 1100px) and (min-height: 620px) {
+  .rgl-home__collage {
+    display: block;
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: max(2rem, calc((100% - 80rem) / 2 + 1.25rem));
+    inline-size: min(30rem, 36%);
+    pointer-events: none;
+  }
+  .rgl-home__hero:has(.rgl-home__collage) .rgl-home__inner {
+    padding-inline-end: calc(min(30rem, 36vw) + 3rem);
+  }
+}
+.rgl-home__card {
+  position: absolute;
+  inline-size: 62%;
+  margin: 0;
+  padding: 0.5rem 0.5rem 0.6rem;
+  border-radius: 12px;
+  background: rgb(255 255 255 / 0.96);
+  box-shadow: 0 24px 48px rgb(2 8 23 / 0.45);
+  color: var(--rgl-text);
+}
+.rgl-home__card:nth-child(1) {
+  inset-block-start: 22%;
+  inset-inline-start: 0;
+  transform: rotate(-5deg);
+}
+.rgl-home__card:nth-child(2) {
+  inset-block-start: 34%;
+  inset-inline-end: 0;
+  transform: rotate(4deg);
+  z-index: 1;
+}
+.rgl-home__card:nth-child(3) {
+  inset-block-start: 52%;
+  inset-inline-start: 14%;
+  transform: rotate(-1.5deg);
+  z-index: 2;
+}
+.rgl-home__cardimg {
+  display: block;
+  inline-size: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  border-radius: 8px;
+  background: var(--rgl-surface);
+}
+.rgl-home__cardcap {
+  margin-block-start: 0.45rem;
+  padding-inline: 0.15rem;
+  font-size: var(--rgl-font-sm);
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rgl-home__card {
+    animation: rgl-home-card-in 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  .rgl-home__card:nth-child(2) {
+    animation-delay: 0.08s;
+  }
+  .rgl-home__card:nth-child(3) {
+    animation-delay: 0.16s;
+  }
+}
+@keyframes rgl-home-card-in {
+  from {
+    opacity: 0;
+    translate: 0 16px;
+  }
+}
+.rgl-home__topics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: -0.15rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+/* Phones: three tags keep to one row, so the band's height is known before the catalog arrives. */
+@media (max-width: 720px) {
+  .rgl-home__topics > li:nth-child(n + 4) {
+    display: none;
+  }
+}
+.rgl-home--center .rgl-home__topics {
+  justify-content: center;
+}
+.rgl-home__topic {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 1.75rem;
+  padding: 0 0.75rem;
+  border: 1px solid rgb(255 255 255 / 0.28);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.1);
+  color: #fff;
+  font: inherit;
+  font-size: var(--rgl-font-sm);
+  cursor: pointer;
+  backdrop-filter: blur(4px);
+}
+.rgl-home__topic:hover {
+  background: rgb(255 255 255 / 0.2);
+  border-color: rgb(255 255 255 / 0.6);
+}
+.rgl-home__topic:focus-visible {
+  outline: 3px solid #93c5fd;
+  outline-offset: 2px;
+}
+/* Placeholders while the catalog loads: the same boxes as the tags and the numbers, drawn faintly. */
+.rgl-home__pending {
+  display: block;
+  inline-size: min(22rem, 80%);
+  border-radius: var(--rgl-radius);
+  background: rgb(255 255 255 / 0.08);
+}
+.rgl-home--center .rgl-home__pending {
+  margin-inline: auto;
+}
+.rgl-home__pending--topics {
+  block-size: 1.75rem;
+  margin-top: -0.15rem;
+}
+.rgl-home__pending--stats {
+  block-size: 2.75rem;
+  margin-top: 0.75rem;
+  inline-size: min(16rem, 60%);
+}
+.rgl-home__stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 2rem;
+  margin: 0.75rem 0 0;
+}
+.rgl-home--center .rgl-home__stats {
+  justify-content: center;
+}
+.rgl-home__stats > div {
+  display: flex;
+  flex-direction: column-reverse;
+}
+.rgl-home__stats dt {
+  color: var(--rgl-hero-muted);
+  font-size: var(--rgl-font-sm);
+}
+.rgl-home__stats dd {
+  margin: 0;
+  font-size: 1.5rem;
+  line-height: 1.2;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.rgl-home__fresh dd {
+  font-size: 1.05rem;
+  line-height: calc(1.5rem * 1.2);
+  font-weight: 600;
+}
+.rgl-home--image .rgl-home__stats dt {
+  color: #e2e8f0;
 }
 .rgl-home__image {
   position: absolute;
@@ -5605,6 +5987,19 @@ a.rgl-button {
 @media (max-width: 420px) {
   .rgl-home__tiles {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* Shorter screens drop the extras first, the numbers and then the tags, so Home still fits one screen. */
+@media (max-height: 760px) {
+  .rgl-home__stats,
+  .rgl-home__pending--stats {
+    display: none;
+  }
+}
+@media (max-height: 640px) {
+  .rgl-home__topics,
+  .rgl-home__pending--topics {
+    display: none;
   }
 }
 /* Short screens (a phone on its side): the featured row goes first, so the page still never scrolls. */
