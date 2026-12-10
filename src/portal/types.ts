@@ -59,6 +59,13 @@ export interface PortalUser {
   lastSeen?: string;
 }
 
+/** What someone may change about themselves on the Account page. */
+export interface ProfileEdit {
+  name?: string;
+  /** An https address, or null for initials. */
+  imageUrl?: string | null;
+}
+
 /** The signed-in person as the portal sees them: their membership, what they may do, and their groups. */
 export interface PortalSelf extends PortalUser {
   privileges: Privilege[];
@@ -202,6 +209,11 @@ export interface PortalAdapter {
    * Optional: without it, Settings offers no Delete account.
    */
   deleteAccount?(): Promise<void>;
+  /**
+   * The signed-in person changes how they appear: their name, and their picture as an https address (null clears it,
+   * back to initials). Optional: without it, Account offers no Edit profile.
+   */
+  updateMe?(patch: ProfileEdit): Promise<PortalSelf>;
 
   listGroups(query?: GroupQuery): Promise<PortalGroup[]>;
   /** Null when it doesn't exist or the user can't see it: the two must look the same. */

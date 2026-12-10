@@ -1,5 +1,9 @@
-import { ChevronRight, ExternalLink, KeyRound, LogOut, ShieldCheck, Trash2, Users } from "lucide-react";
-import { useState, type ReactElement } from "react";
+import { ChevronRight, ExternalLink, KeyRound, LogOut, Pencil, ShieldCheck, Trash2, Users } from "lucide-react";
+import { useEffect, useState, type ReactElement } from "react";
+import { Notice } from "../layout/feedback";
+import { ActionButton } from "../ui/ActionButton";
+import { Dialog } from "../ui/Dialog";
+import { TextField } from "../ui/TextField";
 import { useAuth } from "../auth/AuthContext";
 import { safeHref } from "../catalog/url";
 import { Avatar } from "../ui/Avatar";
@@ -8,7 +12,7 @@ import { CapIcon } from "../ui/CapIcon";
 import { ConfirmDialog } from "../ui/ConfirmDialog";
 import { EmptyState, Skeleton } from "../ui/Skeleton";
 import { usePortal, usePortalQuery } from "./PortalContext";
-import type { PortalGroup } from "./types";
+import type { PortalGroup, PortalSelf, ProfileEdit } from "./types";
 
 export interface AccountSettingsProps {
   /** Where people change their name, password or sign-in (your identity provider's account page). */
@@ -42,7 +46,7 @@ export function AccountSettings({ accountHref, onOpenGroup, groupHref, headingLe
   const auth = useAuth();
   const groups = usePortalQuery((a) => (self ? a.listGroups({ member: true }) : Promise.resolve([])), [self?.id]);
   const items = usePortalQuery((a) => (self ? a.myItems() : Promise.resolve([])), [self?.id]);
-  const [ask, setAsk] = useState<"signout" | "delete" | null>(null);
+  const [ask, setAsk] = useState<"signout" | "delete" | "profile" | null>(null);
   const H = `h${headingLevel}` as "h2" | "h3";
   const head = title ? <PageHeader title={title} /> : null;
   if (self === undefined)
@@ -116,6 +120,14 @@ export function AccountSettings({ accountHref, onOpenGroup, groupHref, headingLe
             </div>
           ) : null}
         </dl>
+        {adapter.updateMe ? (
+          <button type="button" className="rgl-button rgl-acct__manage" onClick={() => setAsk("profile")}>
+            <CapIcon>
+              <Pencil size={16} aria-hidden="true" />
+            </CapIcon>
+            <span className="rgl-trim">Edit profile</span>
+          </button>
+        ) : null}
         {accountHref ? (
           <a className="rgl-button rgl-acct__manage" href={safeHref(accountHref)} target="_blank" rel="noreferrer">
             <CapIcon>
@@ -267,6 +279,18 @@ export function AccountSettings({ accountHref, onOpenGroup, groupHref, headingLe
           </div>
         </section>
       ) : null}
+      {adapter.updateMe ? (
+        <ProfileDialog
+          open={ask === "profile"}
+          onClose={() => setAsk(null)}
+          self={self}
+          fallbackName={name}
+          onSave={async (patch) => {
+            await adapter.updateMe!(patch);
+            refresh();
+          }}
+        />
+      ) : null}
       {signedIn ? (
         <ConfirmDialog open={ask === "signout"} onClose={() => setAsk(null)} heading="Sign out?" confirmLabel="Sign out" onConfirm={() => auth.signOut()}>
           <p>You&rsquo;ll need to sign in again to see your content and groups on this device.</p>
@@ -292,5 +316,97 @@ export function AccountSettings({ accountHref, onOpenGroup, groupHref, headingLe
         </ConfirmDialog>
       ) : null}
     </div>
+  );
+}
+
+/** A picture the profile may use: an https address. */
+const pictureOk = (url: string) => /^https:\/\/\S+$/i.test(url) && url.length <= 2000;
+
+/** Edit profile: the person's name, and a picture from an https address (or their initials). */
+function ProfileDialog({
+  open,
+  onClose,
+  self,
+  fallbackName,
+  onSave,
+}: {
+  open: boolean;
+  onClose: () => void;
+  self: PortalSelf;
+  fallbackName: string;
+  onSave: (patch: ProfileEdit) => Promise<void>;
+}) {
+  const [name, setName] = useState("");
+  const [picture, setPicture] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  useEffect(() => {
+    if (!open) return;
+    setName(self.name ?? fallbackName);
+    setPicture(self.imageUrl ?? "");
+    setError(null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- reset only when the dialog opens
+  }, [open]);
+  const nameMissing = !name.trim();
+  const pictureBad = !!picture.trim() && !pictureOk(picture.trim());
+  // The picture as typed when it is usable; nothing (initials) while it is empty or not an https address.
+  const shown = pictureOk(picture.trim()) ? picture.trim() : undefined;
+  return (
+    <Dialog
+      open={open}
+      onClose={onClose}
+      heading="Edit profile"
+      size="sm"
+      footer={
+        <>
+          <button type="button" className="rgl-button" onClick={onClose}>
+            <span className="rgl-trim">Cancel</span>
+          </button>
+          <ActionButton
+            kind="primary"
+            busyLabel="Saving"
+            disabled={nameMissing || pictureBad}
+            onClick={async () => {
+              setError(null);
+              try {
+                await onSave({ name: name.trim(), imageUrl: picture.trim() || null });
+                onClose();
+              } catch (e) {
+                setError(e instanceof Error ? e.message : String(e));
+                throw e;
+              }
+            }}
+          >
+            Save profile
+          </ActionButton>
+        </>
+      }
+    >
+      <div className="rgl-profileedit">
+        <div className="rgl-profileedit__who">
+          <Avatar name={name.trim() || fallbackName} src={shown} size="xl" decorative />
+          <p className="rgl-muted">This is how others see you in members lists, groups and on your items.</p>
+        </div>
+        <TextField
+          label="Name"
+          value={name}
+          onChange={setName}
+          required
+          autoComplete="name"
+          status={nameMissing ? "invalid" : "idle"}
+          message={nameMissing ? "Give your name." : undefined}
+        />
+        <TextField
+          label="Picture"
+          value={picture}
+          onChange={setPicture}
+          inputMode="url"
+          placeholder="https://…"
+          hint="An https address of a square picture. Leave empty to show your initials."
+          status={pictureBad ? "invalid" : "idle"}
+          message={pictureBad ? "Use an https:// address." : undefined}
+        />
+        {error ? <Notice kind="error">{error}</Notice> : null}
+      </div>
+    </Dialog>
   );
 }

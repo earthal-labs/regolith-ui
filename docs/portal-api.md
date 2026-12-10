@@ -110,6 +110,7 @@ Item ids are collection ids, URL-encoded (they may contain `/`).
 | Method and path                      | Body                                         | Answer                                                   |
 | ------------------------------------ | -------------------------------------------- | -------------------------------------------------------- |
 | `GET /me`                            |                                              | `PortalSelf`, or 401 when nobody is signed in            |
+| `PATCH /me`                          | `ProfileEdit` (`name`, `imageUrl`)           | `PortalSelf`; the caller's own name and https picture    |
 | `DELETE /me`                         |                                              | 204; the caller leaves (Settings, Delete account)        |
 | `GET /roles`                         |                                              | `PortalRole[]`                                           |
 | `GET /users?query=&role=&status=`    |                                              | `PortalUser[]`                                           |

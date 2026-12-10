@@ -19,6 +19,7 @@ import {
   type PortalGroup,
   type PortalRole,
   type PortalSelf,
+  type ProfileEdit,
   type PortalUser,
 } from "./types";
 
@@ -53,6 +54,7 @@ export interface NewItem {
 
 export interface PortalEngine extends PortalAdapter {
   deleteAccount(): Promise<void>;
+  updateMe(patch: ProfileEdit): Promise<PortalSelf>;
   /** A copy of the state with every successful change so far. */
   toState(): PortalState;
   /** True once a call has changed the state. */
@@ -258,6 +260,24 @@ export function createPortalEngine(state: PortalState, options: PortalEngineOpti
         if (Object.values(s.items).some((it) => it.owner === id)) throw new PortalError("They own items. Give those items to someone else first.", 409);
         s.users = s.users.filter((u) => u.id !== id);
         for (const gid of Object.keys(s.members)) s.members[gid] = s.members[gid]!.filter((m) => m.userId !== id);
+      }, true),
+
+    updateMe: (patch) =>
+      run(() => {
+        const me = need();
+        const u = s.users.find((x) => x.id === me.id)!;
+        if (patch.name !== undefined) {
+          const name = typeof patch.name === "string" ? patch.name.trim().slice(0, 80) : "";
+          if (!name) throw new PortalError("Give your name.");
+          u.name = name;
+        }
+        if (patch.imageUrl !== undefined) {
+          const url = typeof patch.imageUrl === "string" ? patch.imageUrl.trim() : "";
+          if (!url) delete u.imageUrl;
+          else if (/^https:\/\/[^\s]+$/i.test(url) && url.length <= 2000) u.imageUrl = url;
+          else throw new PortalError("A picture needs an https:// address.");
+        }
+        return self()!;
       }, true),
 
     deleteAccount: () =>
