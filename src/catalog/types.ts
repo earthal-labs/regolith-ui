@@ -74,6 +74,11 @@ export interface PortolanCollection {
   /** ISO strings; `null` means open-ended. */
   temporal?: [start: string | null, end: string | null];
   thumbnail?: string;
+  /**
+   * An animated thumbnail (an asset with roles `thumbnail` and `animated`: a GIF, animated WebP or PNG). Cards play it
+   * unless the person asks for reduced motion, and show `thumbnail` then.
+   */
+  animatedThumbnail?: string;
   assets: PortolanAsset[];
   styles: PortolanStyleRef[];
   /** Absolute URLs of child item JSON files. */

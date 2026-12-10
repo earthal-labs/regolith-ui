@@ -51,6 +51,7 @@ export interface NewItem {
 }
 
 export interface PortalEngine extends PortalAdapter {
+  deleteAccount(): Promise<void>;
   /** A copy of the state with every successful change so far. */
   toState(): PortalState;
   /** True once a call has changed the state. */
@@ -246,6 +247,23 @@ export function createPortalEngine(state: PortalState, options: PortalEngineOpti
         if (Object.values(s.items).some((it) => it.owner === id)) throw new PortalError("They own items. Give those items to someone else first.", 409);
         s.users = s.users.filter((u) => u.id !== id);
         for (const gid of Object.keys(s.members)) s.members[gid] = s.members[gid]!.filter((m) => m.userId !== id);
+      }, true),
+
+    deleteAccount: () =>
+      run(() => {
+        const me = need();
+        if (admins().length === 1 && admins()[0]!.id === me.id)
+          throw new PortalError("You are the only administrator. Make someone else an administrator first.", 409);
+        const groups = s.groups.filter((g) => g.owner === me.id).length;
+        const items = Object.values(s.items).filter((it) => it.owner === me.id).length;
+        if (groups || items) {
+          const what = [items ? `${items} ${items === 1 ? "item" : "items"}` : "", groups ? `${groups} ${groups === 1 ? "group" : "groups"}` : ""]
+            .filter(Boolean)
+            .join(" and ");
+          throw new PortalError(`You own ${what}. Give them to someone else or delete them first.`, 409);
+        }
+        s.users = s.users.filter((u) => u.id !== me.id);
+        for (const gid of Object.keys(s.members)) s.members[gid] = s.members[gid]!.filter((m) => m.userId !== me.id);
       }, true),
 
     listGroups: (q = {}) =>

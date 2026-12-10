@@ -82,6 +82,18 @@ describe("createPortalEngine", () => {
   });
 });
 
+describe("deleteAccount", () => {
+  it("lets a member leave, but not while they own things or are the last administrator", async () => {
+    const s = org();
+    await expect(createPortalEngine(s, { userId: "admin" }).deleteAccount()).rejects.toMatchObject({ status: 409 });
+    await expect(createPortalEngine(s, { userId: "pub" }).deleteAccount()).rejects.toThrow(/You own 1 item\./);
+    const e = createPortalEngine(s, { userId: "viewer" });
+    await e.deleteAccount();
+    expect(e.toState().users.map((u) => u.id)).not.toContain("viewer");
+    await expect(createPortalEngine(e.toState(), { userId: "viewer" }).deleteAccount()).rejects.toMatchObject({ status: 401 });
+  });
+});
+
 describe("claimMembership", () => {
   it("signs a known member in without a write", () => {
     const r = claimMembership(org(), { sub: "pub", email: "pub@example.org", emailVerified: true });

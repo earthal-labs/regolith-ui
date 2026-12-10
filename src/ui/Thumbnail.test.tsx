@@ -25,4 +25,12 @@ describe("Thumbnail", () => {
     rerender(<Thumbnail src="b.png" />);
     expect(container.querySelector("img")?.getAttribute("src")).toBe("b.png");
   });
+
+  it("plays an animated thumbnail only where motion is welcome, with the still as the fallback", () => {
+    const { container } = render(<Thumbnail className="t" src="still.png" animatedSrc="loop.gif" />);
+    const source = container.querySelector("picture > source")!;
+    expect(source.getAttribute("media")).toBe("(prefers-reduced-motion: no-preference)");
+    expect(source.getAttribute("srcset")).toBe("loop.gif");
+    expect(container.querySelector("picture > img")?.getAttribute("src")).toBe("still.png");
+  });
 });

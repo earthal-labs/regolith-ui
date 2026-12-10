@@ -2,6 +2,7 @@ import { MoreHorizontal, Plus, UserPlus, Users } from "lucide-react";
 import { useEffect, useId, useMemo, useState } from "react";
 import { DatasetCard } from "../discovery/DatasetCard";
 import { Notice } from "../layout/feedback";
+import { PageHeader } from "../layout/PageHeader";
 import { ActionButton } from "../ui/ActionButton";
 import { Avatar } from "../ui/Avatar";
 import { CapIcon } from "../ui/CapIcon";
@@ -64,6 +65,8 @@ export interface GroupsBrowserProps {
   /** Called with a group made with the Create group button. */
   onCreated?: (group: PortalGroup) => void;
   headingLevel?: 2 | 3 | 4;
+  /** The page's own title ("Groups"): shown as the page heading (h1), with the count and Create group beside it. */
+  title?: string;
   className?: string;
 }
 
@@ -71,13 +74,14 @@ export interface GroupsBrowserProps {
  * The groups someone can see: My groups or all groups, a search, and a Create
  * group button for roles that may create one. Groups the person can't see are never listed or counted.
  */
-export function GroupsBrowser({ groupHref, onOpenGroup, onCreated, headingLevel = 3, className }: GroupsBrowserProps) {
+export function GroupsBrowser({ groupHref, onOpenGroup, onCreated, headingLevel = 3, title, className }: GroupsBrowserProps) {
   const { self, can: allowed } = usePortal();
   const [chosen, setScope] = useState<"mine" | "all" | null>(null);
   // Signed-in people start on their own groups; the choice waits until we know who they are.
   const scope = chosen ?? (self ? "mine" : "all");
   const [text, setText] = useState("");
   const [creating, setCreating] = useState(false);
+  const titleId = useId();
   const mine = scope === "mine" && !!self;
   const groups = usePortalQuery((a) => a.listGroups({ member: mine }), [mine]);
   const shown = useMemo(() => {
@@ -85,8 +89,21 @@ export function GroupsBrowser({ groupHref, onOpenGroup, onCreated, headingLevel 
     return (groups.data ?? []).filter((g) => !q || `${g.title} ${g.summary ?? ""} ${(g.tags ?? []).join(" ")}`.toLowerCase().includes(q));
   }, [groups.data, text]);
 
+  const create = allowed("groups:create") ? (
+    <button type="button" className="rgl-button rgl-button--primary" onClick={() => setCreating(true)}>
+      <CapIcon>
+        <Plus size={16} aria-hidden="true" />
+      </CapIcon>
+      <span className="rgl-trim">Create group</span>
+    </button>
+  ) : null;
   return (
-    <section className={["rgl-groups", className].filter(Boolean).join(" ")} aria-label="Groups">
+    <section
+      className={["rgl-groups", className].filter(Boolean).join(" ")}
+      aria-label={title ? undefined : "Groups"}
+      aria-labelledby={title ? titleId : undefined}
+    >
+      {title ? <PageHeader id={titleId} title={title} count={groups.data ? shown.length : undefined} actions={create} /> : null}
       <div className="rgl-groups__toolbar">
         {self ? (
           <SegmentedControl
@@ -101,14 +118,7 @@ export function GroupsBrowser({ groupHref, onOpenGroup, onCreated, headingLevel 
           />
         ) : null}
         <SearchBox className="rgl-groups__search" label="Search groups" value={text} onChange={setText} placeholder="Search groups" />
-        {allowed("groups:create") ? (
-          <button type="button" className="rgl-button rgl-button--primary" onClick={() => setCreating(true)}>
-            <CapIcon>
-              <Plus size={16} aria-hidden="true" />
-            </CapIcon>
-            <span className="rgl-trim">Create group</span>
-          </button>
-        ) : null}
+        {title ? null : create}
       </div>
       {groups.error ? <Notice kind="error">{groups.error}</Notice> : null}
       {groups.loading && !groups.data ? (

@@ -35,6 +35,10 @@ These need no `regolith:` field. They are listed so you know what to publish.
   [`src/catalog/colormap.ts`]
 - **Thumbnails.** A `thumbnail` asset is used when there is one. Without it, a thumbnail is drawn from the data when its
   card or row scrolls into view. [`src/catalog/thumbnails.ts`]
+- **Animated thumbnails.** An asset with roles `["thumbnail", "animated"]` (a GIF, animated WebP or APNG, e.g. a
+  forecast looping through its hours) plays on cards and rows, unless the person prefers reduced motion; then the
+  plain `thumbnail` asset shows, so give both. Keep it small (a few hundred KB) and short. [`src/catalog/load.ts`,
+  `src/ui/Thumbnail.tsx`]
 - **Who published it.** A collection's `contacts` entry (STAC contacts extension) with the role `publisher` is the
   person or team that put it in the catalog: its `name` (or `organization`) and `logo.href` show as the avatar on
   dataset cards and as "Published by" on the item page. The data's source stays in `providers`, shown on the item page

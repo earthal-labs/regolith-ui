@@ -67,7 +67,7 @@ export function createMemoryWebMaps({ maps = [], owner, latency = 0 }: MemoryWeb
   const mine = (id: string) => {
     const r = store.get(id);
     if (!r) throw new PortalError("That map doesn't exist or isn't shared with you.", 404);
-    if (!owner || r.owner?.id !== owner.id) throw new PortalError("Only the map's owner can change it. Save a copy instead.", 403);
+    if (!owner || r.owner?.id !== owner.id) throw new PortalError("Only the map's owner can change it. Use Save as to keep your own copy.", 403);
     return r;
   };
   return {
@@ -91,7 +91,8 @@ export function createMemoryWebMaps({ maps = [], owner, latency = 0 }: MemoryWeb
     async update(id, map, revision) {
       await wait();
       const r = mine(id);
-      if (revision !== undefined && revision !== r.revision) throw new PortalError("Someone saved this map after you opened it. Save a copy instead.", 409);
+      if (revision !== undefined && revision !== r.revision)
+        throw new PortalError("Someone saved this map after you opened it. Use Save as to keep your own copy.", 409);
       Object.assign(r, { map: structuredClone(map), updated: new Date().toISOString(), revision: (r.revision ?? 0) + 1 });
       return view(r);
     },
