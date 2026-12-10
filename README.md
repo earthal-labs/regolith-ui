@@ -206,6 +206,14 @@ datasets and groups) and `FeaturedEditor`, `MyContent` with `BulkShareDialog`, a
 a `portal` and it has them all: featured rows on the catalog, Groups, My content and Organization pages, and Share on
 item pages, each shown only to roles that can use it.
 
+**One top bar on every page.** Give `CatalogPortalApp` a `mapHref` and `CatalogExplorerApp` a `portalHref` (plus the
+same `auth`, `portal` and `home`), and both show the same bar: Home, Datasets and Map as tabs, and the signed-in
+person's menu with Notifications (when you pass `notificationsHref`), My content, Groups, Organization and Settings,
+each only for people who can use it. The way back, on pages inside another, is an arrow at the bar's far left. Wrap a
+page of your own (an Add Data wizard) in `SitePage` for the identical bar, or build it with `useSiteNav`. With `home`,
+the portal opens on a one-screen Home page that administrators design on the Organization page. With `addHref`, an "Add data" button sits
+on the Datasets page for roles that may add content; it is never a tab.
+
 **Web maps.** A web map is a saved arrangement of catalog layers: which ones, in what order, their names, opacity and
 symbology, the view and the basemap, as a small JSON document that points at collections by id. A catalog can publish
 maps (`"regolith:webmaps"` on its root catalog.json); an app saves them through a `WebMapAdapter` (`createHttpWebMaps`

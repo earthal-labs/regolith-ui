@@ -1,8 +1,14 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { safeHref } from "../catalog/url";
 
 export interface MenuItem {
   label: string;
-  onSelect: () => void;
+  /** What picking it does. With `href` too, it runs instead of following the link on a plain click. */
+  onSelect?: () => void;
+  /** Makes the item a link (another page): it opens in a new tab with Ctrl or Cmd, like any link. */
+  href?: string;
+  /** A link item for the page you are on (`aria-current="page"`). */
+  current?: boolean;
   disabled?: boolean;
   /** Marks the current choice in a list of options. */
   selected?: boolean;
@@ -57,23 +63,51 @@ export function Dropdown({ trigger, label, items, align = "end", triggerClassNam
 
   const renderItem = (item: MenuItem, key: string) => {
     const hasSelection = flat.some((f) => f.selected !== undefined);
+    const common = {
+      role: hasSelection ? "menuitemradio" : "menuitem",
+      "aria-checked": hasSelection ? !!item.selected : undefined,
+      "aria-disabled": item.disabled || undefined,
+      tabIndex: -1,
+      className: "rgl-menu__item",
+    } as const;
+    if (item.href !== undefined && !item.disabled) {
+      return (
+        <a
+          key={key}
+          {...common}
+          href={safeHref(item.href)}
+          aria-current={item.current ? "page" : undefined}
+          onClick={(e) => {
+            if (item.onSelect && !(e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0)) {
+              e.preventDefault();
+              item.onSelect();
+            }
+            close(false);
+          }}
+          onKeyDown={(e) => {
+            if (e.key === " ") {
+              e.preventDefault();
+              e.currentTarget.click();
+            }
+          }}
+        >
+          {item.label}
+        </a>
+      );
+    }
     return (
       <div
         key={key}
-        role={hasSelection ? "menuitemradio" : "menuitem"}
-        aria-checked={hasSelection ? !!item.selected : undefined}
-        aria-disabled={item.disabled || undefined}
-        tabIndex={-1}
-        className="rgl-menu__item"
+        {...common}
         onClick={() => {
           if (item.disabled) return;
-          item.onSelect();
+          item.onSelect?.();
           close();
         }}
         onKeyDown={(e) => {
           if ((e.key === "Enter" || e.key === " ") && !item.disabled) {
             e.preventDefault();
-            item.onSelect();
+            item.onSelect?.();
             close();
           }
         }}

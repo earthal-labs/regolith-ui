@@ -31,6 +31,10 @@ export interface DataCatalogProps {
    * goes away once someone searches, so results come first.
    */
   featured?: ReactNode;
+  /** Start with this search (a search from the home page). */
+  initialQuery?: string;
+  /** Buttons at the start of the results toolbar, e.g. "Add data" for people who may add content. */
+  actions?: ReactNode;
   /** Change what a card shows, e.g. add a badge or swap the description. */
   card?: (collection: PortolanCollection) => Partial<DatasetCardProps>;
   className?: string;
@@ -62,10 +66,12 @@ export function DataCatalog({
   headingLevel = 3,
   card,
   featured,
+  actions,
+  initialQuery,
   className,
 }: DataCatalogProps) {
   const { collections: all, status, error, getCollection, catalog } = usePortolan();
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(initialQuery ?? "");
   const [selection, setSelection] = useState<FacetSelection>({});
   const [sort, setSort] = useState<CatalogSort>(defaultSort);
   const [layout, setLayout] = useState(defaultLayout);
@@ -159,6 +165,7 @@ export function DataCatalog({
               {!loading && filtering && results.length !== collections.length ? <span className="rgl-muted"> of {collections.length}</span> : null}
             </p>
             <div className="rgl-discover__controls">
+              {actions}
               <button type="button" className="rgl-button rgl-discover__filterbtn" onClick={() => setFiltersOpen(true)}>
                 <SlidersHorizontal size={16} aria-hidden="true" />
                 <span className="rgl-trim">Filters</span>

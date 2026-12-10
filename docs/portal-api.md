@@ -133,6 +133,10 @@ Item ids are collection ids, URL-encoded (they may contain `/`).
 | `GET /featured`                      |                                              | `FeaturedContent`                                        |
 | `PUT /featured`                      | `FeaturedContent`                            | `FeaturedContent`                                        |
 
+`FeaturedContent` also carries the Home page's own design as `home` (`HomeContent`: `title`, `tagline`, `image`,
+`align`, `search`, `featured`). A `PUT /featured` without `home` keeps the saved one. The engine trims the text, keeps a
+picture only if it is an `https://` address or a path on the site, and drops unknown fields.
+
 Statuses: 400 bad input, 401 not signed in, 403 not allowed, 404 missing or not visible, 409 a clash (duplicate email,
 last administrator, owner leaving).
 

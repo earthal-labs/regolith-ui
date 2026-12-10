@@ -17,6 +17,9 @@ import { CatalogTimeSlider } from "../components/TimeSlider";
 import { HoverInfo } from "../components/HoverInfo";
 import { MapLoading } from "../components/MapLoading";
 import { AppHeader, AppProviders, SiteBar, type AppBaseProps, type SiteLink } from "./AppFrame";
+import { useSiteNav } from "./site";
+import { PortalProvider } from "../portal/PortalContext";
+import type { PortalAdapter } from "../portal/types";
 import { BasemapGallery, type BasemapOption } from "../tools/BasemapGallery";
 import { Bookmarks, type Bookmark as BookmarkT } from "../tools/Bookmarks";
 import { Coordinates } from "../tools/Coordinates";
@@ -25,8 +28,6 @@ import { LayerList } from "../tools/LayerList";
 import { Measure } from "../tools/Measure";
 import { ShareButton, UrlStateSync } from "../tools/ShareLink";
 import type { WebMapRecord } from "../catalog/webmap";
-import { PortalProvider } from "../portal/PortalContext";
-import type { PortalAdapter } from "../portal/types";
 import { Notice } from "../layout/feedback";
 import { ToastProvider } from "../ui/Toast";
 import { WebMapControls } from "../webmap/SaveMap";
@@ -55,9 +56,20 @@ export interface CatalogExplorerAppProps extends AppBaseProps {
   /** Show a feature's name and value next to the mouse (HoverInfo). Default true. */
   hoverInfo?: boolean;
   /**
-   * Your app's pages as tabs in a full-width top bar, the same bar CatalogPortalApp uses, e.g.
-   * `[{ label: "Datasets", href: "./portal.html" }, { label: "Map", href: "./", current: true }]`. Without it the
-   * compact app header is shown.
+   * Where the portal (CatalogPortalApp) is, e.g. "./portal.html". The map then has the portal's top bar with the same
+   * tabs (Home, Datasets, Map) and user menu. Pass the same `portal`, `auth`, `home`, `notificationsHref` and
+   * `settingsHref` as the portal.
+   */
+  portalHref?: string;
+  /** The portal opens on its Home page (its `home` prop): adds the Home tab. */
+  home?: boolean;
+  /** Your notifications page, for the user menu. */
+  notificationsHref?: string;
+  /** Your own settings page, instead of the portal's. */
+  settingsHref?: string;
+  /**
+   * More tabs in the top bar, after the built-in ones. With `links` or `portalHref` the map has the full-width top bar;
+   * with neither, the compact app header.
    */
   links?: SiteLink[];
   /**
@@ -70,7 +82,10 @@ export interface CatalogExplorerAppProps extends AppBaseProps {
    * page URL, else a new map.
    */
   webMap?: string | null;
-  /** Who may save maps: with it, Save shows only for people whose role has `content:create`. */
+  /**
+   * The portal backend: the bar shows the same tabs and user menu as the portal for this person's role, and Save shows
+   * only for people whose role has `content:create`.
+   */
   portal?: PortalAdapter;
   /** Where "New map" goes. Default: this page without `?webmap`. */
   newMapHref?: string;
@@ -106,6 +121,10 @@ export function CatalogExplorerApp({
   hoverInfo = true,
   extraTools = [],
   links,
+  portalHref,
+  home,
+  notificationsHref,
+  settingsHref,
   mapViewer,
   webMap,
   portal,
@@ -132,6 +151,10 @@ export function CatalogExplorerApp({
           extraTools={extraTools}
           links={links}
           newMapHref={newMapHref}
+          portalHref={portalHref}
+          home={home}
+          notificationsHref={notificationsHref}
+          settingsHref={settingsHref}
         />
       </MaybeSession>
     </AppProviders>
@@ -204,6 +227,10 @@ function Explorer({
   extraTools,
   links,
   newMapHref,
+  portalHref,
+  home,
+  notificationsHref,
+  settingsHref,
 }: Omit<CatalogExplorerAppProps, "catalogUrl" | "initialVisible" | "extraTools"> & { syncUrl: boolean; hoverInfo: boolean; extraTools: ActionItem[] }) {
   const { catalog, status } = usePortolan();
   const session = useWebMapSession();
@@ -241,13 +268,15 @@ function Explorer({
         {syncUrl && header.share ? <ShareButton label="Share" /> : null}
       </>
     ) : undefined;
+  const here = typeof location === "undefined" ? "./" : location.pathname + location.search;
+  const nav = useSiteNav({ portalHref, home, notificationsHref, settingsHref, mapHref: portalHref !== undefined ? here : undefined, current: "map", links });
   // URL state is restored after the map opens, so a shared link's view and layers win over the map's own.
   const urlSync = syncUrl && (!session || session.status === "ready") ? <UrlStateSync /> : null;
   return (
     <Shell
       header={
-        links ? (
-          <SiteBar title={title} subtitle={subtitle} logo={logo} links={links} actions={actions} />
+        links || portalHref !== undefined ? (
+          <SiteBar title={title} subtitle={subtitle} logo={logo} links={nav.links} menu={nav.menu} actions={actions} />
         ) : (
           <AppHeader title={title} subtitle={subtitle} logo={logo} actions={actions} />
         )
@@ -255,6 +284,8 @@ function Explorer({
       start={bar}
       bottom={<CatalogTimeSlider />}
     >
+      {/* Outside the map, which renders its children only once the basemap has loaded: links restore layers at once. */}
+      {urlSync}
       <Map label="Catalog map">
         <CatalogLayers />
         <FeatureInfo />
@@ -263,7 +294,6 @@ function Explorer({
         <MapOverlay position="bottom-right" card={false}>
           <Coordinates />
         </MapOverlay>
-        {urlSync}
         {session && (session.status === "missing" || session.status === "error") ? (
           <MapOverlay position="top-left">
             <Notice kind={session.status === "error" ? "error" : "warning"} title={session.status === "error" ? "The map couldn't be opened" : "Map not found"}>

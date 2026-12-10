@@ -39,7 +39,7 @@ export { PlaceSearch, goToPlace } from "./places/PlaceSearch";
 export type { PlaceSearchProps } from "./places/PlaceSearch";
 export { CatalogUpdateNotice } from "./components/CatalogUpdateNotice";
 export type { CatalogUpdateNoticeProps } from "./components/CatalogUpdateNotice";
-export { applyJoin, useJoinTable, setJoinedState } from "./components/useTableJoin";
+export { applyJoin, useJoinTable, setJoinedState, setJoinedStep } from "./components/useTableJoin";
 
 // Layout
 export { Shell, HeaderBar } from "./layout/Shell";
@@ -159,8 +159,10 @@ export { SignedIn, SignedOut, Can, UserMenu, AccessBadge } from "./auth/componen
 export type { CanProps, UserMenuProps, AccessBadgeProps } from "./auth/components";
 
 // Templates: whole apps from a catalog URL
-export type { AppBaseProps, SiteLink } from "./templates/AppFrame";
-export { SiteBar } from "./templates/AppFrame";
+export type { AppBaseProps, SiteLink, SiteBack } from "./templates/AppFrame";
+export { AppProviders, SiteBar } from "./templates/AppFrame";
+export { SitePage, useSiteNav, portalHash } from "./templates/site";
+export type { SitePageProps, SiteNavOptions, SiteNav, SiteSection, PortalSection } from "./templates/site";
 export { CatalogExplorerApp } from "./templates/CatalogExplorerApp";
 export type { CatalogExplorerAppProps } from "./templates/CatalogExplorerApp";
 export { DataViewerApp } from "./templates/DataViewerApp";
@@ -206,6 +208,10 @@ export { FileDrop, acceptsFile } from "./ui/FileDrop";
 export type { FileDropProps } from "./ui/FileDrop";
 export { FeaturedContent, FeaturedEditor } from "./portal/featured";
 export type { FeaturedContentProps, FeaturedEditorProps } from "./portal/featured";
+export { HomePage, HomeFields, homeImageOk } from "./portal/home";
+export type { HomePageProps, HomeFieldsProps } from "./portal/home";
+export { AccountSettings } from "./portal/settings";
+export type { AccountSettingsProps } from "./portal/settings";
 export { MyContent, BulkShareDialog, sharingSummary } from "./portal/content";
 export type { MyContentProps, BulkShareDialogProps } from "./portal/content";
 export { GroupPage } from "./portal/GroupPage";

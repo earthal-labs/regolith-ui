@@ -34,23 +34,34 @@ export function formatHash(state: UrlState): string {
 
 /**
  * Keeps the map view, visible layers and time in the page URL's hash, and restores them on load,
- * so a link opens the same view. Renders nothing.
+ * so a link opens the same view. Renders nothing. Put it outside `<Map>`: the map renders its children only after the
+ * basemap loads, and layers must be restored before anyone can switch one.
  */
 export function UrlStateSync() {
   const { map, visible, setVisible, time, setTime, status } = usePortolan();
   const restored = useRef(false);
+  const layersRestored = useRef(false);
 
+  // Layers and time come back as soon as the catalog is ready, before anything can be switched in the layer list. When
+  // this waited for the map as well, a layer switched off while the basemap loaded came back on (v0.11.0).
   useEffect(() => {
-    if (restored.current || !map || status !== "ready") return;
-    restored.current = true;
+    if (layersRestored.current || status !== "ready") return;
+    layersRestored.current = true;
     const state = parseHash(window.location.hash);
-    if (state.zoom !== undefined) map.jumpTo({ zoom: state.zoom, center: [state.lng!, state.lat!] });
     if (state.layers) {
       for (const id of visible) if (!state.layers.includes(id)) setVisible(id, false);
       for (const id of state.layers) setVisible(id, true);
     }
     if (state.time) setTime(state.time, { keepPlaying: true });
-  }, [map, status, visible, setVisible, setTime]);
+  }, [status, visible, setVisible, setTime]);
+
+  // The view needs the map.
+  useEffect(() => {
+    if (restored.current || !map || !layersRestored.current) return;
+    restored.current = true;
+    const state = parseHash(window.location.hash);
+    if (state.zoom !== undefined) map.jumpTo({ zoom: state.zoom, center: [state.lng!, state.lat!] });
+  }, [map, status]);
 
   // Browsers cap history.replaceState (Safari throws after 100 calls in 10 seconds), and an animation changes the time
   // several times a second. So the URL is written at most once a second, only when it changes, and never throws.
