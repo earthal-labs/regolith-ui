@@ -9,6 +9,7 @@ import { Dialog } from "../ui/Dialog";
 import { SearchBox } from "../ui/SearchBox";
 import { EmptyState, Skeleton } from "../ui/Skeleton";
 import { CatalogHero, type CatalogHeroProps } from "./CatalogHero";
+import { catalogStats } from "./HeroParts";
 import { CollectionCard, type DatasetCardProps } from "./DatasetCard";
 import { FacetGroup } from "./FacetGroup";
 
@@ -16,7 +17,7 @@ export interface DataCatalogProps {
   /** Called when a dataset is opened (its item page, a map…). */
   onOpen: (collection: PortolanCollection) => void;
   /** A banner with a big search and topic shortcuts. `true` uses the catalog's own title and description. */
-  hero?: boolean | Pick<CatalogHeroProps, "title" | "text" | "topics" | "headingLevel">;
+  hero?: boolean | Pick<CatalogHeroProps, "title" | "text" | "topics" | "headingLevel" | "loading">;
   /** Filters in the side panel, in order. A filter with fewer than two choices hides itself. */
   facets?: FacetKey[];
   /** Default "grid". */
@@ -121,26 +122,17 @@ export function DataCatalog({
     <div className={["rgl-discover", className].filter(Boolean).join(" ")}>
       {heroProps ? (
         <CatalogHero
-          title={heroProps.title ?? catalog?.title}
+          // While the page's own title is on its way, hold its place instead of flashing the catalog's.
+          title={heroProps.loading ? undefined : (heroProps.title ?? catalog?.title)}
           headingLevel={heroProps.headingLevel}
-          text={heroProps.text ?? firstSentence(catalog?.description)}
+          text={heroProps.loading ? undefined : (heroProps.text ?? firstSentence(catalog?.description))}
           query={query}
           onQuery={setQuery}
-          stats={
-            loading
-              ? undefined
-              : [
-                  { value: collections.length, label: collections.length === 1 ? "dataset" : "datasets" },
-                  ...(() => {
-                    const n = facetOptions(collections, "provider").length;
-                    return n ? [{ value: n, label: n === 1 ? "provider" : "providers" }] : [];
-                  })(),
-                ]
-          }
+          stats={loading ? undefined : catalogStats(collections)}
           topics={heroProps.topics ?? topics.map((t) => t.value)}
           selectedTopics={selection.keyword ?? []}
           onTopic={(t) => toggle("keyword", t)}
-          loading={loading}
+          loading={loading || heroProps.loading}
         />
       ) : null}
       {featured && !filtering ? <div className="rgl-discover__featured">{featured}</div> : null}

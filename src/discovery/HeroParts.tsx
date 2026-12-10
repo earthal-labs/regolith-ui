@@ -1,5 +1,8 @@
 import { Search } from "lucide-react";
 import { useId, type ReactElement, type ReactNode } from "react";
+import { datasetFacts, freshnessLabel, isListed } from "../catalog/discovery";
+import type { PortolanCollection } from "../catalog/types";
+import { webMapOf } from "../catalog/webmap";
 import { Chip } from "../ui/Chip";
 
 /*
@@ -86,6 +89,26 @@ export function HeroStats({ stats }: { stats: HeroStat[] }): ReactElement {
       ))}
     </dl>
   );
+}
+
+/**
+ * The numbers both heroes show, so Home and Datasets always agree: how many datasets, how many maps, and when anything
+ * last changed ("yesterday"). Hidden collections are left out.
+ */
+export function catalogStats(collections: PortolanCollection[]): HeroStat[] {
+  const listed = collections.filter(isListed);
+  const maps = listed.filter((c) => webMapOf(c)).length;
+  const datasets = listed.length - maps;
+  const newest = listed
+    .map((c) => datasetFacts(c))
+    .filter((f) => f.updated || f.created)
+    .sort((a, b) => Date.parse(b.updated ?? b.created!) - Date.parse(a.updated ?? a.created!))[0];
+  const fresh = newest ? freshnessLabel({ updated: newest.updated ?? newest.created }) : undefined;
+  return [
+    { value: datasets, label: datasets === 1 ? "dataset" : "datasets" },
+    ...(maps ? [{ value: maps, label: maps === 1 ? "map" : "maps" }] : []),
+    ...(fresh ? [{ value: fresh.replace(/^Updated /, ""), label: "Latest change", text: true }] : []),
+  ];
 }
 
 // ---- Contour backdrop ------------------------------------------------------------------------------------------

@@ -4,6 +4,34 @@ All notable changes to this project are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.20.0] - 2026-12-10
+
+### Added
+
+- `homeDefaults` on `CatalogPortalApp` (and `defaults` on `HomePage`, `useHomeText`): what Home and Datasets say until an
+  administrator designs the home page, so a fresh install can open with its own words instead of the catalog's title.
+- `SiteBar` `center` (something centred in the bar, hidden on phones) and `fluid` (the full window width).
+- `ActionItem` `group` (a thin line between groups of tools) and `end` (pinned to the bottom of a vertical bar).
+- `catalogStats(collections)`: the numbers both heroes show (datasets, maps, latest change).
+- `BulkShareDialog` `choices`: pick the items inside the dialog.
+
+### Changed
+
+- **One hero.** Datasets shows the same title, line of text and numbers as Home (the administrator's title and
+  tagline when set), in the same type sizes; only the buttons differ. The catalog band keeps two lines for its text so
+  the search never moves, and phones show three topic tags in one row on both.
+- **Item pages** open on the heroes' dark contour band (kind, title, publisher, actions, the framed picture), with fact
+  tiles under it (covers, format, size, records or licence). Web addresses in a description become links, and blank
+  lines start new paragraphs.
+- **Map viewer tool bar** reads top to bottom: Layers, Basemap, Legend, Bookmarks; a line; Filter, Measure, Details;
+  then Download and Save pinned to the bottom. Legend has a list icon. Save without permission shows the same compact
+  empty state as the other panels, with Sign in. The bar runs the full width with the map's title centred.
+- **My content** is laid out like Groups: My content or All content, a search, Add content at the top, then cards (or
+  an empty state). Own cards say who each is shared with; "Share several" shares a few at once.
+- **Settings**: a profile banner (avatar with the user menu's initials, name, email, role, member since, last sign-in,
+  groups), then Your groups and Account side by side. Sign out and Delete account each ask first.
+- The toggle and search on Groups and My content share one height and line.
+
 ## [0.19.0] - 2026-12-10
 
 ### Added

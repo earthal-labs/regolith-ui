@@ -141,11 +141,17 @@ export function SiteBar({
   menu,
   back,
   actions,
+  center,
+  fluid = false,
 }: {
   title?: ReactNode;
   subtitle?: ReactNode;
   logo?: ReactNode;
   links: SiteLink[];
+  /** Something for the middle of the bar, centred on the page (a map viewer's map title). Hidden on phones. */
+  center?: ReactNode;
+  /** Run the bar the full width of the window (a full-screen map) instead of the site's 80rem column. */
+  fluid?: boolean;
   /** The user menu's pages (useSiteNav gives them). Sign out is added after them. */
   menu?: MenuItem[];
   /** A way back, always at the far left: back actions never sit on the right. */
@@ -161,66 +167,73 @@ export function SiteBar({
   const name = title ?? catalog?.title ?? "Catalog";
   const backIcon = <ChevronLeft size={22} aria-hidden="true" />;
   return (
-    <header className={back ? "rgl-portalbar rgl-portalbar--back" : "rgl-portalbar"}>
+    <header
+      className={["rgl-portalbar", back ? "rgl-portalbar--back" : "", center ? "rgl-portalbar--center" : "", fluid ? "rgl-portalbar--fluid" : ""]
+        .filter(Boolean)
+        .join(" ")}
+    >
       <div className="rgl-portalbar__inner">
-        <div className="rgl-portalbar__start">
-          {back ? (
-            back.href !== undefined ? (
-              <a
-                className="rgl-portalbar__back"
-                href={safeHref(back.href)}
-                aria-label={back.label}
-                title={back.label}
-                onClick={
-                  back.onClick
-                    ? (e) => {
-                        if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
-                        e.preventDefault();
-                        back.onClick!();
+        <div className="rgl-portalbar__left">
+          <div className="rgl-portalbar__start">
+            {back ? (
+              back.href !== undefined ? (
+                <a
+                  className="rgl-portalbar__back"
+                  href={safeHref(back.href)}
+                  aria-label={back.label}
+                  title={back.label}
+                  onClick={
+                    back.onClick
+                      ? (e) => {
+                          if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+                          e.preventDefault();
+                          back.onClick!();
+                        }
+                      : undefined
+                  }
+                >
+                  {backIcon}
+                </a>
+              ) : (
+                <button type="button" className="rgl-portalbar__back" aria-label={back.label} title={back.label} onClick={back.onClick}>
+                  {backIcon}
+                </button>
+              )
+            ) : null}
+            <p className="rgl-portalbar__brand">
+              {logo ? <span className="rgl-portalbar__logo">{logo}</span> : null}
+              {pending ? <span className="rgl-portalbar__pending" aria-hidden="true" /> : <span className="rgl-trim">{name}</span>}
+              {subtitle ? <span className="rgl-portalbar__subtitle rgl-trim">{subtitle}</span> : null}
+            </p>
+          </div>
+          {links.length ? (
+            <nav className="rgl-portalbar__nav" aria-label="Site">
+              <ul className="rgl-portalbar__tabs">
+                {links.map((l) => (
+                  <li key={l.href + l.label}>
+                    <a
+                      className="rgl-portalbar__tab"
+                      href={safeHref(l.href)}
+                      aria-current={l.current === "section" ? "true" : l.current ? "page" : undefined}
+                      onClick={
+                        l.onClick
+                          ? (e) => {
+                              if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+                              e.preventDefault();
+                              l.onClick!();
+                            }
+                          : undefined
                       }
-                    : undefined
-                }
-              >
-                {backIcon}
-              </a>
-            ) : (
-              <button type="button" className="rgl-portalbar__back" aria-label={back.label} title={back.label} onClick={back.onClick}>
-                {backIcon}
-              </button>
-            )
+                    >
+                      <span className="rgl-trim">{l.label}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
           ) : null}
-          <p className="rgl-portalbar__brand">
-            {logo ? <span className="rgl-portalbar__logo">{logo}</span> : null}
-            {pending ? <span className="rgl-portalbar__pending" aria-hidden="true" /> : <span className="rgl-trim">{name}</span>}
-            {subtitle ? <span className="rgl-portalbar__subtitle rgl-trim">{subtitle}</span> : null}
-          </p>
         </div>
-        {links.length ? (
-          <nav className="rgl-portalbar__nav" aria-label="Site">
-            <ul className="rgl-portalbar__tabs">
-              {links.map((l) => (
-                <li key={l.href + l.label}>
-                  <a
-                    className="rgl-portalbar__tab"
-                    href={safeHref(l.href)}
-                    aria-current={l.current === "section" ? "true" : l.current ? "page" : undefined}
-                    onClick={
-                      l.onClick
-                        ? (e) => {
-                            if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
-                            e.preventDefault();
-                            l.onClick!();
-                          }
-                        : undefined
-                    }
-                  >
-                    <span className="rgl-trim">{l.label}</span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        ) : null}
+        {center ? <div className="rgl-portalbar__center">{center}</div> : null}
         <div className="rgl-portalbar__actions">
           <CatalogUpdateNotice variant="inline" />
           {actions}

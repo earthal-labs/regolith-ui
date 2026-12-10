@@ -1,7 +1,6 @@
 import { useCallback, useMemo, type ReactElement, type ReactNode } from "react";
 import { viewerConfig, type ViewerTool } from "../catalog/viewer";
-import { Bookmark, Download, Filter, Info, Layers, ListTree, Map as MapIcon, Ruler, Save, SwatchBook } from "lucide-react";
-import { isNarrowScreen } from "../ui/media";
+import { Bookmark, Download, Filter, Info, Layers, LayoutList, ListTree, Map as MapIcon, Ruler, Save } from "lucide-react";
 import { CatalogBrowser } from "../components/CatalogBrowser";
 import { DownloadPanel } from "../components/DownloadPanel";
 import { FeatureInfo } from "../components/FeatureInfo";
@@ -106,8 +105,21 @@ function LayerDetails() {
   return <div className="rgl-stack">{[...visible].reverse().map((id) => (getCollection(id) ? <CollectionInfo key={id} collectionId={id} /> : null))}</div>;
 }
 
-const VIEWER_TOOLS_DEFAULT: ViewerTool[] = ["layers", "legend", "details", "filter", "downloads", "bookmarks", "basemap", "measure"];
-const ALL_TOOLS: ViewerTool[] = ["catalog", "legend", "layers", "details", "filter", "downloads", "bookmarks", "basemap", "measure"];
+// The bar reads top to bottom: the map's own panels, then tools that work on it, then Download and Save at the bottom.
+const VIEWER_TOOLS_DEFAULT: ViewerTool[] = ["layers", "basemap", "legend", "bookmarks", "filter", "measure", "details", "downloads"];
+const ALL_TOOLS: ViewerTool[] = ["catalog", "layers", "basemap", "legend", "bookmarks", "filter", "measure", "details", "downloads"];
+const TOOL_GROUP: Record<ViewerTool, "map" | "tools" | "end"> = {
+  catalog: "map",
+  layers: "map",
+  basemap: "map",
+  legend: "map",
+  bookmarks: "map",
+  filter: "tools",
+  measure: "tools",
+  details: "tools",
+  downloads: "end",
+};
+const GROUP_RANK = { map: 0, tools: 1, end: 2 };
 
 /**
  * A complete catalog explorer: an action bar of tools (catalog, layers, legend, filter, details, downloads,
@@ -247,7 +259,7 @@ function Explorer({
   const choices = session ? session.layers : (layerChoices ?? config.layers);
   const panels: Record<ViewerTool, ActionItem> = {
     catalog: { id: "catalog", label: "Data", icon: ListTree, content: <CatalogBrowser showTitle={false} headingLevel={2} /> },
-    legend: { id: "legend", label: "Legend", icon: SwatchBook, content: <Legend /> },
+    legend: { id: "legend", label: "Legend", icon: LayoutList, content: <Legend /> },
     layers: { id: "layers", label: "Layers", icon: Layers, content: session ? <MapLayersPanel /> : <LayerList choices={choices} /> },
     details: { id: "details", label: "Details", icon: Info, content: <LayerDetails /> },
     filter: { id: "filter", label: "Filter", icon: Filter, content: <FeatureFilter /> },
@@ -260,9 +272,15 @@ function Explorer({
   // A map viewer opens on the map's own layers, with "Add data" there; the whole catalog isn't on show.
   const chosen = (session ? (config.tools ?? tools ?? VIEWER_TOOLS_DEFAULT) : (tools ?? config.tools)) ?? ALL_TOOLS;
   const mapHome = newMapHref ?? (typeof location === "undefined" ? undefined : webMapPageUrl(null).split("#")[0]);
-  // In a map viewer Save sits first in the tool bar, as in other web map viewers; the header keeps the map's title.
-  const save: ActionItem[] = session ? [{ id: "save", label: "Save", icon: Save, content: <WebMapSavePanel newMapHref={mapHome} /> }] : [];
-  const items = [...save, ...chosen.map((t) => panels[t]), ...extraTools];
+  // Grouped as the bar shows them (map panels, tools, then Download and Save pinned to the bottom); a catalog's own order
+  // is kept inside each group.
+  const grouped = [...chosen]
+    .sort((a, b) => GROUP_RANK[TOOL_GROUP[a]] - GROUP_RANK[TOOL_GROUP[b]])
+    .map((t): ActionItem => ({ ...panels[t], group: TOOL_GROUP[t], end: TOOL_GROUP[t] === "end" }));
+  const save: ActionItem[] = session
+    ? [{ id: "save", label: "Save", icon: Save, content: <WebMapSavePanel newMapHref={mapHome} />, group: "end", end: true }]
+    : [];
+  const items = [...grouped.filter((i) => !i.end), ...extraTools, ...grouped.filter((i) => i.end), ...save];
   // Five tabs fit a phone, so short sets skip the More menu.
   // Wait for the catalog before drawing the bar, so a catalog that trims the tools never flashes the full set; the key
   // re-opens the first panel if the set changes.
@@ -276,14 +294,12 @@ function Explorer({
         items={items}
         label="Map tools"
         primary={items.length <= 5 ? items.length : 3}
-        // Open on the first real tool (Layers), not on Save; phones still start with every panel closed.
-        {...(session && !isNarrowScreen() ? { defaultActive: items[1]?.id ?? null } : {})}
+        // Phones start with every panel closed (ActionPanels' own default); wide screens open the first panel, Layers.
       />
     );
   const actions =
-    header.export || (syncUrl && header.share) || session ? (
+    header.export || (syncUrl && header.share) ? (
       <>
-        {session ? <WebMapTitle /> : null}
         {header.export ? <ExportImage label="Export" /> : null}
         {syncUrl && header.share ? <ShareButton label="Share" /> : null}
       </>
@@ -296,9 +312,32 @@ function Explorer({
     <Shell
       header={
         links || portalHref !== undefined ? (
-          <SiteBar title={title} subtitle={subtitle} logo={logo} links={nav.links} menu={nav.menu} actions={actions} />
+          <SiteBar
+            title={title}
+            subtitle={subtitle}
+            logo={logo}
+            links={nav.links}
+            menu={nav.menu}
+            actions={actions}
+            center={session ? <WebMapTitle /> : undefined}
+            fluid
+          />
         ) : (
-          <AppHeader title={title} subtitle={subtitle} logo={logo} actions={actions} />
+          <AppHeader
+            title={title}
+            subtitle={subtitle}
+            logo={logo}
+            actions={
+              session ? (
+                <>
+                  <WebMapTitle />
+                  {actions}
+                </>
+              ) : (
+                actions
+              )
+            }
+          />
         )
       }
       start={bar}

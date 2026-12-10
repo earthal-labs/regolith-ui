@@ -184,6 +184,35 @@ describe("portal components", () => {
 });
 
 describe("portal pages", () => {
+  it("Settings asks before signing out, and signs out only on confirm", async () => {
+    const { AccountSettings } = await import("./settings");
+    const { AuthProvider } = await import("../auth/AuthContext");
+    let signedOut = 0;
+    const auth = {
+      status: "signed-in" as const,
+      user: { id: "ada", name: "Ada Admin", email: "ada@example.org", roles: [] },
+      signIn: () => {},
+      signOut: () => {
+        signedOut++;
+      },
+    };
+    render(
+      <AuthProvider adapter={auth}>
+        <PortalProvider adapter={createMemoryPortal(seed("ada"))}>
+          <AccountSettings title="Settings" />
+        </PortalProvider>
+      </AuthProvider>,
+    );
+    fireEvent.click(await screen.findByRole("button", { name: "Sign out" }));
+    const dialog = await screen.findByRole("dialog", { name: "Sign out?" });
+    expect(signedOut).toBe(0);
+    fireEvent.click(within(dialog).getByRole("button", { name: "Cancel" }));
+    expect(signedOut).toBe(0);
+    fireEvent.click(screen.getByRole("button", { name: "Sign out" }));
+    fireEvent.click(within(await screen.findByRole("dialog", { name: "Sign out?" })).getByRole("button", { name: "Sign out" }));
+    await waitFor(() => expect(signedOut).toBe(1));
+  });
+
   it("summarises sharing in a few words", async () => {
     const { sharingSummary } = await import("./content");
     expect(sharingSummary({ access: "private", groups: [] })).toBe("Owner only");

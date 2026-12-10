@@ -1,5 +1,5 @@
 import { ChevronsLeft, ChevronsRight, Ellipsis } from "lucide-react";
-import { useEffect, useState, type ComponentType, type ReactNode } from "react";
+import { Fragment, useEffect, useState, type ComponentType, type ReactNode } from "react";
 import { isNarrowScreen as narrowScreen } from "../ui/media";
 import { PHONE_SHEET_EVENT } from "../ui/phoneSheet";
 import { Panel } from "./Panel";
@@ -16,6 +16,10 @@ export interface ActionItem {
   /** Called on click instead of opening a panel. */
   onSelect?: () => void;
   disabled?: boolean;
+  /** Items with the same group sit together; a thin line separates one group from the next (wide screens). */
+  group?: string;
+  /** Pin to the bottom of a vertical bar (Save, Download), apart from the tools above. */
+  end?: boolean;
 }
 
 export interface ActionBarProps {
@@ -60,20 +64,28 @@ export function ActionBar({
         {items.map((item, index) => {
           const Icon = item.icon;
           const pressed = active === item.id;
+          const prev = items[index - 1];
+          // The first item pinned to the end starts the bottom group; a new group gets a line above it.
+          const startsEnd = !!item.end && !prev?.end;
+          const startsGroup = !!prev && !startsEnd && (item.group ?? "") !== (prev.group ?? "");
+          const extra = overflow.length && index >= primary;
           return (
-            <li key={item.id} className={overflow.length && index >= primary ? "rgl-actionbar__extra" : undefined}>
-              <button
-                type="button"
-                className="rgl-action"
-                aria-pressed={item.onSelect ? undefined : pressed}
-                disabled={item.disabled}
-                title={expanded ? undefined : item.label}
-                onClick={() => (item.onSelect ? item.onSelect() : onChange?.(pressed ? null : item.id))}
-              >
-                <Icon size={20} aria-hidden="true" />
-                <span className={expanded ? "rgl-action__label" : "rgl-visually-hidden rgl-action__tab"}>{item.label}</span>
-              </button>
-            </li>
+            <Fragment key={item.id}>
+              {startsGroup ? <li className={["rgl-actionbar__sep", extra ? "rgl-actionbar__extra" : ""].filter(Boolean).join(" ")} aria-hidden="true" /> : null}
+              <li className={[extra ? "rgl-actionbar__extra" : "", startsEnd ? "rgl-actionbar__end" : ""].filter(Boolean).join(" ") || undefined}>
+                <button
+                  type="button"
+                  className="rgl-action"
+                  aria-pressed={item.onSelect ? undefined : pressed}
+                  disabled={item.disabled}
+                  title={expanded ? undefined : item.label}
+                  onClick={() => (item.onSelect ? item.onSelect() : onChange?.(pressed ? null : item.id))}
+                >
+                  <Icon size={20} aria-hidden="true" />
+                  <span className={expanded ? "rgl-action__label" : "rgl-visually-hidden rgl-action__tab"}>{item.label}</span>
+                </button>
+              </li>
+            </Fragment>
           );
         })}
         {overflow.length ? (

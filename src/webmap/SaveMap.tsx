@@ -5,6 +5,8 @@ import { Dialog } from "../ui/Dialog";
 import { Dropdown, type MenuItem } from "../ui/Dropdown";
 import { TextField } from "../ui/TextField";
 import { useWebMapSession, type WebMapMeta } from "./session";
+import { useAuth } from "../auth/AuthContext";
+import { EmptyState } from "../ui/Skeleton";
 
 export interface SaveMapDialogProps {
   open: boolean;
@@ -177,10 +179,28 @@ export function WebMapTitle(): ReactElement | null {
  */
 export function WebMapSavePanel({ newMapHref }: { newMapHref?: string }): ReactElement | null {
   const saving = useSaving(newMapHref);
+  const auth = useAuth();
   if (!saving) return null;
   const { session, isNew, quickSave, more, dialogs, canSave, canCreate } = saving;
   if (!canSave && !canCreate) {
-    return <p className="rgl-muted rgl-savepanel__note">Sign in with a role that can create content to save this map.</p>;
+    // The same compact empty state as the other panels (Layers, Legend): icon, one heading, one line, and Sign in.
+    const signedOut = auth?.status !== "signed-in";
+    return (
+      <EmptyState
+        compact
+        icon={<Save size={22} />}
+        heading={signedOut ? "Sign in to save" : "Saving isn't on for you"}
+        action={
+          signedOut && auth ? (
+            <button type="button" className="rgl-button rgl-button--primary" onClick={() => auth.signIn()}>
+              <span className="rgl-trim">Sign in</span>
+            </button>
+          ) : undefined
+        }
+      >
+        <p>{signedOut ? "Saved maps keep their layers, styles and view." : "Ask an administrator for a role that can create content."}</p>
+      </EmptyState>
+    );
   }
   return (
     <div className="rgl-savepanel">
