@@ -138,6 +138,11 @@ Item ids are collection ids, URL-encoded (they may contain `/`).
 `align`, `search`, `featured`). A `PUT /featured` without `home` keeps the saved one. The engine trims the text, keeps a
 picture only if it is an `https://` address or a path on the site, and drops unknown fields.
 
+It also carries the site's brand as `site` (`SiteBrand`: `name`, `logo`, `favicon`, `accent`), set on Organization >
+Site. A `PUT /featured` without `site` keeps the saved one. The engine keeps a name of up to 80 characters, pictures
+only as `https://` addresses, site paths or `data:image/(png|jpeg|gif|webp|svg+xml);base64` of up to 40,000 characters,
+and an accent only as `#rrggbb`. `GET /featured` answers signed-out visitors too, since every page's bar shows the brand.
+
 Statuses: 400 bad input, 401 not signed in, 403 not allowed, 404 missing or not visible, 409 a clash (duplicate email,
 last administrator, owner leaving).
 

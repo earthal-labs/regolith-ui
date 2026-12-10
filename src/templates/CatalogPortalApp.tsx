@@ -334,7 +334,7 @@ function Portal({
             />
           </>
         ) : page.page === "organization" ? (
-          <OrganizationPage sections={organizationSections} />
+          <OrganizationPage sections={organizationSections} homeDefaults={homeDefaults} />
         ) : (
           <>
             {isWebMap(getCollection(page.id)) ? (

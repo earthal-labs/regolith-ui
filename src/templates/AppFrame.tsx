@@ -10,6 +10,8 @@ import { Notice } from "../layout/feedback";
 import { ErrorBoundary } from "../ui/ErrorBoundary";
 import { safeHref } from "../catalog/url";
 import { useOptionalPortal } from "../portal/PortalContext";
+import { useApplySiteBrand, useSiteBrand } from "../portal/brand";
+import { brandImageOk } from "../portal/brandCore";
 import type { MenuItem } from "../ui/Dropdown";
 import type { WebMapAdapter } from "../webmap/adapter";
 
@@ -160,11 +162,16 @@ export function SiteBar({
   const portal = useOptionalPortal();
   // While the catalog loads, a quiet bar holds the name's place: showing "Catalog" and then swapping in the real name
   // would flash the wrong word and shove the tabs sideways.
-  const pending = title === undefined && !catalog?.title && status === "loading";
-  const name = title ?? catalog?.title ?? "Catalog";
+  // An administrator's brand (Organization > Site) wins over the app's own title and logo. Until the portal answers on a
+  // first visit, the name waits too, so a deploy's default name never flashes before the site's own.
+  const { brand: site, loading: siteLoading } = useSiteBrand();
+  const pending = siteLoading || (!site.name && title === undefined && !catalog?.title && status === "loading");
+  const name = site.name || (title ?? catalog?.title ?? "Catalog");
+  useApplySiteBrand(site, pending ? undefined : typeof name === "string" ? name : undefined);
+  const mark = brandImageOk(site.logo) ? <img className="rgl-portalbar__logoimg" src={site.logo} alt="" /> : logo;
   const brand = (
     <>
-      {logo ? <span className="rgl-portalbar__logo">{logo}</span> : null}
+      {mark ? <span className="rgl-portalbar__logo">{mark}</span> : null}
       {pending ? <span className="rgl-portalbar__pending" aria-hidden="true" /> : <span className="rgl-trim">{name}</span>}
     </>
   );

@@ -121,9 +121,9 @@ describe("home page", () => {
     expect(screen.queryByRole("button", { name: /edit home page/i })).toBeNull();
     fireEvent.click(await screen.findByRole("button", { name: /^Account:/ }));
     fireEvent.click(screen.getByRole("menuitem", { name: "Organization" }));
-    // Organization has a tab per section: Members, Home page, and any an app adds.
+    // Organization has a tab per section: Members, Site, Home page, and any an app adds.
     fireEvent.click(await screen.findByRole("tab", { name: "Home page" }));
-    const title = await screen.findByLabelText("Title", undefined, { timeout: 3000 });
+    const title = await screen.findByLabelText("Headline", undefined, { timeout: 3000 });
     fireEvent.change(title, { target: { value: "Thurston data" } });
     fireEvent.click(screen.getByRole("button", { name: "Save home page" }));
     await waitFor(async () => expect((await portal.getFeatured()).home?.title).toBe("Thurston data"));

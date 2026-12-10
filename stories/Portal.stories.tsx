@@ -9,6 +9,8 @@ import {
   type AuthUser,
   Can,
   FeaturedEditor,
+  SiteBar,
+  SiteEditor,
   FileDrop,
   GroupMembers,
   GroupsBrowser,
@@ -346,6 +348,28 @@ export const Featured: Story = {
         <Frame portal={portal}>
           <FeaturedEditor />
         </Frame>
+      </PortolanProvider>
+    );
+  },
+};
+
+/**
+ * Organization > Site: the site's name (bar and browser tab), logo, tab icon and accent colour. The bar above previews
+ * the draft as you edit; Save makes it everyone's.
+ */
+export const SiteBrand: Story = {
+  name: "Site brand editor",
+  parameters: { layout: "fullscreen" },
+  render: function Render() {
+    const portal = useMemo(() => createMemoryPortal({ ...sampleSeed(), latency: 0 }), []);
+    return (
+      <PortolanProvider catalogUrl={SAMPLE_CATALOG_URL} fetch={sampleFetch}>
+        <PortalProvider adapter={portal}>
+          <SiteBar links={[{ label: "Datasets", href: "#datasets" }]} />
+          <main style={{ maxWidth: 1100, margin: "0 auto", padding: 24 }}>
+            <SiteEditor />
+          </main>
+        </PortalProvider>
       </PortolanProvider>
     );
   },
