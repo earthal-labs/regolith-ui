@@ -1,4 +1,4 @@
-import { SwatchBook } from "lucide-react";
+import { LayoutList } from "lucide-react";
 import { useMemo, type ElementType, type ReactNode } from "react";
 import { rampLegend, type RasterRamp } from "../catalog/colormap";
 import { formatNumber, legendFromClasses, legendFromLayers, type LegendSection } from "../catalog/legend";
@@ -115,7 +115,7 @@ export function Legend({ collectionIds, maxEntries, headingLevel = 3, empty, cla
     if (empty !== undefined) return <>{empty}</>;
     return (
       <div className={["rgl-panel rgl-legend", className].filter(Boolean).join(" ")}>
-        <EmptyState compact icon={<SwatchBook size={22} />} heading="Nothing to explain yet" headingLevel={Math.min(headingLevel, 4) as 2 | 3 | 4}>
+        <EmptyState compact icon={<LayoutList size={22} />} heading="Nothing to explain yet" headingLevel={Math.min(headingLevel, 4) as 2 | 3 | 4}>
           <p>Turn on a layer and its colours and symbols show here.</p>
         </EmptyState>
       </div>

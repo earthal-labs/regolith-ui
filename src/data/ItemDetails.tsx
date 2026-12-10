@@ -1,6 +1,21 @@
-import { Database, ExternalLink, Files, Grid3x3, LineChart, Map as MapIcon, Shapes, Table2 } from "lucide-react";
+import {
+  CalendarRange,
+  Database,
+  ExternalLink,
+  FileType,
+  Files,
+  Grid3x3,
+  HardDrive,
+  LineChart,
+  Map as MapIcon,
+  Rows3,
+  Scale,
+  Shapes,
+  Table2,
+} from "lucide-react";
 import { datasetFacts, freshnessLabel } from "../catalog/discovery";
 import type { ElementType, ReactNode } from "react";
+import { HeroBackdrop } from "../discovery/HeroParts";
 import { downloadableAssets, formatBytes, formatLabel, isGeoParquet, renderPath } from "../catalog/render";
 import type { StacLink } from "../catalog/types";
 import { resolveHref, safeHref } from "../catalog/url";
@@ -46,6 +61,27 @@ function formatYear(iso: string): string {
   return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString(undefined, { year: "numeric", month: "short" });
 }
 
+/** Web addresses in a description become links (through safeHref); everything else stays text. */
+function linkified(text: string): ReactNode[] {
+  const out: ReactNode[] = [];
+  const re = /https?:\/\/[^\s<>"]+/g;
+  let last = 0;
+  for (const m of text.matchAll(re)) {
+    // A sentence's full stop or a closing bracket after an address isn't part of it.
+    const url = m[0].replace(/[.,;:!?)\]]+$/, "");
+    const at = m.index ?? 0;
+    out.push(text.slice(last, at));
+    out.push(
+      <a key={at} href={safeHref(url)} className="rgl-item__inlinelink">
+        {url.replace(/^https?:\/\//, "")}
+      </a>,
+    );
+    last = at + url.length;
+  }
+  out.push(text.slice(last));
+  return out;
+}
+
 const LINK_LABELS: Record<string, string> = {
   describedby: "Documentation",
   via: "Original source",
@@ -75,15 +111,22 @@ export function ItemDetails({ collectionId, headingLevel = 2, onOpenInMap, actio
   const info = datasetFacts(c);
   const KindIcon = KIND_ICONS[info.kind as keyof typeof KIND_ICONS] ?? Database;
   const freshness = freshnessLabel(info);
+  // The few facts people look for first, as tiles under the header; the rest go in the Details card.
+  const glance: { icon: ElementType; label: string; value: string }[] = [
+    ...(start || end ? [{ icon: CalendarRange, label: "Covers", value: `${start ? formatYear(start) : "Open"} to ${end ? formatYear(end) : "now"}` }] : []),
+    { icon: FileType, label: "Format", value: formats.join(", ") || "None" },
+    ...(totalSize ? [{ icon: HardDrive, label: "Size", value: formatBytes(totalSize)! }] : []),
+    ...(rows !== undefined ? [{ icon: Rows3, label: "Records", value: rows.toLocaleString() }] : []),
+    ...(c.license ? [{ icon: Scale, label: "Licence", value: c.license }] : []),
+  ].slice(0, 4);
+  const shown = new Set(glance.map((g) => g.label));
   const facts: [string, string][] = [
     ...(producer ? [["Source", producer.name] as [string, string]] : []),
     ...(info.created ? [["Published", formatDate(info.created)] as [string, string]] : []),
     ...(info.updated ? [["Updated", formatDate(info.updated)] as [string, string]] : []),
-    ...(start || end ? [["Covers", `${start ? formatYear(start) : "Open"} to ${end ? formatYear(end) : "now"}`] as [string, string]] : []),
-    ["Format", formats.join(", ") || "None"],
-    ...(totalSize ? [["Size", formatBytes(totalSize)!] as [string, string]] : []),
-    ...(rows !== undefined ? [["Records", rows.toLocaleString()] as [string, string]] : []),
-    ...(c.license ? [["Licence", c.license] as [string, string]] : []),
+    ...(files.length ? [["Files", files.length.toLocaleString()] as [string, string]] : []),
+    ...(rows !== undefined && !shown.has("Records") ? [["Records", rows.toLocaleString()] as [string, string]] : []),
+    ...(c.license && !shown.has("Licence") ? [["Licence", c.license] as [string, string]] : []),
   ];
   const hasTable = showData && c.assets.some((a) => a.roles.includes("data") && isGeoParquet(a));
 
@@ -93,7 +136,14 @@ export function ItemDetails({ collectionId, headingLevel = 2, onOpenInMap, actio
       label: "Overview",
       content: (
         <div className="rgl-item__prose">
-          {c.description ? <p>{c.description}</p> : <p className="rgl-muted">No description.</p>}
+          {c.description ? (
+            c.description
+              .split(/\n\s*\n/)
+              .filter((para) => para.trim())
+              .map((para, i) => <p key={i}>{linkified(para.trim())}</p>)
+          ) : (
+            <p className="rgl-muted">No description.</p>
+          )}
           {links.length ? (
             <ul className="rgl-plain-list rgl-item__links">
               {links.map((l) => (
@@ -128,7 +178,8 @@ export function ItemDetails({ collectionId, headingLevel = 2, onOpenInMap, actio
 
   return (
     <article className={["rgl-item", className].filter(Boolean).join(" ")}>
-      <header className="rgl-item__header">
+      <header className="rgl-item__header rgl-hero">
+        <HeroBackdrop />
         <div className="rgl-item__head">
           <p className="rgl-item__kind">
             <span className="rgl-item__kindpill">
@@ -168,22 +219,37 @@ export function ItemDetails({ collectionId, headingLevel = 2, onOpenInMap, actio
         </div>
         <CollectionThumbnail className="rgl-item__thumb" collection={c} loading="eager" />
       </header>
+      <dl className="rgl-item__glance">
+        {glance.map(({ icon: Icon, label, value }) => (
+          <div key={label}>
+            <dt>
+              <span className="rgl-item__glanceicon" aria-hidden="true">
+                <Icon size={16} />
+              </span>
+              {label}
+            </dt>
+            <dd>{value}</dd>
+          </div>
+        ))}
+      </dl>
       <div className="rgl-item__body">
         <div className="rgl-item__main">
           <Tabs label="Item" tabs={tabs} />
         </div>
         <aside className="rgl-item__side" aria-label="About this item">
-          <section className="rgl-item__card">
-            <Sub className="rgl-item__subtitle">Details</Sub>
-            <dl className="rgl-item__facts">
-              {facts.map(([k, v]) => (
-                <div key={k}>
-                  <dt>{k}</dt>
-                  <dd>{v}</dd>
-                </div>
-              ))}
-            </dl>
-          </section>
+          {facts.length ? (
+            <section className="rgl-item__card">
+              <Sub className="rgl-item__subtitle">Details</Sub>
+              <dl className="rgl-item__facts">
+                {facts.map(([k, v]) => (
+                  <div key={k}>
+                    <dt>{k}</dt>
+                    <dd>{v}</dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+          ) : null}
           {c.keywords.length ? (
             <section className="rgl-item__card">
               <Sub className="rgl-item__subtitle">Tags</Sub>

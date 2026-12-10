@@ -13,7 +13,7 @@ import { CapIcon } from "../ui/CapIcon";
 import { EmptyState } from "../ui/Skeleton";
 import { AppProviders, SiteBar, type AppBaseProps, type SiteBack, type SiteLink } from "./AppFrame";
 import { useSiteNav, type PortalSection } from "./site";
-import { HomePage } from "../portal/home";
+import { HomePage, useHomeText } from "../portal/home";
 import { AccountSettings } from "../portal/settings";
 import { safeHref } from "../catalog/url";
 import { MyContent } from "../portal/content";
@@ -24,7 +24,7 @@ import { MembersTable } from "../portal/members";
 import { PortalProvider, useOptionalPortal, usePortal, usePortalQuery } from "../portal/PortalContext";
 import { canEditItem } from "../portal/privileges";
 import { ShareDialog } from "../portal/ShareDialog";
-import type { PortalAdapter } from "../portal/types";
+import type { HomeContent, PortalAdapter } from "../portal/types";
 import { CatalogLayers } from "../components/layers";
 import { isWebMap } from "../catalog/webmap";
 import { WebMapItem } from "../webmap/WebMapItem";
@@ -61,6 +61,8 @@ export interface CatalogPortalAppProps extends AppBaseProps {
    * datasets), designed on the Organization page. The catalog moves to `#datasets`. Pass `home` to the map and your own pages too.
    */
   home?: boolean;
+  /** What Home and Datasets say until an administrator designs the home page: `{ title, tagline }`. Default: the catalog's own. */
+  homeDefaults?: HomeContent;
   /** Your notifications page, for the user menu. */
   notificationsHref?: string;
   /** Your own settings page, instead of the built-in one (profile, role, groups, Sign out). */
@@ -111,6 +113,7 @@ function Portal({
   addHref,
   mapHref,
   home = false,
+  homeDefaults,
   notificationsHref,
   settingsHref,
   accountHref,
@@ -126,6 +129,7 @@ function Portal({
   | "addHref"
   | "mapHref"
   | "home"
+  | "homeDefaults"
   | "notificationsHref"
   | "settingsHref"
   | "accountHref"
@@ -166,6 +170,8 @@ function Portal({
   };
   const here = typeof location === "undefined" ? "#" : location.pathname + location.search;
   const self = portal?.self;
+  // Datasets says what Home says: the administrator's title and tagline, or the catalog's own.
+  const homeText = useHomeText(homeDefaults);
   const showOrg = !!portal && (portal.can("members:view") || portal.can("portal:configure"));
   // Pages for people who can't use them are left out of the bar, and their URLs fall back to the start page.
   const allowed = (v: View) =>
@@ -213,6 +219,7 @@ function Portal({
         {header}
         <main className="rgl-portal__main rgl-portal__main--home">
           <HomePage
+            defaults={homeDefaults}
             onSearch={(q) => go({ page: "gallery", query: q || undefined })}
             datasetsHref={urlFor({ page: "gallery" }, home)}
             onBrowse={() => go({ page: "gallery" })}
@@ -261,7 +268,7 @@ function Portal({
           <DataCatalog
             key={page.query ?? ""}
             initialQuery={page.query}
-            hero={{ title: "Find data", headingLevel: 1 }}
+            hero={{ title: homeText.title, text: homeText.tagline, headingLevel: 1, loading: homeText.loading }}
             onOpen={openItem}
             featured={portal ? <FeaturedContent onOpenItem={openItem} onOpenGroup={openGroup} /> : undefined}
             actions={
@@ -287,7 +294,13 @@ function Portal({
           </>
         ) : page.page === "content" ? (
           <>
-            <MyContent onOpen={openItem} addHref={addHref} headingLevel={1} className="rgl-content--page" />
+            <MyContent
+              onOpen={openItem}
+              itemHref={(c) => urlFor({ page: "item", id: c.id }, home)}
+              addHref={addHref}
+              headingLevel={1}
+              className="rgl-content--page"
+            />
           </>
         ) : page.page === "organization" ? (
           <>
@@ -344,6 +357,7 @@ export function CatalogPortalApp({
   addHref,
   mapHref,
   home,
+  homeDefaults,
   notificationsHref,
   settingsHref,
   accountHref,
@@ -351,7 +365,24 @@ export function CatalogPortalApp({
   ...data
 }: CatalogPortalAppProps) {
   const page = (
-    <Portal {...{ title, subtitle, logo, initialItem, syncUrl, links, addHref, mapHref, home, notificationsHref, settingsHref, accountHref, mapViewerHref }} />
+    <Portal
+      {...{
+        title,
+        subtitle,
+        logo,
+        initialItem,
+        syncUrl,
+        links,
+        addHref,
+        mapHref,
+        home,
+        homeDefaults,
+        notificationsHref,
+        settingsHref,
+        accountHref,
+        mapViewerHref,
+      }}
+    />
   );
   return <AppProviders {...data}>{portal ? <PortalProvider adapter={portal}>{page}</PortalProvider> : page}</AppProviders>;
 }

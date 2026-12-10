@@ -54,9 +54,9 @@ export function CatalogHero({
           <span className="rgl-hero__title rgl-hero__pending" style={{ inlineSize: "min(22rem, 70%)" }} aria-hidden="true" />
         ) : null}
         {text ? (
-          <p className="rgl-hero__text">{text}</p>
+          <p className="rgl-hero__text rgl-hero__text--catalog">{text}</p>
         ) : loading ? (
-          <span className="rgl-hero__text rgl-hero__pending" style={{ inlineSize: "min(30rem, 90%)" }} aria-hidden="true" />
+          <span className="rgl-hero__text rgl-hero__text--catalog rgl-hero__pending" style={{ inlineSize: "min(30rem, 90%)" }} aria-hidden="true" />
         ) : null}
         <HeroSearch value={query} onChange={onQuery} placeholder={placeholder} />
         {topics?.length && onTopic ? (

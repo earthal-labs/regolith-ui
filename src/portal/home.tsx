@@ -3,11 +3,10 @@ import { useEffect, useId, useState, type ReactElement } from "react";
 import { safeHref } from "../catalog/url";
 import type { PortolanCollection } from "../catalog/types";
 import { usePortolan } from "../context/PortolanContext";
-import { datasetFacts, facetOptions, freshnessLabel, isListed } from "../catalog/discovery";
-import { webMapOf } from "../catalog/webmap";
+import { datasetFacts, facetOptions, isListed } from "../catalog/discovery";
 import { CapIcon } from "../ui/CapIcon";
 import { CollectionThumbnail } from "../ui/CollectionThumbnail";
-import { HeroBackdrop, HeroSearch, HeroStats, HeroTopics } from "../discovery/HeroParts";
+import { catalogStats, HeroBackdrop, HeroSearch, HeroStats, HeroTopics } from "../discovery/HeroParts";
 import { SegmentedControl } from "../ui/SegmentedControl";
 import { Switch } from "../ui/Switch";
 import { TextField } from "../ui/TextField";
@@ -39,6 +38,19 @@ function useHome(): { featured: FeaturedContent | null; loading: boolean } {
   return state;
 }
 
+/**
+ * The title and tagline an administrator set for the home page (undefined where they kept the catalog's own), so the
+ * Datasets hero can say the same thing as Home.
+ */
+export function useHomeText(defaults?: HomeContent): { title?: string; tagline?: string; loading: boolean } {
+  const { featured, loading } = useHome();
+  return {
+    title: featured?.home?.title || defaults?.title || undefined,
+    tagline: featured?.home?.tagline || defaults?.tagline || undefined,
+    loading,
+  };
+}
+
 export interface HomePageProps {
   /** Search from the home page: open the catalog with this query. Leave out to hide the search. */
   onSearch?: (query: string) => void;
@@ -54,6 +66,8 @@ export interface HomePageProps {
   itemHref?: (collection: PortolanCollection) => string;
   /** Use these instead of the portal's saved home page (a fixed design, a preview). */
   content?: HomeContent;
+  /** What a fresh install says until an administrator designs the page (title, tagline). Default: the catalog's own. */
+  defaults?: HomeContent;
   className?: string;
 }
 
@@ -63,7 +77,7 @@ export interface HomePageProps {
  * Organization page (FeaturedEditor), so the page itself looks the same for everyone. It fills the space under the site
  * bar and never scrolls: on short screens the featured row goes first.
  */
-export function HomePage({ onSearch, datasetsHref, onBrowse, mapHref, onOpenItem, itemHref, content, className }: HomePageProps): ReactElement {
+export function HomePage({ onSearch, datasetsHref, onBrowse, mapHref, onOpenItem, itemHref, content, defaults, className }: HomePageProps): ReactElement {
   const { catalog, getCollection, collections, status } = usePortolan();
   // Until the catalog arrives, quiet bars hold the place of the tags and numbers so the page doesn't jump.
   const pending = status === "loading" && !collections.length;
@@ -71,22 +85,14 @@ export function HomePage({ onSearch, datasetsHref, onBrowse, mapHref, onOpenItem
   const [query, setQuery] = useState("");
   const searchId = useId();
   const home: HomeContent = content ?? featured?.home ?? {};
-  const title = home.title || catalog?.title || "Data catalog";
-  const tagline = home.tagline ?? catalog?.description?.split(/(?<=\.)\s/)[0];
+  const title = home.title || defaults?.title || catalog?.title || "Data catalog";
+  const tagline = home.tagline || defaults?.tagline || catalog?.description?.split(/(?<=\.)\s/)[0];
   const image = homeImageOk(home.image) ? home.image : undefined;
   const showSearch = home.search !== false && !!onSearch;
   const picks = home.featured === false ? [] : (featured?.items ?? []).map((id) => getCollection(id)).filter((c): c is PortolanCollection => !!c);
   // Nothing picked: show the newest few, so a fresh catalog's home page isn't bare.
   const tiles = (picks.length ? picks : home.featured === false ? [] : collections.slice(0, 4)).slice(0, 4);
   const listed = collections.filter(isListed);
-  const maps = listed.filter((c) => webMapOf(c)).length;
-  const datasets = listed.length - maps;
-  // The newest change anywhere in the catalog, as the cards say it ("Updated yesterday").
-  const newest = listed
-    .map((c) => datasetFacts(c))
-    .filter((f) => f.updated || f.created)
-    .sort((a, b) => Date.parse(b.updated ?? b.created!) - Date.parse(a.updated ?? a.created!))[0];
-  const fresh = newest ? freshnessLabel({ updated: newest.updated ?? newest.created }) : undefined;
   const topics = showSearch ? facetOptions(listed, "keyword").slice(0, 5) : [];
 
   return (
@@ -97,10 +103,10 @@ export function HomePage({ onSearch, datasetsHref, onBrowse, mapHref, onOpenItem
       <section className="rgl-hero rgl-home__hero" aria-labelledby={`${searchId}-title`}>
         {image ? <img className="rgl-home__image" src={image} alt="" /> : <HeroBackdrop />}
         <div className="rgl-home__inner">
-          <h1 id={`${searchId}-title`} className="rgl-home__title">
+          <h1 id={`${searchId}-title`} className="rgl-hero__title">
             {title}
           </h1>
-          {tagline ? <p className="rgl-home__tagline">{tagline}</p> : null}
+          {tagline ? <p className="rgl-hero__text">{tagline}</p> : null}
           {showSearch ? <HeroSearch value={query} onChange={setQuery} onSubmit={(q) => onSearch!(q)} /> : null}
           {topics.length ? (
             <HeroTopics topics={topics.map((t) => t.value)} onTopic={(t) => onSearch!(t)} />
@@ -135,13 +141,7 @@ export function HomePage({ onSearch, datasetsHref, onBrowse, mapHref, onOpenItem
             ) : null}
           </div>
           {listed.length ? (
-            <HeroStats
-              stats={[
-                { value: datasets, label: datasets === 1 ? "dataset" : "datasets" },
-                ...(maps ? [{ value: maps, label: maps === 1 ? "map" : "maps" }] : []),
-                ...(fresh ? [{ value: fresh.replace(/^Updated /, ""), label: "Latest change", text: true }] : []),
-              ]}
-            />
+            <HeroStats stats={catalogStats(listed)} />
           ) : pending ? (
             <span className="rgl-hero__stats rgl-hero__pending rgl-hero__pending--stats" aria-hidden="true" />
           ) : null}

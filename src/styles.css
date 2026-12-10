@@ -791,6 +791,31 @@
   flex-direction: row;
   flex-wrap: wrap;
 }
+/* Groups of tools: a thin line between them, and the last group (Download, Save) at the bottom of the bar. */
+.rgl-actionbar--vertical .rgl-actionbar__list {
+  flex: 1 1 auto;
+}
+.rgl-actionbar__sep {
+  block-size: 1px;
+  margin: 0.35rem 0.4rem;
+  background: var(--rgl-border);
+}
+.rgl-actionbar--vertical .rgl-actionbar__end {
+  margin-block-start: auto;
+  padding-block-start: 0.5rem;
+}
+.rgl-actionbar--horizontal .rgl-actionbar__sep {
+  display: none;
+}
+@media (max-width: 720px) {
+  .rgl-actionbar .rgl-actionbar__sep {
+    display: none;
+  }
+  .rgl-actionbar--vertical .rgl-actionbar__end {
+    margin-block-start: 0;
+    padding-block-start: 0;
+  }
+}
 .rgl-action {
   display: flex;
   align-items: center;
@@ -3439,18 +3464,34 @@ span.rgl-item__thumb {
   justify-items: start;
   gap: 0.9rem;
 }
+/* One title and one line of text for both heroes (Home and Datasets), so they read as the same place. */
 .rgl-hero__title {
   margin: 0;
-  font-size: clamp(1.6rem, 3.2vw, 2.4rem);
-  line-height: 1.15;
-  letter-spacing: -0.01em;
+  max-inline-size: 48rem;
+  font-size: clamp(1.9rem, 4vw, 2.9rem);
+  line-height: 1.1;
+  letter-spacing: -0.015em;
   font-weight: 700;
 }
 .rgl-hero__text {
   margin: 0;
   max-inline-size: 42rem;
   color: var(--rgl-hero-muted);
-  font-size: 1rem;
+  font-size: clamp(1rem, 1.5vw, 1.15rem);
+}
+/* The catalog's band keeps two lines for its text, loading or not, so the search under it never moves: a long
+   description is cut at two lines (the whole of it is on the item pages), a short one leaves the line free. */
+.rgl-hero__text--catalog {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  line-height: 1.5;
+  min-block-size: 3em;
+}
+.rgl-hero__text--catalog.rgl-hero__pending {
+  display: block;
+  block-size: 3em;
 }
 .rgl-hero__search {
   position: relative;
@@ -3532,12 +3573,13 @@ span.rgl-item__thumb {
   block-size: 2.75rem;
 }
 @media (max-width: 720px) {
-  /* Phones wrap the one-line text and the tags onto two lines. */
-  .rgl-hero__text.rgl-hero__pending {
+  /* Phones wrap the one-line text onto two lines. */
+  .rgl-hero__text.rgl-hero__pending:not(.rgl-hero__text--catalog) {
     block-size: 2.5rem;
   }
+  /* Phones show three tags, one row (both heroes), so the row's height is known before the catalog arrives. */
   .rgl-hero__pending--topics {
-    block-size: 3.4rem;
+    block-size: 1.6rem;
   }
 }
 .rgl-hero__pending--topics::before,
@@ -4399,6 +4441,116 @@ span.rgl-item__thumb {
   }
 }
 
+/* Item page header (v0.20): the heroes' dark contour band as a rounded panel, the picture framed on the right, and a row
+   of fact tiles under it, so an item page looks like part of the same site as Home and Datasets. */
+.rgl-item__header.rgl-hero {
+  margin-block: 1rem 0;
+  padding: 2rem 2rem 2.25rem;
+  border-radius: calc(var(--rgl-radius) + 8px);
+}
+.rgl-item__header.rgl-hero .rgl-item__head {
+  position: relative;
+}
+.rgl-item__header.rgl-hero .rgl-item__title {
+  font-size: clamp(1.6rem, 3vw, 2.4rem);
+  color: var(--rgl-hero-text);
+}
+.rgl-item__header.rgl-hero :is(.rgl-item__kind, .rgl-item__byline) {
+  color: var(--rgl-hero-muted);
+}
+.rgl-item__header.rgl-hero .rgl-item__publisher {
+  color: var(--rgl-hero-text);
+}
+.rgl-item__header.rgl-hero .rgl-item__kindpill {
+  background: rgb(255 255 255 / 0.14);
+  color: #fff;
+  border: 1px solid rgb(255 255 255 / 0.25);
+}
+.rgl-item__header.rgl-hero .rgl-badge {
+  background: rgb(255 255 255 / 0.94);
+  color: #0b1f3a;
+  border-color: transparent;
+}
+.rgl-item__header.rgl-hero .rgl-item__thumb {
+  border: 4px solid rgb(255 255 255 / 0.9);
+  box-shadow: 0 18px 40px rgb(2 8 23 / 0.45);
+}
+.rgl-item__header.rgl-hero .rgl-button:not(.rgl-button--primary) {
+  background: rgb(255 255 255 / 0.1);
+  border-color: rgb(255 255 255 / 0.35);
+  color: #fff;
+}
+.rgl-item__header.rgl-hero .rgl-button:not(.rgl-button--primary):hover {
+  background: rgb(255 255 255 / 0.18);
+}
+.rgl-item__header.rgl-hero .rgl-button--primary {
+  background: #fff;
+  border-color: #fff;
+  color: #0b1f3a;
+}
+.rgl-item__header.rgl-hero .rgl-button--primary:hover {
+  background: #e2e8f0;
+}
+.rgl-item__header.rgl-hero .rgl-button:focus-visible {
+  outline: 3px solid #93c5fd;
+  outline-offset: 2px;
+}
+.rgl-item__glance {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: 0.75rem;
+  margin: 1rem 0;
+}
+.rgl-item__glance > div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-inline-size: 0;
+  padding: 0.85rem 1rem;
+  background: var(--rgl-bg);
+  border: 1px solid var(--rgl-border);
+  border-radius: calc(var(--rgl-radius) + 4px);
+}
+.rgl-item__glance dt {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--rgl-muted);
+  font-size: var(--rgl-font-sm);
+}
+.rgl-item__glanceicon {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+  border-radius: 999px;
+  background: var(--rgl-accent-soft);
+  color: var(--rgl-accent);
+  flex: none;
+}
+.rgl-item__glance dd {
+  margin: 0;
+  font-weight: 600;
+  font-size: 1.05rem;
+  overflow-wrap: anywhere;
+}
+.rgl-item__inlinelink {
+  color: var(--rgl-accent);
+  overflow-wrap: anywhere;
+}
+@media (max-width: 800px) {
+  .rgl-item__header.rgl-hero {
+    padding: 1rem 1rem 1.25rem;
+  }
+  .rgl-item__glance {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+  .rgl-item__glance > div {
+    padding: 0.7rem 0.8rem;
+  }
+}
+
 /* ---------- Portal container (v0.8): header, hero, catalog and item page share one width and gutter ---------- */
 .rgl-portal .rgl-shell__header .rgl-headerbar {
   max-inline-size: 80rem;
@@ -4433,7 +4585,7 @@ span.rgl-item__thumb {
   outline-offset: 3px;
   border-radius: 2px;
 }
-.rgl-portal__back + .rgl-item .rgl-item__header {
+.rgl-portal__back + .rgl-item .rgl-item__header:not(.rgl-hero) {
   padding-top: 1.25rem;
 }
 @media (max-width: 720px) {
@@ -4679,6 +4831,46 @@ span.rgl-item__thumb {
   }
   .rgl-portalbar__tab[aria-current]::after {
     inset-inline: 0.5rem;
+  }
+}
+
+/* Bar layout: the name and tabs are one group on the left (a plain wrapper, so phones can still move the tabs to their
+   own row). A map viewer runs the bar full width and centres the map's title between that group and the user menu. */
+.rgl-portalbar__left {
+  display: contents;
+}
+.rgl-portalbar--fluid .rgl-portalbar__inner {
+  max-inline-size: none;
+}
+.rgl-portalbar__center {
+  display: none;
+}
+@media (min-width: 721px) {
+  .rgl-portalbar--center .rgl-portalbar__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    gap: 1.5rem;
+  }
+  .rgl-portalbar--center .rgl-portalbar__left {
+    display: flex;
+    align-items: stretch;
+    gap: 2rem;
+    min-inline-size: 0;
+  }
+  .rgl-portalbar__center {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: 0;
+    max-inline-size: 28rem;
+  }
+  .rgl-portalbar--center .rgl-portalbar__actions {
+    justify-self: end;
+    margin-inline-start: 0;
+  }
+  .rgl-portalbar__center .rgl-webmapbar__title {
+    align-items: center;
+    text-align: center;
   }
 }
 
@@ -5148,8 +5340,27 @@ button.rgl-stepper__button:hover {
 .rgl-groups__search {
   flex: 1 1 14rem;
 }
+/* The toggle and the search share one height and one line, so neither sits a few pixels off the other. */
+:is(.rgl-groups__toolbar, .rgl-orgmembers__toolbar) .rgl-search {
+  margin-bottom: 0;
+}
+.rgl-groups__toolbar .rgl-search input {
+  block-size: 2.5rem;
+}
+.rgl-groups__toolbar .rgl-segmented__options {
+  block-size: 2.5rem;
+  align-items: stretch;
+}
+.rgl-groups__toolbar .rgl-segmented__option span {
+  display: flex;
+  align-items: center;
+  block-size: 100%;
+  box-sizing: border-box;
+  padding-block: 0;
+}
 .rgl-groups__toolbar > .rgl-button {
   margin-inline-start: auto;
+  block-size: 2.5rem;
 }
 .rgl-groups__grid {
   display: grid;
@@ -5649,9 +5860,8 @@ a.rgl-button {
     transform: translate3d(-1.5%, 1%, 0) scale(1.02);
   }
 }
-/* Phones: three tags keep to one row, so the band's height is known before the catalog arrives. */
 @media (max-width: 720px) {
-  .rgl-home__hero .rgl-hero__topics > li:nth-child(n + 4) {
+  .rgl-hero__topics > li:nth-child(n + 4) {
     display: none;
   }
 }
@@ -5696,21 +5906,7 @@ a.rgl-button {
   justify-items: center;
   text-align: center;
 }
-.rgl-home__title {
-  margin: 0;
-  max-inline-size: 48rem;
-  font-size: clamp(1.9rem, 4.5vw, 3.25rem);
-  line-height: 1.1;
-  letter-spacing: -0.015em;
-  font-weight: 700;
-}
-.rgl-home__tagline {
-  margin: 0;
-  max-inline-size: 42rem;
-  color: var(--rgl-hero-muted);
-  font-size: clamp(1rem, 1.6vw, 1.2rem);
-}
-.rgl-home--image .rgl-home__tagline {
+.rgl-home--image .rgl-hero__text {
   color: #e2e8f0;
 }
 .rgl-home__buttons {
@@ -5893,58 +6089,113 @@ a.rgl-button {
   }
 }
 
-/* ---------- Settings: the same cards as the other pages, two columns on wide screens ---------- */
+/* ---------- Settings: a profile banner, then groups and account side by side, in the other pages' cards ---------- */
 .rgl-settings {
   display: grid;
   gap: 1rem;
+  font-family: var(--rgl-font);
+  color: var(--rgl-text);
+  font-size: var(--rgl-font-md);
 }
 .rgl-settings__grid {
   display: grid;
   gap: 1rem;
-  align-items: start;
+  align-items: stretch;
 }
-@media (min-width: 960px) {
+@media (min-width: 900px) {
   .rgl-settings__grid {
-    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 .rgl-settings__card {
-  padding: 1.25rem;
+  padding: 1.25rem 1.5rem;
   border: 1px solid var(--rgl-border);
-  border-radius: var(--rgl-radius);
+  border-radius: calc(var(--rgl-radius) + 4px);
   background: var(--rgl-bg);
 }
 .rgl-settings__title {
   margin: 0 0 1rem;
   font-size: var(--rgl-font-lg);
 }
+.rgl-settings__profile {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem 2rem;
+  padding-block: 1.5rem;
+}
 .rgl-settings__who {
   display: flex;
   align-items: center;
-  gap: 0.9rem;
+  gap: 1.1rem;
+  min-inline-size: 0;
+  flex: 1 1 22rem;
 }
-.rgl-settings__who p {
+.rgl-settings__identity {
+  display: grid;
+  gap: 0.3rem;
+  min-inline-size: 0;
+}
+.rgl-settings__identity p {
   margin: 0;
 }
 .rgl-settings__name {
-  font-weight: 650;
-  font-size: var(--rgl-font-lg);
+  font-weight: 700;
+  font-size: 1.35rem;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
 }
-.rgl-settings__facts {
-  display: grid;
-  gap: 0.6rem;
-  margin: 1rem 0 0;
-}
-.rgl-settings__facts div {
-  display: grid;
-  grid-template-columns: 9rem 1fr;
-  gap: 1rem;
-}
-.rgl-settings__facts dt {
+.rgl-settings__email {
   color: var(--rgl-muted);
+  overflow-wrap: anywhere;
 }
-.rgl-settings__facts dd {
+.rgl-settings__role {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.6rem;
+  margin-block-start: 0.2rem !important;
+}
+.rgl-settings__rolepill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  block-size: 1.6rem;
+  padding-inline: 0.6rem;
+  border-radius: 999px;
+  background: var(--rgl-accent-soft);
+  color: var(--rgl-accent-hover);
+  font-weight: 600;
+  font-size: var(--rgl-font-sm);
+}
+.rgl-settings__roletext {
+  color: var(--rgl-muted);
+  font-size: var(--rgl-font-sm);
+}
+.rgl-settings__stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
   margin: 0;
+}
+.rgl-settings__stats > div {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 0.15rem;
+  min-inline-size: 8rem;
+  padding: 0.7rem 0.9rem;
+  border-radius: var(--rgl-radius);
+  background: var(--rgl-surface);
+}
+.rgl-settings__stats dt {
+  color: var(--rgl-muted);
+  font-size: var(--rgl-font-sm);
+}
+.rgl-settings__stats dd {
+  margin: 0;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
 }
 .rgl-settings__groups {
   display: grid;
@@ -5956,7 +6207,7 @@ a.rgl-button {
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  padding-block: 0.5rem;
+  padding-block: 0.55rem;
 }
 .rgl-settings__groups li + li {
   border-block-start: 1px solid var(--rgl-border);
@@ -5969,38 +6220,70 @@ a.rgl-button {
 .rgl-settings__groups a:hover {
   text-decoration: underline;
 }
-.rgl-settings__rows {
+.rgl-settings__actions {
   display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
-.rgl-settings__row {
+.rgl-settings__actions li {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem 1rem;
+  gap: 0.85rem;
   padding-block: 0.75rem;
 }
-.rgl-settings__row:first-child {
+.rgl-settings__actions li:first-child {
   padding-block-start: 0;
 }
-.rgl-settings__row:last-child {
+.rgl-settings__actions li:last-child {
   padding-block-end: 0;
 }
-.rgl-settings__row + .rgl-settings__row {
+.rgl-settings__actions li + li {
   border-block-start: 1px solid var(--rgl-border);
 }
-.rgl-settings__row p {
-  margin: 0;
-  flex: 1 1 16rem;
+.rgl-settings__actionicon {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  inline-size: 2.25rem;
+  block-size: 2.25rem;
+  border-radius: 999px;
+  background: var(--rgl-surface);
   color: var(--rgl-muted);
 }
-.rgl-settings__row .rgl-button {
-  white-space: nowrap;
+.rgl-settings__danger .rgl-settings__actionicon {
+  background: #fef3f2;
+  color: var(--rgl-danger);
+}
+.rgl-settings__actiontext {
+  display: grid;
+  gap: 0.1rem;
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+.rgl-settings__actionname {
+  font-weight: 600;
+}
+.rgl-settings__actionhint {
+  color: var(--rgl-muted);
+  font-size: var(--rgl-font-sm);
+}
+.rgl-settings__actions .rgl-button {
+  flex: none;
+  min-inline-size: 6.5rem;
+  justify-content: center;
 }
 @media (max-width: 720px) {
-  .rgl-settings__facts div {
-    grid-template-columns: 1fr;
-    gap: 0.1rem;
+  .rgl-settings__card {
+    padding: 1rem;
+  }
+  .rgl-settings__stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr));
+    inline-size: 100%;
+  }
+  .rgl-settings__stats > div {
+    min-inline-size: 0;
   }
 }
 
