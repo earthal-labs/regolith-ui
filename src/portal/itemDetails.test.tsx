@@ -99,3 +99,40 @@ describe("item details", () => {
     expect((screen.getByRole("button", { name: "Save details" }) as HTMLButtonElement).disabled).toBe(true);
   });
 });
+
+describe("Edit profile", () => {
+  const seed = () =>
+    createMemoryPortal({
+      signedIn: "pat",
+      users: [{ id: "pat", name: "Pat", email: "p@x.org", role: "publisher", status: "active" }],
+    });
+
+  it("changes only the signed-in person's own name and picture, with https pictures only", async () => {
+    const p = seed();
+    await expect(p.updateMe({ name: " " })).rejects.toThrow("Give your name");
+    await expect(p.updateMe({ imageUrl: "javascript:alert(1)" })).rejects.toThrow("https");
+    expect(await p.updateMe({ name: "Pat Lee", imageUrl: "https://example.org/pat.png" })).toMatchObject({
+      name: "Pat Lee",
+      imageUrl: "https://example.org/pat.png",
+    });
+    expect((await p.updateMe({ imageUrl: null })).imageUrl).toBeUndefined();
+    p.signInAs(null);
+    await expect(p.updateMe({ name: "x" })).rejects.toThrow("Sign in");
+  });
+
+  it("Account's Edit profile saves the name", async () => {
+    const { AccountSettings } = await import("./settings");
+    const { PortalProvider } = await import("./PortalContext");
+    const p = seed();
+    render(
+      <PortalProvider adapter={p}>
+        <AccountSettings title="Account" />
+      </PortalProvider>,
+    );
+    fireEvent.click(await screen.findByRole("button", { name: "Edit profile" }, { timeout: 5000 }));
+    const field = await screen.findByLabelText(/^Name/);
+    fireEvent.change(field, { target: { value: "Pat Lee" } });
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Save profile" })));
+    await waitFor(async () => expect((await p.me())?.name).toBe("Pat Lee"));
+  });
+});

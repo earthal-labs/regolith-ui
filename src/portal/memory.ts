@@ -12,6 +12,8 @@ import {
   type PortalGroup,
   type PortalRole,
   type PortalUser,
+  type PortalSelf,
+  type ProfileEdit,
 } from "./types";
 
 export interface MemoryPortalSeed {
@@ -34,6 +36,7 @@ export interface MemoryPortal extends PortalAdapter {
   /** A copy of the current state, in the form a backend stores. */
   toState(): PortalState;
   updateItemDetails(itemId: string, details: ItemDetailsEdit): Promise<void>;
+  updateMe(patch: ProfileEdit): Promise<PortalSelf>;
   /** The details last saved for an item through updateItemDetails (the memory portal has no catalog to write). */
   itemDetails(itemId: string): ItemDetailsEdit | undefined;
 }
@@ -88,6 +91,7 @@ export function createMemoryPortal(seed: MemoryPortalSeed): MemoryPortal {
     updateUser: call("updateUser"),
     removeUser: call("removeUser"),
     deleteAccount: call("deleteAccount"),
+    updateMe: call("updateMe"),
     listGroups: call("listGroups"),
     getGroup: call("getGroup"),
     createGroup: call("createGroup"),

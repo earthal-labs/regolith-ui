@@ -7482,3 +7482,15 @@ a.rgl-button {
     line-height: calc(1.3rem * 1.15);
   }
 }
+.rgl-profileedit {
+  display: grid;
+  gap: 1rem;
+}
+.rgl-profileedit__who {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.rgl-profileedit__who p {
+  margin: 0;
+}

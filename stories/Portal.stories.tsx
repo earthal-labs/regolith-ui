@@ -11,6 +11,7 @@ import {
   FeaturedEditor,
   SiteBar,
   SiteEditor,
+  AccountSettings,
   FileDrop,
   GroupMembers,
   GroupsBrowser,
@@ -368,6 +369,24 @@ export const SiteBrand: Story = {
           <SiteBar links={[{ label: "Datasets", href: "#datasets" }]} />
           <main style={{ maxWidth: 1100, margin: "0 auto", padding: 24 }}>
             <SiteEditor />
+          </main>
+        </PortalProvider>
+      </PortolanProvider>
+    );
+  },
+};
+
+/** Account, with Edit profile: name and picture. */
+export const Account: Story = {
+  name: "Account settings",
+  parameters: { layout: "fullscreen" },
+  render: function Render() {
+    const portal = useMemo(() => createMemoryPortal({ ...sampleSeed(), latency: 0 }), []);
+    return (
+      <PortolanProvider catalogUrl={SAMPLE_CATALOG_URL} fetch={sampleFetch}>
+        <PortalProvider adapter={portal}>
+          <main style={{ maxWidth: 1100, margin: "0 auto", padding: 24 }}>
+            <AccountSettings title="Account" />
           </main>
         </PortalProvider>
       </PortolanProvider>
