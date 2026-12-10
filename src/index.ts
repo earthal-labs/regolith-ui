@@ -88,7 +88,7 @@ export { SummaryStats } from "./data/SummaryStats";
 export type { SummaryStatsProps, Statistic } from "./data/SummaryStats";
 export { FieldsTable } from "./data/FieldsTable";
 export type { FieldsTableProps } from "./data/FieldsTable";
-export { ItemDetails } from "./data/ItemDetails";
+export { ItemDetails, ItemSkeleton } from "./data/ItemDetails";
 export type { ItemDetailsProps } from "./data/ItemDetails";
 export { DataUrls } from "./data/DataUrls";
 export type { DataUrlsProps } from "./data/DataUrls";

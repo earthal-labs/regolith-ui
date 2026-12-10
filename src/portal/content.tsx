@@ -307,8 +307,10 @@ export function BulkShareDialog({ open, onClose, itemIds: given, choices, onDone
                 </li>
               ))}
             </ul>
+          ) : groups.loading ? (
+            <Skeleton lines={2} />
           ) : (
-            <p className="rgl-muted">{groups.loading ? "Loading your groups…" : "You aren't in any groups yet."}</p>
+            <p className="rgl-muted">You aren&rsquo;t in any groups yet.</p>
           )}
         </fieldset>
         {access === "public" ? <Notice kind="warning">Anyone on the internet will be able to find, view and download them.</Notice> : null}
