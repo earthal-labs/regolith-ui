@@ -71,13 +71,13 @@ describe("site brand in the portal", () => {
     await p.setFeatured({ items: [], groups: [], site: { name: "Our maps", accent: "#0f6f74" } });
     p.signInAs(null);
     render(<CatalogPortalApp catalogUrl="https://x.test/catalog.json" title="Deploy name" fetch={fetchCatalog} portal={p} syncUrl={false} />);
-    expect(await screen.findByText("Our maps")).toBeTruthy();
+    expect(await screen.findByText("Our maps", undefined, { timeout: 5000 })).toBeTruthy();
     expect(screen.queryByText("Deploy name")).toBeNull();
-    await waitFor(() => expect(document.title).toBe("Our maps"));
+    await waitFor(() => expect(document.title).toBe("Our maps"), { timeout: 5000 });
     expect(document.documentElement.style.getPropertyValue("--rgl-accent")).toBe("#0f6f74");
   });
 
-  it("Organization > Site saves the name and previews it on the page first", async () => {
+  it("Organization > Site saves the name and previews it on the page first", { timeout: 15_000 }, async () => {
     const { OrganizationPage } = await import("./organization");
     const { SiteBar } = await import("../templates/AppFrame");
     const { PortolanProvider } = await import("../context/PortolanContext");
@@ -90,14 +90,15 @@ describe("site brand in the portal", () => {
         </PortalProvider>
       </PortolanProvider>,
     );
-    fireEvent.click(await screen.findByRole("tab", { name: "Site" }));
-    const field = await screen.findByLabelText("Site name");
+    fireEvent.click(await screen.findByRole("tab", { name: "Site" }, { timeout: 5000 }));
+    const field = await screen.findByLabelText("Site name", undefined, { timeout: 5000 });
     fireEvent.change(field, { target: { value: "Draft name" } });
     // The live bar shows the draft before anything is saved.
-    await waitFor(() => expect(screen.getAllByText("Draft name").length).toBeGreaterThan(0));
+    // Generous timeouts: under CI load the Organization page and its tab can take over a second to settle.
+    await waitFor(() => expect(screen.getAllByText("Draft name").length).toBeGreaterThan(0), { timeout: 5000 });
     expect((await p.getFeatured()).site).toBeUndefined();
     fireEvent.click(screen.getByRole("radio", { name: "Teal" }));
     await act(async () => fireEvent.click(screen.getByRole("button", { name: "Save site" })));
-    await waitFor(async () => expect((await p.getFeatured()).site).toEqual({ name: "Draft name", accent: "#0f6f74" }));
+    await waitFor(async () => expect((await p.getFeatured()).site).toEqual({ name: "Draft name", accent: "#0f6f74" }), { timeout: 5000 });
   });
 });

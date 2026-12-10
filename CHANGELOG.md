@@ -23,6 +23,18 @@ All notable changes to this project are listed here. The format follows
 
 - Invitations keep names under 200 characters and collapse runs of spaces in them.
 
+## [0.27.0] - 2026-12-10
+
+### Added
+
+- Account > Edit profile: people change their own name and picture (an https address, or their initials).
+  `PortalAdapter.updateMe` (`PATCH /me`) and `engine.updateMe`; a sign-in only fills a name or picture that is empty, so
+  edits stay.
+
+### Fixed
+
+- The Site editor test waits long enough under CI load.
+
 ## [0.26.0] - 2026-12-10
 
 ### Added
