@@ -32,6 +32,9 @@ All notable changes to this project are listed here. The format follows
 
 ### Changed
 
+- Releases tag themselves: a merged version bump is tagged `vX.Y.Z` with a GitHub release once CI passes on `main`
+  (`.github/workflows/release.yml`), and `pnpm check` refuses a version without a CHANGELOG section. Optional npm
+  publishing with trusted publishing.
 - Groups, My content and Organization moved from the tabs to the user menu. Signed-out visitors see Datasets and Map.
 - On phones the top bar has two rows: the way back, name and user menu, then the tabs. Tab labels never wrap.
 
