@@ -9,7 +9,6 @@ import { Dialog } from "../ui/Dialog";
 import { SearchBox } from "../ui/SearchBox";
 import { EmptyState, Skeleton } from "../ui/Skeleton";
 import { CatalogHero, type CatalogHeroProps } from "./CatalogHero";
-import { catalogStats } from "./HeroParts";
 import { CollectionCard, type DatasetCardProps } from "./DatasetCard";
 import { FacetGroup } from "./FacetGroup";
 import { Pagination } from "../ui/Pagination";
@@ -129,7 +128,14 @@ export function DataCatalog({
   const filterPanel = (
     <div className="rgl-discover__facets">
       {groups.map((g) => (
-        <FacetGroup key={g.key} title={FACET_TITLES[g.key]} options={g.options} selected={selection[g.key] ?? []} onToggle={(v) => toggle(g.key, v)} />
+        <FacetGroup
+          key={g.key}
+          title={FACET_TITLES[g.key]}
+          options={g.options}
+          selected={selection[g.key] ?? []}
+          onToggle={(v) => toggle(g.key, v)}
+          limit={4}
+        />
       ))}
       {!loading && !groups.length ? <p className="rgl-muted">Nothing to filter by yet.</p> : null}
     </div>
@@ -145,7 +151,6 @@ export function DataCatalog({
           text={heroProps.loading ? undefined : (heroProps.text ?? firstSentence(catalog?.description))}
           query={query}
           onQuery={setQuery}
-          stats={loading ? undefined : catalogStats(collections)}
           topics={heroProps.topics ?? topics.map((t) => t.value)}
           selectedTopics={selection.keyword ?? []}
           onTopic={(t) => toggle("keyword", t)}
@@ -170,12 +175,13 @@ export function DataCatalog({
             {heroProps ? null : (
               <SearchBox className="rgl-discover__search" label="Search datasets" placeholder="Search datasets" value={query} onChange={setQuery} />
             )}
-            <p className="rgl-discover__count" role="status">
+            {/* The page's actions (New map, Add data) lead the row; the count is for screen readers only. */}
+            {actions ? <div className="rgl-discover__actions">{actions}</div> : null}
+            <p className="rgl-discover__count rgl-visually-hidden" role="status">
               {loading ? "Loading datasets…" : `${results.length} ${results.length === 1 ? "dataset" : "datasets"}`}
               {!loading && filtering && results.length !== collections.length ? <span className="rgl-muted"> of {collections.length}</span> : null}
             </p>
             <div className="rgl-discover__controls">
-              {actions}
               <button type="button" className="rgl-button rgl-discover__filterbtn" onClick={() => setFiltersOpen(true)}>
                 <SlidersHorizontal size={16} aria-hidden="true" />
                 <span className="rgl-trim">Filters</span>

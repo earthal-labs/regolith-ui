@@ -106,6 +106,8 @@ export { SearchBox } from "./ui/SearchBox";
 export type { SearchBoxProps } from "./ui/SearchBox";
 export { Pagination } from "./ui/Pagination";
 export type { PaginationProps } from "./ui/Pagination";
+export { Expandable } from "./ui/Expandable";
+export type { ExpandableProps } from "./ui/Expandable";
 export { useCopy } from "./ui/useCopy";
 export { CopyField } from "./ui/CopyField";
 export type { CopyFieldProps } from "./ui/CopyField";
@@ -198,7 +200,7 @@ export type { GroupCardProps, GroupsBrowserProps, GroupFormDialogProps, GroupMem
 export { MembersTable, InviteDialog, RoleSelect } from "./portal/members";
 export type { MembersTableProps, InviteDialogProps, RoleSelectProps } from "./portal/members";
 export { OrganizationPage } from "./portal/organization";
-export type { OrganizationPageProps } from "./portal/organization";
+export type { OrganizationPageProps, OrganizationSection } from "./portal/organization";
 export { BUILT_IN_ROLES, privilegesOf, can, canEditItem, canManageGroup, shareLevels, widerAccess, accessLabel } from "./portal/privileges";
 export { createMemoryPortal, seedPortalState } from "./portal/memory";
 export type { MemoryPortal, MemoryPortalSeed } from "./portal/memory";

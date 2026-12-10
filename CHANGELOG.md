@@ -4,6 +4,32 @@ All notable changes to this project are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.23.0] - 2026-12-10
+
+### Added
+
+- `Expandable`: a box of a set height (or a maximum, with `fit="max"`) whose longer text fades out under a View more
+  button. The item page's Overview and the web map page's Description use it, so an item page keeps one height.
+- `OrganizationPage` `sections`: extra Organization pages (an install receipt, billing, anything a deploy adds) as tabs
+  beside Members and Home page; `CatalogPortalApp` passes them on as `organizationSections`.
+- Signing out from the avatar menu asks first.
+- A dataset opened on the map gets the web map's bar (site name left, the dataset's title centred, the user on the right)
+  and, for a dated dataset, the time slider straight away.
+
+### Changed
+
+- Datasets: no headline numbers under the search, New map and Add data lead the tool bar where the count was, featured
+  rows stay on Home, and a shorter band, wider card pictures and four options per filter group keep it close to one screen.
+- Organization: Members and Home page are tabs under the heading instead of a toggle beside the search.
+- Account: a profile card beside your groups, Sign out in the heading and a separate Delete account panel.
+- Web map item page: Description and Layers in one panel beside the details, without the summary tiles and tabs.
+- Dialogs have more room at the top.
+
+### Fixed
+
+- Home keeps no empty stripe for a scroll bar it never shows.
+- Datasets no longer jumps up as the catalog loads (the hero held a place for numbers it no longer shows).
+
 ## [0.22.0] - 2026-12-10
 
 ### Added

@@ -1,9 +1,17 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { within, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { AuthProvider, canAccess, collectionAccess, useDemoAuth, type AuthUser } from "./AuthContext";
 import { Can, SignedIn, SignedOut, UserMenu } from "./components";
 
 afterEach(cleanup);
+
+// jsdom has <dialog> but not showModal(): open it the way a browser would.
+HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
+  this.setAttribute("open", "");
+};
+HTMLDialogElement.prototype.close ??= function (this: HTMLDialogElement) {
+  this.removeAttribute("open");
+};
 
 const user: AuthUser = { id: "1", name: "Ada Lovelace", roles: ["staff"] };
 
@@ -29,7 +37,7 @@ function App({ startSignedIn = false }: { startSignedIn?: boolean }) {
 }
 
 describe("auth components", () => {
-  it("signs in and out, and gates content by role", () => {
+  it("signs in and out, and gates content by role", async () => {
     render(<App />);
     expect(screen.getByText("Welcome, guest")).toBeTruthy();
     expect(screen.getByText("No edit")).toBeTruthy();
@@ -41,6 +49,10 @@ describe("auth components", () => {
     expect(menu.textContent).toBe("AL");
     fireEvent.click(menu);
     fireEvent.click(screen.getByRole("menuitem", { name: "Sign out" }));
+    // The menu asks first; nothing happens until the person confirms.
+    const ask = await screen.findByRole("dialog", { name: "Sign out?" });
+    expect(screen.queryByRole("button", { name: "Sign in" })).toBeNull();
+    fireEvent.click(within(ask).getByRole("button", { name: "Sign out" }));
     expect(screen.getByRole("button", { name: "Sign in" })).toBeTruthy();
   });
 });

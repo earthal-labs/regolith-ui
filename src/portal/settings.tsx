@@ -1,5 +1,5 @@
-import { ExternalLink, KeyRound, LogOut, ShieldCheck, Trash2 } from "lucide-react";
-import { useState, type ReactElement, type ReactNode } from "react";
+import { ExternalLink, KeyRound, LogOut, ShieldCheck, Trash2, Users } from "lucide-react";
+import { useState, type ReactElement } from "react";
 import { useAuth } from "../auth/AuthContext";
 import { safeHref } from "../catalog/url";
 import { Avatar } from "../ui/Avatar";
@@ -7,6 +7,7 @@ import { PageHeader } from "../layout/PageHeader";
 import { CapIcon } from "../ui/CapIcon";
 import { ConfirmDialog } from "../ui/ConfirmDialog";
 import { EmptyState, Skeleton } from "../ui/Skeleton";
+import { GroupCard } from "./groups";
 import { usePortal, usePortalQuery } from "./PortalContext";
 import type { PortalGroup } from "./types";
 
@@ -68,141 +69,98 @@ export function AccountSettings({ accountHref, onOpenGroup, groupHref, headingLe
   const seen = validDate(self.lastSeen);
   const signedIn = auth?.status === "signed-in";
   const deleteAccount = adapter.deleteAccount?.bind(adapter);
-  const groupList =
-    groups.loading && !groups.data ? (
-      <Skeleton lines={1} />
-    ) : groups.data?.length ? (
-      <ul className="rgl-account__groups">
-        {groups.data.map((g) => (
-          <li key={g.id}>
-            {onOpenGroup || groupHref ? (
-              <a
-                className="rgl-account__group"
-                href={safeHref(groupHref?.(g) ?? "#")}
-                onClick={
-                  onOpenGroup
-                    ? (e) => {
-                        if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
-                        e.preventDefault();
-                        onOpenGroup(g);
-                      }
-                    : undefined
-                }
-              >
-                <GroupPicture group={g} />
-                <span className="rgl-trim">{g.title}</span>
-              </a>
-            ) : (
-              <span className="rgl-account__group">
-                <GroupPicture group={g} />
-                <span className="rgl-trim">{g.title}</span>
-              </span>
-            )}
-          </li>
-        ))}
-      </ul>
-    ) : (
-      <span className="rgl-muted">None yet</span>
-    );
-  const rows: [string, ReactNode][] = [
-    [
-      "Role",
-      <span key="role" className="rgl-account__role">
-        <span className="rgl-settings__rolepill">
-          <CapIcon>
-            <ShieldCheck size={14} aria-hidden="true" />
-          </CapIcon>
-          <span className="rgl-trim">{role?.title ?? self.role}</span>
-        </span>
-        {role?.description ? <span className="rgl-muted">{role.description}</span> : null}
-      </span>,
-    ],
-    ...(since ? [["Member since", dateFormat.format(since)] as [string, ReactNode]] : []),
-    ...(seen ? [["Last sign-in", timeFormat.format(seen)] as [string, ReactNode]] : []),
-    ["Groups", groupList],
+  const sub = Math.min(headingLevel + 1, 4) as 3 | 4;
+  const facts: [string, string][] = [
+    ...(since ? [["Member since", dateFormat.format(since)] as [string, string]] : []),
+    ...(seen ? [["Last sign-in", timeFormat.format(seen)] as [string, string]] : []),
   ];
+  const signOut = signedIn ? (
+    <button type="button" className="rgl-button" onClick={() => setAsk("signout")}>
+      <CapIcon>
+        <LogOut size={16} aria-hidden="true" />
+      </CapIcon>
+      <span className="rgl-trim">Sign out</span>
+    </button>
+  ) : null;
   return (
     <div className={["rgl-settings rgl-account", className].filter(Boolean).join(" ")}>
-      {head}
-      <section className="rgl-settings__card rgl-account__card" aria-labelledby="rgl-account-profile">
-        <div className="rgl-account__who">
+      {title ? <PageHeader title={title} actions={signOut} /> : null}
+      <div className="rgl-account__layout">
+        <aside className="rgl-account__profile" aria-labelledby="rgl-account-name">
           <Avatar name={name} src={self.imageUrl ?? auth?.user?.imageUrl} size="xl" decorative />
-          <div className="rgl-account__identity">
-            <H id="rgl-account-profile" className="rgl-account__name">
-              {name}
+          <H id="rgl-account-name" className="rgl-account__name">
+            {name}
+          </H>
+          {email && email !== name ? <p className="rgl-account__email">{email}</p> : null}
+          <p className="rgl-settings__rolepill">
+            <CapIcon>
+              <ShieldCheck size={14} aria-hidden="true" />
+            </CapIcon>
+            <span className="rgl-trim">{role?.title ?? self.role}</span>
+          </p>
+          {role?.description ? <p className="rgl-account__roletext">{role.description}</p> : null}
+          {facts.length ? (
+            <dl className="rgl-account__facts">
+              {facts.map(([k, v]) => (
+                <div key={k}>
+                  <dt>{k}</dt>
+                  <dd>{v}</dd>
+                </div>
+              ))}
+            </dl>
+          ) : null}
+          {accountHref ? (
+            <a className="rgl-button rgl-account__manage" href={safeHref(accountHref)} target="_blank" rel="noreferrer">
+              <CapIcon>
+                <KeyRound size={16} aria-hidden="true" />
+              </CapIcon>
+              <span className="rgl-trim">Sign-in details</span>
+              <CapIcon>
+                <ExternalLink size={14} aria-hidden="true" />
+              </CapIcon>
+            </a>
+          ) : null}
+          {!title ? signOut : null}
+        </aside>
+        <div className="rgl-account__main">
+          <section aria-labelledby="rgl-account-groups">
+            <H id="rgl-account-groups" className="rgl-account__title">
+              Your groups{groups.data ? <span className="rgl-muted"> ({groups.data.length})</span> : null}
             </H>
-            {email && email !== name ? <p className="rgl-account__email">{email}</p> : null}
-          </div>
-        </div>
-        <dl className="rgl-account__rows">
-          {rows.map(([k, v]) => (
-            <div key={k}>
-              <dt>{k}</dt>
-              <dd>{v}</dd>
-            </div>
-          ))}
-        </dl>
-      </section>
-      {accountHref || signedIn ? (
-        <section className="rgl-settings__card rgl-account__card" aria-labelledby="rgl-account-signin">
-          <H id="rgl-account-signin" className="rgl-account__title">
-            Sign-in
-          </H>
-          <ul className="rgl-account__actions">
-            {accountHref ? (
-              <li>
-                <span className="rgl-account__actiontext">
-                  <span className="rgl-account__actionname">
-                    <KeyRound size={16} aria-hidden="true" />
-                    Sign-in details
-                  </span>
-                  <span className="rgl-muted">Name, password and how you sign in.</span>
-                </span>
-                <a className="rgl-button" href={safeHref(accountHref)} target="_blank" rel="noreferrer">
-                  <span className="rgl-trim">Manage</span>
-                  <CapIcon>
-                    <ExternalLink size={16} aria-hidden="true" />
-                  </CapIcon>
-                </a>
-              </li>
-            ) : null}
-            {signedIn ? (
-              <li>
-                <span className="rgl-account__actiontext">
-                  <span className="rgl-account__actionname">
-                    <LogOut size={16} aria-hidden="true" />
-                    Sign out
-                  </span>
-                  <span className="rgl-muted">End your session on this device.</span>
-                </span>
-                <button type="button" className="rgl-button" onClick={() => setAsk("signout")}>
-                  <span className="rgl-trim">Sign out</span>
-                </button>
-              </li>
-            ) : null}
-          </ul>
-        </section>
-      ) : null}
-      {deleteAccount ? (
-        <section className="rgl-settings__card rgl-account__card rgl-account__danger" aria-labelledby="rgl-account-delete">
-          <H id="rgl-account-delete" className="rgl-account__title">
-            Delete account
-          </H>
-          <ul className="rgl-account__actions">
-            <li>
-              <span className="rgl-account__actiontext">
-                <span className="rgl-muted">Leave this organization and delete your sign-in. This can&rsquo;t be undone.</span>
-              </span>
+            {groups.loading && !groups.data ? (
+              <Skeleton lines={3} />
+            ) : groups.data?.length ? (
+              <ul className="rgl-groups__grid">
+                {groups.data.map((g) => (
+                  <li key={g.id}>
+                    <GroupCard group={g} href={groupHref?.(g)} onOpen={onOpenGroup ? () => onOpenGroup(g) : undefined} headingLevel={sub} />
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <EmptyState compact icon={<Users size={22} />} heading="No groups yet" headingLevel={sub}>
+                <p>Join one from the Groups page.</p>
+              </EmptyState>
+            )}
+          </section>
+          {deleteAccount ? (
+            <section className="rgl-account__danger" aria-labelledby="rgl-account-delete">
+              <div>
+                <H id="rgl-account-delete" className="rgl-account__title">
+                  Delete account
+                </H>
+                <p className="rgl-muted">Leave this organization and delete your sign-in. This can&rsquo;t be undone.</p>
+              </div>
               <button type="button" className="rgl-button rgl-button--danger" onClick={() => setAsk("delete")}>
                 <CapIcon>
                   <Trash2 size={16} aria-hidden="true" />
                 </CapIcon>
                 <span className="rgl-trim">Delete account</span>
               </button>
-            </li>
-          </ul>
-        </section>
-      ) : null}
+            </section>
+          ) : null}
+        </div>
+      </div>
       {signedIn ? (
         <ConfirmDialog open={ask === "signout"} onClose={() => setAsk(null)} heading="Sign out?" confirmLabel="Sign out" onConfirm={() => auth.signOut()}>
           <p>You&rsquo;ll need to sign in again to see your content and groups on this device.</p>
@@ -229,8 +187,4 @@ export function AccountSettings({ accountHref, onOpenGroup, groupHref, headingLe
       ) : null}
     </div>
   );
-}
-
-function GroupPicture({ group }: { group: PortalGroup }): ReactElement {
-  return <Avatar name={group.title} size="sm" shape="square" decorative />;
 }

@@ -1925,7 +1925,7 @@ fieldset.rgl-segmented {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  padding: 0.75rem 1rem;
+  padding: 1rem 1.25rem;
   border-bottom: 1px solid var(--rgl-border);
 }
 .rgl-dialog__title {
@@ -3142,6 +3142,16 @@ span.rgl-item__thumb {
 .rgl-confirm .rgl-dialog__footer {
   border: 0;
 }
+/* Room to breathe: the heading sits well below the dialog's top edge, and the buttons clear the bottom. */
+.rgl-confirm .rgl-dialog__header {
+  padding: 1.5rem 1.5rem 0.5rem;
+}
+.rgl-confirm .rgl-dialog__body {
+  padding-inline: 1.5rem;
+}
+.rgl-confirm .rgl-dialog__footer {
+  padding: 1rem 1.5rem 1.25rem;
+}
 .rgl-confirm .rgl-dialog__body {
   padding-block: 0 0.5rem;
   color: var(--rgl-muted);
@@ -3818,6 +3828,13 @@ span.rgl-item__thumb {
 }
 .rgl-discover__controls {
   display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-inline-start: auto;
+}
+.rgl-discover__actions {
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem;
 }
@@ -5580,8 +5597,15 @@ button.rgl-stepper__button:hover {
 .rgl-orgmembers__toolbar select {
   min-block-size: 2.5rem;
 }
-.rgl-org__home > .rgl-groups__toolbar {
+/* Organization: section tabs under the heading, on the page's own background, with room for more sections. */
+.rgl-org__tabs > .rgl-tabs__list {
+  position: static;
+  padding: 0;
   margin-block-end: 1.25rem;
+  background: transparent;
+}
+.rgl-org__tabs > .rgl-tabs__panel {
+  padding: 0;
 }
 /* My content: a small picture beside each title, as an item list does. */
 .rgl-content__item {
@@ -6566,36 +6590,35 @@ a.rgl-button {
   display: contents;
 }
 
-/* Portal pages keep room for the scroll bar, so a page that grows past the window (more results, a longer item page)
-   doesn't nudge everything sideways when the bar appears. */
-html:has(.rgl-portal) {
-  scrollbar-gutter: stable;
-}
-
-/* ---------- Account: one column of cards, each a list of label and value rows ---------- */
+/* ---------- Account: the person on the left, their groups (as on Groups) and the danger zone on the right ---------- */
 .rgl-account {
-  max-inline-size: 56rem;
+  display: block;
 }
-.rgl-account__card {
-  padding: 0;
-  overflow: hidden;
-}
-.rgl-account__who {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  padding: 1.5rem;
-  border-block-end: 1px solid var(--rgl-border);
-}
-.rgl-account__identity {
+.rgl-account__layout {
   display: grid;
-  gap: 0.3rem;
-  min-inline-size: 0;
+  gap: 1.5rem;
+  align-items: start;
+}
+@media (min-width: 900px) {
+  .rgl-account__layout {
+    grid-template-columns: 18rem minmax(0, 1fr);
+  }
+}
+.rgl-account__profile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 1.75rem 1.5rem 1.5rem;
+  border: 1px solid var(--rgl-border);
+  border-radius: calc(var(--rgl-radius) + 4px);
+  background: var(--rgl-bg);
+  text-align: center;
 }
 .rgl-account__name {
-  margin: 0;
-  font-size: 1.35rem;
-  line-height: 1.2;
+  margin: 0.4rem 0 0;
+  font-size: 1.25rem;
+  line-height: 1.25;
   overflow-wrap: anywhere;
 }
 .rgl-account__email {
@@ -6603,105 +6626,130 @@ html:has(.rgl-portal) {
   color: var(--rgl-muted);
   overflow-wrap: anywhere;
 }
-.rgl-account__rows {
+.rgl-account__profile .rgl-settings__rolepill {
+  margin: 0.25rem 0 0;
+}
+.rgl-account__roletext {
   margin: 0;
-}
-.rgl-account__rows > div {
-  display: grid;
-  grid-template-columns: 10rem minmax(0, 1fr);
-  gap: 1rem;
-  align-items: baseline;
-  padding: 0.9rem 1.5rem;
-}
-.rgl-account__rows > div + div {
-  border-block-start: 1px solid var(--rgl-border);
-}
-.rgl-account__rows dt {
   color: var(--rgl-muted);
   font-size: var(--rgl-font-sm);
 }
-.rgl-account__rows dd {
+.rgl-account__facts {
+  align-self: stretch;
+  margin: 0.5rem 0 0;
+  padding-block-start: 0.75rem;
+  border-block-start: 1px solid var(--rgl-border);
+  display: grid;
+  gap: 0.5rem;
+  text-align: start;
+}
+.rgl-account__facts > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: var(--rgl-font-sm);
+}
+.rgl-account__facts dt {
+  color: var(--rgl-muted);
+}
+.rgl-account__facts dd {
   margin: 0;
   font-weight: 500;
+  text-align: end;
 }
-.rgl-account__role {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem 0.75rem;
-  font-weight: 400;
+.rgl-account__manage {
+  align-self: stretch;
+  justify-content: center;
 }
-.rgl-account__groups {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.rgl-account__group {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  min-block-size: 2rem;
-  padding: 0.2rem 0.75rem 0.2rem 0.25rem;
-  border: 1px solid var(--rgl-border);
-  border-radius: 999px;
-  color: var(--rgl-text);
-  text-decoration: none;
-}
-a.rgl-account__group:hover {
-  background: var(--rgl-surface);
+.rgl-account__main {
+  display: grid;
+  gap: 1.5rem;
+  min-inline-size: 0;
 }
 .rgl-account__title {
-  margin: 0;
-  padding: 1rem 1.5rem;
+  margin: 0 0 0.75rem;
   font-size: var(--rgl-font-lg);
-  border-block-end: 1px solid var(--rgl-border);
 }
-.rgl-account__actions {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.rgl-account__actions li {
+.rgl-account__danger {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.75rem 1rem;
-  padding: 1rem 1.5rem;
-}
-.rgl-account__actions li + li {
-  border-block-start: 1px solid var(--rgl-border);
-}
-.rgl-account__actiontext {
-  display: grid;
-  gap: 0.2rem;
-  min-inline-size: 0;
-  flex: 1 1 16rem;
-}
-.rgl-account__actionname {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-weight: 600;
-}
-.rgl-account__danger {
-  border-color: color-mix(in srgb, var(--rgl-danger, #b91c1c) 35%, var(--rgl-border));
+  gap: 0.75rem 1.5rem;
+  padding: 1.25rem 1.5rem;
+  border: 1px solid color-mix(in srgb, var(--rgl-danger) 35%, var(--rgl-border));
+  border-radius: calc(var(--rgl-radius) + 4px);
+  background: var(--rgl-bg);
 }
 .rgl-account__danger .rgl-account__title {
-  color: var(--rgl-danger, #b91c1c);
+  margin-block-end: 0.25rem;
+  color: var(--rgl-danger);
 }
-@media (max-width: 720px) {
-  .rgl-account__who,
-  .rgl-account__rows > div,
-  .rgl-account__title,
-  .rgl-account__actions li {
-    padding-inline: 1rem;
+.rgl-account__danger p {
+  margin: 0;
+}
+
+/* ---------- Expandable: a set height, View more for the rest ---------- */
+.rgl-expandable__body {
+  overflow: hidden;
+}
+.rgl-expandable--clipped .rgl-expandable__body {
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 3rem), transparent);
+}
+.rgl-expandable__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin-block-start: 0.5rem;
+  min-block-size: 2rem;
+  font-weight: 600;
+}
+
+/* Web map item page: a Description and a Layers section in the main column, plain facts beside them. */
+.rgl-mapitem .rgl-item__body {
+  margin-block-start: 1rem;
+}
+.rgl-mapitem .rgl-item__main {
+  display: grid;
+  align-content: start;
+  padding-block: 1.25rem;
+}
+.rgl-mapitem__section + .rgl-mapitem__section {
+  margin-block-start: 1.25rem;
+  padding-block-start: 1.25rem;
+  border-block-start: 1px solid var(--rgl-border);
+}
+.rgl-mapitem__heading {
+  margin: 0 0 0.75rem;
+  font-size: var(--rgl-font-lg);
+}
+
+/* Datasets on one screen (v0.23): a shorter band and wider card pictures, so the toolbar and both rows of six results fit
+   a laptop-sized window under the bar. */
+.rgl-discover .rgl-hero__inner {
+  padding-block: 1.75rem 1.25rem;
+  gap: 0.6rem;
+}
+.rgl-discover .rgl-pagination {
+  margin-block-start: 0.75rem;
+}
+@media (min-width: 1100px) {
+  .rgl-discover .rgl-dcard--grid .rgl-dcard__media {
+    aspect-ratio: 5 / 2;
   }
-  .rgl-account__rows > div {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0.25rem;
-  }
+}
+.rgl-discover > .rgl-discover__layout {
+  padding-block: 1.25rem 1.5rem;
+}
+
+/* Portal pages keep room for the scroll bar, so a page that grows past the window (more results, a longer item page)
+   doesn't nudge everything sideways when the bar appears. Home is one screen and never scrolls, so it keeps no empty
+   stripe for a bar that never comes (v0.23). */
+html:has(.rgl-portal):not(:has(.rgl-home)) {
+  scrollbar-gutter: stable;
+}
+.rgl-mapitem__layertext .rgl-linkbutton {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 1.5rem;
 }
