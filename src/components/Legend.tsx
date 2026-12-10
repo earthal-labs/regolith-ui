@@ -115,8 +115,8 @@ export function Legend({ collectionIds, maxEntries, headingLevel = 3, empty, cla
     if (empty !== undefined) return <>{empty}</>;
     return (
       <div className={["rgl-panel rgl-legend", className].filter(Boolean).join(" ")}>
-        <EmptyState compact icon={<LayoutList size={22} />} heading="Nothing to explain yet" headingLevel={Math.min(headingLevel, 4) as 2 | 3 | 4}>
-          <p>Turn on a layer and its colours and symbols show here.</p>
+        <EmptyState compact icon={<LayoutList size={22} />} heading="No legend yet" headingLevel={Math.min(headingLevel, 4) as 2 | 3 | 4}>
+          <p>Turn on a layer to see its key.</p>
         </EmptyState>
       </div>
     );

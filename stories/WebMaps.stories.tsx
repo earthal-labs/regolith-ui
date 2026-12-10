@@ -38,15 +38,7 @@ const referenceMaps = (): WebMapRecord[] => [
 export const MapViewer: Story = {
   render: function Render() {
     const webMaps = useMemo(() => createMemoryWebMaps({ owner: me, maps: referenceMaps() }), []);
-    return (
-      <CatalogExplorerApp
-        catalogUrl={CATALOG_URL}
-        webMaps={webMaps}
-        webMap="counties-and-countries"
-        syncUrl={false}
-        links={[{ label: "Map", href: "#", current: true }]}
-      />
-    );
+    return <CatalogExplorerApp catalogUrl={CATALOG_URL} webMaps={webMaps} webMap="counties-and-countries" syncUrl={false} links={[]} />;
   },
 };
 
@@ -54,7 +46,7 @@ export const MapViewer: Story = {
 export const NewMap: Story = {
   render: function Render() {
     const webMaps = useMemo(() => createMemoryWebMaps({ owner: me }), []);
-    return <CatalogExplorerApp catalogUrl={CATALOG_URL} webMaps={webMaps} webMap={null} syncUrl={false} links={[{ label: "Map", href: "#", current: true }]} />;
+    return <CatalogExplorerApp catalogUrl={CATALOG_URL} webMaps={webMaps} webMap={null} syncUrl={false} links={[]} />;
   },
 };
 

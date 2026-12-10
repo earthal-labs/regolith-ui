@@ -1,4 +1,4 @@
-import { Bookmark as BookmarkIcon, Trash2 } from "lucide-react";
+import { BookmarkPlus, Bookmark as BookmarkIcon, Trash2 } from "lucide-react";
 import { useEffect, useId, useState } from "react";
 import type { BBox } from "../catalog/types";
 import { zoomToBBox } from "../catalog/geo";
@@ -34,6 +34,8 @@ export function Bookmarks({ bookmarks = [], allowAdd = true, storageKey, classNa
   const { map, viewBBox } = usePortolan();
   const [saved, setSaved] = useState<Bookmark[]>(() => load(storageKey));
   const [name, setName] = useState("");
+  // Saving a view is an action: a button first, then the name field once it is pressed.
+  const [adding, setAdding] = useState(false);
   const inputId = useId();
 
   useEffect(() => {
@@ -43,50 +45,75 @@ export function Bookmarks({ bookmarks = [], allowAdd = true, storageKey, classNa
   const go = (b: Bookmark) => zoomToBBox(map, b.bbox, { padding: 16, maxZoom: 22 });
 
   const all = [...bookmarks.map((b) => ({ ...b, fixed: true })), ...saved.map((b) => ({ ...b, fixed: false }))];
+  const addButton =
+    allowAdd && !adding ? (
+      <button type="button" className="rgl-button rgl-bookmarks__new" onClick={() => setAdding(true)} disabled={!viewBBox}>
+        <BookmarkPlus size={16} aria-hidden="true" />
+        <span className="rgl-trim">Add bookmark</span>
+      </button>
+    ) : null;
+  const close = () => {
+    setAdding(false);
+    setName("");
+  };
   return (
     <div className={["rgl-panel rgl-bookmarks", className].filter(Boolean).join(" ")}>
-      {all.length === 0 ? (
-        <EmptyState compact icon={<BookmarkIcon size={22} />} heading="No saved views yet" headingLevel={3}>
-          <p>Move the map to a place you come back to, then save it here.</p>
+      {all.length === 0 && !adding ? (
+        <EmptyState compact icon={<BookmarkIcon size={22} />} heading="No bookmarks yet" headingLevel={3} action={addButton}>
+          <p>Save a view to come back to it.</p>
         </EmptyState>
       ) : null}
-      <ul className="rgl-bookmarks__list">
-        {all.map((b, i) => (
-          <li key={`${b.name}-${i}`}>
-            <button type="button" className="rgl-bookmarks__go" onClick={() => go(b)} disabled={!map}>
-              <BookmarkIcon size={16} aria-hidden="true" />
-              {b.name}
-            </button>
-            {!b.fixed ? (
-              <button
-                type="button"
-                className="rgl-icon-button"
-                aria-label={`Delete ${b.name}`}
-                onClick={() => setSaved((s) => s.filter((x) => x !== saved[i - bookmarks.length]))}
-              >
-                <Trash2 size={16} aria-hidden="true" />
+      {all.length ? (
+        <ul className="rgl-bookmarks__list">
+          {all.map((b, i) => (
+            <li key={`${b.name}-${i}`}>
+              <button type="button" className="rgl-bookmarks__go" onClick={() => go(b)} disabled={!map}>
+                <BookmarkIcon size={16} aria-hidden="true" />
+                {b.name}
               </button>
-            ) : null}
-          </li>
-        ))}
-      </ul>
-      {allowAdd ? (
+              {!b.fixed ? (
+                <button
+                  type="button"
+                  className="rgl-icon-button"
+                  aria-label={`Delete ${b.name}`}
+                  onClick={() => setSaved((s) => s.filter((x) => x !== saved[i - bookmarks.length]))}
+                >
+                  <Trash2 size={16} aria-hidden="true" />
+                </button>
+              ) : null}
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      {all.length ? addButton : null}
+      {allowAdd && adding ? (
         <form
           className="rgl-bookmarks__add"
           onSubmit={(e) => {
             e.preventDefault();
             if (!viewBBox || !name.trim()) return;
             setSaved((s) => [...s, { name: name.trim(), bbox: viewBBox }]);
-            setName("");
+            close();
+          }}
+          onKeyDown={(e) => {
+            if (e.key === "Escape") {
+              e.stopPropagation();
+              close();
+            }
           }}
         >
           <div className="rgl-field rgl-field--block">
-            <label htmlFor={inputId}>Name for the current view</label>
-            <input id={inputId} value={name} onChange={(e) => setName(e.target.value)} />
+            <label htmlFor={inputId}>Name for this view</label>
+            <input id={inputId} value={name} onChange={(e) => setName(e.target.value)} autoFocus />
           </div>
-          <button type="submit" className="rgl-button" disabled={!viewBBox || !name.trim()}>
-            <span className="rgl-trim">Save view</span>
-          </button>
+          <div className="rgl-bookmarks__formactions">
+            <button type="button" className="rgl-button" onClick={close}>
+              <span className="rgl-trim">Cancel</span>
+            </button>
+            <button type="submit" className="rgl-button rgl-button--primary" disabled={!viewBBox || !name.trim()}>
+              <span className="rgl-trim">Save</span>
+            </button>
+          </div>
         </form>
       ) : null}
     </div>

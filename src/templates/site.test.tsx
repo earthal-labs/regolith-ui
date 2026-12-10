@@ -82,24 +82,27 @@ describe("one site bar on every page", () => {
   });
 });
 
-describe("the way back", () => {
-  it("is an arrow at the far left of the bar, named for where it goes", async () => {
+describe("the site's name", () => {
+  it("leads Home, with no back arrow beside it on any page", async () => {
     render(
       <CatalogPortalApp
         catalogUrl={`${BASE}catalog.json`}
         fetch={fixtureFetch}
         portal={createMemoryPortal(seed("ada"))}
+        home
         initialItem="boundaries"
         syncUrl={false}
       />,
     );
-    const back = await screen.findByRole("link", { name: "Back to all datasets" });
-    const bar = back.closest("header")!;
-    // First focusable thing in the bar, before the name and the tabs.
-    expect(bar.querySelector("a, button")).toBe(back);
-    expect(back.textContent).toBe("");
-    fireEvent.click(back);
-    await waitFor(() => expect(screen.queryByRole("link", { name: "Back to all datasets" })).toBeNull());
+    await waitFor(() => expect(tabs()).toEqual(["Home", "Datasets*"]));
+    const bar = screen.getByRole("navigation", { name: "Site" }).closest("header")!;
+    expect(within(bar).queryByRole("link", { name: /^Back/ })).toBeNull();
+    expect(within(bar).queryByRole("button", { name: /^Back/ })).toBeNull();
+    // The first thing in the bar is the name, as a link to Home.
+    const name = bar.querySelector("a, button")!;
+    expect(name.className).toBe("rgl-portalbar__home");
+    fireEvent.click(name);
+    await waitFor(() => expect(tabs()).toEqual(["Home*", "Datasets"]));
   });
 });
 

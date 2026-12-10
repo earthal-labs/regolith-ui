@@ -1,5 +1,5 @@
 import { LayoutGrid, List, SearchX, SlidersHorizontal } from "lucide-react";
-import { useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { discover, isListed, facetOptions, FACET_TITLES, toggleFacet, type CatalogSort, type FacetKey, type FacetSelection } from "../catalog/discovery";
 import type { PortolanCollection } from "../catalog/types";
 import { usePortolan } from "../context/PortolanContext";
@@ -12,6 +12,7 @@ import { CatalogHero, type CatalogHeroProps } from "./CatalogHero";
 import { catalogStats } from "./HeroParts";
 import { CollectionCard, type DatasetCardProps } from "./DatasetCard";
 import { FacetGroup } from "./FacetGroup";
+import { Pagination } from "../ui/Pagination";
 
 export interface DataCatalogProps {
   /** Called when a dataset is opened (its item page, a map…). */
@@ -38,6 +39,8 @@ export interface DataCatalogProps {
   actions?: ReactNode;
   /** Change what a card shows, e.g. add a badge or swap the description. */
   card?: (collection: PortolanCollection) => Partial<DatasetCardProps>;
+  /** Cards per page, with page numbers under them. Default 6 (three columns, two rows); 0 shows them all. */
+  pageSize?: number;
   className?: string;
 }
 
@@ -69,6 +72,7 @@ export function DataCatalog({
   featured,
   actions,
   initialQuery,
+  pageSize = 6,
   className,
 }: DataCatalogProps) {
   const { collections: all, status, error, getCollection, catalog } = usePortolan();
@@ -77,12 +81,25 @@ export function DataCatalog({
   const [sort, setSort] = useState<CatalogSort>(defaultSort);
   const [layout, setLayout] = useState(defaultLayout);
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const [page, setPage] = useState(0);
 
   const collections = useMemo(
     () => (collectionIds ? collectionIds.map(getCollection).filter((c): c is PortolanCollection => !!c) : all.filter(isListed)),
     [all, collectionIds, getCollection],
   );
   const results = useMemo(() => discover(collections, { query, selection, sort }), [collections, query, selection, sort]);
+  // A new search, filter or sort starts again at the first page; a shorter list never leaves you past its end.
+  useEffect(() => setPage(0), [query, selection, sort]);
+  const pages = pageSize > 0 ? Math.max(1, Math.ceil(results.length / pageSize)) : 1;
+  const current = Math.min(page, pages - 1);
+  const shown = pageSize > 0 ? results.slice(current * pageSize, (current + 1) * pageSize) : results;
+  const resultsRef = useRef<HTMLElement>(null);
+  const turn = (p: number) => {
+    setPage(p);
+    // Back to the top of the results, not the top of the page, so the cards just picked are in view.
+    const top = resultsRef.current?.getBoundingClientRect().top;
+    if (top !== undefined && top < 0) resultsRef.current?.scrollIntoView?.({ block: "start" });
+  };
   const groups = useMemo(
     () =>
       facets
@@ -148,7 +165,7 @@ export function DataCatalog({
           </div>
           {loading ? <Skeleton lines={8} /> : filterPanel}
         </aside>
-        <section className="rgl-discover__results" aria-label="Datasets">
+        <section className="rgl-discover__results" aria-label="Datasets" ref={resultsRef}>
           <div className="rgl-discover__toolbar">
             {heroProps ? null : (
               <SearchBox className="rgl-discover__search" label="Search datasets" placeholder="Search datasets" value={query} onChange={setQuery} />
@@ -206,7 +223,7 @@ export function DataCatalog({
           ) : null}
           {loading ? (
             <ul className={`rgl-discover__grid rgl-discover__grid--${layout}`} aria-hidden="true">
-              {Array.from({ length: 6 }, (_, i) => (
+              {Array.from({ length: pageSize > 0 ? Math.min(pageSize, 6) : 6 }, (_, i) => (
                 <li key={i} className={`rgl-dcard rgl-dcard--${layout} rgl-dcard--skeleton`}>
                   <Skeleton shape="rect" className="rgl-dcard__media" />
                   <div className="rgl-dcard__body">
@@ -232,13 +249,16 @@ export function DataCatalog({
               {filtering ? <p>Try fewer filters or another word.</p> : null}
             </EmptyState>
           ) : (
-            <ul className={`rgl-discover__grid rgl-discover__grid--${layout}`}>
-              {results.map((c) => (
-                <li key={c.id}>
-                  <CollectionCard collection={c} layout={layout} headingLevel={headingLevel} onOpen={() => onOpen(c)} {...card?.(c)} />
-                </li>
-              ))}
-            </ul>
+            <>
+              <ul className={`rgl-discover__grid rgl-discover__grid--${layout}`}>
+                {shown.map((c) => (
+                  <li key={c.id}>
+                    <CollectionCard collection={c} layout={layout} headingLevel={headingLevel} onOpen={() => onOpen(c)} {...card?.(c)} />
+                  </li>
+                ))}
+              </ul>
+              <Pagination page={current} pages={pages} onPage={turn} label="Dataset pages" />
+            </>
           )}
         </section>
       </div>

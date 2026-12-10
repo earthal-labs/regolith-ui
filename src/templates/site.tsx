@@ -2,7 +2,7 @@ import type { ReactElement, ReactNode } from "react";
 import { PortalProvider, useOptionalPortal } from "../portal/PortalContext";
 import type { PortalAdapter } from "../portal/types";
 import type { MenuItem } from "../ui/Dropdown";
-import { AppProviders, SiteBar, type AppBaseProps, type SiteBack, type SiteLink } from "./AppFrame";
+import { AppProviders, SiteBar, type AppBaseProps, type SiteHome, type SiteLink } from "./AppFrame";
 
 /** The app's pages: tabs in the site bar (home, datasets, map) and pages in the user menu (the rest). */
 export type SiteSection = "home" | "datasets" | "map" | "notifications" | "content" | "groups" | "organization" | "settings";
@@ -36,6 +36,8 @@ export interface SiteNav {
   links: SiteLink[];
   /** The user menu's pages: Notifications, My content, Groups, Organization, Settings. Sign out is added by the menu. */
   menu: MenuItem[];
+  /** Where the site's name leads: the portal's first page (Home, or Datasets without one). Unset without a portal. */
+  homeLink?: SiteHome;
 }
 
 /** The hash of each portal page. Datasets is the portal's own address unless the portal opens on Home. */
@@ -95,14 +97,15 @@ export function useSiteNav({
     }
     if (settingsHref !== undefined || portalHref !== undefined) menu.push(item("settings", "Settings", settingsHref ?? at("settings")));
   }
-  return { links: [...tabs, ...links], menu };
+  const first: PortalSection = home ? "home" : "datasets";
+  const onHome = handler(first);
+  const homeLink: SiteHome | undefined = portalHref !== undefined ? { href: at(first), ...(onHome ? { onClick: onHome } : {}) } : undefined;
+  return { links: [...tabs, ...links], menu, ...(homeLink ? { homeLink } : {}) };
 }
 
 export interface SitePageProps extends AppBaseProps, Omit<SiteNavOptions, "onNavigate"> {
   /** The portal backend, for the user menu's pages and the user's role. */
   portal?: PortalAdapter;
-  /** A way back, at the far left of the bar (an icon on phones). */
-  back?: SiteBack;
   /** Buttons on the right of the bar, before the user menu. */
   actions?: ReactNode;
   children: ReactNode;
@@ -123,7 +126,6 @@ export function SitePage({
   current = null,
   inside,
   links,
-  back,
   actions,
   title,
   subtitle,
@@ -132,7 +134,7 @@ export function SitePage({
   ...data
 }: SitePageProps): ReactElement {
   const page = (
-    <SitePageBody {...{ portalHref, home, mapHref, notificationsHref, settingsHref, current, inside, links, back, actions, title, subtitle, logo }}>
+    <SitePageBody {...{ portalHref, home, mapHref, notificationsHref, settingsHref, current, inside, links, actions, title, subtitle, logo }}>
       {children}
     </SitePageBody>
   );
@@ -143,15 +145,14 @@ function SitePageBody({
   title,
   subtitle,
   logo,
-  back,
   actions,
   children,
   ...nav
 }: Omit<SitePageProps, "portal" | keyof AppBaseProps> & Pick<AppBaseProps, "title" | "subtitle" | "logo">) {
-  const { links, menu } = useSiteNav(nav);
+  const { links, menu, homeLink } = useSiteNav(nav);
   return (
     <div className="rgl-portal">
-      <SiteBar title={title} subtitle={subtitle} logo={logo} links={links} menu={menu} back={back} actions={actions} />
+      <SiteBar title={title} subtitle={subtitle} logo={logo} links={links} menu={menu} homeLink={homeLink} actions={actions} />
       <main className="rgl-portal__main">{children}</main>
     </div>
   );
