@@ -596,6 +596,11 @@ export function usePortolan(): PortolanContextValue {
   return ctx;
 }
 
+/** Everything the provider holds, or null outside a <PortolanProvider> (for components that also work without one). */
+export function useOptionalPortolan(): PortolanContextValue | null {
+  return useContext(PortolanContext);
+}
+
 /** One collection by id (undefined while loading or if the id is unknown). */
 export function useCollection(id: string | undefined): PortolanCollection | undefined {
   const { getCollection } = usePortolan();

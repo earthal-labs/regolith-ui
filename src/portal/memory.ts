@@ -4,7 +4,12 @@ import { createPortalEngine, emptyPortalState, type PortalEngine, type PortalSta
 import { BUILT_IN_ROLES } from "./privileges";
 import {
   PortalError,
+  type ActivityEntry,
   type FeaturedContent,
+  type HealthFinding,
+  type HealthReport,
+  type OrganizationSettings,
+  type UsageReport,
   type GroupRole,
   type ItemDetailsEdit,
   type ItemSharing,
@@ -28,6 +33,15 @@ export interface MemoryPortalSeed {
   signedIn?: string | null;
   /** Milliseconds each call waits, to see loading states. Default 0. */
   latency?: number;
+  /** Organization rules (Access). */
+  settings?: OrganizationSettings;
+  /** Past activity, oldest first. */
+  activity?: ActivityEntry[];
+  /**
+   * Turn on the dataset and catalog extras a deploy adds: Delete, Restore and Save style on datasets (recorded only:
+   * the catalog itself doesn't change), a catalog check with these findings, and usage. Default off.
+   */
+  extras?: { findings?: HealthFinding[]; usage?: UsageReport };
 }
 
 export interface MemoryPortal extends PortalAdapter {
@@ -46,7 +60,9 @@ export function seedPortalState(seed: Omit<MemoryPortalSeed, "signedIn" | "laten
   const state = emptyPortalState(seed.roles ?? BUILT_IN_ROLES);
   state.users = seed.users.map((u) => ({ ...u }));
   state.items = Object.fromEntries(Object.entries(seed.items ?? {}).map(([k, v]) => [k, { ...v, groups: [...v.groups] }]));
-  state.featured = { items: [...(seed.featured?.items ?? [])], groups: [...(seed.featured?.groups ?? [])] };
+  state.featured = { ...(seed.featured ?? {}), items: [...(seed.featured?.items ?? [])], groups: [...(seed.featured?.groups ?? [])] };
+  if (seed.settings) state.settings = { ...seed.settings };
+  if (seed.activity) state.activity = seed.activity.map((a) => ({ ...a }));
   for (const { members = [], ...g } of seed.groups ?? []) {
     state.groups.push({ ...g });
     const list = members.map((m) => ({ ...m }));
@@ -110,6 +126,11 @@ export function createMemoryPortal(seed: MemoryPortalSeed): MemoryPortal {
     myItems: call("myItems"),
     getFeatured: call("getFeatured"),
     setFeatured: call("setFeatured"),
+    getSettings: call("getSettings"),
+    setSettings: call("setSettings"),
+    saveRole: call("saveRole"),
+    deleteRole: call("deleteRole"),
+    listActivity: call("listActivity"),
     async updateItemDetails(itemId, details) {
       await sleep();
       const engine = createPortalEngine(state, { userId: signedIn });
@@ -117,5 +138,50 @@ export function createMemoryPortal(seed: MemoryPortalSeed): MemoryPortal {
       details_.set(itemId, { ...details_.get(itemId), ...details });
     },
     itemDetails: (itemId) => details_.get(itemId),
+    ...(seed.extras ? extras(seed.extras) : {}),
   };
+
+  /** Deploy extras, against the same engine: who may is the engine's rule; the catalog itself stays as it is. */
+  function extras(opts: NonNullable<MemoryPortalSeed["extras"]>): Partial<PortalAdapter> {
+    let health: HealthReport = { checked: null, state: "idle", findings: [] };
+    const asEditor = async (itemId: string, then: (engine: PortalEngine) => void) => {
+      await sleep();
+      const engine = createPortalEngine(state, { userId: signedIn });
+      if (!engine.canEditItemDetails(itemId)) throw new PortalError("Only the item's owner or an administrator can do that.", 403);
+      then(engine);
+      if (engine.changed()) state = engine.toState();
+    };
+    const admin = async () => {
+      await sleep();
+      const me = await createPortalEngine(state, { userId: signedIn }).me();
+      if (!me?.privileges.includes("portal:configure")) throw new PortalError("Only administrators can see that.", 403);
+    };
+    return {
+      deleteItem: (id) =>
+        asEditor(id, (e) => {
+          if (e.canEditItem(id)) void e.removeItem(id);
+          else e.record("item.delete", { id, kind: "item" });
+        }),
+      restoreItemVersion: (id, version) => asEditor(id, (e) => e.record("item.restore", { id, kind: "item" }, version)),
+      saveItemStyle: (id, style) => asEditor(id, (e) => e.record("item.style", { id, kind: "item" }, style.title)),
+      catalogHealth: async () => {
+        await admin();
+        return { ...health, findings: [...health.findings] };
+      },
+      checkCatalog: async () => {
+        await admin();
+        health = { ...health, state: "running" };
+        setTimeout(() => (health = { checked: new Date().toISOString(), state: "idle", findings: opts.findings ?? [] }), Math.max(1500, latency * 4));
+        return { ...health };
+      },
+      ...(opts.usage
+        ? {
+            usage: async () => {
+              await admin();
+              return { ...opts.usage };
+            },
+          }
+        : {}),
+    };
+  }
 }

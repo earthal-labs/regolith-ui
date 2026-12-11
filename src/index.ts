@@ -212,10 +212,10 @@ export type { OrganizationPageProps, OrganizationSection } from "./portal/organi
 export { BUILT_IN_ROLES, privilegesOf, can, canEditItem, canManageGroup, shareLevels, widerAccess, accessLabel } from "./portal/privileges";
 export { createMemoryPortal, seedPortalState } from "./portal/memory";
 export type { MemoryPortal, MemoryPortalSeed } from "./portal/memory";
-export { createPortalEngine, emptyPortalState, claimMembership, MAX_BULK_INVITES } from "./portal/engine";
+export { createPortalEngine, emptyPortalState, claimMembership, MAX_BULK_INVITES, MAX_ACTIVITY, KNOWN_PRIVILEGES } from "./portal/engine";
 export type { PortalEngine, PortalEngineOptions, PortalState, NewItem, SignInClaims, ClaimResult } from "./portal/engine";
 export { createHttpPortal } from "./portal/http";
-export type { HttpPortalOptions } from "./portal/http";
+export type { HttpPortalOptions, PortalFeature } from "./portal/http";
 export { PortalError } from "./portal/types";
 export type * from "./portal/types";
 export { brandColorVars, brandImageOk, brandColorOk, contrastRatio, readableAccent, siteBrandFields, BRAND_DATA_URL_MAX } from "./portal/brandCore";

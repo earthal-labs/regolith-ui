@@ -133,6 +133,155 @@ export interface FeaturedContent {
   home?: HomeContent;
   /** The site's own name, logo, favicon and accent colour. Left out of a save, the current one is kept. */
   site?: SiteBrand;
+  /** Who publishes the site, as the catalog names its host. Left out of a save, the current one is kept. */
+  profile?: OrganizationProfile;
+  /** How maps open. Left out of a save, the current one is kept. */
+  map?: MapDefaults;
+  /** Links along the foot of the site's pages (terms, privacy, accessibility). Left out of a save, the current ones are kept. */
+  footer?: FooterLink[];
+}
+
+/** The organization as the publisher of the catalog: a deploy may write it into the catalog as its host provider. */
+export interface OrganizationProfile {
+  /** The organization's name, e.g. "City of Example". */
+  name?: string;
+  /** A contact address for questions about the data. */
+  email?: string;
+  /** The organization's own website. */
+  url?: string;
+  /** How to credit the organization's data, shown on item pages when a dataset gives none. */
+  credit?: string;
+}
+
+/** Where and how maps open. */
+export interface MapDefaults {
+  /** A basemap's id (BasemapOption id). Default: the first one. */
+  basemap?: string;
+  /** The area maps open on, west, south, east, north. Default: the catalog's extent. */
+  bbox?: [number, number, number, number];
+  /** Measurements and scales. Default "metric". */
+  units?: "metric" | "imperial";
+}
+
+export interface FooterLink {
+  label: string;
+  /** An https address, a mailto: address or a path on this site. */
+  href: string;
+}
+
+/** Organization rules only administrators see and change ("portal:configure"). */
+export interface OrganizationSettings {
+  /**
+   * People whose verified email is at one of these domains (e.g. "example.gov") join on their first sign-in, with the
+   * default role. Empty: invitation only.
+   */
+  joinDomains?: string[];
+  /** The role invitations start with and people joining by domain get. Default "viewer". */
+  defaultRole?: string;
+  /** Who a new item is shared with at first. Default "private". */
+  defaultAccess?: Access;
+  /** The licence new datasets start with: an SPDX id, "proprietary" or "other". */
+  defaultLicense?: string;
+}
+
+/** Something that happened in the organization, for its activity log. */
+export interface ActivityEntry {
+  /** ISO time. */
+  at: string;
+  /** What happened, e.g. "member.invite", "item.delete". See ACTIVITY_LABELS for the built-in ones. */
+  action: ActivityAction;
+  /** Who did it: their user id and name as it was then. */
+  actor?: { id: string; name?: string };
+  /** What it happened to: an id and a name as it was then. */
+  target?: { id: string; name?: string; kind?: "user" | "group" | "item" | "role" | "site" };
+  /** A short extra, e.g. the new role or the version restored. */
+  detail?: string;
+}
+
+export type ActivityAction =
+  | "member.invite"
+  | "member.join"
+  | "member.role"
+  | "member.disable"
+  | "member.enable"
+  | "member.remove"
+  | "account.delete"
+  | "group.create"
+  | "group.delete"
+  | "item.add"
+  | "item.update"
+  | "item.edit"
+  | "item.share"
+  | "item.restore"
+  | "item.style"
+  | "item.delete"
+  | "role.save"
+  | "role.delete"
+  | "site.change"
+  | "settings.change"
+  | (string & {});
+
+/** One version of a dataset, from its Portolan versions.json. */
+export interface ItemVersion {
+  version: string;
+  /** ISO time. */
+  created: string;
+  /** File names that changed in this version. */
+  changes: string[];
+  /** Bytes of every file in the version. */
+  size?: number;
+  message?: string;
+  breaking?: boolean;
+  current?: boolean;
+}
+
+/** A style an owner saves from the symbology panel, written to the catalog as a Portolan style asset. */
+export interface SavedStyle {
+  /** The style's name, e.g. "By population". */
+  title: string;
+  /** The symbology as `regolith:symbology` holds it. */
+  symbology: unknown;
+  /** Make it the style maps open with. Default true. */
+  default?: boolean;
+  /**
+   * The layers as drawn, as a MapLibre style whose sources point at the collection's files relative to
+   * `styles/<name>.json` (styleFromMap). Vector collections only; the backend saves it as the style asset's file.
+   */
+  style?: unknown;
+}
+
+/** One finding of a catalog check (Portolan's `check`). */
+export interface HealthFinding {
+  severity: "error" | "warning" | "info";
+  /** The rule's id, e.g. "PTL-LIC-001". */
+  rule?: string;
+  message: string;
+  /** How to fix it, when the checker says. */
+  fix?: string;
+  /** The dataset (collection id) it is about, or none for the catalog itself. */
+  dataset?: string;
+}
+
+export interface HealthReport {
+  /** ISO time of the check, or null when it has never run. */
+  checked: string | null;
+  /** "running" while a check is under way. */
+  state: "idle" | "running" | "failed";
+  findings: HealthFinding[];
+  /** Why the last check failed, fit to show. */
+  error?: string;
+}
+
+/** How much the organization holds. Any field may be missing. */
+export interface UsageReport {
+  datasets?: number;
+  maps?: number;
+  members?: number;
+  groups?: number;
+  /** Bytes the catalog's files take. */
+  storageBytes?: number;
+  /** A link to the hosting account's bills. */
+  billingHref?: string;
 }
 
 /** How the site presents itself on every page. Every field is optional; empty ones keep the deploy's or the catalog's. */
@@ -262,6 +411,33 @@ export interface PortalAdapter {
    * "content:edit-any". Optional: without it, item pages offer no Edit for datasets. Web maps save through WebMapAdapter.
    */
   updateItemDetails?(itemId: string, details: ItemDetailsEdit): Promise<void>;
+
+  /** Organization rules (portal:configure). Optional: without them, Organization has no Access tab. */
+  getSettings?(): Promise<OrganizationSettings>;
+  setSettings?(settings: OrganizationSettings): Promise<OrganizationSettings>;
+  /** Add or change a custom role (portal:configure). A new role leaves `id` empty. Built-in roles don't change. */
+  saveRole?(role: PortalRole): Promise<PortalRole>;
+  /** Delete a custom role nobody holds (portal:configure). */
+  deleteRole?(id: string): Promise<void>;
+  /** The organization's activity, newest first (portal:configure). Optional: without it, Organization has no Activity tab. */
+  listActivity?(): Promise<ActivityEntry[]>;
+
+  /**
+   * Delete a dataset from the catalog: its files, its place in the catalog and its sharing. Allowed to its owner and
+   * to "content:edit-any". Optional: without it, item pages offer no Delete for datasets.
+   */
+  deleteItem?(itemId: string): Promise<void>;
+  /** Put a dataset back as it was at one of its versions (ItemVersion.version). Optional: without it, History has no Restore. */
+  restoreItemVersion?(itemId: string, version: string): Promise<void>;
+  /** Save a style to the dataset in the catalog. Optional: without it, the symbology panel only copies the style. */
+  saveItemStyle?(itemId: string, style: SavedStyle): Promise<void>;
+
+  /** The last catalog check (portal:configure). Optional: without it, Organization > Catalog has no Health section. */
+  catalogHealth?(): Promise<HealthReport>;
+  /** Start a new check. Resolves when it has started; poll catalogHealth until its state isn't "running". */
+  checkCatalog?(): Promise<HealthReport>;
+  /** What the organization holds (portal:configure). */
+  usage?(): Promise<UsageReport>;
 }
 
 /**

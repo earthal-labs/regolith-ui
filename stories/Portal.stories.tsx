@@ -102,6 +102,74 @@ function sampleSeed(): MemoryPortalSeed {
   };
 }
 
+/** The sample organization with what a deploy adds: settings, activity, the site profile and footer, dataset extras. */
+function fullSeed(): MemoryPortalSeed {
+  const seed = sampleSeed();
+  const at = (d: number, h = 0) => new Date(Date.now() - d * 86_400_000 - h * 3_600_000).toISOString();
+  return {
+    ...seed,
+    latency: 0,
+    settings: { joinDomains: ["example.org"], defaultRole: "contributor", defaultAccess: "org", defaultLicense: "CC-BY-4.0" },
+    featured: {
+      ...seed.featured!,
+      profile: { name: "City of Example", email: "data@example.org", url: "https://example.org", credit: "Data: City of Example" },
+      map: { basemap: "positron", units: "imperial" },
+      footer: [
+        { label: "Terms of use", href: "/terms" },
+        { label: "Privacy", href: "/privacy" },
+        { label: "Accessibility", href: "/accessibility" },
+        { label: "Contact", href: "mailto:data@example.org" },
+      ],
+    },
+    activity: [
+      {
+        at: at(9),
+        action: "group.create",
+        actor: { id: "pat", name: "Pat Lindqvist" },
+        target: { id: "planning", name: "Planning department", kind: "group" },
+      },
+      {
+        at: at(6),
+        action: "member.invite",
+        actor: { id: "ada", name: "Ada Okafor" },
+        target: { id: "sam", name: "sam@example.org", kind: "user" },
+        detail: "Viewer",
+      },
+      { at: at(4), action: "item.add", actor: { id: "pat", name: "Pat Lindqvist" }, target: { id: "boundaries/counties", kind: "item" } },
+      {
+        at: at(2),
+        action: "member.role",
+        actor: { id: "ada", name: "Ada Okafor" },
+        target: { id: "cora", name: "Cora Mendes", kind: "user" },
+        detail: "Contributor",
+      },
+      { at: at(1), action: "item.update", actor: { id: "pat", name: "Pat Lindqvist" }, target: { id: "weather/hrrr-temperature", kind: "item" } },
+      { at: at(0, 3), action: "item.restore", actor: { id: "ada", name: "Ada Okafor" }, target: { id: "weather/wind-gusts", kind: "item" }, detail: "1.0.1" },
+      { at: at(0, 1), action: "member.join", actor: { id: "lee", name: "Lee Park" }, target: { id: "lee", name: "Lee Park", kind: "user" } },
+    ],
+    extras: {
+      usage: { datasets: 12, maps: 3, members: 6, groups: 3, storageBytes: 2_480_000_000, billingHref: "https://example.org/billing" },
+      findings: [
+        {
+          severity: "error",
+          rule: "PTL-LIC-001",
+          message: "The collection has no licence.",
+          fix: "Set a licence on its item page.",
+          dataset: "weather/wind-gusts",
+        },
+        { severity: "warning", rule: "PTL-THM-002", message: "The thumbnail is missing.", dataset: "boundaries/counties" },
+        {
+          severity: "info",
+          rule: "PTL-DOC-004",
+          message: "Columns have no descriptions.",
+          fix: "Describe the columns in the README.",
+          dataset: "boundaries/heat-index-blocks",
+        },
+      ],
+    },
+  };
+}
+
 function usePortalDemo(): MemoryPortal {
   return useMemo(() => createMemoryPortal(sampleSeed()), []);
 }
@@ -428,6 +496,53 @@ export const CatalogNumbers: Story = {
           <Stats />
         </div>
       </PortolanProvider>
+    );
+  },
+};
+
+/**
+ * Organization with everything a deploy adds (v0.37): Members, Roles, Access, Site (with Organization, Maps and Footer
+ * links), Catalog (usage and health) and Activity.
+ */
+export const OrganizationSettings: Story = {
+  name: "Organization settings",
+  parameters: { layout: "fullscreen" },
+  render: function Render() {
+    const portal = useMemo(() => createMemoryPortal(fullSeed()), []);
+    const auth = useDemoAuth(SITE_USER, true);
+    return (
+      <CatalogPortalApp
+        catalogUrl={SAMPLE_CATALOG_URL}
+        fetch={sampleFetch}
+        auth={auth}
+        portal={portal}
+        home
+        addHref="#add"
+        updateHref={(id) => `#add?update=${encodeURIComponent(id)}`}
+      />
+    );
+  },
+};
+
+/** A dataset's page for its owner: History with Restore, and the More menu with Upload new version and Delete. */
+export const DatasetLifecycle: Story = {
+  name: "Dataset history and More menu",
+  parameters: { layout: "fullscreen" },
+  render: function Render() {
+    const portal = useMemo(() => createMemoryPortal(fullSeed()), []);
+    const auth = useDemoAuth(SITE_USER, true);
+    return (
+      <CatalogPortalApp
+        catalogUrl={SAMPLE_CATALOG_URL}
+        fetch={sampleFetch}
+        auth={auth}
+        portal={portal}
+        home
+        syncUrl={false}
+        initialItem="weather/hrrr-temperature"
+        addHref="#add"
+        updateHref={(id) => `#add?update=${encodeURIComponent(id)}`}
+      />
     );
   },
 };

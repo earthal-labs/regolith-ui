@@ -2,6 +2,11 @@ import type { ReactElement, ReactNode } from "react";
 import { PageHeader } from "../layout/PageHeader";
 import { Tabs, type TabItem } from "../layout/Tabs";
 import { MembersTable } from "./members";
+import { AccessSettings } from "./access";
+import { ActivityLog } from "./activity";
+import { CatalogPanel } from "./catalogPanel";
+import { RolesPanel } from "./roles";
+import type { BasemapOption } from "../tools/BasemapGallery";
 import { usePortal } from "./PortalContext";
 import { SiteSettings } from "./site";
 import type { HomeContent, Privilege } from "./types";
@@ -22,26 +27,46 @@ export interface OrganizationPageProps {
   sections?: OrganizationSection[];
   /** What Home says until an administrator writes their own (CatalogPortalApp `homeDefaults`), for the Home page preview. */
   homeDefaults?: HomeContent;
+  /**
+   * Offer joining by email domain on Access. Turn it off when the sign-in provider can't let new people sign up.
+   * Default true.
+   */
+  domainJoin?: boolean;
+  /** The basemaps the map viewer offers, for Site > Maps. */
+  basemaps?: BasemapOption[];
   className?: string;
 }
 
 /**
- * The Organization page: its heading, like Groups and My content, then a row of section tabs that has room for more
- * (Members, Site with its Home page, then yours). Each built-in section shows only to people who may use it.
+ * The Organization page: its heading, like Groups and My content, then a row of section tabs that has room for more:
+ * People (Members, Roles, Access), then the site (Site, Status), then Activity, then yours. Each built-in section
+ * shows only to people who may use it and only when the adapter offers what it needs.
  */
-export function OrganizationPage({ title = "Organization", sections = [], homeDefaults, className }: OrganizationPageProps): ReactElement | null {
-  const { can } = usePortal();
+export function OrganizationPage({
+  title = "Organization",
+  sections = [],
+  homeDefaults,
+  domainJoin = true,
+  basemaps,
+  className,
+}: OrganizationPageProps): ReactElement | null {
+  const { can, adapter } = usePortal();
+  const admin = can("portal:configure");
   const tabs: TabItem[] = [
     ...(can("members:view") ? [{ id: "members", label: "Members", content: <MembersTable headingLevel={2} /> }] : []),
-    ...(can("portal:configure")
+    ...(admin ? [{ id: "roles", label: "Roles", content: <RolesPanel headingLevel={2} /> }] : []),
+    ...(admin && adapter.getSettings ? [{ id: "access", label: "Access", content: <AccessSettings headingLevel={2} domainJoin={domainJoin} /> }] : []),
+    ...(admin
       ? [
           {
             id: "site",
             label: "Site",
-            content: <SiteSettings headingLevel={2} homeDefaults={homeDefaults} />,
+            content: <SiteSettings headingLevel={2} homeDefaults={homeDefaults} basemaps={basemaps} />,
           },
         ]
       : []),
+    ...(admin && (adapter.usage || adapter.catalogHealth) ? [{ id: "catalog", label: "Status", content: <CatalogPanel headingLevel={2} /> }] : []),
+    ...(admin && adapter.listActivity ? [{ id: "activity", label: "Activity", content: <ActivityLog headingLevel={2} /> }] : []),
     ...sections.filter((s) => !s.privilege || can(s.privilege)).map(({ id, label, content }) => ({ id, label, content })),
   ];
   if (!tabs.length) return null;

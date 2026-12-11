@@ -1,4 +1,4 @@
-import { Pencil, Plus, Share2 } from "lucide-react";
+import { MoreHorizontal, Pencil, Plus, Share2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { FeatureInfo } from "../components/FeatureInfo";
 import { CollectionLayer } from "../components/layers";
@@ -12,6 +12,8 @@ import { MapOverlay } from "../layout/MapOverlay";
 import { Shell } from "../layout/Shell";
 import { CapIcon } from "../ui/CapIcon";
 import { EmptyState } from "../ui/Skeleton";
+import { ConfirmDialog } from "../ui/ConfirmDialog";
+import { Dropdown, type MenuItem } from "../ui/Dropdown";
 import { AppProviders, SiteBar, type AppBaseProps, type SiteLink } from "./AppFrame";
 import { useSiteNav, type PortalSection } from "./site";
 import { HomePage, useHomeText } from "../portal/home";
@@ -24,7 +26,9 @@ import { OrganizationPage, type OrganizationSection } from "../portal/organizati
 import { PortalProvider, useOptionalPortal, usePortal, usePortalQuery } from "../portal/PortalContext";
 import { canEditItem } from "../portal/privileges";
 import { ShareDialog } from "../portal/ShareDialog";
+import { SiteFooter } from "../portal/SiteFooter";
 import type { HomeContent, PortalAdapter } from "../portal/types";
+import type { BasemapOption } from "../tools/BasemapGallery";
 import { CatalogLayers } from "../components/layers";
 import { isWebMap, webMapOf } from "../catalog/webmap";
 import { itemDetailsOf } from "../portal/itemDetails";
@@ -56,6 +60,11 @@ export interface CatalogPortalAppProps extends AppBaseProps {
    * role may add content ("content:create"), so it needs `portal`.
    */
   addHref?: string;
+  /**
+   * Where "Upload new version" on a dataset's page goes, e.g. `(id) => "./add.html?update=" + encodeURIComponent(id)`. It shows
+   * in the page's More menu to people who may edit the dataset and add content.
+   */
+  updateHref?: (datasetId: string) => string;
   /** Where the map (CatalogExplorerApp) is, e.g. "./". Not a tab any more: maps open from their item pages. */
   mapHref?: string;
   /**
@@ -65,8 +74,15 @@ export interface CatalogPortalAppProps extends AppBaseProps {
   home?: boolean;
   /** What Home and Datasets say until an administrator designs the home page: `{ title, tagline }`. Default: the catalog's own. */
   homeDefaults?: HomeContent;
-  /** More sections for the Organization page, as tabs after Members and Home page (an install receipt, say). */
+  /** More sections for the Organization page, as tabs after the built-in ones (an install receipt, say). */
   organizationSections?: OrganizationSection[];
+  /**
+   * Offer joining by email domain on Organization > Access. Turn it off when the sign-in provider can't let new people
+   * sign up. Default true.
+   */
+  domainJoin?: boolean;
+  /** The basemaps the map viewer offers, for Organization > Site > Maps. Default DEFAULT_BASEMAPS. */
+  basemaps?: BasemapOption[];
   /** Your notifications page, for the user menu. */
   notificationsHref?: string;
   /** Your own settings page, instead of the built-in one (profile, role, groups, Sign out). */
@@ -115,10 +131,13 @@ function Portal({
   syncUrl = true,
   links = [],
   addHref,
+  updateHref,
   mapHref,
   home = false,
   homeDefaults,
   organizationSections,
+  domainJoin,
+  basemaps,
   notificationsHref,
   settingsHref,
   accountHref,
@@ -132,10 +151,13 @@ function Portal({
   | "syncUrl"
   | "links"
   | "addHref"
+  | "updateHref"
   | "mapHref"
   | "home"
   | "homeDefaults"
   | "organizationSections"
+  | "domainJoin"
+  | "basemaps"
   | "notificationsHref"
   | "settingsHref"
   | "accountHref"
@@ -224,6 +246,7 @@ function Portal({
             itemHref={(c) => urlFor({ page: "item", id: c.id }, home)}
           />
         </main>
+        <SiteFooter />
       </div>
     );
   }
@@ -326,7 +349,7 @@ function Portal({
             />
           </>
         ) : page.page === "organization" ? (
-          <OrganizationPage sections={organizationSections} homeDefaults={homeDefaults} />
+          <OrganizationPage sections={organizationSections} homeDefaults={homeDefaults} domainJoin={domainJoin} basemaps={basemaps} />
         ) : (
           <>
             {isWebMap(getCollection(page.id)) ? (
@@ -345,19 +368,16 @@ function Portal({
                 }
               />
             ) : getCollection(page.id) ? (
-              <ItemDetails
-                collectionId={page.id}
-                headingLevel={1}
-                onOpenInMap={() => go({ page: "map", id: page.id })}
-                actions={
-                  portal ? (
-                    <>
-                      <EditDatasetAction itemId={page.id} />
-                      <ShareAction itemId={page.id} title={getCollection(page.id)?.title} />
-                    </>
-                  ) : undefined
-                }
-              />
+              portal ? (
+                <DatasetPage
+                  itemId={page.id}
+                  onOpenInMap={() => go({ page: "map", id: page.id })}
+                  updateHref={updateHref}
+                  onDeleted={() => go({ page: "gallery" })}
+                />
+              ) : (
+                <ItemDetails collectionId={page.id} headingLevel={1} onOpenInMap={() => go({ page: "map", id: page.id })} />
+              )
             ) : status === "loading" ? (
               <ItemSkeleton />
             ) : status === "ready" ? (
@@ -369,6 +389,7 @@ function Portal({
           </>
         )}
       </main>
+      <SiteFooter />
     </div>
   );
 }
@@ -386,10 +407,13 @@ export function CatalogPortalApp({
   links,
   portal,
   addHref,
+  updateHref,
   mapHref,
   home,
   homeDefaults,
   organizationSections,
+  domainJoin,
+  basemaps,
   notificationsHref,
   settingsHref,
   accountHref,
@@ -406,10 +430,13 @@ export function CatalogPortalApp({
         syncUrl,
         links,
         addHref,
+        updateHref,
         mapHref,
         home,
         homeDefaults,
         organizationSections,
+        domainJoin,
+        basemaps,
         notificationsHref,
         settingsHref,
         accountHref,
@@ -437,7 +464,8 @@ function EditButton({ onClick }: { onClick: () => void }) {
  */
 function EditDatasetAction({ itemId }: { itemId: string }) {
   const { self, adapter, can } = usePortal();
-  const { getCollection, refreshCatalog } = usePortolan();
+  const { getCollection } = usePortolan();
+  const catchUp = useCatalogCatchUp();
   const sharing = usePortalQuery((a) => (self ? a.getSharing(itemId) : Promise.resolve(null)), [itemId, self?.id]);
   const [open, setOpen] = useState(false);
   const collection = getCollection(itemId);
@@ -452,14 +480,98 @@ function EditDatasetAction({ itemId }: { itemId: string }) {
         value={itemDetailsOf(collection.raw)}
         onSave={async (details) => {
           await adapter.updateItemDetails!(itemId, details);
-          void (async () => {
-            for (const wait of [0, 2000, 5000, 15000]) {
-              await new Promise((r) => setTimeout(r, wait));
-              if (await refreshCatalog().catch(() => false)) return;
-            }
-          })();
+          catchUp();
         }}
       />
+    </>
+  );
+}
+
+/** Reads the catalog again a few times while the CDN catches up with a change. */
+function useCatalogCatchUp() {
+  const { refreshCatalog } = usePortolan();
+  return () =>
+    void (async () => {
+      for (const wait of [0, 2000, 5000, 15000]) {
+        await new Promise((r) => setTimeout(r, wait));
+        if (await refreshCatalog().catch(() => false)) return;
+      }
+    })();
+}
+
+/**
+ * A dataset's page in a portal: Edit and Share for people who may, a More menu with Upload new version and Delete, and
+ * Restore on its History tab.
+ */
+function DatasetPage({
+  itemId,
+  onOpenInMap,
+  updateHref,
+  onDeleted,
+}: {
+  itemId: string;
+  onOpenInMap: () => void;
+  updateHref?: (id: string) => string;
+  onDeleted: () => void;
+}) {
+  const { self, adapter, can } = usePortal();
+  const { getCollection, refreshCatalog } = usePortolan();
+  const catchUp = useCatalogCatchUp();
+  const sharing = usePortalQuery((a) => (self ? a.getSharing(itemId) : Promise.resolve(null)), [itemId, self?.id]);
+  const [deleting, setDeleting] = useState(false);
+  const collection = getCollection(itemId);
+  const editable = can("content:edit-any") || canEditItem(self, sharing.data);
+  const more: MenuItem[] = editable
+    ? [
+        ...(updateHref && can("content:create") ? [{ label: "Upload new version", href: updateHref(itemId) }] : []),
+        ...(adapter.deleteItem ? [{ label: "Delete", onSelect: () => setDeleting(true) }] : []),
+      ]
+    : [];
+  return (
+    <>
+      <ItemDetails
+        collectionId={itemId}
+        headingLevel={1}
+        onOpenInMap={onOpenInMap}
+        onRestoreVersion={
+          editable && adapter.restoreItemVersion
+            ? async (version) => {
+                await adapter.restoreItemVersion!(itemId, version);
+                catchUp();
+              }
+            : undefined
+        }
+        actions={
+          <>
+            <EditDatasetAction itemId={itemId} />
+            <ShareAction itemId={itemId} title={collection?.title} />
+            {more.length ? (
+              <Dropdown
+                label="More actions"
+                triggerClassName="rgl-button rgl-item__more"
+                trigger={<MoreHorizontal size={18} aria-hidden="true" />}
+                items={more}
+              />
+            ) : null}
+          </>
+        }
+      />
+      {deleting && adapter.deleteItem ? (
+        <ConfirmDialog
+          open
+          onClose={() => setDeleting(false)}
+          kind="danger"
+          heading="Delete this dataset?"
+          confirmLabel="Delete dataset"
+          onConfirm={async () => {
+            await adapter.deleteItem!(itemId);
+            await refreshCatalog().catch(() => false);
+            onDeleted();
+          }}
+        >
+          <p>&ldquo;{collection?.title ?? itemId}&rdquo; and its files leave the catalog for everyone. Maps that use it lose the layer.</p>
+        </ConfirmDialog>
+      ) : null}
     </>
   );
 }

@@ -10,17 +10,23 @@ import { siteBrandFields } from "./brandCore";
 import {
   PortalError,
   type Access,
+  type ActivityEntry,
   type FeaturedContent,
+  type FooterLink,
   type GroupMember,
   type GroupRole,
   type HomeContent,
   type Invitation,
   type InviteOutcome,
   type ItemSharing,
+  type MapDefaults,
+  type OrganizationProfile,
+  type OrganizationSettings,
   type PortalAdapter,
   type PortalGroup,
   type PortalRole,
   type PortalSelf,
+  type Privilege,
   type ProfileEdit,
   type PortalUser,
 } from "./types";
@@ -42,7 +48,18 @@ export interface PortalState {
   items: Record<string, ItemSharing>;
   featured: FeaturedContent;
   roles: PortalRole[];
+  /** Organization rules (OrganizationSettings). Missing in states saved before v0.37. */
+  settings?: OrganizationSettings;
+  /** The activity log, oldest first, at most MAX_ACTIVITY entries. Missing in states saved before v0.37. */
+  activity?: ActivityEntry[];
 }
+
+/** The most activity entries a state keeps; older ones drop off. */
+export const MAX_ACTIVITY = 300;
+/** Ids of the built-in roles, which can't be changed or deleted. */
+const BUILT_IN_IDS = new Set(BUILT_IN_ROLES.map((r) => r.id));
+/** Privileges a custom role may hold: the built-in ones. */
+export const KNOWN_PRIVILEGES: Privilege[] = [...new Set(BUILT_IN_ROLES.flatMap((r) => r.privileges))];
 
 export interface PortalEngineOptions {
   /** The signed-in person's user id, or null for nobody. A user who isn't active counts as nobody. */
@@ -54,9 +71,11 @@ export interface PortalEngineOptions {
 }
 
 export interface NewItem {
-  /** Default "private". */
+  /** Default: the organization's defaultAccess, else "private". */
   access?: Access;
   groups?: string[];
+  /** Its title, for the activity log. */
+  title?: string;
 }
 
 export interface PortalEngine extends PortalAdapter {
@@ -74,6 +93,17 @@ export interface PortalEngine extends PortalAdapter {
   addItem(id: string, sharing?: NewItem): Promise<ItemSharing>;
   /** Forget an item's sharing (the owner or content:edit-any), and drop it from the featured list. */
   removeItem(id: string): Promise<void>;
+  /** The organization's rules. Only administrators ("portal:configure"). */
+  getSettings(): Promise<OrganizationSettings>;
+  setSettings(settings: OrganizationSettings): Promise<OrganizationSettings>;
+  saveRole(role: PortalRole): Promise<PortalRole>;
+  deleteRole(id: string): Promise<void>;
+  listActivity(): Promise<ActivityEntry[]>;
+  /**
+   * Add something the backend did to the activity log, as the signed-in person (publishing, restoring or deleting a
+   * dataset). Changes the state.
+   */
+  record(action: ActivityEntry["action"], target?: ActivityEntry["target"], detail?: string): void;
   /**
    * Whether the signed-in person (or nobody) may see an item: for a backend that serves items itself, such as saved
    * web maps. An item with no sharing record counts as public, so record every item you serve with addItem.
@@ -103,13 +133,23 @@ function copyState(s: PortalState): PortalState {
     groups: s.groups.map((g) => ({ ...g, tags: g.tags ? [...g.tags] : undefined })),
     members: Object.fromEntries(Object.entries(s.members).map(([k, list]) => [k, list.map((m) => ({ ...m }))])),
     items: Object.fromEntries(Object.entries(s.items).map(([k, it]) => [k, { ...it, groups: [...it.groups] }])),
-    featured: {
-      items: [...s.featured.items],
-      groups: [...s.featured.groups],
-      ...(s.featured.home ? { home: { ...s.featured.home } } : {}),
-      ...(s.featured.site ? { site: { ...s.featured.site } } : {}),
-    },
+    featured: copyFeatured(s.featured),
     roles: s.roles.map(copyRole),
+    ...(s.settings ? { settings: { ...s.settings, ...(s.settings.joinDomains ? { joinDomains: [...s.settings.joinDomains] } : {}) } } : {}),
+    ...(s.activity ? { activity: s.activity.map((a) => ({ ...a })) } : {}),
+  };
+}
+
+/** The stored featured content and site settings, copied (without the read-only groupItems). */
+function copyFeatured(f: FeaturedContent): FeaturedContent {
+  return {
+    items: [...f.items],
+    groups: [...f.groups],
+    ...(f.home ? { home: { ...f.home } } : {}),
+    ...(f.site ? { site: { ...f.site } } : {}),
+    ...(f.profile ? { profile: { ...f.profile } } : {}),
+    ...(f.map ? { map: { ...f.map, ...(f.map.bbox ? { bbox: [...f.map.bbox] as MapDefaults["bbox"] } : {}) } } : {}),
+    ...(f.footer ? { footer: f.footer.map((l) => ({ ...l })) } : {}),
   };
 }
 
@@ -218,12 +258,32 @@ export function createPortalEngine(state: PortalState, options: PortalEngineOpti
     const email = typeof inv?.email === "string" ? inv.email.trim().toLowerCase() : "";
     if (!EMAIL_RE.test(email) || email.length > 254) throw new PortalError("Enter an email address like name@example.org.");
     if (s.users.some((u) => u.email?.toLowerCase() === email)) throw new PortalError(`${email} is already a member or invited.`, 409);
-    if (!s.roles.some((r) => r.id === inv.role)) throw new PortalError("Choose one of the organization's roles.");
+    const role = inv.role || s.settings?.defaultRole || "viewer";
+    if (!s.roles.some((r) => r.id === role)) throw new PortalError("Choose one of the organization's roles.");
     const name = typeof inv.name === "string" ? inv.name.trim().replace(/\s+/g, " ") : "";
     if (name.length > MAX_NAME) throw new PortalError(`Keep the name under ${MAX_NAME} characters.`);
-    const u: PortalUser = { id: newId("user"), email, name: name || undefined, role: inv.role, status: "invited", created: now() };
+    const u: PortalUser = { id: newId("user"), email, name: name || undefined, role, status: "invited", created: now() };
     s.users.push(u);
+    log("member.invite", { id: u.id, name: u.name || email, kind: "user" }, roleTitle(role));
     return { ...u };
+  }
+
+  const roleTitle = (id: string) => s.roles.find((r) => r.id === id)?.title ?? id;
+  const userName = (id: string) => {
+    const u = s.users.find((x) => x.id === id);
+    return u?.name || u?.email || undefined;
+  };
+  /** Adds an entry to the activity log, as the signed-in person. */
+  function log(action: ActivityEntry["action"], target?: ActivityEntry["target"], detail?: string): void {
+    const me = s.users.find((x) => x.id === userId);
+    const entry: ActivityEntry = {
+      at: now(),
+      action,
+      ...(me ? { actor: { id: me.id, name: me.name || me.email } } : {}),
+      ...(target ? { target: Object.fromEntries(Object.entries(target).filter(([, v]) => v !== undefined)) as ActivityEntry["target"] } : {}),
+      ...(detail ? { detail: detail.slice(0, 200) } : {}),
+    };
+    s.activity = [...(s.activity ?? []), entry].slice(-MAX_ACTIVITY);
   }
 
   return {
@@ -278,7 +338,11 @@ export function createPortalEngine(state: PortalState, options: PortalEngineOpti
         const wasAdmin = admins().some((a) => a.id === id);
         const staysAdmin = next.status === "active" && privilegesOf(next.role, s.roles).includes("members:manage");
         if (wasAdmin && !staysAdmin && admins().length === 1) throw new PortalError("The organization needs at least one administrator.", 409);
+        const before = { ...u };
         Object.assign(u, clean);
+        const target = { id: u.id, name: u.name || u.email, kind: "user" as const };
+        if (clean.role && clean.role !== before.role) log("member.role", target, roleTitle(clean.role));
+        if (clean.status && clean.status !== before.status) log(clean.status === "disabled" ? "member.disable" : "member.enable", target);
         return { ...u };
       }, true),
     removeUser: (id) =>
@@ -288,6 +352,7 @@ export function createPortalEngine(state: PortalState, options: PortalEngineOpti
         if (admins().length === 1 && admins()[0]!.id === id) throw new PortalError("The organization needs at least one administrator.", 409);
         if (s.groups.some((g) => g.owner === id)) throw new PortalError("They own groups. Give those groups to someone else first.", 409);
         if (Object.values(s.items).some((it) => it.owner === id)) throw new PortalError("They own items. Give those items to someone else first.", 409);
+        if (s.users.some((u) => u.id === id)) log("member.remove", { id, name: userName(id), kind: "user" });
         s.users = s.users.filter((u) => u.id !== id);
         for (const gid of Object.keys(s.members)) s.members[gid] = s.members[gid]!.filter((m) => m.userId !== id);
       }, true),
@@ -323,6 +388,7 @@ export function createPortalEngine(state: PortalState, options: PortalEngineOpti
             .join(" and ");
           throw new PortalError(`You own ${what}. Give them to someone else or delete them first.`, 409);
         }
+        log("account.delete", { id: me.id, name: me.name || me.email, kind: "user" });
         s.users = s.users.filter((u) => u.id !== me.id);
         for (const gid of Object.keys(s.members)) s.members[gid] = s.members[gid]!.filter((m) => m.userId !== me.id);
       }, true),
@@ -353,6 +419,7 @@ export function createPortalEngine(state: PortalState, options: PortalEngineOpti
         const g: PortalGroup = { ...groupFields(input), title, id: newId("group"), owner: me.id, created: now() };
         s.groups.push(g);
         s.members[g.id] = [{ userId: me.id, role: "owner" }];
+        log("group.create", { id: g.id, name: g.title, kind: "group" });
         return withCounts(me, g);
       }, true),
     updateGroup: (id, patch) =>
@@ -369,6 +436,7 @@ export function createPortalEngine(state: PortalState, options: PortalEngineOpti
         const me = need();
         const g = findGroup(me, id);
         if (g.owner !== me.id && !can(me, "groups:manage-any")) throw new PortalError("Only the group's owner can delete it.", 403);
+        log("group.delete", { id, name: g.title, kind: "group" });
         s.groups = s.groups.filter((x) => x.id !== id);
         delete s.members[id];
         for (const it of Object.values(s.items)) it.groups = it.groups.filter((x) => x !== id);
@@ -450,8 +518,10 @@ export function createPortalEngine(state: PortalState, options: PortalEngineOpti
         const it = itemOf(itemId);
         if (!it || !itemVisible(me, itemId)) throw new PortalError("That item doesn't exist or isn't shared with you.", 404);
         if (!canEditItem(me, it)) throw new PortalError("Only the item's owner or an administrator can change its sharing.", 403);
+        const before = it.access;
         it.groups = checkSharing(me, it.groups, next);
         it.access = next.access;
+        if (before !== next.access) log("item.share", { id: itemId, kind: "item" }, next.access);
         // A featured item must stay public, so narrowing its sharing takes it off the home page.
         if (it.access !== "public") s.featured.items = s.featured.items.filter((x) => x !== itemId);
         return visibleSharing(me, it);
@@ -470,9 +540,12 @@ export function createPortalEngine(state: PortalState, options: PortalEngineOpti
         needPrivilege(me, "content:create", "add items");
         if (!id) throw new PortalError("An item needs an id.");
         if (itemOf(id)) throw new PortalError("An item with that id already exists.", 409);
-        const access = sharing.access ?? "private";
+        // Without a level of its own, a new item starts at the organization's default, as wide as the person may share.
+        const wanted = sharing.access ?? s.settings?.defaultAccess ?? "private";
+        const access = sharing.access ?? (shareLevels(me).includes(wanted) ? wanted : "private");
         const it: ItemSharing = { owner: me.id, access, groups: checkSharing(me, [], { access, groups: sharing.groups ?? [] }) };
         s.items[id] = it;
+        log("item.add", { id, name: sharing.title, kind: "item" });
         return visibleSharing(me, it);
       }, true),
     removeItem: (id) =>
@@ -483,6 +556,7 @@ export function createPortalEngine(state: PortalState, options: PortalEngineOpti
         if (!canEditItem(me, it)) throw new PortalError("Only the item's owner or an administrator can remove it.", 403);
         delete s.items[id];
         s.featured.items = s.featured.items.filter((x) => x !== id);
+        log("item.delete", { id, kind: "item" });
       }, true),
 
     canSeeItem: (id) => itemVisible(self(), id),
@@ -517,6 +591,9 @@ export function createPortalEngine(state: PortalState, options: PortalEngineOpti
             : {}),
           ...(s.featured.home ? { home: { ...s.featured.home } } : {}),
           ...(s.featured.site ? { site: { ...s.featured.site } } : {}),
+          ...(s.featured.profile ? { profile: { ...s.featured.profile } } : {}),
+          ...(s.featured.map ? { map: copyFeatured(s.featured).map } : {}),
+          ...(s.featured.footer ? { footer: s.featured.footer.map((l) => ({ ...l })) } : {}),
         };
       }),
     setFeatured: (f) =>
@@ -528,10 +605,171 @@ export function createPortalEngine(state: PortalState, options: PortalEngineOpti
         const home = f.home === undefined ? s.featured.home : homeFields(f.home);
         const brand = f.site === undefined ? s.featured.site : siteBrandFields(f.site);
         const site = brand && Object.keys(brand).length ? brand : undefined;
-        s.featured = { items: [...new Set(f.items)], groups: [...new Set(f.groups)], ...(home ? { home } : {}), ...(site ? { site } : {}) };
-        return { items: [...s.featured.items], groups: [...s.featured.groups], ...(home ? { home: { ...home } } : {}), ...(site ? { site: { ...site } } : {}) };
+        const prof = f.profile === undefined ? s.featured.profile : profileFields(f.profile);
+        const profile = prof && Object.keys(prof).length ? prof : undefined;
+        const mapDefs = f.map === undefined ? s.featured.map : mapFields(f.map, s.roles);
+        const map = mapDefs && Object.keys(mapDefs).length ? mapDefs : undefined;
+        const links = f.footer === undefined ? s.featured.footer : footerFields(f.footer);
+        const footer = links?.length ? links : undefined;
+        const before = JSON.stringify(copyFeatured(s.featured));
+        s.featured = {
+          items: [...new Set(f.items)],
+          groups: [...new Set(f.groups)],
+          ...(home ? { home } : {}),
+          ...(site ? { site } : {}),
+          ...(profile ? { profile } : {}),
+          ...(map ? { map } : {}),
+          ...(footer ? { footer } : {}),
+        };
+        if (JSON.stringify(s.featured) !== before) log("site.change", { id: "site", kind: "site" });
+        return copyFeatured(s.featured);
       }, true),
+
+    getSettings: () =>
+      run(() => {
+        needPrivilege(need(), "portal:configure", "see the organization's settings");
+        return settingsOf(s);
+      }),
+    setSettings: (input) =>
+      run(() => {
+        needPrivilege(need(), "portal:configure", "change the organization's settings");
+        const next = settingsFields(input ?? {});
+        if (next.defaultRole && !s.roles.some((r) => r.id === next.defaultRole)) throw new PortalError("Choose one of the organization's roles.");
+        if (next.defaultRole && privilegesOf(next.defaultRole, s.roles).includes("members:manage") && next.joinDomains?.length)
+          throw new PortalError("People who join by email domain can't start as administrators. Choose another role.");
+        s.settings = next;
+        log("settings.change", { id: "settings", kind: "site" });
+        return settingsOf(s);
+      }, true),
+
+    saveRole: (input) =>
+      run(() => {
+        needPrivilege(need(), "portal:configure", "change roles");
+        const title = typeof input?.title === "string" ? input.title.trim().replace(/\s+/g, " ").slice(0, 60) : "";
+        if (!title) throw new PortalError("Give the role a name.");
+        const privileges = [...new Set((Array.isArray(input.privileges) ? input.privileges : []).filter((p) => KNOWN_PRIVILEGES.includes(p)))];
+        const description = typeof input.description === "string" && input.description.trim() ? input.description.trim().slice(0, 200) : undefined;
+        const existing = input.id ? s.roles.find((r) => r.id === input.id) : undefined;
+        if (input.id && !existing) throw new PortalError("That role doesn't exist.", 404);
+        if (existing && BUILT_IN_IDS.has(existing.id)) throw new PortalError("Built-in roles can't change. Make a new role instead.", 409);
+        if (s.roles.some((r) => r.id !== existing?.id && r.title.toLowerCase() === title.toLowerCase()))
+          throw new PortalError("There is already a role with that name.", 409);
+        if (existing) {
+          const holders = s.users.filter((u) => u.role === existing.id && u.status === "active");
+          const losesAdmin = existing.privileges.includes("members:manage") && !privileges.includes("members:manage");
+          if (losesAdmin && holders.length && admins().every((a) => a.role === existing.id))
+            throw new PortalError("The organization needs at least one administrator.", 409);
+          Object.assign(existing, { title, privileges, description });
+          if (!description) delete existing.description;
+          log("role.save", { id: existing.id, name: title, kind: "role" });
+          return copyRole(existing);
+        }
+        const base =
+          title
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, "-")
+            .replace(/^-|-$/g, "")
+            .slice(0, 40) || "role";
+        let id = base;
+        for (let n = 2; s.roles.some((r) => r.id === id); n++) id = `${base}-${n}`;
+        const role: PortalRole = { id, title, privileges, ...(description ? { description } : {}) };
+        s.roles.push(role);
+        log("role.save", { id, name: title, kind: "role" });
+        return copyRole(role);
+      }, true),
+    deleteRole: (id) =>
+      run(() => {
+        needPrivilege(need(), "portal:configure", "change roles");
+        const role = s.roles.find((r) => r.id === id);
+        if (!role) throw new PortalError("That role doesn't exist.", 404);
+        if (BUILT_IN_IDS.has(id)) throw new PortalError("Built-in roles can't be deleted.", 409);
+        const holders = s.users.filter((u) => u.role === id).length;
+        if (holders) throw new PortalError(`${holders} ${holders === 1 ? "member has" : "members have"} this role. Give them another role first.`, 409);
+        if (s.settings?.defaultRole === id) throw new PortalError("New members get this role. Choose another default first.", 409);
+        s.roles = s.roles.filter((r) => r.id !== id);
+        log("role.delete", { id, name: role.title, kind: "role" });
+      }, true),
+
+    listActivity: () =>
+      run(() => {
+        needPrivilege(need(), "portal:configure", "see the organization's activity");
+        return (s.activity ?? []).map((a) => ({ ...a })).reverse();
+      }),
+    record: (action, target, detail) => {
+      log(action, target, detail);
+      dirty = true;
+    },
   };
+}
+
+/** The stored settings, copied, with nothing left undefined. */
+function settingsOf(s: PortalState): OrganizationSettings {
+  const out = s.settings ?? {};
+  return { ...out, ...(out.joinDomains ? { joinDomains: [...out.joinDomains] } : {}) };
+}
+
+const DOMAIN_RE = /^(?=.{1,253}$)([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/;
+
+/** Only the settings fields, checked: domains lower case and valid, a known access level, a licence id. */
+export function settingsFields(input: OrganizationSettings): OrganizationSettings {
+  const out: OrganizationSettings = {};
+  if (Array.isArray(input.joinDomains)) {
+    const domains = [...new Set(input.joinDomains.map((d) => (typeof d === "string" ? d.trim().toLowerCase().replace(/^@/, "") : "")).filter(Boolean))];
+    const bad = domains.find((d) => !DOMAIN_RE.test(d));
+    if (bad) throw new PortalError(`"${bad}" isn't an email domain like example.gov.`);
+    if (domains.length > 20) throw new PortalError("List at most 20 domains.");
+    if (domains.length) out.joinDomains = domains;
+  }
+  if (typeof input.defaultRole === "string" && input.defaultRole) out.defaultRole = input.defaultRole;
+  if (input.defaultAccess === "private" || input.defaultAccess === "org" || input.defaultAccess === "public") out.defaultAccess = input.defaultAccess;
+  if (typeof input.defaultLicense === "string" && input.defaultLicense.trim()) {
+    const lic = input.defaultLicense.trim();
+    if (!/^[A-Za-z0-9.+-]{1,64}$/.test(lic)) throw new PortalError("Use a licence id such as CC-BY-4.0.");
+    out.defaultLicense = lic;
+  }
+  return out;
+}
+
+const text = (v: unknown, max: number) => (typeof v === "string" && v.trim() ? v.trim().slice(0, max) : undefined);
+const clean = <T extends object>(o: T): T => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined)) as T;
+
+/** The organization's profile, checked: an email address, an https website. */
+export function profileFields(input: OrganizationProfile): OrganizationProfile {
+  const email = text(input.email, 254)?.toLowerCase();
+  if (email && !EMAIL_RE.test(email)) throw new PortalError("Enter an email address like data@example.gov.");
+  const url = text(input.url, 2000);
+  if (url && !/^https:\/\/[^\s]+$/i.test(url)) throw new PortalError("A website needs an https:// address.");
+  return clean({ name: text(input.name, 200), email, url, credit: text(input.credit, 500) });
+}
+
+/** Map defaults, checked: a sane west-south-east-north box, a known unit system. */
+export function mapFields(input: MapDefaults, _roles?: unknown): MapDefaults {
+  void _roles;
+  const out: MapDefaults = {};
+  const basemap = text(input.basemap, 100);
+  if (basemap) out.basemap = basemap;
+  if (input.units === "metric" || input.units === "imperial") out.units = input.units;
+  const b = input.bbox;
+  if (Array.isArray(b)) {
+    const [w, so, e, n] = b.map(Number) as [number, number, number, number];
+    const ok = b.length === 4 && [w, so, e, n].every(Number.isFinite) && w >= -180 && e <= 180 && so >= -90 && n <= 90 && so < n && w !== e;
+    if (!ok) throw new PortalError("The starting area isn't a valid box.");
+    out.bbox = [w, so, e, n];
+  }
+  return out;
+}
+
+/** Footer links, checked: at most six, each with a label and an https, mailto: or site address. */
+export function footerFields(input: FooterLink[]): FooterLink[] {
+  if (!Array.isArray(input)) return [];
+  const out = input.map((l) => ({ label: text(l?.label, 40) ?? "", href: text(l?.href, 2000) ?? "" })).filter((l) => l.label || l.href);
+  if (out.length > 6) throw new PortalError("Keep the footer to six links.");
+  for (const l of out) {
+    if (!l.label) throw new PortalError("Give every footer link a label.");
+    if (!/^(https:\/\/[^\s]+|mailto:[^\s@]+@[^\s@]+|\/(?!\/)[^\s]*)$/i.test(l.href))
+      throw new PortalError(`"${l.label}" needs an https:// or mailto: address, or a path such as /terms.`);
+  }
+  return out;
 }
 
 /** Only the home page fields the editor knows, as plain short strings; a picture only from https or this site. */
@@ -636,6 +874,22 @@ export function claimMembership(state: PortalState, claims: SignInClaims, option
       const u: PortalUser = { id: sub, email, role: adminRole.id, status: "active", created: now() };
       fill(u);
       s.users.push(u);
+      return { state: s, user: { ...u }, changed: true };
+    }
+    // Someone from an allowed email domain joins with the default role.
+    const domain = email.split("@")[1] ?? "";
+    const role = s.settings?.defaultRole ?? "viewer";
+    if (domain && s.settings?.joinDomains?.includes(domain) && s.roles.some((r) => r.id === role) && !privilegesOf(role, s.roles).includes("members:manage")) {
+      const u: PortalUser = { id: sub, email, role, status: "active", created: now() };
+      fill(u);
+      s.users.push(u);
+      const entry: ActivityEntry = {
+        at: now(),
+        action: "member.join",
+        actor: { id: sub, name: u.name || email },
+        target: { id: sub, name: u.name || email, kind: "user" },
+      };
+      s.activity = [...(s.activity ?? []), entry].slice(-MAX_ACTIVITY);
       return { state: s, user: { ...u }, changed: true };
     }
   }

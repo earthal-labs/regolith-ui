@@ -159,6 +159,41 @@ and an accent only as `#rrggbb`. `GET /featured` answers signed-out visitors too
 `itemDetailsFields` and writes it into the collection with `applyItemDetails`, both from the core entry. Web maps change
 their details through the web map API instead.
 
+## Optional routes (v0.37)
+
+`createHttpPortal({ features })` turns these on by name; a backend serves only the ones it lists, and each page or
+button that needs one stays hidden without it. The engine (core entry) does the checks and the record keeping for the
+first three; the rest touch the catalog's files, which only the backend can.
+
+| Feature    | Method and path           | Body                    | Answer                                                        |
+| ---------- | ------------------------- | ----------------------- | ------------------------------------------------------------- |
+| `settings` | `GET /settings`           |                         | `OrganizationSettings` (administrators)                       |
+|            | `PUT /settings`           | `OrganizationSettings`  | `OrganizationSettings`, cleaned by `settingsFields`           |
+| `roles`    | `POST /roles`             | `PortalRole` without id | the saved `PortalRole` (id from its title)                    |
+|            | `PUT /roles/:id`          | `PortalRole`            | the saved `PortalRole`; built-in roles are refused (409)      |
+|            | `DELETE /roles/:id`       |                         | 204; 409 while anyone holds it or it is the starting role     |
+| `activity` | `GET /activity`           |                         | `ActivityEntry[]`, newest first, at most `MAX_ACTIVITY`       |
+| `delete`   | `DELETE /items/:id`       |                         | 204; the dataset's files and its catalog entry are gone       |
+| `history`  | `POST /items/:id/restore` | `{ version }`           | 204; the files as they were at that version, as a new version |
+| `styles`   | `POST /items/:id/styles`  | `SavedStyle`            | 204; a Portolan `style` asset on the collection               |
+| `health`   | `GET /health`             |                         | `HealthReport` of the last catalog check                      |
+|            | `POST /health`            |                         | `HealthReport` with `state: "running"`; poll `GET` until done |
+| `usage`    | `GET /usage`              |                         | `UsageReport`: counts, catalog bytes, a billing link          |
+
+`OrganizationSettings` holds who may join (`joinDomains`: people whose verified email is at one of these domains
+become members on first sign-in, as `defaultRole`), the role invitations start with (`defaultRole`), and what new
+content gets (`defaultAccess`, `defaultLicense`). Only offer domain joining (`CatalogPortalApp domainJoin`) when the
+sign-in provider lets new people sign up at all.
+
+The engine keeps an activity log in its state (`record(action, target)` for things it doesn't do itself, such as a
+publish or a restore). `FeaturedContent` also carries `profile` (the organization's name, contact and credit, which a
+backend writes into the root catalog's host provider), `map` (the basemap, opening area and units maps start with) and
+`footer` (up to six links along the foot of every page).
+
+History reads `versions.json` beside each collection (Portolan's version log), so `GET` needs no route; only restoring
+does. A saved style is written as `styles/<slug>.json` beside the collection with roles `["style"]`, plus `"default"`
+on the one maps open with (and copied into `regolith:symbology`).
+
 Statuses: 400 bad input, 401 not signed in, 403 not allowed, 404 missing or not visible, 409 a clash (duplicate email,
 last administrator, owner leaving).
 

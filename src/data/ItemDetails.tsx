@@ -18,6 +18,8 @@ import { AccessBadge } from "../auth/components";
 import { DataUrls } from "./DataUrls";
 import { Avatar } from "../ui/Avatar";
 import { CollectionThumbnail } from "../ui/CollectionThumbnail";
+import { ItemHistory, useItemVersions } from "./ItemHistory";
+import { useReadme } from "./readme";
 
 export interface ItemDetailsProps {
   collectionId: string;
@@ -31,6 +33,8 @@ export interface ItemDetailsProps {
   owner?: string;
   /** Show the Data tab (the attribute table) for GeoParquet collections. Default true. */
   showData?: boolean;
+  /** Restores one of the dataset's versions (History tab). Without it, History only lists them. */
+  onRestoreVersion?: (version: string) => Promise<void>;
   className?: string;
 }
 
@@ -84,8 +88,10 @@ const LINK_LABELS: Record<string, string> = {
  * tabs for the overview, fields, data and files; and a side column with the facts and the URLs to use it
  * in desktop GIS or code.
  */
-export function ItemDetails({ collectionId, headingLevel = 2, onOpenInMap, actions, owner, showData = true, className }: ItemDetailsProps) {
+export function ItemDetails({ collectionId, headingLevel = 2, onOpenInMap, actions, owner, showData = true, onRestoreVersion, className }: ItemDetailsProps) {
   const c = useCollection(collectionId);
+  const history = useItemVersions(c);
+  const readme = useReadme(c);
   // Collections the user can't open never reach here: the provider leaves them out, so this is null for them.
   if (!c) return null;
   const mappable = renderPath(c).kind !== "none";
@@ -123,7 +129,7 @@ export function ItemDetails({ collectionId, headingLevel = 2, onOpenInMap, actio
           <ItemOverview
             headingLevel={(headingLevel + 1) as 2 | 3 | 4}
             summary={textField(c.raw, "regolith:summary", 300) ?? firstSentence(c.description)}
-            description={c.description}
+            description={readme ?? c.description}
             acknowledgements={textField(c.raw, "regolith:acknowledgements")}
             providers={providers.filter((p) => typeof p?.name === "string").map((p) => ({ name: p.name, url: p.url }))}
             links={links.filter((l) => l.rel !== "license").map((l) => ({ label: LINK_LABELS[l.rel]!, href: resolveHref(l.href, c.url) }))}
@@ -146,6 +152,24 @@ export function ItemDetails({ collectionId, headingLevel = 2, onOpenInMap, actio
       : []),
     ...(hasTable ? [{ id: "data", label: "Data", content: <AttributeTable collectionId={c.id} pageSize={15} /> }] : []),
     { id: "files", label: "Files", content: <DownloadPanel collectionIds={[c.id]} inView={false} headingLevel={(headingLevel + 1) as 2} /> },
+    // History: the versions Portolan keeps (versions.json), once there are some.
+    ...(history.versions?.length
+      ? [
+          {
+            id: "history",
+            label: "History",
+            content: (
+              <ItemHistory
+                versions={history.versions}
+                loading={history.loading}
+                onRestore={onRestoreVersion}
+                title={c.title}
+                headingLevel={(headingLevel + 1) as 2 | 3 | 4}
+              />
+            ),
+          },
+        ]
+      : []),
     {
       id: "terms",
       label: "Terms",

@@ -6767,14 +6767,16 @@ a.rgl-button {
   gap: 0.35rem;
 }
 /* The person's numbers along the bottom of their card, divided by thin rules. */
-.rgl-acct__stats {
+.rgl-acct__stats,
+.rgl-statstrip {
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: minmax(0, 1fr);
   margin: 0;
   border-block-start: 1px solid var(--rgl-border);
 }
-.rgl-acct__stats > div {
+.rgl-acct__stats > div,
+.rgl-statstrip > div {
   display: flex;
   flex-direction: column-reverse;
   justify-content: flex-end;
@@ -6782,14 +6784,17 @@ a.rgl-button {
   min-inline-size: 0;
   padding: 0.85rem 1.5rem;
 }
-.rgl-acct__stats > div + div {
+.rgl-acct__stats > div + div,
+.rgl-statstrip > div + div {
   border-inline-start: 1px solid var(--rgl-border);
 }
-.rgl-acct__stats dt {
+.rgl-acct__stats dt,
+.rgl-statstrip dt {
   color: var(--rgl-muted);
   font-size: var(--rgl-font-sm);
 }
-.rgl-acct__stats dd {
+.rgl-acct__stats dd,
+.rgl-statstrip dd {
   margin: 0;
   font-size: 1.2rem;
   font-weight: 700;
@@ -7681,17 +7686,24 @@ a.rgl-button {
   margin-block-end: 1rem;
 }
 /* An item page's tabs scroll sideways on a narrow phone rather than widening the page. */
+.rgl-org__tabs > .rgl-tabs__list,
 .rgl-item__main .rgl-tabs__list {
   overflow-x: auto;
   scrollbar-width: none;
 }
-.rgl-item__main .rgl-tabs__list::-webkit-scrollbar {
+.rgl-item__main .rgl-tabs__list::-webkit-scrollbar,
+.rgl-org__tabs > .rgl-tabs__list::-webkit-scrollbar {
   display: none;
 }
-.rgl-item__main .rgl-tabs__tab {
+.rgl-item__main .rgl-tabs__tab,
+.rgl-org__tabs > .rgl-tabs__list > .rgl-tabs__tab {
   flex: none;
 }
 @media (max-width: 420px) {
+  .rgl-org__tabs > .rgl-tabs__list {
+    gap: 0;
+  }
+  .rgl-org__tabs > .rgl-tabs__list > .rgl-tabs__tab,
   .rgl-item__main .rgl-tabs__tab {
     padding-inline: 0.6rem;
   }
@@ -7907,4 +7919,344 @@ a.rgl-button {
   :where([class*="rgl-"]) :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"]), select, textarea) {
     font-size: max(16px, 1em);
   }
+}
+
+/* Row lists (v0.37): versions, activity, findings, roles. Lead, text, action; the action wraps under on phones. */
+.rgl-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--rgl-border);
+  border-radius: var(--rgl-radius);
+  background: var(--rgl-bg);
+}
+.rgl-rows__row {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.65rem 0.85rem;
+  min-block-size: 3.25rem;
+}
+.rgl-rows__row + .rgl-rows__row {
+  border-top: 1px solid var(--rgl-border);
+}
+.rgl-rows__lead {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.rgl-rows__main {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+.rgl-rows__title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  font-weight: 600;
+}
+.rgl-rows__text {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+.rgl-rows__meta {
+  color: var(--rgl-muted);
+  font-size: var(--rgl-font-sm);
+  overflow-wrap: anywhere;
+}
+.rgl-rows__action {
+  flex: none;
+  display: inline-flex;
+  gap: 0.5rem;
+}
+@media (max-width: 480px) {
+  .rgl-rows__row {
+    flex-wrap: wrap;
+  }
+  /* The picture and text share the first line; only the action drops under them when it can't fit beside. */
+  .rgl-rows__main {
+    flex: 1 1 0;
+    min-inline-size: 10rem;
+  }
+  .rgl-rows__action {
+    margin-inline-start: auto;
+  }
+}
+
+/* The More menu on an item page: a square button the height of its neighbours. */
+.rgl-item__actions .rgl-dropdown {
+  align-self: stretch;
+  display: inline-flex;
+}
+.rgl-item__more {
+  padding: 0;
+  aspect-ratio: 1;
+  min-inline-size: 2rem;
+}
+
+/* Stat strip (v0.37): Organization > Catalog's usage. Hairline grid that wraps on phones. */
+.rgl-statstrip {
+  grid-auto-flow: row;
+  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+  gap: 0;
+  border: 1px solid var(--rgl-border);
+  border-radius: var(--rgl-radius);
+  background: var(--rgl-bg);
+  overflow: hidden;
+}
+/* Rules on each tile's right and bottom edges (the frame clips the outer ones), so a short last row leaves no grey gap. */
+.rgl-statstrip > div,
+.rgl-statstrip > div + div {
+  border-inline-start: 0;
+  box-shadow:
+    1px 0 0 var(--rgl-border),
+    0 1px 0 var(--rgl-border);
+  padding: 0.85rem 1rem;
+}
+.rgl-statstrip dd a {
+  font-size: var(--rgl-font-md);
+  font-weight: 600;
+  color: var(--rgl-accent);
+}
+
+/* Organization > Site > Footer links: label and address side by side, remove at the end; stacked on phones. */
+.rgl-footeredit {
+  display: grid;
+  gap: 0.75rem;
+}
+.rgl-footeredit__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) auto;
+  align-items: end;
+  gap: 0.75rem;
+}
+.rgl-footeredit__remove {
+  margin-block-end: 0.25rem;
+}
+@media (max-width: 600px) {
+  .rgl-footeredit__row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .rgl-footeredit__row > :nth-child(2) {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .rgl-footeredit__row + .rgl-footeredit__row {
+    padding-block-start: 0.75rem;
+    border-block-start: 1px solid var(--rgl-border);
+  }
+}
+
+/* Organization > Roles. */
+.rgl-roles,
+.rgl-activity,
+.rgl-catalogpanel {
+  display: grid;
+  gap: 1rem;
+}
+.rgl-roles__icon {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 2rem;
+  block-size: 2rem;
+  border-radius: 50%;
+  background: var(--rgl-accent-soft);
+  color: var(--rgl-accent);
+}
+.rgl-roledialog {
+  display: grid;
+  gap: 1.1rem;
+}
+.rgl-roledialog__group {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.rgl-roledialog__legend {
+  padding: 0;
+  margin-block-end: 0.35rem;
+  font-weight: 600;
+}
+.rgl-roledialog__fixed {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  color: var(--rgl-muted);
+}
+.rgl-roledialog__fixed[data-on] {
+  color: var(--rgl-text);
+}
+.rgl-roledialog__mark {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  border-radius: 4px;
+  border: 1px solid var(--rgl-border);
+  color: var(--rgl-accent);
+}
+.rgl-roledialog__fixed[data-on] .rgl-roledialog__mark {
+  border-color: var(--rgl-accent);
+  background: var(--rgl-accent-soft);
+}
+
+/* Organization > Activity: the person in bold, what they did in plain weight. */
+.rgl-activity .rgl-rows__title {
+  font-weight: 400;
+}
+.rgl-activity__who {
+  font-weight: 600;
+}
+
+/* Organization > Catalog. */
+.rgl-catalogpanel {
+  gap: 1.75rem;
+}
+.rgl-catalogpanel__section {
+  display: grid;
+  gap: 0.85rem;
+}
+.rgl-catalogpanel__heading {
+  display: inline-flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+}
+.rgl-health__summary {
+  margin: 0;
+  color: var(--rgl-muted);
+}
+.rgl-health__icon--error {
+  color: var(--rgl-error);
+}
+.rgl-health__icon--warning {
+  color: var(--rgl-warning);
+}
+.rgl-health__icon--info {
+  color: var(--rgl-accent);
+}
+.rgl-health .rgl-rows__title {
+  font-weight: 500;
+}
+.rgl-selectfield select {
+  inline-size: 100%;
+}
+
+/* Site footer (v0.37): the administrator's links (Organization > Site > Footer links) along the foot of portal pages. */
+.rgl-sitefooter {
+  background: var(--rgl-bg);
+  border-block-start: 1px solid var(--rgl-border);
+  font-size: var(--rgl-font-sm);
+  color: var(--rgl-muted);
+}
+.rgl-sitefooter__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem 1.5rem;
+  max-width: 80rem;
+  margin: 0 auto;
+  padding: 0.7rem 1.25rem;
+}
+.rgl-sitefooter__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rgl-sitefooter__links a {
+  color: var(--rgl-muted);
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 24px;
+}
+.rgl-sitefooter__links a:hover {
+  color: var(--rgl-accent);
+  text-decoration: underline;
+}
+@media (max-width: 720px) {
+  .rgl-sitefooter__inner {
+    padding-inline: 0.75rem;
+  }
+}
+/* Home stays one screen with a footer: the page becomes a column and the Home band takes what the footer leaves.
+   On phones the band keeps its own height and the footer follows it. */
+@media (min-width: 721px) {
+  .rgl-portal:has(> .rgl-portal__main--home):has(> .rgl-sitefooter) {
+    display: flex;
+    flex-direction: column;
+    block-size: 100dvh;
+    min-block-size: calc(22rem + var(--rgl-sitebar-h, 3.5rem));
+  }
+  .rgl-portal:has(> .rgl-sitefooter) > .rgl-portal__main--home {
+    flex: 1 1 auto;
+    min-block-size: 0;
+  }
+  .rgl-portal:has(> .rgl-sitefooter) > .rgl-portal__main--home > .rgl-home {
+    block-size: 100%;
+  }
+}
+/* Short pages keep the footer at the foot of the window. */
+.rgl-portal:has(> .rgl-sitefooter) {
+  display: flex;
+  flex-direction: column;
+  min-block-size: 100dvh;
+}
+.rgl-portal:has(> .rgl-sitefooter) > .rgl-portal__main {
+  flex: 1 0 auto;
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+/* A switch beside text fields in a settings form gets the same label as they do. */
+.rgl-sitesettings__grid .rgl-segmented__legend {
+  margin-block-end: 0.3rem;
+  font-size: var(--rgl-font-md);
+  font-weight: 500;
+  color: var(--rgl-text);
+}
+/* The item band's menus (More) open past its foot: the band keeps its corners without clipping. */
+.rgl-item__header.rgl-hero {
+  overflow: visible;
+  z-index: 2;
+}
+.rgl-item__header.rgl-hero::before {
+  border-radius: inherit;
+}
+.rgl-item__header.rgl-hero .rgl-hero__contours {
+  clip-path: inset(2rem round calc(var(--rgl-radius) + 8px));
+}
+@media (max-width: 720px) {
+  .rgl-item__header.rgl-hero .rgl-hero__contours {
+    clip-path: inset(2rem);
+  }
+}
+/* The band's contour drawing runs past its edges (clipped by the band's shape); keep it from widening the page. */
+.rgl-portal__main:has(> .rgl-item) {
+  overflow-x: clip;
+}
+.rgl-sitesettings__grid .rgl-segmented__options {
+  box-sizing: border-box;
+  block-size: calc(2.25rem + 2px);
+  align-items: stretch;
+}
+.rgl-sitesettings__grid .rgl-segmented__option span {
+  display: flex;
+  align-items: center;
+  block-size: 100%;
+  box-sizing: border-box;
+  padding-block: 0;
 }

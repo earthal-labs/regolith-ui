@@ -8,7 +8,19 @@ export interface HttpPortalOptions {
   baseUrl: string;
   /** Sends the session (cookies, bearer token): pass useAuthFetch()'s result. Default: the browser's fetch. */
   fetch?: FetchLike;
+  /**
+   * The optional routes the backend serves (docs/portal-api.md, "Optional routes"). Each turns on the matching
+   * adapter methods, and with them the pages and buttons that use them. Default: none.
+   */
+  features?: PortalFeature[];
 }
+
+/**
+ * Optional route families: "settings" (GET/PUT /settings), "roles" (POST/PUT/DELETE /roles), "activity" (GET /activity),
+ * "delete" (DELETE /items/:id), "history" (POST /items/:id/restore), "styles" (POST /items/:id/styles), "health"
+ * (GET/POST /health), "usage" (GET /usage).
+ */
+export type PortalFeature = "settings" | "roles" | "activity" | "delete" | "history" | "styles" | "health" | "usage";
 
 const enc = encodeURIComponent;
 
@@ -47,7 +59,7 @@ export function jsonCall(baseUrl: string, doFetch: FetchLike) {
   };
 }
 
-export function createHttpPortal({ baseUrl, fetch: doFetch = (u, i) => fetch(u, i) }: HttpPortalOptions): PortalAdapter {
+export function createHttpPortal({ baseUrl, fetch: doFetch = (u, i) => fetch(u, i), features = [] }: HttpPortalOptions): PortalAdapter {
   const call = jsonCall(baseUrl, doFetch);
 
   const query = (q: Record<string, string | boolean | undefined>) => {
@@ -57,7 +69,25 @@ export function createHttpPortal({ baseUrl, fetch: doFetch = (u, i) => fetch(u, 
     return s ? `?${s}` : "";
   };
 
+  const on = new Set(features);
+  const optional: Partial<PortalAdapter> = {
+    ...(on.has("settings") ? { getSettings: () => call("GET", "/settings"), setSettings: (settings) => call("PUT", "/settings", settings) } : {}),
+    ...(on.has("roles")
+      ? {
+          saveRole: (role) => (role.id ? call("PUT", `/roles/${enc(role.id)}`, role) : call("POST", "/roles", role)),
+          deleteRole: (id) => call("DELETE", `/roles/${enc(id)}`),
+        }
+      : {}),
+    ...(on.has("activity") ? { listActivity: () => call("GET", "/activity") } : {}),
+    ...(on.has("delete") ? { deleteItem: (id) => call("DELETE", `/items/${enc(id)}`) } : {}),
+    ...(on.has("history") ? { restoreItemVersion: (id, version) => call("POST", `/items/${enc(id)}/restore`, { version }) } : {}),
+    ...(on.has("styles") ? { saveItemStyle: (id, style) => call("POST", `/items/${enc(id)}/styles`, style) } : {}),
+    ...(on.has("health") ? { catalogHealth: () => call("GET", "/health"), checkCatalog: () => call("POST", "/health") } : {}),
+    ...(on.has("usage") ? { usage: () => call("GET", "/usage") } : {}),
+  };
+
   return {
+    ...optional,
     me: () => call("GET", "/me", undefined, { nullOn: [401, 403, 404] }),
     roles: () => call("GET", "/roles"),
     listUsers: (q = {}) => call("GET", `/users${query({ query: q.query, role: q.role, status: q.status })}`),

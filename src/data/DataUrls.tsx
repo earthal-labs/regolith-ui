@@ -40,22 +40,42 @@ function CopyRow({ name, url }: { name: string; url: string }) {
   );
 }
 
+/** An asset's object-storage address from its STAC `alternate` entries (an s3:// or gs:// URL), when the catalog gives one. */
+export function bucketHref(a: PortolanAsset): string | undefined {
+  const alt = (a.raw as { alternate?: unknown }).alternate;
+  if (!alt || typeof alt !== "object") return undefined;
+  for (const v of Object.values(alt as Record<string, { href?: unknown }>)) {
+    if (typeof v?.href === "string" && /^(s3|gs|az|abfs):\/\/[^\s]+$/i.test(v.href)) return v.href;
+  }
+  return undefined;
+}
+
 /**
  * The URLs to plug a collection into desktop GIS and code: the STAC collection (for STAC connections in
- * desktop GIS) and each data file. No server needed: they are the catalog's own files.
+ * desktop GIS), each data file, its bucket address when the catalog gives one, and the original file it was converted
+ * from (Portolan's `source` role). No server needed: they are the catalog's own files.
  */
 export function DataUrls({ collectionId, headingLevel = 3, heading = "Use in your GIS", className }: DataUrlsProps) {
   const c = useCollection(collectionId);
   const Heading = `h${headingLevel}` as ElementType;
   if (!c) return null;
   const files = downloadableAssets(c).filter((a) => a.roles.includes("data") || a.roles.includes("visual"));
+  const sources = c.assets.filter((a) => a.roles.includes("source") && !a.roles.includes("data"));
   return (
     <section className={["rgl-urls", className].filter(Boolean).join(" ")}>
       <Heading className="rgl-item__subtitle">{heading}</Heading>
       <ul className="rgl-urls__list">
         <CopyRow name="STAC collection" url={c.url} />
-        {files.map((a) => (
-          <CopyRow key={a.key} name={fileName(a, files, c)} url={a.href} />
+        {files.map((a) => {
+          const name = fileName(a, files, c);
+          const bucket = bucketHref(a);
+          return [
+            <CopyRow key={a.key} name={name} url={a.href} />,
+            bucket ? <CopyRow key={`${a.key}-bucket`} name={`${name} in the bucket`} url={bucket} /> : null,
+          ];
+        })}
+        {sources.map((a) => (
+          <CopyRow key={a.key} name={sources.length > 1 ? `Original file (${a.title ?? a.key})` : "Original file"} url={a.href} />
         ))}
       </ul>
     </section>

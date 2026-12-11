@@ -1,4 +1,4 @@
-import { useCallback, useMemo, type ReactElement, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, type ReactElement, type ReactNode } from "react";
 import { viewerConfig, type ViewerTool } from "../catalog/viewer";
 import { Bookmark, Download, Filter, Info, Layers, LayoutList, ListTree, Map as MapIcon, Ruler, Save } from "lucide-react";
 import { CatalogBrowser } from "../components/CatalogBrowser";
@@ -20,13 +20,15 @@ import { AppHeader, AppProviders, SiteBar, type AppBaseProps, type SiteLink } fr
 import { useSiteNav } from "./site";
 import { PortalProvider } from "../portal/PortalContext";
 import type { PortalAdapter } from "../portal/types";
-import { BasemapGallery, type BasemapOption } from "../tools/BasemapGallery";
+import { BasemapGallery, DEFAULT_BASEMAPS, type BasemapOption } from "../tools/BasemapGallery";
+import { useSiteFeatured } from "../portal/brand";
+import { zoomToBBox } from "../catalog/geo";
 import { Bookmarks, type Bookmark as BookmarkT } from "../tools/Bookmarks";
 import { Coordinates } from "../tools/Coordinates";
 import { ExportImage } from "../tools/ExportImage";
 import { LayerList } from "../tools/LayerList";
 import { Measure } from "../tools/Measure";
-import { ShareButton, UrlStateSync } from "../tools/ShareLink";
+import { parseHash, ShareButton, UrlStateSync } from "../tools/ShareLink";
 import type { WebMapRecord } from "../catalog/webmap";
 import { Notice } from "../layout/feedback";
 import { ToastProvider } from "../ui/Toast";
@@ -253,6 +255,7 @@ function Explorer({
 }: Omit<CatalogExplorerAppProps, "catalogUrl" | "initialVisible" | "extraTools"> & { syncUrl: boolean; hoverInfo: boolean; extraTools: ActionItem[] }) {
   const { catalog, status } = usePortolan();
   const session = useWebMapSession();
+  const siteMap = useSiteFeatured()?.map;
   // In a map viewer the open map decides layers, tools and bookmarks; the catalog's "regolith:viewer" doesn't.
   const config = session ? { header: viewerConfig(catalog).header, tools: session.saved.tools, bookmarks: session.saved.bookmarks } : viewerConfig(catalog);
   const header = { export: true, share: true, ...config.header, ...headerActions };
@@ -266,7 +269,7 @@ function Explorer({
     downloads: { id: "downloads", label: "Downloads", icon: Download, content: <DownloadPanel /> },
     bookmarks: { id: "bookmarks", label: "Bookmarks", icon: Bookmark, content: <Bookmarks bookmarks={config.bookmarks ?? bookmarks} /> },
     basemap: { id: "basemap", label: "Basemap", icon: MapIcon, content: <BasemapGallery options={basemaps} /> },
-    measure: { id: "measure", label: "Measure", icon: Ruler, content: <Measure /> },
+    measure: { id: "measure", label: "Measure", icon: Ruler, content: <Measure key={siteMap?.units ?? "metric"} units={siteMap?.units} /> },
   };
   // A map's own tool list wins in a map viewer; elsewhere the app's props win over the catalog.
   // A map viewer opens on the map's own layers, with "Add data" there; the whole catalog isn't on show.
@@ -348,6 +351,7 @@ function Explorer({
     >
       {/* Outside the map, which renders its children only once the basemap has loaded: links restore layers at once. */}
       {urlSync}
+      <MapDefaults basemaps={basemaps} />
       <Map label="Catalog map">
         <CatalogLayers />
         <FeatureInfo />
@@ -372,4 +376,24 @@ function Explorer({
       </Map>
     </Shell>
   );
+}
+
+/**
+ * The organization's map defaults (Organization > Site > Maps), once, when the map is ready: its basemap and the area
+ * it opens on. A link's own view (#map=…) and a saved map's view win.
+ */
+function MapDefaults({ basemaps = DEFAULT_BASEMAPS }: { basemaps?: BasemapOption[] }) {
+  const defaults = useSiteFeatured()?.map;
+  const { map, setBasemap } = usePortolan();
+  const session = useWebMapSession();
+  const done = useRef(false);
+  useEffect(() => {
+    if (done.current || !map || !defaults) return;
+    done.current = true;
+    if (session) return;
+    const option = defaults.basemap ? basemaps.find((b) => b.id === defaults.basemap) : undefined;
+    if (option) setBasemap(option.style);
+    if (defaults.bbox && parseHash(window.location.hash).zoom === undefined) zoomToBBox(map, defaults.bbox, { padding: 24 });
+  }, [map, defaults, session, basemaps, setBasemap]);
+  return null;
 }
