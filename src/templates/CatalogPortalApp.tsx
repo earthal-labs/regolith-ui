@@ -41,7 +41,7 @@ export interface CatalogPortalAppProps extends AppBaseProps {
    */
   syncUrl?: boolean;
   /**
-   * More tabs in the portal's top bar, after "Datasets": other pages of your app, such as `{ label: "Map", href: "./" }`.
+   * More tabs in the portal's top bar, after "Catalog": other pages of your app, such as `{ label: "Map", href: "./" }`.
    * Plain links, so they work without this app.
    */
   links?: SiteLink[];

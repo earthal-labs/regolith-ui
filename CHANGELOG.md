@@ -4,6 +4,23 @@ All notable changes to this project are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.36.0] - 2026-12-11
+
+### Changed
+
+- The site bar's one tab says "Catalog" (it leads to the datasets page).
+- The user menu starts with Account: Account, Notifications (when there is that page), My content, Groups, Organization.
+- Item pages no longer show the parent catalog's name next to the kind.
+- Home and the datasets page share the same band insets, spacing and line height, so moving between them moves nothing.
+- An item's own licence (say "Public domain") no longer blocks saving its other details; only a licence typed in the
+  editor is checked.
+
+### Fixed
+
+- The item details editor, opened from an item page, lost its Cancel button (white on white) and drew Save like plain
+  text: the item band's button styles reached into the dialog. They stop at dialogs now, and `pnpm smoke` checks that
+  buttons in an open dialog are readable.
+
 ## [0.35.0] - 2026-12-11
 
 ### Fixed

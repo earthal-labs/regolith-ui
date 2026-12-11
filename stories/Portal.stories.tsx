@@ -385,7 +385,7 @@ export const SiteBrand: Story = {
     return (
       <PortolanProvider catalogUrl={SAMPLE_CATALOG_URL} fetch={sampleFetch}>
         <PortalProvider adapter={portal}>
-          <SiteBar links={[{ label: "Datasets", href: "#datasets" }]} />
+          <SiteBar links={[{ label: "Catalog", href: "#datasets" }]} />
           <main style={{ maxWidth: 1100, margin: "0 auto", padding: 24 }}>
             <SiteEditor />
           </main>

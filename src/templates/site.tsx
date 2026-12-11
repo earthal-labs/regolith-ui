@@ -55,10 +55,10 @@ export function portalHash(section: PortalSection, home = false): string {
 }
 
 /**
- * The site's navigation, the same on every page. One tab, Datasets, plus your `links`; the site's name leads to the
- * portal's first page (Home, when it has one). The signed-in user's menu: Notifications (when you have that page), My
- * content, Groups, Organization (people who can see members or configure the portal) and Account. A page someone can't
- * use is left out.
+ * The site's navigation, the same on every page. One tab, Catalog (the datasets page), plus your `links`; the site's name
+ * leads to the portal's first page (Home, when it has one). The signed-in user's menu: Account, Notifications (when you
+ * have that page), My content, Groups and Organization (people who can see members or configure the portal). A page
+ * someone can't use is left out.
  */
 export function useSiteNav({
   portalHref,
@@ -85,18 +85,19 @@ export function useSiteNav({
   };
 
   const tabs: SiteLink[] = [];
-  // One tab: Datasets. The site's name leads Home, and maps open from their items, so neither needs a tab.
-  if (portalHref !== undefined) tabs.push(tab("datasets", "Datasets", at("datasets")));
+  // One tab: Catalog (the datasets page). The site's name leads Home, and maps open from their items, so neither needs a tab.
+  if (portalHref !== undefined) tabs.push(tab("datasets", "Catalog", at("datasets")));
 
   const menu: MenuItem[] = [];
   if (self) {
+    // Account first, then the person's things, then the organization's.
+    if (settingsHref !== undefined || portalHref !== undefined) menu.push(item("settings", "Account", settingsHref ?? at("settings")));
     if (notificationsHref !== undefined) menu.push(item("notifications", "Notifications", notificationsHref));
     if (portalHref !== undefined) {
       menu.push(item("content", "My content", at("content")));
       menu.push(item("groups", "Groups", at("groups")));
       if (portal.can("members:view") || portal.can("portal:configure")) menu.push(item("organization", "Organization", at("organization")));
     }
-    if (settingsHref !== undefined || portalHref !== undefined) menu.push(item("settings", "Account", settingsHref ?? at("settings")));
   }
   const first: PortalSection = home ? "home" : "datasets";
   const onHome = handler(first);

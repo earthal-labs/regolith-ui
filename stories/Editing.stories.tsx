@@ -45,7 +45,10 @@ export const Rendered: Story = {
   ),
 };
 
-/** `ItemDetailsEditor`: the item page's Edit, for owners and administrators. */
+/**
+ * `ItemDetailsEditor`: the item page's Edit, for owners and administrators. It opens from the item page's dark band, as
+ * it does in the app, so the band's own button styles can't leak into the dialog unnoticed (they hid Cancel once).
+ */
 export const ItemDetails: Story = {
   name: "Item details editor",
   parameters: { layout: "fullscreen" },
@@ -61,12 +64,12 @@ export const ItemDetails: Story = {
       license: "CC-BY-4.0",
     });
     return (
-      <div style={{ padding: 24 }}>
+      <header className="rgl-item__header rgl-hero" style={{ padding: 24 }}>
         <button type="button" className="rgl-button" onClick={() => setOpen(true)}>
           Edit
         </button>
         <ItemDetailsEditor open={open} onClose={() => setOpen(false)} kind="dataset" value={value} onSave={async (d) => setValue((v) => ({ ...v, ...d }))} />
-      </div>
+      </header>
     );
   },
 };

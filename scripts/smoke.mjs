@@ -45,7 +45,29 @@ for (const story of stories) {
       axe.run(document.querySelector("#storybook-root") ?? document, { runOnly: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"] }),
     );
     const violations = result.violations.map((v) => `axe ${v.id}: ${v.help} (${v.nodes.length}) ${v.nodes[0]?.target}`);
-    const problems = [...errors, ...violations];
+    // axe leaves an open modal's contrast as "incomplete" (it sits in the top layer), so check dialog buttons here:
+    // a page's dark-band styles once leaked into a dialog opened from it and drew Cancel white on white.
+    const dialogButtons = await page.evaluate(() => {
+      const rgb = (c) => (c.match(/[\d.]+/g) ?? []).map(Number);
+      const lum = ([r, g, b]) => {
+        const f = (v) => ((v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+        return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+      };
+      const bad = [];
+      for (const btn of document.querySelectorAll("dialog[open] .rgl-button")) {
+        if (!btn.getClientRects().length) continue;
+        // The button's own fill over the dialog's (white or the theme's surface).
+        const [r, g, b, a = 1] = rgb(getComputedStyle(btn).backgroundColor);
+        const [dr, dg, db] = rgb(getComputedStyle(btn.closest("dialog")).backgroundColor);
+        const bg = [r * a + dr * (1 - a), g * a + dg * (1 - a), b * a + db * (1 - a)];
+        const fg = rgb(getComputedStyle(btn).color);
+        const [l1, l2] = [lum(fg), lum(bg)].sort((x, y) => y - x);
+        const ratio = (l1 + 0.05) / (l2 + 0.05);
+        if (ratio < 3) bad.push(`dialog button "${btn.textContent.trim()}" contrast ${ratio.toFixed(2)}`);
+      }
+      return bad;
+    });
+    const problems = [...errors, ...violations, ...dialogButtons];
     console.log(`${problems.length ? "FAIL" : "ok  "} ${story.id} [${vp.name}]${problems.map((p) => `\n     ${p}`).join("")}`);
     if (problems.length) failures++;
     await page.close();
