@@ -26,7 +26,7 @@ Install a release tag from git in your `package.json`. With pnpm 10, allow the p
 ```json
 {
   "dependencies": {
-    "@earthal-labs/regolith-ui": "git+https://github.com/earthal-labs/regolith-ui.git#v0.51.0",
+    "@earthal-labs/regolith-ui": "git+https://github.com/earthal-labs/regolith-ui.git#v0.52.0",
     "maplibre-gl": "^6",
     "react": "^19",
     "react-dom": "^19"
@@ -92,6 +92,7 @@ lock badges and signed catalog requests.
 | `TimeViewerApp`      | Forecasts and time series: a map driven by a time slider, with files for the current time.                           |
 | `CatalogPortalApp`   | An open-data portal: a searchable data marketplace, an item page for each dataset, and a map view. Optional sign-in. |
 | `DashboardApp`       | At-a-glance page for one dataset: search, filter, map, and headline figures and charts that follow the view.         |
+| `StoryMapApp`        | A story told in chapters beside the map; each sets the view, layers and time as it scrolls in.                       |
 
 **Catalog and map**
 

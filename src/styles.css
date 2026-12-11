@@ -8751,3 +8751,160 @@ a.rgl-button {
     color: CanvasText;
   }
 }
+
+/* ---------- Story map ---------- */
+.rgl-story {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  block-size: 100vh;
+  block-size: 100dvh;
+  overflow: clip;
+  font-family: var(--rgl-font);
+  color: var(--rgl-text);
+  background: var(--rgl-surface);
+}
+.rgl-story__header {
+  background: var(--rgl-bg);
+  border-bottom: 1px solid var(--rgl-border);
+}
+.rgl-story__body {
+  display: grid;
+  grid-template-columns: minmax(18rem, 26rem) minmax(0, 1fr);
+  min-block-size: 0;
+}
+.rgl-story__map {
+  position: relative;
+  grid-column: 2;
+  grid-row: 1;
+  min-block-size: 0;
+}
+.rgl-story__map > .rgl-map {
+  position: absolute;
+  inset: 0;
+  min-height: 0;
+}
+.rgl-story__text {
+  grid-column: 1;
+  grid-row: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--rgl-bg);
+  border-right: 1px solid var(--rgl-border);
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+.rgl-story__text:focus-visible {
+  outline: 2px solid var(--rgl-focus);
+  outline-offset: -2px;
+}
+.rgl-story__intro,
+.rgl-story__outro {
+  font-size: var(--rgl-font-md);
+  line-height: 1.55;
+}
+.rgl-story__intro > :first-child,
+.rgl-story__outro > :first-child,
+.rgl-story__prose > :first-child {
+  margin-block-start: 0;
+}
+.rgl-story__intro > :last-child,
+.rgl-story__outro > :last-child,
+.rgl-story__prose > :last-child {
+  margin-block-end: 0;
+}
+.rgl-story__chapter {
+  padding: 1rem;
+  border: 1px solid var(--rgl-border);
+  border-radius: var(--rgl-radius);
+  background: var(--rgl-bg);
+  transition: background-color 0.2s;
+  scroll-margin-block-start: 1rem;
+}
+.rgl-story__chapter + .rgl-story__chapter {
+  /* Room between chapters, so one chapter at a time crosses the line that makes it active, and the map shows between. */
+  margin-block-start: 35vh;
+  margin-block-start: 35dvh;
+}
+.rgl-story__chapter.is-active {
+  background: var(--rgl-accent-soft);
+  border-color: var(--rgl-accent);
+}
+.rgl-story__chapter:focus-visible {
+  outline: 2px solid var(--rgl-focus);
+  outline-offset: 2px;
+}
+.rgl-story__count {
+  margin: 0 0 0.25rem;
+  font-size: var(--rgl-font-xs);
+  color: var(--rgl-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.rgl-story__chapter h2 {
+  margin: 0 0 0.5rem;
+  font-size: var(--rgl-font-lg);
+  line-height: 1.25;
+}
+.rgl-story__prose {
+  line-height: 1.55;
+}
+.rgl-story__figure {
+  margin: 0.75rem 0 0;
+}
+.rgl-story__figure img {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  border-radius: var(--rgl-radius);
+}
+.rgl-story__figure figcaption {
+  margin-block-start: 0.35rem;
+  font-size: var(--rgl-font-sm);
+  color: var(--rgl-muted);
+}
+.rgl-story__next {
+  margin-block-start: 0.75rem;
+  max-inline-size: 100%;
+  white-space: normal;
+  text-align: center;
+}
+/* Room after the last chapter, so it can scroll up to the line that makes it active. */
+.rgl-story__end {
+  flex: none;
+  block-size: 60%;
+  min-block-size: 12rem;
+}
+@media (max-width: 720px) {
+  .rgl-story__body {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(10rem, 42%) minmax(0, 1fr);
+  }
+  .rgl-story__map {
+    grid-column: 1;
+    grid-row: 1;
+    border-bottom: 1px solid var(--rgl-border);
+  }
+  .rgl-story__text {
+    grid-column: 1;
+    grid-row: 2;
+    border-right: 0;
+    padding: 0.75rem;
+    gap: 0.75rem;
+  }
+  .rgl-story__chapter + .rgl-story__chapter {
+    margin-block-start: 25vh;
+    margin-block-start: 25dvh;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rgl-story__chapter {
+    transition: none;
+  }
+}
+@media (forced-colors: active) {
+  .rgl-story__chapter.is-active {
+    border: 2px solid Highlight;
+  }
+}
