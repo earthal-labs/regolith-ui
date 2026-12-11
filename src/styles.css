@@ -8091,6 +8091,13 @@ a.rgl-button {
 .rgl-health .rgl-rows__title {
   font-weight: 500;
 }
+.rgl-health__icon--accepted {
+  color: var(--rgl-muted);
+}
+.rgl-health__accept {
+  display: flex;
+  justify-content: flex-end;
+}
 .rgl-health__fix {
   margin: 0;
   color: var(--rgl-muted);

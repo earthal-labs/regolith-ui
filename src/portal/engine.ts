@@ -746,6 +746,11 @@ export function settingsFields(input: OrganizationSettings): OrganizationSetting
     if (!/^[A-Za-z0-9.+-]{1,64}$/.test(lic)) throw new PortalError("Use a licence id such as CC-BY-4.0.");
     out.defaultLicense = lic;
   }
+  if (Array.isArray(input.acceptedFindings)) {
+    const rules = [...new Set(input.acceptedFindings.filter((r): r is string => typeof r === "string" && /^[A-Za-z0-9-]{1,32}$/.test(r)))];
+    if (rules.length > 100) throw new PortalError("Accept at most 100 kinds of finding.");
+    if (rules.length) out.acceptedFindings = rules;
+  }
   return out;
 }
 

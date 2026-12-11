@@ -382,6 +382,33 @@ describe("portal pages", () => {
     expect(screen.getByText("add a 'title'")).toBeTruthy();
   });
 
+  it("CatalogPanel lets an administrator accept a kind of finding, and undo it", async () => {
+    const adapter = createMemoryPortal(seed("ada"));
+    adapter.catalogHealth = async () => ({
+      checked: "2026-12-11T10:07:00Z",
+      state: "idle",
+      findings: [
+        { severity: "info", rule: "PTL-PRO-002", message: "mirror collection has no rel:'canonical' link; add one", dataset: "roads" },
+        { severity: "warning", rule: "PTL-CAT-001", message: "collection holds 53 children", dataset: "parks" },
+      ],
+    });
+    render(
+      <PortalProvider adapter={adapter}>
+        <CatalogPanel />
+      </PortalProvider>,
+    );
+    expect(await screen.findByText("1 warning, 1 note")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: /No link to the source's own catalog/ }));
+    expect(screen.getByRole("list", { name: "No link to the source's own catalog" }).textContent).toBe("roads");
+    fireEvent.click(await screen.findByRole("button", { name: "Accept" }));
+    expect(await screen.findByText("1 warning")).toBeTruthy();
+    expect((await adapter.getSettings!()).acceptedFindings).toEqual(["PTL-PRO-002"]);
+    fireEvent.click(screen.getByRole("button", { name: /Accepted/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Undo" }));
+    expect(await screen.findByText("1 warning, 1 note")).toBeTruthy();
+    expect((await adapter.getSettings!()).acceptedFindings).toBeUndefined();
+  });
+
   it("OrganizationPage shows an added section only to people with its privilege", async () => {
     const sections = [{ id: "receipt", label: "Install receipt", content: <p>Receipt body</p>, privilege: "portal:configure" as const }];
     const admin = render(

@@ -46,13 +46,11 @@ function parsed(value: unknown): unknown {
  */
 function itemJsonUrl(collection: PortolanCollection, id: string): string {
   const links = Array.isArray(collection.raw.links) ? (collection.raw.links as Json[]) : [];
-  const link = links.find(
-    (l) =>
-      l.rel === "item" &&
-      typeof l.href === "string" &&
-      (l.title === id || (l.href as string).replace(/\/?[^/]*$/, "").endsWith(`/${id}`) || (l.href as string).endsWith(`/${id}.json`)),
-  );
-  return new URL(link ? (link.href as string) : `./${id}/${id}.json`, collection.url).href;
+  const titled = links.find((l) => l.rel === "item" && typeof l.href === "string" && l.title === id);
+  if (titled) return new URL(titled.href as string, collection.url).href;
+  // Item links, the collection's own and those found in its subcatalogs, are already absolute.
+  const named = collection.itemLinks.find((href) => href.endsWith(`/${id}.json`) || href.replace(/\/?[^/]*$/, "").endsWith(`/${id}`));
+  return named ?? new URL(`./${id}/${id}.json`, collection.url).href;
 }
 
 /** One stac-geoparquet row as a PortolanItem. Struct columns may arrive as objects or as JSON text. */

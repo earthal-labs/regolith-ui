@@ -4,6 +4,22 @@ All notable changes to this project are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.44.0] - 2026-12-11
+
+### Added
+
+- A collection can group its items under subcatalogs (one per forecast day, say), as Portolan asks once a collection
+  holds twenty or more items: the loader follows the collection's `child` catalogs (two levels) and adds their items
+  in link order, so a grouped time series loads, lists and plays like a flat one. Items read from the stac-geoparquet
+  mirror find their JSON through those links too.
+- Organization > Status: an administrator can Accept a kind of finding the catalog can't truthfully fix (say, a link
+  to a source that publishes no catalog). Accepted kinds sit in a closed Accepted row with Undo, out of the counts.
+  Stored as `acceptedFindings` in the organization settings.
+
+### Fixed
+
+- Status rows named a field ("canonical", "updated") under each dataset; only file and host names show there now.
+
 ## [0.43.0] - 2026-12-11
 
 ### Added
