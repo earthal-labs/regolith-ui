@@ -8134,3 +8134,59 @@ a.rgl-button {
 .rgl-selectfield select {
   inline-size: 100%;
 }
+
+/* Site footer (v0.37): the administrator's links (Organization > Site > Footer links) along the foot of portal pages. */
+.rgl-sitefooter {
+  background: var(--rgl-bg);
+  border-block-start: 1px solid var(--rgl-border);
+  font-size: var(--rgl-font-sm);
+  color: var(--rgl-muted);
+}
+.rgl-sitefooter__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem 1.5rem;
+  max-width: 80rem;
+  margin: 0 auto;
+  padding: 0.7rem 1.25rem;
+}
+.rgl-sitefooter__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rgl-sitefooter__links a {
+  color: var(--rgl-muted);
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 24px;
+}
+.rgl-sitefooter__links a:hover {
+  color: var(--rgl-accent);
+  text-decoration: underline;
+}
+@media (max-width: 720px) {
+  .rgl-sitefooter__inner {
+    padding-inline: 0.75rem;
+  }
+}
+/* Home stays one screen with a footer: the page becomes a column and the Home band takes what the footer leaves. */
+.rgl-portal:has(> .rgl-portal__main--home):has(> .rgl-sitefooter) {
+  display: flex;
+  flex-direction: column;
+  block-size: 100dvh;
+  min-block-size: calc(22rem + var(--rgl-sitebar-h, 3.5rem));
+}
+.rgl-portal:has(> .rgl-sitefooter) > .rgl-portal__main--home {
+  flex: 1 1 auto;
+  min-block-size: 0;
+}
+.rgl-portal:has(> .rgl-sitefooter) > .rgl-portal__main--home > .rgl-home {
+  block-size: 100%;
+}

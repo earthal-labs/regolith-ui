@@ -39,7 +39,7 @@ export interface OrganizationPageProps {
 
 /**
  * The Organization page: its heading, like Groups and My content, then a row of section tabs that has room for more:
- * People (Members, Roles, Access), then the site (Site, Catalog), then Activity, then yours. Each built-in section
+ * People (Members, Roles, Access), then the site (Site, Status), then Activity, then yours. Each built-in section
  * shows only to people who may use it and only when the adapter offers what it needs.
  */
 export function OrganizationPage({
@@ -65,7 +65,7 @@ export function OrganizationPage({
           },
         ]
       : []),
-    ...(admin && (adapter.usage || adapter.catalogHealth) ? [{ id: "catalog", label: "Catalog", content: <CatalogPanel headingLevel={2} /> }] : []),
+    ...(admin && (adapter.usage || adapter.catalogHealth) ? [{ id: "catalog", label: "Status", content: <CatalogPanel headingLevel={2} /> }] : []),
     ...(admin && adapter.listActivity ? [{ id: "activity", label: "Activity", content: <ActivityLog headingLevel={2} /> }] : []),
     ...sections.filter((s) => !s.privilege || can(s.privilege)).map(({ id, label, content }) => ({ id, label, content })),
   ];

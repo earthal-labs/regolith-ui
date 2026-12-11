@@ -243,6 +243,11 @@ export interface SavedStyle {
   symbology: unknown;
   /** Make it the style maps open with. Default true. */
   default?: boolean;
+  /**
+   * The layers as drawn, as a MapLibre style whose sources point at the collection's files relative to
+   * `styles/<name>.json` (styleFromMap). Vector collections only; the backend saves it as the style asset's file.
+   */
+  style?: unknown;
 }
 
 /** One finding of a catalog check (Portolan's `check`). */

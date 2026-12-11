@@ -26,6 +26,7 @@ import { OrganizationPage, type OrganizationSection } from "../portal/organizati
 import { PortalProvider, useOptionalPortal, usePortal, usePortalQuery } from "../portal/PortalContext";
 import { canEditItem } from "../portal/privileges";
 import { ShareDialog } from "../portal/ShareDialog";
+import { SiteFooter } from "../portal/SiteFooter";
 import type { HomeContent, PortalAdapter } from "../portal/types";
 import type { BasemapOption } from "../tools/BasemapGallery";
 import { CatalogLayers } from "../components/layers";
@@ -245,6 +246,7 @@ function Portal({
             itemHref={(c) => urlFor({ page: "item", id: c.id }, home)}
           />
         </main>
+        <SiteFooter />
       </div>
     );
   }
@@ -382,6 +384,7 @@ function Portal({
           </>
         )}
       </main>
+      <SiteFooter />
     </div>
   );
 }

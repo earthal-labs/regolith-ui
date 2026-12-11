@@ -137,3 +137,25 @@ export function useApplySiteBrand(brand: SiteBrand, name: string | undefined) {
     }
   }, [brand.accent]);
 }
+
+/**
+ * The site's public settings (FeaturedContent: profile, map defaults, footer links) from the portal, with one request
+ * shared with the site brand. Null outside a portal, while loading, or when it can't be read.
+ */
+export function useSiteFeatured(): FeaturedContent | null {
+  const portal = useOptionalPortal();
+  const adapter = portal?.adapter;
+  const version = portal?.version ?? 0;
+  const [state, setState] = useState<FeaturedContent | null>(null);
+  useEffect(() => {
+    if (!adapter) return setState(null);
+    let live = true;
+    featuredOnce(adapter, version)
+      .then((f) => live && setState(f))
+      .catch(() => live && setState(null));
+    return () => {
+      live = false;
+    };
+  }, [adapter, version]);
+  return state;
+}

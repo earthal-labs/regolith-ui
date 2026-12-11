@@ -31,6 +31,13 @@ import { SegmentedControl } from "../ui/SegmentedControl";
 import { Spinner } from "../ui/Spinner";
 import { Switch } from "../ui/Switch";
 import { useCopy } from "../ui/useCopy";
+import { useOptionalPortal, usePortal, usePortalQuery } from "../portal/PortalContext";
+import { canEditItem } from "../portal/privileges";
+import { styleFromMap } from "../catalog/saveStyle";
+import { Dialog } from "../ui/Dialog";
+import { FormActions } from "../ui/FormActions";
+import { TextField } from "../ui/TextField";
+import { Notice } from "../layout/feedback";
 
 export interface SymbologyPanelProps {
   /** The collection to restyle. It must be on the map: the layer tells the panel what it can draw. */
@@ -112,12 +119,16 @@ export function SymbologyPanel({ collectionId, copy = true, className }: Symbolo
 
 function Footer({ id, sym, changed, copy, onReset }: { id: string; sym: Symbology | undefined; changed: boolean; copy: boolean; onReset: () => void }) {
   const { copy: copyText, copied } = useCopy();
+  const portal = useOptionalPortal();
+  // With a portal that saves styles, Save replaces Copy style for the people who may use it (SaveStyle decides).
+  const canSave = !!portal?.adapter.saveItemStyle && !!portal.self;
   return (
     <div className="rgl-symbology__footer">
       <button type="button" className="rgl-button" onClick={onReset} disabled={!changed}>
         Reset
       </button>
-      {copy ? (
+      {portal ? <SaveStyle id={id} sym={sym} /> : null}
+      {copy && !canSave ? (
         <button
           type="button"
           className="rgl-button rgl-button--quiet"
@@ -855,6 +866,79 @@ function WindOptions({
           set={(s) => set({ ...s, wind })}
           methods={{ stretch: ["custom"], classes: ["equal", "manual"] }}
         />
+      ) : null}
+    </>
+  );
+}
+
+/**
+ * Save on the symbology panel, for a dataset's owner or an administrator when the portal saves styles: names the style,
+ * makes it the default or not, and saves it to the catalog (the symbology, and for vector data the layers as a MapLibre
+ * style file).
+ */
+function SaveStyle({ id, sym }: { id: string; sym: Symbology | undefined }) {
+  const { adapter, self, can } = usePortal();
+  const { map, getCollection, refreshCatalog } = usePortolan();
+  const sharing = usePortalQuery((a) => (self ? a.getSharing(id) : Promise.resolve(null)), [id, self?.id]);
+  const [open, setOpen] = useState(false);
+  const [title, setTitle] = useState("");
+  const [isDefault, setDefault] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const collection = getCollection(id);
+  if (!adapter.saveItemStyle || !collection || !(can("content:edit-any") || canEditItem(self, sharing.data))) return null;
+  const suggested = sym?.field ? `By ${sym.field}` : "Default";
+  return (
+    <>
+      <button
+        type="button"
+        className="rgl-button rgl-button--primary"
+        disabled={!sym}
+        onClick={() => {
+          setTitle(suggested);
+          setDefault(true);
+          setError(null);
+          setOpen(true);
+        }}
+      >
+        Save
+      </button>
+      {open && sym ? (
+        <Dialog
+          open
+          onClose={() => setOpen(false)}
+          heading="Save style"
+          size="sm"
+          footer={
+            <FormActions
+              onCancel={() => setOpen(false)}
+              disabled={!title.trim()}
+              onSave={async () => {
+                setError(null);
+                try {
+                  const name = title.trim();
+                  const style = map ? styleFromMap(map, collection, name) : undefined;
+                  await adapter.saveItemStyle!(id, { title: name, symbology: cleanSymbology(sym), default: isDefault, ...(style ? { style } : {}) });
+                  setOpen(false);
+                  void (async () => {
+                    for (const wait of [1000, 4000, 12000]) {
+                      await new Promise((r) => setTimeout(r, wait));
+                      if (await refreshCatalog().catch(() => false)) return;
+                    }
+                  })();
+                } catch (e) {
+                  setError(e instanceof Error ? e.message : String(e));
+                  throw e;
+                }
+              }}
+            />
+          }
+        >
+          <div className="rgl-form">
+            <TextField label="Name" value={title} onChange={setTitle} placeholder={suggested} />
+            <Switch label="Open maps with this style" checked={isDefault} onChange={setDefault} />
+            {error ? <Notice kind="error">{error}</Notice> : null}
+          </div>
+        </Dialog>
       ) : null}
     </>
   );

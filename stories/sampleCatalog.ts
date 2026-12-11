@@ -351,6 +351,26 @@ function collectionJson(group: string, s: Sample, seed: number, now: number) {
   };
 }
 
+/** The Portolan versions.json beside each collection: first published, a new upload, then a thumbnail refresh. */
+function versionsJson(id: string, publishedDaysAgo: number, updatedDaysAgo: number | undefined, now: number) {
+  const at = (days: number) => new Date(now - days * 86_400_000).toISOString();
+  const file = (name: string, size: number) => ({ sha256: "0".repeat(64), size_bytes: size, href: `${id}/${name}` });
+  const v = (version: string, days: number, changes: string[], size: number) => ({
+    version,
+    created: at(days),
+    breaking: false,
+    assets: { [`${id}.parquet`]: file(`${id}.parquet`, size), [`${id}.thumb.jpg`]: file(`${id}.thumb.jpg`, 4_096) },
+    changes,
+  });
+  const updated = updatedDaysAgo ?? Math.max(0, publishedDaysAgo - 3);
+  const versions = [
+    v("1.0.0", publishedDaysAgo, [`${id}.parquet`, `${id}.thumb.jpg`], 1_840_000),
+    v("1.0.1", (publishedDaysAgo + updated) / 2, [`${id}.parquet`], 2_120_000),
+    v("1.1.0", updated, [`${id}.thumb.jpg`], 2_120_000),
+  ];
+  return { spec_version: "1.0.0", current_version: "1.1.0", versions };
+}
+
 function build(): Map<string, unknown> {
   const now = Date.now();
   const files = new Map<string, unknown>();
@@ -372,7 +392,10 @@ function build(): Map<string, unknown> {
       description: g.title,
       links: g.samples.map((s) => ({ rel: "child", href: `${BASE}${g.id}/${s.id}/collection.json` })),
     });
-    for (const s of g.samples) files.set(`${BASE}${g.id}/${s.id}/collection.json`, collectionJson(g.id, s, seed++ * 97, now));
+    for (const s of g.samples) {
+      files.set(`${BASE}${g.id}/${s.id}/collection.json`, collectionJson(g.id, s, seed++ * 97, now));
+      files.set(`${BASE}${g.id}/${s.id}/versions.json`, versionsJson(s.id, s.publishedDaysAgo, s.updatedDaysAgo, now));
+    }
   }
   return files;
 }
