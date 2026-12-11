@@ -122,10 +122,27 @@ function fullSeed(): MemoryPortalSeed {
       ],
     },
     activity: [
-      { at: at(9), action: "group.create", actor: { id: "pat", name: "Pat Lindqvist" }, target: { id: "planning", name: "Planning department", kind: "group" } },
-      { at: at(6), action: "member.invite", actor: { id: "ada", name: "Ada Okafor" }, target: { id: "sam", name: "sam@example.org", kind: "user" }, detail: "Viewer" },
+      {
+        at: at(9),
+        action: "group.create",
+        actor: { id: "pat", name: "Pat Lindqvist" },
+        target: { id: "planning", name: "Planning department", kind: "group" },
+      },
+      {
+        at: at(6),
+        action: "member.invite",
+        actor: { id: "ada", name: "Ada Okafor" },
+        target: { id: "sam", name: "sam@example.org", kind: "user" },
+        detail: "Viewer",
+      },
       { at: at(4), action: "item.add", actor: { id: "pat", name: "Pat Lindqvist" }, target: { id: "boundaries/counties", kind: "item" } },
-      { at: at(2), action: "member.role", actor: { id: "ada", name: "Ada Okafor" }, target: { id: "cora", name: "Cora Mendes", kind: "user" }, detail: "Contributor" },
+      {
+        at: at(2),
+        action: "member.role",
+        actor: { id: "ada", name: "Ada Okafor" },
+        target: { id: "cora", name: "Cora Mendes", kind: "user" },
+        detail: "Contributor",
+      },
       { at: at(1), action: "item.update", actor: { id: "pat", name: "Pat Lindqvist" }, target: { id: "weather/hrrr-temperature", kind: "item" } },
       { at: at(0, 3), action: "item.restore", actor: { id: "ada", name: "Ada Okafor" }, target: { id: "weather/wind-gusts", kind: "item" }, detail: "1.0.1" },
       { at: at(0, 1), action: "member.join", actor: { id: "lee", name: "Lee Park" }, target: { id: "lee", name: "Lee Park", kind: "user" } },
@@ -133,9 +150,21 @@ function fullSeed(): MemoryPortalSeed {
     extras: {
       usage: { datasets: 12, maps: 3, members: 6, groups: 3, storageBytes: 2_480_000_000, billingHref: "https://example.org/billing" },
       findings: [
-        { severity: "error", rule: "PTL-LIC-001", message: "The collection has no licence.", fix: "Set a licence on its item page.", dataset: "weather/wind-gusts" },
+        {
+          severity: "error",
+          rule: "PTL-LIC-001",
+          message: "The collection has no licence.",
+          fix: "Set a licence on its item page.",
+          dataset: "weather/wind-gusts",
+        },
         { severity: "warning", rule: "PTL-THM-002", message: "The thumbnail is missing.", dataset: "boundaries/counties" },
-        { severity: "info", rule: "PTL-DOC-004", message: "Columns have no descriptions.", fix: "Describe the columns in the README.", dataset: "boundaries/heat-index-blocks" },
+        {
+          severity: "info",
+          rule: "PTL-DOC-004",
+          message: "Columns have no descriptions.",
+          fix: "Describe the columns in the README.",
+          dataset: "boundaries/heat-index-blocks",
+        },
       ],
     },
   };

@@ -168,7 +168,12 @@ describe("organization settings, roles and activity (v0.37)", () => {
   it("keeps settings for administrators only, checked", async () => {
     const e = createPortalEngine(org(), { userId: "admin", now: at });
     await expect(e.setSettings({ joinDomains: ["not a domain"] })).rejects.toThrow(/email domain/);
-    const saved = await e.setSettings({ joinDomains: ["@Example.GOV", "example.gov"], defaultRole: "publisher", defaultAccess: "org", defaultLicense: "CC0-1.0" });
+    const saved = await e.setSettings({
+      joinDomains: ["@Example.GOV", "example.gov"],
+      defaultRole: "publisher",
+      defaultAccess: "org",
+      defaultLicense: "CC0-1.0",
+    });
     expect(saved).toEqual({ joinDomains: ["example.gov"], defaultRole: "publisher", defaultAccess: "org", defaultLicense: "CC0-1.0" });
     await expect(e.setSettings({ joinDomains: ["example.gov"], defaultRole: "administrator" })).rejects.toThrow(/administrators/);
     const viewer = createPortalEngine(e.toState(), { userId: "viewer" });

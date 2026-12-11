@@ -69,7 +69,10 @@ export function DataUrls({ collectionId, headingLevel = 3, heading = "Use in you
         {files.map((a) => {
           const name = fileName(a, files, c);
           const bucket = bucketHref(a);
-          return [<CopyRow key={a.key} name={name} url={a.href} />, bucket ? <CopyRow key={`${a.key}-bucket`} name={`${name} in the bucket`} url={bucket} /> : null];
+          return [
+            <CopyRow key={a.key} name={name} url={a.href} />,
+            bucket ? <CopyRow key={`${a.key}-bucket`} name={`${name} in the bucket`} url={bucket} /> : null,
+          ];
         })}
         {sources.map((a) => (
           <CopyRow key={a.key} name={sources.length > 1 ? `Original file (${a.title ?? a.key})` : "Original file"} url={a.href} />

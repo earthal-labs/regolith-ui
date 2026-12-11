@@ -652,17 +652,24 @@ export function createPortalEngine(state: PortalState, options: PortalEngineOpti
         const existing = input.id ? s.roles.find((r) => r.id === input.id) : undefined;
         if (input.id && !existing) throw new PortalError("That role doesn't exist.", 404);
         if (existing && BUILT_IN_IDS.has(existing.id)) throw new PortalError("Built-in roles can't change. Make a new role instead.", 409);
-        if (s.roles.some((r) => r.id !== existing?.id && r.title.toLowerCase() === title.toLowerCase())) throw new PortalError("There is already a role with that name.", 409);
+        if (s.roles.some((r) => r.id !== existing?.id && r.title.toLowerCase() === title.toLowerCase()))
+          throw new PortalError("There is already a role with that name.", 409);
         if (existing) {
           const holders = s.users.filter((u) => u.role === existing.id && u.status === "active");
           const losesAdmin = existing.privileges.includes("members:manage") && !privileges.includes("members:manage");
-          if (losesAdmin && holders.length && admins().every((a) => a.role === existing.id)) throw new PortalError("The organization needs at least one administrator.", 409);
+          if (losesAdmin && holders.length && admins().every((a) => a.role === existing.id))
+            throw new PortalError("The organization needs at least one administrator.", 409);
           Object.assign(existing, { title, privileges, description });
           if (!description) delete existing.description;
           log("role.save", { id: existing.id, name: title, kind: "role" });
           return copyRole(existing);
         }
-        const base = title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "role";
+        const base =
+          title
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, "-")
+            .replace(/^-|-$/g, "")
+            .slice(0, 40) || "role";
         let id = base;
         for (let n = 2; s.roles.some((r) => r.id === id); n++) id = `${base}-${n}`;
         const role: PortalRole = { id, title, privileges, ...(description ? { description } : {}) };
@@ -755,13 +762,12 @@ export function mapFields(input: MapDefaults, _roles?: unknown): MapDefaults {
 /** Footer links, checked: at most six, each with a label and an https, mailto: or site address. */
 export function footerFields(input: FooterLink[]): FooterLink[] {
   if (!Array.isArray(input)) return [];
-  const out = input
-    .map((l) => ({ label: text(l?.label, 40) ?? "", href: text(l?.href, 2000) ?? "" }))
-    .filter((l) => l.label || l.href);
+  const out = input.map((l) => ({ label: text(l?.label, 40) ?? "", href: text(l?.href, 2000) ?? "" })).filter((l) => l.label || l.href);
   if (out.length > 6) throw new PortalError("Keep the footer to six links.");
   for (const l of out) {
     if (!l.label) throw new PortalError("Give every footer link a label.");
-    if (!/^(https:\/\/[^\s]+|mailto:[^\s@]+@[^\s@]+|\/(?!\/)[^\s]*)$/i.test(l.href)) throw new PortalError(`"${l.label}" needs an https:// or mailto: address, or a path such as /terms.`);
+    if (!/^(https:\/\/[^\s]+|mailto:[^\s@]+@[^\s@]+|\/(?!\/)[^\s]*)$/i.test(l.href))
+      throw new PortalError(`"${l.label}" needs an https:// or mailto: address, or a path such as /terms.`);
   }
   return out;
 }
@@ -877,7 +883,12 @@ export function claimMembership(state: PortalState, claims: SignInClaims, option
       const u: PortalUser = { id: sub, email, role, status: "active", created: now() };
       fill(u);
       s.users.push(u);
-      const entry: ActivityEntry = { at: now(), action: "member.join", actor: { id: sub, name: u.name || email }, target: { id: sub, name: u.name || email, kind: "user" } };
+      const entry: ActivityEntry = {
+        at: now(),
+        action: "member.join",
+        actor: { id: sub, name: u.name || email },
+        target: { id: sub, name: u.name || email, kind: "user" },
+      };
       s.activity = [...(s.activity ?? []), entry].slice(-MAX_ACTIVITY);
       return { state: s, user: { ...u }, changed: true };
     }

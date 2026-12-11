@@ -369,7 +369,12 @@ function Portal({
               />
             ) : getCollection(page.id) ? (
               portal ? (
-                <DatasetPage itemId={page.id} onOpenInMap={() => go({ page: "map", id: page.id })} updateHref={updateHref} onDeleted={() => go({ page: "gallery" })} />
+                <DatasetPage
+                  itemId={page.id}
+                  onOpenInMap={() => go({ page: "map", id: page.id })}
+                  updateHref={updateHref}
+                  onDeleted={() => go({ page: "gallery" })}
+                />
               ) : (
                 <ItemDetails collectionId={page.id} headingLevel={1} onOpenInMap={() => go({ page: "map", id: page.id })} />
               )
@@ -541,7 +546,12 @@ function DatasetPage({
             <EditDatasetAction itemId={itemId} />
             <ShareAction itemId={itemId} title={collection?.title} />
             {more.length ? (
-              <Dropdown label="More actions" triggerClassName="rgl-button rgl-item__more" trigger={<MoreHorizontal size={18} aria-hidden="true" />} items={more} />
+              <Dropdown
+                label="More actions"
+                triggerClassName="rgl-button rgl-item__more"
+                trigger={<MoreHorizontal size={18} aria-hidden="true" />}
+                items={more}
+              />
             ) : null}
           </>
         }

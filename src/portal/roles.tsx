@@ -88,7 +88,11 @@ export function RolesPanel({ headingLevel = 2, className }: RolesPanelProps): Re
           Roles<span className="rgl-members__count"> ({roles.length})</span>
         </H>
         {editable ? (
-          <button type="button" className="rgl-button rgl-button--primary" onClick={() => setEditing({ id: "", title: "", privileges: ["groups:join", "members:view"] })}>
+          <button
+            type="button"
+            className="rgl-button rgl-button--primary"
+            onClick={() => setEditing({ id: "", title: "", privileges: ["groups:join", "members:view"] })}
+          >
             <CapIcon>
               <Plus size={16} aria-hidden="true" />
             </CapIcon>
@@ -163,7 +167,17 @@ export function RolesPanel({ headingLevel = 2, className }: RolesPanelProps): Re
   );
 }
 
-function RoleDialog({ role, readOnly, onClose, onSave }: { role: PortalRole; readOnly: boolean; onClose: () => void; onSave: (role: PortalRole) => Promise<void> }) {
+function RoleDialog({
+  role,
+  readOnly,
+  onClose,
+  onSave,
+}: {
+  role: PortalRole;
+  readOnly: boolean;
+  onClose: () => void;
+  onSave: (role: PortalRole) => Promise<void>;
+}) {
   const [draft, setDraft] = useState<PortalRole>(role);
   const [error, setError] = useState<string | null>(null);
   const toggle = (p: Privilege, on: boolean) => setDraft((d) => ({ ...d, privileges: on ? [...d.privileges, p] : d.privileges.filter((x) => x !== p) }));

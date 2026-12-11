@@ -98,7 +98,18 @@ export type { CatalogSort, DatasetFacts, DatasetKind, DiscoverOptions, FacetKey,
 export { BUILT_IN_ROLES, privilegesOf, can, canEditItem, canManageGroup, shareLevels, widerAccess, accessLabel } from "./portal/privileges";
 export { createMemoryPortal, seedPortalState } from "./portal/memory";
 export type { MemoryPortal, MemoryPortalSeed } from "./portal/memory";
-export { createPortalEngine, emptyPortalState, claimMembership, MAX_BULK_INVITES, MAX_ACTIVITY, KNOWN_PRIVILEGES, settingsFields, profileFields, mapFields, footerFields } from "./portal/engine";
+export {
+  createPortalEngine,
+  emptyPortalState,
+  claimMembership,
+  MAX_BULK_INVITES,
+  MAX_ACTIVITY,
+  KNOWN_PRIVILEGES,
+  settingsFields,
+  profileFields,
+  mapFields,
+  footerFields,
+} from "./portal/engine";
 export type { PortalEngine, PortalEngineOptions, PortalState, NewItem, SignInClaims, ClaimResult } from "./portal/engine";
 export { createHttpPortal } from "./portal/http";
 export { parseCsv, toCsv, planInvites, inviteTemplateCsv, MAX_CSV_INVITES } from "./portal/csv";

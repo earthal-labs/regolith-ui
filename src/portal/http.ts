@@ -71,9 +71,7 @@ export function createHttpPortal({ baseUrl, fetch: doFetch = (u, i) => fetch(u, 
 
   const on = new Set(features);
   const optional: Partial<PortalAdapter> = {
-    ...(on.has("settings")
-      ? { getSettings: () => call("GET", "/settings"), setSettings: (settings) => call("PUT", "/settings", settings) }
-      : {}),
+    ...(on.has("settings") ? { getSettings: () => call("GET", "/settings"), setSettings: (settings) => call("PUT", "/settings", settings) } : {}),
     ...(on.has("roles")
       ? {
           saveRole: (role) => (role.id ? call("PUT", `/roles/${enc(role.id)}`, role) : call("POST", "/roles", role)),

@@ -522,7 +522,12 @@ export function SiteSettings({ homeDefaults, headingLevel = 2, basemaps = DEFAUL
         <div className="rgl-footeredit">
           {links.map((l, i) => (
             <div key={i} className="rgl-footeredit__row">
-              <TextField label="Label" value={l.label} onChange={(label) => setLinks(links.map((x, j) => (j === i ? { ...x, label } : x)))} placeholder="Privacy" />
+              <TextField
+                label="Label"
+                value={l.label}
+                onChange={(label) => setLinks(links.map((x, j) => (j === i ? { ...x, label } : x)))}
+                placeholder="Privacy"
+              />
               <TextField
                 label="Address"
                 value={l.href}
@@ -532,7 +537,12 @@ export function SiteSettings({ homeDefaults, headingLevel = 2, basemaps = DEFAUL
                 status={linkBad(l) && l.href.trim() ? "invalid" : "idle"}
                 message={linkBad(l) && l.href.trim() ? "Use https://, mailto: or a path such as /terms." : undefined}
               />
-              <button type="button" className="rgl-icon-button rgl-footeredit__remove" aria-label={`Remove ${l.label || "link"}`} onClick={() => setLinks(links.filter((_, j) => j !== i))}>
+              <button
+                type="button"
+                className="rgl-icon-button rgl-footeredit__remove"
+                aria-label={`Remove ${l.label || "link"}`}
+                onClick={() => setLinks(links.filter((_, j) => j !== i))}
+              >
                 <X size={16} aria-hidden="true" />
               </button>
             </div>

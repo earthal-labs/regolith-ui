@@ -123,7 +123,12 @@ export function CatalogPanel({ headingLevel = 2, className }: CatalogPanelProps)
           ) : findings.length ? (
             <>
               <p className="rgl-health__summary">
-                {counts.map(([s, n]) => `${n} ${s === "error" ? (n === 1 ? "error" : "errors") : s === "warning" ? (n === 1 ? "warning" : "warnings") : n === 1 ? "note" : "notes"}`).join(", ")}
+                {counts
+                  .map(
+                    ([s, n]) =>
+                      `${n} ${s === "error" ? (n === 1 ? "error" : "errors") : s === "warning" ? (n === 1 ? "warning" : "warnings") : n === 1 ? "note" : "notes"}`,
+                  )
+                  .join(", ")}
               </p>
               <RowList
                 label="Findings"
