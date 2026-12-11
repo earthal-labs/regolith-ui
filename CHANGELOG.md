@@ -4,6 +4,13 @@ All notable changes to this project are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- `SECURITY.md` (private vulnerability reports) and a README section on the outside services the components call
+  (basemap tiles, place search), what they keep in the browser, and security notes for apps built on the library.
+
 ## [0.46.1] - 2026-12-11
 
 ### Fixed
