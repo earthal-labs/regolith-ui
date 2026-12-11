@@ -7,6 +7,7 @@ import { Stepper } from "../ui/Stepper";
 import { GroupsBrowser } from "./groups";
 import { createMemoryPortal, type MemoryPortalSeed } from "./memory";
 import { MembersTable } from "./members";
+import { CatalogPanel } from "./catalogPanel";
 import { OrganizationPage } from "./organization";
 import { PortalProvider } from "./PortalContext";
 import { ShareDialog } from "./ShareDialog";
@@ -322,6 +323,20 @@ describe("portal pages", () => {
     expect(await pages("ada")).toEqual(["Account", "My content", "Groups", "Organization"]);
     expect(await pages("vic")).toEqual(["Account", "My content", "Groups", "Organization"]);
     expect(await pages(null)).toEqual([]);
+  });
+
+  it("CatalogPanel shows why a first check failed, without also saying it was never checked", async () => {
+    const adapter = createMemoryPortal(seed("ada"));
+    adapter.catalogHealth = async () => ({ checked: null, state: "failed", findings: [], error: "The check stopped." });
+    adapter.checkCatalog = adapter.catalogHealth;
+    render(
+      <PortalProvider adapter={adapter}>
+        <CatalogPanel />
+      </PortalProvider>,
+    );
+    expect(await screen.findByText("The check stopped.")).toBeTruthy();
+    expect(screen.queryByText("Not checked yet")).toBeNull();
+    expect(screen.queryByText("Never checked")).toBeNull();
   });
 
   it("OrganizationPage shows an added section only to people with its privilege", async () => {

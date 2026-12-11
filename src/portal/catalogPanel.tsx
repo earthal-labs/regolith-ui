@@ -19,7 +19,7 @@ const ICONS = {
 function checkedLabel(report: HealthReport | undefined): string {
   if (!report) return "";
   if (report.state === "running") return "Checking…";
-  if (!report.checked) return "Never checked";
+  if (!report.checked) return report.state === "failed" ? "" : "Never checked";
   const d = new Date(report.checked);
   return `Checked ${d.toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}`;
 }
@@ -141,7 +141,7 @@ export function CatalogPanel({ headingLevel = 2, className }: CatalogPanelProps)
                 }))}
               />
             </>
-          ) : health.data?.checked ? (
+          ) : health.data?.state === "failed" && !health.data.checked ? null : health.data?.checked ? (
             <EmptyState icon={<CheckCircle2 size={20} />} heading="No problems found" headingLevel={3} compact>
               {null}
             </EmptyState>
