@@ -4,6 +4,15 @@ All notable changes to this project are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.42.0] - 2026-12-11
+
+### Changed
+
+- Organization > Status groups the catalog check's findings: one closed row per kind of problem (worst first, then the
+  most common), with how many datasets it touches. Opening a row shows the checker's advice once and one line per
+  dataset naming the files involved, so a check with hundreds of findings reads as a handful of rows.
+- `FormSections` sections take an optional `icon` shown before the title.
+
 ## [0.41.0] - 2026-12-11
 
 ### Changed

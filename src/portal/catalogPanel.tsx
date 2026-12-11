@@ -4,6 +4,7 @@ import { formatBytes } from "../catalog/render";
 import { useOptionalPortolan } from "../context/PortolanContext";
 import { Notice } from "../layout/feedback";
 import { ActionButton } from "../ui/ActionButton";
+import { FormSections } from "../ui/FormSections";
 import { RowList } from "../ui/RowList";
 import { EmptyState, Skeleton } from "../ui/Skeleton";
 import { usePortal, usePortalQuery } from "./PortalContext";
@@ -22,6 +23,53 @@ function checkedLabel(report: HealthReport | undefined): string {
   if (!report.checked) return report.state === "failed" ? "" : "Never checked";
   const d = new Date(report.checked);
   return `Checked ${d.toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}`;
+}
+
+/** A finding's message with its specifics ('blockgroups', a host name) taken out, so like findings group together. */
+const general = (message: string) => message.replace(/'[^']*'/g, "'…'");
+
+/** Plain names for the findings a catalog most often has; anything else keeps the checker's own words. */
+function groupTitle(f: HealthFinding): string {
+  const m = f.message;
+  switch (f.rule) {
+    case "PTL-LIV-001":
+      return "Host doesn't offer range reads";
+    case "PTL-PRV-001":
+      return "No providers";
+    case "PTL-VIZ-001":
+      return "No thumbnail";
+    case "PTL-AST-010":
+      return m.endsWith("description") ? "Files without a description" : "Files without a title";
+    case "PTL-FIL-005":
+      return m.includes("provenance") ? "README doesn't give the source" : "README doesn't give the licence";
+  }
+  const g = general(m).replace(/\.$/, "");
+  return g.charAt(0).toUpperCase() + g.slice(1);
+}
+
+interface FindingGroup {
+  severity: HealthFinding["severity"];
+  title: string;
+  /** The checker's advice, the one most of the group shares. */
+  fix?: string;
+  findings: HealthFinding[];
+}
+
+/** Findings grouped by rule and message, worst first, then the biggest groups. */
+function groupFindings(findings: HealthFinding[]): FindingGroup[] {
+  const groups = new Map<string, FindingGroup>();
+  for (const f of findings) {
+    const key = `${f.rule ?? ""}|${f.severity}|${general(f.message)}`;
+    const g = groups.get(key) ?? { severity: f.severity, title: groupTitle(f), findings: [] };
+    g.findings.push(f);
+    groups.set(key, g);
+  }
+  for (const g of groups.values()) {
+    const fixes = new Map<string, number>();
+    for (const f of g.findings) if (f.fix) fixes.set(f.fix, (fixes.get(f.fix) ?? 0) + 1);
+    g.fix = [...fixes].sort((a, b) => b[1] - a[1])[0]?.[0];
+  }
+  return [...groups.values()].sort((a, b) => SEVERITY[a.severity] - SEVERITY[b.severity] || b.findings.length - a.findings.length);
 }
 
 export interface CatalogPanelProps {
@@ -130,15 +178,41 @@ export function CatalogPanel({ headingLevel = 2, className }: CatalogPanelProps)
                   )
                   .join(", ")}
               </p>
-              <RowList
-                label="Findings"
+              <FormSections
                 className="rgl-health"
-                items={findings.slice(0, 200).map((f, i) => ({
-                  id: `${f.dataset ?? ""}-${f.rule ?? ""}-${i}`,
-                  lead: ICONS[f.severity],
-                  title: f.message,
-                  meta: [title(f.dataset), f.fix].filter(Boolean).join(" · "),
-                }))}
+                headingLevel={headingLevel === 2 ? 3 : 4}
+                sections={groupFindings(findings).map((g, i) => {
+                  // One row per dataset, naming the files or hosts the finding is about.
+                  const byDataset = new Map<string, string[]>();
+                  for (const f of g.findings) {
+                    const id = f.dataset ?? "";
+                    const what = /'([^']*)'/.exec(f.message)?.[1];
+                    const list = byDataset.get(id) ?? [];
+                    if (what && !list.includes(what)) list.push(what);
+                    byDataset.set(id, list);
+                  }
+                  const names = [...byDataset.keys()].map(title);
+                  return {
+                    // The id lands in element ids: the group's key has spaces and quotes, its place doesn't.
+                    id: `group-${i}`,
+                    icon: ICONS[g.severity],
+                    title: g.title,
+                    preview: names.length > 2 ? `${names.slice(0, 2).join(", ")} and ${names.length - 2} more` : names.join(", "),
+                    children: (
+                      <>
+                        {g.fix ? <p className="rgl-health__fix">{g.fix}</p> : null}
+                        <RowList
+                          label={g.title}
+                          items={[...byDataset].map(([id, what]) => ({
+                            id: id || "catalog",
+                            title: title(id || undefined),
+                            meta: what.join(", ") || undefined,
+                          }))}
+                        />
+                      </>
+                    ),
+                  };
+                })}
               />
             </>
           ) : health.data?.state === "failed" && !health.data.checked ? null : health.data?.checked ? (

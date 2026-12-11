@@ -4,6 +4,8 @@ import { useId, useState, type ElementType, type ReactElement, type ReactNode } 
 export interface FormSection {
   id: string;
   title: string;
+  /** A small icon before the title (a severity, a status). */
+  icon?: ReactNode;
   /** What the section holds now, in a few words, shown while it is closed ("Not set" when empty). */
   preview?: string | null;
   /** Something in it needs fixing: it says so while closed. */
@@ -37,6 +39,7 @@ export function FormSections({ sections, defaultOpen = null, headingLevel = 3, c
           <section key={s.id} className="rgl-formsections__item" data-open={on || undefined} data-invalid={s.invalid || undefined}>
             <H className="rgl-formsections__heading">
               <button type="button" className="rgl-formsections__button" aria-expanded={on} aria-controls={panel} onClick={() => setOpen(on ? null : s.id)}>
+                {s.icon ? <span className="rgl-formsections__icon">{s.icon}</span> : null}
                 <span className="rgl-formsections__title">{s.title}</span>
                 {!on ? (
                   <span className="rgl-formsections__preview">
