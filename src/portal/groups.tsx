@@ -1,5 +1,5 @@
 import { MoreHorizontal, Plus, UserPlus, Users } from "lucide-react";
-import { useEffect, useId, useMemo, useState } from "react";
+import { Fragment, useEffect, useId, useMemo, useState } from "react";
 import { DatasetCard } from "../discovery/DatasetCard";
 import { Notice } from "../layout/feedback";
 import { PageHeader } from "../layout/PageHeader";
@@ -10,6 +10,7 @@ import { Chip } from "../ui/Chip";
 import { Combobox } from "../ui/Combobox";
 import { ConfirmDialog } from "../ui/ConfirmDialog";
 import { Dialog } from "../ui/Dialog";
+import { FormActions } from "../ui/FormActions";
 import { Dropdown } from "../ui/Dropdown";
 import { SearchBox } from "../ui/SearchBox";
 import { SegmentedControl } from "../ui/SegmentedControl";
@@ -104,52 +105,62 @@ export function GroupsBrowser({ groupHref, onOpenGroup, onCreated, headingLevel 
       aria-labelledby={title ? titleId : undefined}
     >
       {title ? <PageHeader id={titleId} title={title} count={groups.data ? shown.length : undefined} actions={create} /> : null}
-      <div className="rgl-groups__toolbar">
-        {self ? (
-          <SegmentedControl
-            label="Show"
-            hideLabel
-            options={[
-              { value: "mine", label: "My groups" },
-              { value: "all", label: "All groups" },
-            ]}
-            value={scope}
-            onChange={setScope}
-          />
-        ) : null}
-        <SearchBox className="rgl-groups__search" label="Search groups" value={text} onChange={setText} placeholder="Search groups" />
-        {title ? null : create}
-      </div>
-      {groups.error ? <Notice kind="error">{groups.error}</Notice> : null}
-      {groups.loading && !groups.data ? (
-        <div className="rgl-groups__grid" aria-busy="true">
+      {self === undefined ? (
+        // Until we know who is looking, the tool bar's shape (toggle, Create group) is unknown: one placeholder, replaced
+        // whole, so nothing moves when the bar arrives.
+        <div key="wait" className="rgl-groups__grid" aria-busy="true">
           {[0, 1, 2].map((i) => (
             <Skeleton key={i} shape="rect" height="14rem" />
           ))}
         </div>
-      ) : shown.length ? (
-        <ul className="rgl-groups__grid">
-          {shown.map((g) => (
-            <li key={g.id}>
-              <GroupCard group={g} href={groupHref?.(g)} onOpen={onOpenGroup ? () => onOpenGroup(g) : undefined} headingLevel={headingLevel} />
-            </li>
-          ))}
-        </ul>
       ) : (
-        <EmptyState
-          icon={<Users size={28} />}
-          heading={text ? "No groups match" : mine ? "You aren't in any groups" : "No groups yet"}
-          headingLevel={headingLevel}
-          action={
-            mine && !text ? (
-              <button type="button" className="rgl-button" onClick={() => setScope("all")}>
-                Browse all groups
-              </button>
-            ) : undefined
-          }
-        >
-          {mine && !text ? "Groups share data with a team. Join one, or create your own." : null}
-        </EmptyState>
+        <Fragment key="list">
+          <div className="rgl-groups__toolbar">
+            {self ? (
+              <SegmentedControl
+                label="Show"
+                hideLabel
+                options={[
+                  { value: "mine", label: "My groups" },
+                  { value: "all", label: "All groups" },
+                ]}
+                value={scope}
+                onChange={setScope}
+              />
+            ) : null}
+            <SearchBox className="rgl-groups__search" label="Search groups" value={text} onChange={setText} placeholder="Search groups" />
+            {title ? null : create}
+          </div>
+          {groups.error ? <Notice kind="error">{groups.error}</Notice> : null}
+          {groups.loading && !groups.data ? (
+            <div className="rgl-groups__grid" aria-busy="true">
+              {[0, 1, 2].map((i) => (
+                <Skeleton key={i} shape="rect" height="14rem" />
+              ))}
+            </div>
+          ) : shown.length ? (
+            <ul className="rgl-groups__grid">
+              {shown.map((g) => (
+                <li key={g.id}>
+                  <GroupCard group={g} href={groupHref?.(g)} onOpen={onOpenGroup ? () => onOpenGroup(g) : undefined} headingLevel={headingLevel} />
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <EmptyState
+              icon={<Users size={28} />}
+              heading={text ? "No groups match" : mine ? "You aren't in any groups" : "No groups yet"}
+              headingLevel={headingLevel}
+              action={
+                mine && !text ? (
+                  <button type="button" className="rgl-button" onClick={() => setScope("all")}>
+                    Browse all groups
+                  </button>
+                ) : undefined
+              }
+            ></EmptyState>
+          )}
+        </Fragment>
       )}
       <GroupFormDialog
         open={creating}
@@ -230,16 +241,7 @@ export function GroupFormDialog({ open, onClose, group, onSaved }: GroupFormDial
       open={open}
       onClose={onClose}
       heading={group ? "Group settings" : "Create group"}
-      footer={
-        <>
-          <button type="button" className="rgl-button" onClick={onClose}>
-            Cancel
-          </button>
-          <ActionButton kind="primary" onClick={save} busyLabel={group ? "Saving" : "Creating"}>
-            {group ? "Save" : "Create group"}
-          </ActionButton>
-        </>
-      }
+      footer={<FormActions onCancel={onClose} onSave={save} saveLabel={group ? "Save" : "Create group"} />}
     >
       <form
         className="rgl-form"
@@ -257,7 +259,7 @@ export function GroupFormDialog({ open, onClose, group, onSaved }: GroupFormDial
           status={touched && titleMissing ? "invalid" : undefined}
           message={touched && titleMissing ? "Give the group a name." : undefined}
         />
-        <TextField label="Summary" value={form.summary ?? ""} onChange={(v) => set("summary", v)} hint="One line, shown on its card." />
+        <TextField label="Summary" value={form.summary ?? ""} onChange={(v) => set("summary", v)} />
         <div className="rgl-field rgl-field--block">
           <label htmlFor={descId}>Description</label>
           <textarea id={descId} className="rgl-textarea" rows={3} value={form.description ?? ""} onChange={(e) => set("description", e.target.value)} />

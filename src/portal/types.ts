@@ -120,10 +120,15 @@ export interface ItemSharing {
 
 /** What the home page features, in order. */
 export interface FeaturedContent {
-  /** Item (collection) ids. */
+  /** Item (collection) ids. Older sites featured items directly; the editor now features groups, and these still show. */
   items: string[];
-  /** Group ids. */
+  /** Group ids. Their items are what Home and Datasets feature. */
   groups: string[];
+  /**
+   * Read only, filled in by the backend: each featured group's items that the reader may see, so a signed-out visitor's
+   * Home can show them. Ignored when saving.
+   */
+  groupItems?: Record<string, string[]>;
   /** The home page's own text and look. Left out of a save, the current one is kept. */
   home?: HomeContent;
   /** The site's own name, logo, favicon and accent colour. Left out of a save, the current one is kept. */

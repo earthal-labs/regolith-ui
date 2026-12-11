@@ -2249,22 +2249,6 @@ fieldset.rgl-segmented {
   min-height: 1.75rem;
   padding: 0.15rem 0.55rem;
 }
-.rgl-urls__help {
-  margin-top: 0.6rem;
-  color: var(--rgl-muted);
-  font-size: var(--rgl-font-sm);
-}
-.rgl-urls__help summary {
-  cursor: pointer;
-  color: var(--rgl-accent);
-}
-.rgl-urls__help ul {
-  margin: 0.4rem 0 0;
-  padding-inline-start: 1.1rem;
-  display: grid;
-  gap: 0.3rem;
-}
-
 /* ItemDetails */
 .rgl-button--primary {
   background: var(--rgl-accent);
@@ -5440,6 +5424,17 @@ button.rgl-stepper__button:hover {
   margin-inline-start: auto;
   block-size: 2.5rem;
 }
+/* Phones: search and Create group share one line, so the button arriving after sign-in narrows the search instead of
+   pushing the groups down a row. */
+@media (max-width: 720px) {
+  .rgl-groups__search {
+    flex: 1 1 0;
+    min-inline-size: 0;
+  }
+  .rgl-groups__toolbar > .rgl-segmented {
+    flex-basis: 100%;
+  }
+}
 .rgl-groups__grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(16.5rem, 1fr));
@@ -7757,47 +7752,11 @@ a.rgl-button {
   flex-wrap: wrap;
   gap: 0.75rem 2rem;
 }
-.rgl-sitesettings__bar--dirty {
-  position: sticky;
-  inset-block-end: 0;
-  z-index: 2;
+.rgl-sitesettings {
+  gap: 1rem;
 }
-.rgl-sitesettings__bar {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 0.5rem;
-  margin-block-start: 0.5rem;
-  padding: 0.75rem 0;
-  border-block-start: 1px solid var(--rgl-border);
-}
-.rgl-sitesettings__bar--dirty {
-  background: var(--rgl-surface);
-}
-.rgl-sitesettings__status {
-  margin-inline-end: auto;
-  font-size: var(--rgl-font-sm);
-}
-.rgl-sitesettings__bar--dirty .rgl-sitesettings__status {
-  color: var(--rgl-text);
-  font-weight: 600;
-}
-/* A picture field on one line: the address, then a thumbnail once there is one, Upload and Remove. */
-.rgl-sitesettings .rgl-brandimage {
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: end;
-  column-gap: 0.5rem;
-}
-.rgl-sitesettings .rgl-brandimage > :not(.rgl-brandimage__field, .rgl-brandimage__actions) {
-  grid-column: 1 / -1;
-}
-.rgl-sitesettings .rgl-brandimage__preview:empty {
-  display: none;
-}
-/* As tall as the address field beside it, so their edges line up. */
-.rgl-sitesettings .rgl-brandimage__actions .rgl-button {
-  min-block-size: 0;
-  block-size: 2.375rem;
+.rgl-sitesettings__switches {
+  margin-block-start: 0.25rem;
 }
 .rgl-sitesettings__preview .rgl-homepreview {
   margin: 0;
@@ -7806,23 +7765,144 @@ a.rgl-button {
   .rgl-sitesettings__grid {
     grid-template-columns: minmax(0, 1fr);
   }
-  /* Upload and Remove become icon buttons (their names stay for screen readers), so the address keeps its room. */
-  .rgl-sitesettings .rgl-brandimage__actions .rgl-button {
-    inline-size: 2.375rem;
-    padding: 0;
-  }
-  .rgl-sitesettings .rgl-brandimage__actions .rgl-button .rgl-trim {
-    position: absolute;
-    inline-size: 1px;
-    block-size: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-  .rgl-sitesettings .rgl-brandimage__preview--logo {
-    inline-size: 3.5rem;
-  }
+
   .rgl-sitesettings__section {
     padding-block: 1.25rem;
+  }
+}
+
+/* A picture field (v0.33): thumbnail, Upload and Remove inside the address box, at its right. */
+.rgl-brandimage__tools {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15rem;
+  margin-inline-end: -0.35rem;
+  color: var(--rgl-text);
+}
+.rgl-brandimage__tools .rgl-brandimage__preview {
+  display: inline-grid;
+  place-items: center;
+  block-size: 1.75rem;
+  border: 0;
+  margin-inline-end: 0.25rem;
+}
+.rgl-brandimage__tools .rgl-brandimage__preview--logo {
+  inline-size: auto;
+  max-inline-size: 4rem;
+}
+.rgl-brandimage__tools .rgl-brandimage__preview--icon {
+  inline-size: 1.75rem;
+}
+.rgl-brandimage__tools .rgl-brandimage__preview img {
+  max-block-size: 1.5rem;
+}
+
+/* Every form ends the same way (v0.33): grey Cancel, then blue Save at the right. Save keeps one width while it
+   says Saving, Saved or Couldn't save, so nothing beside it moves. */
+.rgl-formactions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0.5rem;
+}
+.rgl-dialog__footer > .rgl-formactions {
+  flex: 1;
+}
+.rgl-formactions > .rgl-actionbtn {
+  min-inline-size: 8.5rem;
+}
+
+/* A long form in sections, one open at a time (v0.33): a row per section with its name and what it holds now. */
+.rgl-formsections {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-inline-size: 0;
+  border: 1px solid var(--rgl-border);
+  border-radius: var(--rgl-radius);
+  background: var(--rgl-bg);
+}
+.rgl-formsections__item + .rgl-formsections__item {
+  border-block-start: 1px solid var(--rgl-border);
+}
+.rgl-formsections__heading {
+  margin: 0;
+  font-size: inherit;
+}
+.rgl-formsections__button {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  inline-size: 100%;
+  min-block-size: 3rem;
+  padding: 0.5rem 1rem;
+  font: inherit;
+  color: var(--rgl-text);
+  text-align: start;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.rgl-formsections__button:hover {
+  background: var(--rgl-surface);
+}
+.rgl-formsections__button:focus-visible {
+  outline: 2px solid var(--rgl-focus);
+  outline-offset: -2px;
+}
+.rgl-formsections__title {
+  flex: none;
+  font-weight: 600;
+}
+.rgl-formsections__preview {
+  flex: 1;
+  min-inline-size: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.3rem;
+  color: var(--rgl-muted);
+  font-size: var(--rgl-font-sm);
+  font-weight: 400;
+}
+.rgl-formsections__previewtext {
+  min-inline-size: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.rgl-formsections__item[data-invalid] .rgl-formsections__preview {
+  color: var(--rgl-error);
+}
+.rgl-formsections__item[data-open] .rgl-formsections__title {
+  flex: 1;
+}
+.rgl-formsections__chevron {
+  flex: none;
+  color: var(--rgl-muted);
+  transition: transform 120ms ease;
+}
+.rgl-formsections__item[data-open] .rgl-formsections__chevron {
+  transform: rotate(180deg);
+}
+.rgl-formsections__panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  padding: 0.5rem 1rem 1.25rem;
+}
+.rgl-formsections__panel[hidden] {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rgl-formsections__chevron {
+    transition: none;
+  }
+}
+
+/* Phones zoom into a field whose text is smaller than 16 px when it gets focus, then stay zoomed. Fields on touch
+   screens use 16 px text, so tapping into a form never zooms the page. */
+@media (pointer: coarse) {
+  :where([class*="rgl-"]) :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"]), select, textarea) {
+    font-size: max(16px, 1em);
   }
 }

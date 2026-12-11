@@ -2,7 +2,6 @@ import { Check, Eye, ImageUp, X } from "lucide-react";
 import { useEffect, useId, useRef, useState, type ReactElement } from "react";
 import { usePortolan } from "../context/PortolanContext";
 import { Notice } from "../layout/feedback";
-import { ActionButton } from "../ui/ActionButton";
 import { Skeleton } from "../ui/Skeleton";
 import { InputMessage, TextField } from "../ui/TextField";
 import { previewSiteBrand } from "./brand";
@@ -14,6 +13,8 @@ import { Dialog } from "../ui/Dialog";
 import { SegmentedControl } from "../ui/SegmentedControl";
 import { Switch } from "../ui/Switch";
 import { FeaturedPicks } from "./featured";
+import { FormActions } from "../ui/FormActions";
+import { FormSections, type FormSection } from "../ui/FormSections";
 import { homeImageOk } from "./home";
 import { HomePreview } from "./homePreview";
 
@@ -42,7 +43,6 @@ export interface BrandImageFieldProps {
 export function BrandImageField({ label, hint, value, onChange, shape = "logo" }: BrandImageFieldProps): ReactElement {
   const fileRef = useRef<HTMLInputElement>(null);
   const [fileError, setFileError] = useState<string | null>(null);
-  const id = useId();
   const inline = value.startsWith("data:");
   const bad = !!value.trim() && !brandImageOk(value.trim());
   const pick = (file: File | undefined) => {
@@ -58,59 +58,57 @@ export function BrandImageField({ label, hint, value, onChange, shape = "logo" }
     reader.onerror = () => setFileError("That file couldn't be read.");
     reader.readAsDataURL(file);
   };
+  const pictureOk = brandImageOk(value.trim());
+  // The thumbnail, Upload and Remove sit inside the address box, so they always line up with it.
+  const tools = (
+    <span className="rgl-brandimage__tools">
+      {pictureOk ? (
+        <span className={`rgl-brandimage__preview rgl-brandimage__preview--${shape}`} aria-hidden="true">
+          <img src={value.trim()} alt="" />
+        </span>
+      ) : null}
+      <button
+        type="button"
+        className="rgl-icon-button"
+        onClick={() => fileRef.current?.click()}
+        aria-label={`Upload a file for ${label.toLowerCase()}`}
+        title="Upload"
+      >
+        <ImageUp size={16} aria-hidden="true" />
+      </button>
+      {value ? (
+        <button type="button" className="rgl-icon-button" onClick={() => onChange("")} aria-label={`Remove ${label.toLowerCase()}`} title="Remove">
+          <X size={16} aria-hidden="true" />
+        </button>
+      ) : null}
+    </span>
+  );
   return (
     <div className="rgl-brandimage">
-      <div className="rgl-brandimage__field">
-        {inline ? (
-          <div className="rgl-brandimage__inline">
-            <span className="rgl-textfield__label" id={`${id}-label`}>
-              {label}
-            </span>
-            {hint ? <span className="rgl-textfield__hint">{hint}</span> : null}
-            <p className="rgl-brandimage__file">
-              <span className="rgl-trim">Uploaded file</span>
-            </p>
-          </div>
-        ) : (
-          <TextField
-            label={label}
-            hint={hint}
-            value={value}
-            onChange={onChange}
-            inputMode="url"
-            placeholder="https://…"
-            status={bad ? "invalid" : "idle"}
-            message={bad ? "Use an https:// address or a path such as /images/logo.svg." : undefined}
-          />
-        )}
-      </div>
-      <div className="rgl-brandimage__actions">
-        <span className={`rgl-brandimage__preview rgl-brandimage__preview--${shape}`} aria-hidden="true">
-          {brandImageOk(value.trim()) ? <img src={value.trim()} alt="" /> : null}
-        </span>
-        <input
-          ref={fileRef}
-          type="file"
-          accept="image/png,image/jpeg,image/gif,image/webp,image/svg+xml"
-          className="rgl-visually-hidden"
-          tabIndex={-1}
-          aria-hidden="true"
-          onChange={(e) => {
-            pick(e.target.files?.[0]);
-            e.target.value = "";
-          }}
-        />
-        <button type="button" className="rgl-button" onClick={() => fileRef.current?.click()} aria-label={`Upload a file for ${label.toLowerCase()}`}>
-          <ImageUp size={16} aria-hidden="true" />
-          <span className="rgl-trim">Upload</span>
-        </button>
-        {value ? (
-          <button type="button" className="rgl-button rgl-button--quiet" onClick={() => onChange("")} aria-label={`Remove ${label.toLowerCase()}`}>
-            <X size={16} aria-hidden="true" />
-            <span className="rgl-trim">Remove</span>
-          </button>
-        ) : null}
-      </div>
+      <TextField
+        label={label}
+        hint={hint}
+        value={inline ? "Uploaded file" : value}
+        readOnly={inline}
+        onChange={onChange}
+        inputMode="url"
+        placeholder="https://…"
+        status={!inline && bad ? "invalid" : "idle"}
+        message={!inline && bad ? "Use an https:// address or a path such as /images/logo.svg." : undefined}
+        suffix={tools}
+      />
+      <input
+        ref={fileRef}
+        type="file"
+        accept="image/png,image/jpeg,image/gif,image/webp,image/svg+xml"
+        className="rgl-visually-hidden"
+        tabIndex={-1}
+        aria-hidden="true"
+        onChange={(e) => {
+          pick(e.target.files?.[0]);
+          e.target.value = "";
+        }}
+      />
       {fileError ? <InputMessage status="invalid">{fileError}</InputMessage> : null}
     </div>
   );
@@ -126,12 +124,7 @@ export interface AccentPickerProps {
 }
 
 /** The accent colour: a row of ready-made swatches, or any colour. Shows when a colour is darkened to stay readable. */
-export function AccentPicker({
-  value,
-  onChange,
-  hex: hexField = true,
-  hint = "Buttons, links, selected items and the Home band.",
-}: AccentPickerProps): ReactElement {
+export function AccentPicker({ value, onChange, hex: hexField = true, hint = null }: AccentPickerProps): ReactElement {
   const id = useId();
   const current = brandColorOk(value) ? value!.toLowerCase() : DEFAULT_ACCENT;
   const [hex, setHex] = useState(current);
@@ -215,7 +208,7 @@ function BrandPreview({ brand, fallbackName }: { brand: SiteBrand; fallbackName:
           A link
         </span>
       </div>
-      <figcaption className="rgl-muted">This page shows your changes as you make them. Everyone else sees them once you save.</figcaption>
+      <figcaption className="rgl-visually-hidden">Preview</figcaption>
     </figure>
   );
 }
@@ -260,58 +253,34 @@ export function SiteEditor({ headingLevel = 2, className }: SiteEditorProps): Re
       <H id="rgl-site-edit" className="rgl-featurededit__title">
         Site
       </H>
-      <p className="rgl-muted">How the site presents itself on every page: its name, logo, tab icon and colour.</p>
       <div className="rgl-siteedit__cols">
         <div className="rgl-homefields">
-          <TextField
-            label="Site name"
-            value={draft.name ?? ""}
-            onChange={(name) => set({ name })}
-            placeholder={fallbackName}
-            hint="In the bar at the top of every page and in the browser tab."
-          />
-          <BrandImageField
-            label="Logo"
-            hint="Before the name in the bar. A wide or square picture; SVG or PNG works best."
-            value={draft.logo ?? ""}
-            onChange={(logo) => set({ logo })}
-          />
-          <BrandImageField
-            label="Tab icon"
-            hint="The small picture in the browser tab. Square, at least 32 by 32 pixels."
-            value={draft.favicon ?? ""}
-            onChange={(favicon) => set({ favicon })}
-            shape="icon"
-          />
+          <TextField label="Site name" value={draft.name ?? ""} onChange={(name) => set({ name })} placeholder={fallbackName} />
+          <BrandImageField label="Logo" value={draft.logo ?? ""} onChange={(logo) => set({ logo })} />
+          <BrandImageField label="Tab icon" value={draft.favicon ?? ""} onChange={(favicon) => set({ favicon })} shape="icon" />
           <AccentPicker value={draft.accent} onChange={(accent) => set({ accent })} />
         </div>
         <BrandPreview brand={draft} fallbackName={fallbackName} />
       </div>
       {error ? <Notice kind="error">{error}</Notice> : null}
-      <div className="rgl-featurededit__actions">
-        <button type="button" className="rgl-button" disabled={!dirty} onClick={() => setDraft(saved)}>
-          <span className="rgl-trim">Undo changes</span>
-        </button>
-        <ActionButton
-          kind="primary"
-          disabled={!dirty || invalid}
-          busyLabel="Saving"
-          onClick={async () => {
-            setError(null);
-            try {
-              const current = await adapter.getFeatured();
-              await adapter.setFeatured({ ...current, site: clean });
-              previewSiteBrand(null);
-              changed();
-            } catch (e) {
-              setError(e instanceof Error ? e.message : String(e));
-              throw e;
-            }
-          }}
-        >
-          Save site
-        </ActionButton>
-      </div>
+      <FormActions
+        className="rgl-featurededit__actions"
+        onCancel={() => setDraft(saved)}
+        cancelDisabled={!dirty}
+        disabled={!dirty || invalid}
+        onSave={async () => {
+          setError(null);
+          try {
+            const current = await adapter.getFeatured();
+            await adapter.setFeatured({ ...current, site: clean });
+            previewSiteBrand(null);
+            changed();
+          } catch (e) {
+            setError(e instanceof Error ? e.message : String(e));
+            throw e;
+          }
+        }}
+      />
     </section>
   );
 }
@@ -366,96 +335,104 @@ export function SiteSettings({ homeDefaults, headingLevel = 2, className }: Site
   const invalid = imageBad || [site.logo, site.favicon].some((v) => !!v?.trim() && !brandImageOk(v.trim()));
   const fallbackName = catalog?.title ?? "Catalog";
 
-  return (
-    <div className={cls}>
-      <section className="rgl-sitesettings__section" aria-labelledby="rgl-site-brand">
-        <H id="rgl-site-brand" className="rgl-sitesettings__title">
-          Brand
-        </H>
+  const featuring = home.featured !== false;
+  const sub = Math.min(headingLevel + 1, 4) as 3 | 4;
+  const sections: FormSection[] = [
+    {
+      id: "brand",
+      title: "Brand",
+      preview: site.name || fallbackName,
+      invalid: [site.logo, site.favicon].some((v) => !!v?.trim() && !brandImageOk(v.trim())),
+      children: (
         <div className="rgl-sitesettings__grid">
           <TextField label="Site name" value={site.name ?? ""} onChange={(name) => setSite({ name })} placeholder={fallbackName} />
           <AccentPicker value={site.accent} onChange={(accent) => setSite({ accent })} hex={false} hint={null} />
           <BrandImageField label="Logo" value={site.logo ?? ""} onChange={(logo) => setSite({ logo })} />
           <BrandImageField label="Tab icon" value={site.favicon ?? ""} onChange={(favicon) => setSite({ favicon })} shape="icon" />
         </div>
-      </section>
+      ),
+    },
+    {
+      id: "home",
+      title: "Home page",
+      preview: home.title || homeDefaults?.title || fallbackName,
+      invalid: imageBad,
+      children: (
+        <>
+          <div className="rgl-sitesettings__grid">
+            <TextField label="Headline" value={home.title ?? ""} onChange={(title) => setHome({ title })} placeholder={homeDefaults?.title ?? fallbackName} />
+            <TextField label="Tagline" value={home.tagline ?? ""} onChange={(tagline) => setHome({ tagline })} placeholder={homeDefaults?.tagline} />
+            <TextField
+              label="Background picture"
+              value={home.image ?? ""}
+              onChange={(image) => setHome({ image })}
+              inputMode="url"
+              placeholder="https://…"
+              status={imageBad ? "invalid" : "idle"}
+              message={imageBad ? "Use an https:// address or a path such as /images/home.jpg." : undefined}
+            />
+            <SegmentedControl
+              label="Text position"
+              options={[
+                { value: "start", label: "Left" },
+                { value: "center", label: "Centre" },
+              ]}
+              value={home.align ?? "start"}
+              onChange={(align) => setHome({ align })}
+            />
+          </div>
+          <div className="rgl-sitesettings__switches">
+            <Switch label="Dataset search" checked={home.search !== false} onChange={(search) => setHome({ search })} />
+            <Switch label="Featured groups" checked={featuring} onChange={(on) => setHome({ featured: on })} />
+          </div>
+          <div>
+            <button type="button" className="rgl-button" onClick={() => setPreviewing(true)}>
+              <CapIcon>
+                <Eye size={16} aria-hidden="true" />
+              </CapIcon>
+              <span className="rgl-trim">Preview Home</span>
+            </button>
+          </div>
+        </>
+      ),
+    },
+    // Only while Home shows featured groups.
+    ...(featuring
+      ? [
+          {
+            id: "featured",
+            title: "Featured groups",
+            preview: draft.groups.length ? `${draft.groups.length} ${draft.groups.length === 1 ? "group" : "groups"}` : undefined,
+            children: <FeaturedPicks value={draft} onChange={setDraft} headingLevel={sub} />,
+          },
+        ]
+      : []),
+  ];
 
-      <section className="rgl-sitesettings__section" aria-labelledby="rgl-site-home">
-        <div className="rgl-sitesettings__head">
-          <H id="rgl-site-home" className="rgl-sitesettings__title">
-            Home page
-          </H>
-          <button type="button" className="rgl-button rgl-button--quiet" onClick={() => setPreviewing(true)}>
-            <CapIcon>
-              <Eye size={16} aria-hidden="true" />
-            </CapIcon>
-            <span className="rgl-trim">Preview</span>
-          </button>
-        </div>
-        <div className="rgl-sitesettings__grid">
-          <TextField label="Headline" value={home.title ?? ""} onChange={(title) => setHome({ title })} placeholder={homeDefaults?.title ?? fallbackName} />
-          <TextField label="Tagline" value={home.tagline ?? ""} onChange={(tagline) => setHome({ tagline })} placeholder={homeDefaults?.tagline} />
-          <TextField
-            label="Background picture"
-            value={home.image ?? ""}
-            onChange={(image) => setHome({ image })}
-            inputMode="url"
-            placeholder="https://… (empty for the default band)"
-            status={imageBad ? "invalid" : "idle"}
-            message={imageBad ? "Use an https:// address or a path such as /images/home.jpg." : undefined}
-          />
-          <SegmentedControl
-            label="Text position"
-            options={[
-              { value: "start", label: "Left" },
-              { value: "center", label: "Centre" },
-            ]}
-            value={home.align ?? "start"}
-            onChange={(align) => setHome({ align })}
-          />
-        </div>
-        <div className="rgl-sitesettings__switches">
-          <Switch label="Dataset search" checked={home.search !== false} onChange={(search) => setHome({ search })} />
-          <Switch label="Featured datasets" checked={home.featured !== false} onChange={(featuredOn) => setHome({ featured: featuredOn })} />
-        </div>
-      </section>
-
-      <section className="rgl-sitesettings__section" aria-labelledby="rgl-site-featured">
-        <H id="rgl-site-featured" className="rgl-sitesettings__title">
-          Featured
-        </H>
-        <p className="rgl-sitesettings__lead">On Home and at the top of Datasets, in this order. Only what everyone can see.</p>
-        <FeaturedPicks value={draft} onChange={setDraft} headingLevel={Math.min(headingLevel + 1, 4) as 3 | 4} />
-      </section>
-
+  return (
+    <div className={cls}>
+      <H className="rgl-visually-hidden">Site settings</H>
+      <FormSections sections={sections} headingLevel={sub} />
       {error ? <Notice kind="error">{error}</Notice> : null}
-      {/* One Save for the whole page, kept in view at the bottom of the window while there is something to save. */}
-      <div className={`rgl-sitesettings__bar${dirty ? " rgl-sitesettings__bar--dirty" : ""}`}>
-        <span className="rgl-sitesettings__status rgl-muted" role="status">
-          {dirty ? "Unsaved changes" : "All changes saved"}
-        </span>
-        <button type="button" className="rgl-button" disabled={!dirty} onClick={() => featured.data && setDraft(featured.data)}>
-          <span className="rgl-trim">Undo</span>
-        </button>
-        <ActionButton
-          kind="primary"
-          disabled={!dirty || invalid}
-          busyLabel="Saving"
-          onClick={async () => {
-            setError(null);
-            try {
-              await adapter.setFeatured({ ...draft, site: clean });
-              previewSiteBrand(null);
-              changed();
-            } catch (e) {
-              setError(e instanceof Error ? e.message : String(e));
-              throw e;
-            }
-          }}
-        >
-          Save
-        </ActionButton>
-      </div>
+      <FormActions
+        className="rgl-sitesettings__actions"
+        onCancel={() => featured.data && setDraft(featured.data)}
+        cancelDisabled={!dirty}
+        disabled={!dirty || invalid}
+        onSave={async () => {
+          setError(null);
+          try {
+            const { groupItems: _shown, ...rest } = draft;
+            void _shown;
+            await adapter.setFeatured({ ...rest, site: clean });
+            previewSiteBrand(null);
+            changed();
+          } catch (e) {
+            setError(e instanceof Error ? e.message : String(e));
+            throw e;
+          }
+        }}
+      />
       {previewing ? (
         <Dialog open onClose={() => setPreviewing(false)} heading="Home page preview" size="lg" className="rgl-sitesettings__preview">
           <HomePreview home={home} defaults={homeDefaults} />

@@ -2,6 +2,7 @@ import { ChevronDown, Save } from "lucide-react";
 import { useEffect, useId, useState, type ReactElement } from "react";
 import { ActionButton } from "../ui/ActionButton";
 import { Dialog } from "../ui/Dialog";
+import { FormActions } from "../ui/FormActions";
 import { Dropdown, type MenuItem } from "../ui/Dropdown";
 import { TextField } from "../ui/TextField";
 import { useWebMapSession, type WebMapMeta } from "./session";
@@ -70,16 +71,7 @@ export function SaveMapDialog({ open, onClose, mode }: SaveMapDialogProps): Reac
       open={open}
       onClose={onClose}
       heading={heading}
-      footer={
-        <>
-          <button type="button" className="rgl-button" onClick={onClose}>
-            Cancel
-          </button>
-          <ActionButton kind="primary" onClick={submit} busyLabel="Saving">
-            {mode === "copy" ? "Save copy" : "Save"}
-          </ActionButton>
-        </>
-      }
+      footer={<FormActions onCancel={onClose} onSave={submit} saveLabel={mode === "copy" ? "Save copy" : "Save"} />}
     >
       <form
         className="rgl-form"
@@ -97,13 +89,12 @@ export function SaveMapDialog({ open, onClose, mode }: SaveMapDialogProps): Reac
           status={touched && missingTitle ? "invalid" : undefined}
           message={touched && missingTitle ? "Give the map a title." : undefined}
         />
-        <TextField label="Summary" value={summary} onChange={setSummary} hint="One line, shown on its card." />
+        <TextField label="Summary" value={summary} onChange={setSummary} />
         <div className="rgl-field rgl-field--block">
           <label htmlFor={descId}>Description</label>
           <textarea id={descId} className="rgl-textarea" rows={3} value={description} onChange={(e) => setDescription(e.target.value)} />
         </div>
-        <TextField label="Tags" value={tags} onChange={setTags} hint="Separate tags with commas." />
-        {mode !== "details" && !session.record ? <p className="rgl-muted">Only you can open it until you share it.</p> : null}
+        <TextField label="Tags" value={tags} onChange={setTags} placeholder="weather, heat, forecast" />
         {error ? (
           <p className="rgl-error" role="alert">
             {error}

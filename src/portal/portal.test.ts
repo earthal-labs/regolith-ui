@@ -70,9 +70,10 @@ describe("memory portal: nothing restricted leaks", () => {
   });
   it("features only what the person can see", async () => {
     const p = createMemoryPortal(seed());
-    expect(await p.getFeatured()).toEqual({ items: ["roads"], groups: ["public"] });
+    // A featured group's items come with it, only those the reader may see: Parcels is private to Secret.
+    expect(await p.getFeatured()).toEqual({ items: ["roads"], groups: ["public"], groupItems: { public: [] } });
     p.signInAs("cora");
-    expect(await p.getFeatured()).toEqual({ items: ["roads", "parcels"], groups: ["public", "secret"] });
+    expect(await p.getFeatured()).toEqual({ items: ["roads", "parcels"], groups: ["public", "secret"], groupItems: { public: [], secret: ["parcels"] } });
   });
   it("shows sharing only to people who may change it, and never names groups they can't see", async () => {
     const p = createMemoryPortal(seed());

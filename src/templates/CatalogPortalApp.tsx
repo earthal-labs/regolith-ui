@@ -74,7 +74,7 @@ export interface CatalogPortalAppProps extends AppBaseProps {
   /** Where people change their name or password (your sign-in provider's account page), linked from Settings. */
   accountHref?: string;
   /**
-   * Where a web map's "Open in Map Viewer" goes, e.g. `(id) => "./?webmap=" + encodeURIComponent(id)` for a
+   * Where a web map's "View" goes, e.g. `(id) => "./?webmap=" + encodeURIComponent(id)` for a
    * CatalogExplorerApp map viewer. Without it, the map opens read-only on the portal's own map page.
    */
   mapViewerHref?: (mapId: string) => string;

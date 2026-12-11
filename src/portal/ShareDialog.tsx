@@ -1,7 +1,7 @@
 import { Building2, Globe2, Lock, Users } from "lucide-react";
 import { useEffect, useId, useState, type ReactNode } from "react";
 import { Dialog } from "../ui/Dialog";
-import { ActionButton } from "../ui/ActionButton";
+import { FormActions } from "../ui/FormActions";
 import { Notice } from "../layout/feedback";
 import { Skeleton } from "../ui/Skeleton";
 import { CapIcon } from "../ui/CapIcon";
@@ -77,16 +77,7 @@ export function ShareDialog({ open, onClose, itemId, itemTitle, onSaved }: Share
       open={open}
       onClose={onClose}
       heading={itemTitle ? `Share ${itemTitle}` : "Share"}
-      footer={
-        <>
-          <button type="button" className="rgl-button" onClick={onClose}>
-            Cancel
-          </button>
-          <ActionButton kind="primary" onClick={save} disabled={!editable || !dirty} busyLabel="Saving">
-            Save
-          </ActionButton>
-        </>
-      }
+      footer={<FormActions onCancel={onClose} onSave={save} disabled={!editable || !dirty} />}
     >
       {!loading && !sharing.data ? (
         <Notice kind="error">{sharing.error ?? "You can't change who this item is shared with."}</Notice>

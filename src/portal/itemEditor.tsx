@@ -1,7 +1,8 @@
 import { useEffect, useState, type ReactElement } from "react";
 import { Notice } from "../layout/feedback";
-import { ActionButton } from "../ui/ActionButton";
 import { Dialog } from "../ui/Dialog";
+import { FormActions } from "../ui/FormActions";
+import { FormSections, type FormSection } from "../ui/FormSections";
 import { MarkdownEditor } from "../ui/MarkdownEditor";
 import { TextField } from "../ui/TextField";
 import { itemDetailsFields, parseTags, SUMMARY_MAX } from "./itemDetails";
@@ -52,99 +53,150 @@ export function ItemDetailsEditor({ open, onClose, value, onSave, kind = "item",
       size="lg"
       className="rgl-itemedit"
       footer={
-        <>
-          <button type="button" className="rgl-button" onClick={onClose}>
-            <span className="rgl-trim">Cancel</span>
-          </button>
-          <ActionButton
-            kind="primary"
-            busyLabel="Saving"
-            disabled={titleMissing || summaryLong || licenceBad}
-            onClick={async () => {
-              setError(null);
+        <FormActions
+          onCancel={onClose}
+          disabled={titleMissing || summaryLong || licenceBad}
+          onSave={async () => {
+            setError(null);
+            try {
               const picked = Object.fromEntries(Object.entries({ ...draft, keywords: parseTags(tags) }).filter(([k]) => has(k as keyof ItemDetailsEdit)));
-              try {
-                await onSave(itemDetailsFields(picked as ItemDetailsEdit));
-                onClose();
-              } catch (e) {
-                setError(e instanceof Error ? e.message : String(e));
-                throw e;
-              }
-            }}
-          >
-            Save details
-          </ActionButton>
-        </>
+              await onSave(itemDetailsFields(picked as ItemDetailsEdit));
+              // "Saved" shows for a moment before the dialog closes.
+              setTimeout(onClose, 700);
+            } catch (e) {
+              setError(e instanceof Error ? e.message : String(e));
+              throw e;
+            }
+          }}
+        />
       }
     >
-      <div className="rgl-itemedit__fields">
-        {has("title") ? (
-          <TextField
-            label="Title"
-            value={draft.title ?? ""}
-            onChange={(title) => set({ title })}
-            required
-            status={titleMissing ? "invalid" : "idle"}
-            message={titleMissing ? "Give it a title." : undefined}
-          />
-        ) : null}
-        {has("summary") ? (
-          <TextField
-            label="Summary"
-            value={draft.summary ?? ""}
-            onChange={(summary) => set({ summary })}
-            hint={`One or two sentences for cards and the top of the page. ${(draft.summary ?? "").length} of ${SUMMARY_MAX} characters.`}
-            status={summaryLong ? "invalid" : "idle"}
-            message={summaryLong ? `Keep it to ${SUMMARY_MAX} characters.` : undefined}
-          />
-        ) : null}
-        {has("description") ? (
-          <MarkdownEditor
-            label="Description"
-            value={draft.description ?? ""}
-            onChange={(description) => set({ description })}
-            hint="What it is, where it comes from and how to use it. Use the tool bar for headings, lists, links and tables."
-            rows={12}
-            maxLength={20_000}
-          />
-        ) : null}
-        {has("terms") ? (
-          <MarkdownEditor
-            label="Terms of use"
-            value={draft.terms ?? ""}
-            onChange={(terms) => set({ terms })}
-            hint="Conditions beyond the licence, if any."
-            rows={4}
-            maxLength={10_000}
-          />
-        ) : null}
-        {has("acknowledgements") ? (
-          <MarkdownEditor
-            label="Acknowledgements"
-            value={draft.acknowledgements ?? ""}
-            onChange={(acknowledgements) => set({ acknowledgements })}
-            hint="Who made the data, and how to credit them."
-            rows={4}
-            maxLength={5_000}
-          />
-        ) : null}
-        <div className="rgl-itemedit__row">
-          {has("keywords") ? <TextField label="Tags" value={tags} onChange={setTags} hint="Separate tags with commas." /> : null}
-          {has("license") ? (
-            <div className="rgl-itemedit__licence">
-              <TextField
-                label="Licence"
-                value={draft.license ?? ""}
-                onChange={(license) => set({ license })}
-                hint="An SPDX id such as CC-BY-4.0, or proprietary."
-                status={licenceBad ? "invalid" : "idle"}
-                message={licenceBad ? "Letters, digits, dots, plus and hyphens only, such as CC-BY-4.0." : undefined}
-              />
-            </div>
-          ) : null}
-        </div>
-        {error ? <Notice kind="error">{error}</Notice> : null}
-      </div>
+      {/* One section open at a time: each closed one shows what it holds now. */}
+      <FormSections
+        className="rgl-itemedit__sections"
+        sections={(
+          [
+            has("title")
+              ? {
+                  id: "title",
+                  title: "Title",
+                  preview: draft.title,
+                  invalid: titleMissing,
+                  children: (
+                    <TextField
+                      label="Title"
+                      hideLabel
+                      value={draft.title ?? ""}
+                      onChange={(title) => set({ title })}
+                      required
+                      status={titleMissing ? "invalid" : "idle"}
+                      message={titleMissing ? "Give it a title." : undefined}
+                    />
+                  ),
+                }
+              : null,
+            has("summary")
+              ? {
+                  id: "summary",
+                  title: "Summary",
+                  preview: draft.summary,
+                  invalid: summaryLong,
+                  children: (
+                    <TextField
+                      label="Summary"
+                      hideLabel
+                      value={draft.summary ?? ""}
+                      onChange={(summary) => set({ summary })}
+                      status={summaryLong ? "invalid" : "idle"}
+                      message={summaryLong ? `Keep it to ${SUMMARY_MAX} characters.` : undefined}
+                    />
+                  ),
+                }
+              : null,
+            has("description")
+              ? {
+                  id: "description",
+                  title: "Description",
+                  preview: plain(draft.description),
+                  children: (
+                    <MarkdownEditor
+                      label="Description"
+                      hideLabel
+                      value={draft.description ?? ""}
+                      onChange={(description) => set({ description })}
+                      rows={12}
+                      maxLength={20_000}
+                    />
+                  ),
+                }
+              : null,
+            has("terms")
+              ? {
+                  id: "terms",
+                  title: "Terms of use",
+                  preview: plain(draft.terms),
+                  children: (
+                    <MarkdownEditor label="Terms of use" hideLabel value={draft.terms ?? ""} onChange={(terms) => set({ terms })} rows={5} maxLength={10_000} />
+                  ),
+                }
+              : null,
+            has("acknowledgements")
+              ? {
+                  id: "acknowledgements",
+                  title: "Acknowledgements",
+                  preview: plain(draft.acknowledgements),
+                  children: (
+                    <MarkdownEditor
+                      label="Acknowledgements"
+                      hideLabel
+                      value={draft.acknowledgements ?? ""}
+                      onChange={(acknowledgements) => set({ acknowledgements })}
+                      rows={5}
+                      maxLength={5_000}
+                    />
+                  ),
+                }
+              : null,
+            has("keywords")
+              ? {
+                  id: "tags",
+                  title: "Tags",
+                  preview: parseTags(tags).join(", "),
+                  children: <TextField label="Tags" hideLabel value={tags} onChange={setTags} placeholder="weather, heat, forecast" />,
+                }
+              : null,
+            has("license")
+              ? {
+                  id: "licence",
+                  title: "Licence",
+                  preview: draft.license,
+                  invalid: licenceBad,
+                  children: (
+                    <TextField
+                      label="Licence"
+                      hideLabel
+                      value={draft.license ?? ""}
+                      onChange={(license) => set({ license })}
+                      placeholder="CC-BY-4.0"
+                      status={licenceBad ? "invalid" : "idle"}
+                      message={licenceBad ? "Letters, digits, dots, plus and hyphens only, such as CC-BY-4.0." : undefined}
+                    />
+                  ),
+                }
+              : null,
+          ] as (FormSection | null)[]
+        ).filter((x): x is FormSection => !!x)}
+      />
+      {error ? <Notice kind="error">{error}</Notice> : null}
     </Dialog>
   );
+}
+
+/** Markdown as one plain line, for a closed section's preview. */
+function plain(md: string | null | undefined): string | undefined {
+  return md
+    ?.replace(/[#>*_~`|[\]()-]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 120);
 }

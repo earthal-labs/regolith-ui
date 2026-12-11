@@ -1,3 +1,4 @@
+import { CapIcon } from "../ui/CapIcon";
 import { Database, Files, Grid3x3, LineChart, Map as MapIcon, Shapes, Table2 } from "lucide-react";
 import { datasetFacts, freshnessLabel } from "../catalog/discovery";
 import type { ElementType, ReactElement, ReactNode } from "react";
@@ -22,9 +23,9 @@ export interface ItemDetailsProps {
   collectionId: string;
   /** Heading level of the title. Use 1 when this is the page. Default 2. */
   headingLevel?: 1 | 2 | 3;
-  /** Shows an "Open in map" button (only for collections that can be drawn). */
+  /** Shows a "View" button that opens it in the map (only for collections that can be drawn). */
   onOpenInMap?: () => void;
-  /** More buttons beside "Open in map" (share, edit, request access…). */
+  /** More buttons beside "View" (share, edit, request access…). */
   actions?: ReactNode;
   /** The item's owner as people know them (a portal's sharing owner). Without it, the catalog's publisher. */
   owner?: string;
@@ -172,7 +173,10 @@ export function ItemDetails({ collectionId, headingLevel = 2, onOpenInMap, actio
             <div className="rgl-item__actions">
               {onOpenInMap && mappable ? (
                 <button type="button" className="rgl-button rgl-button--primary" onClick={onOpenInMap}>
-                  <MapIcon size={16} aria-hidden="true" /> Open in map
+                  <CapIcon>
+                    <MapIcon size={16} aria-hidden="true" />
+                  </CapIcon>
+                  <span className="rgl-trim">View</span>
                 </button>
               ) : null}
               {actions}

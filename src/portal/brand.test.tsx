@@ -91,6 +91,8 @@ describe("site brand in the portal", () => {
       </PortolanProvider>,
     );
     fireEvent.click(await screen.findByRole("tab", { name: "Site" }, { timeout: 5000 }));
+    // Each part of the form is a section, closed until opened.
+    fireEvent.click(await screen.findByRole("button", { name: /^Brand/ }, { timeout: 5000 }));
     const field = await screen.findByLabelText("Site name", undefined, { timeout: 5000 });
     fireEvent.change(field, { target: { value: "Draft name" } });
     // The live bar shows the draft before anything is saved.

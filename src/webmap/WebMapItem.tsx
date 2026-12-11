@@ -20,9 +20,9 @@ export interface WebMapItemProps {
   /** The web map's id (as listed in the catalog's collections). */
   mapId: string;
   headingLevel?: 1 | 2 | 3;
-  /** Where "Open in Map Viewer" goes, e.g. `./?webmap=<id>`. */
+  /** Where "View" goes, e.g. `./?webmap=<id>`. */
   openHref?: string;
-  /** Or handle "Open in Map Viewer" in the app. */
+  /** Or handle "View" in the app. */
   onOpen?: () => void;
   /** Open a layer's dataset page. Without it, layers are listed as text. */
   onOpenLayer?: (collectionId: string) => void;
@@ -163,14 +163,14 @@ export function WebMapItem({ mapId, headingLevel = 2, openHref, onOpen, onOpenLa
                 <CapIcon>
                   <MapIcon size={16} aria-hidden="true" />
                 </CapIcon>
-                <span className="rgl-trim">Open in Map Viewer</span>
+                <span className="rgl-trim">View</span>
               </a>
             ) : onOpen ? (
               <button type="button" className="rgl-button rgl-button--primary" onClick={onOpen}>
                 <CapIcon>
                   <MapIcon size={16} aria-hidden="true" />
                 </CapIcon>
-                <span className="rgl-trim">Open in Map Viewer</span>
+                <span className="rgl-trim">View</span>
               </button>
             ) : null}
             {actions}

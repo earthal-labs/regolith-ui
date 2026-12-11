@@ -5,6 +5,8 @@ import { SegmentedControl } from "./SegmentedControl";
 
 export interface MarkdownEditorProps {
   label: string;
+  /** Keep the label for screen readers only (a section heading already says it). */
+  hideLabel?: boolean;
   value: string;
   onChange: (value: string) => void;
   hint?: ReactNode;
@@ -64,6 +66,7 @@ const HEADING = /^#{1,6}\s+/;
  */
 export function MarkdownEditor({
   label,
+  hideLabel,
   value,
   onChange,
   hint,
@@ -114,7 +117,7 @@ export function MarkdownEditor({
   return (
     <div className={["rgl-mdedit", className].filter(Boolean).join(" ")}>
       <div className="rgl-mdedit__head">
-        <label className="rgl-textfield__label" htmlFor={`${id}-text`} id={`${id}-label`}>
+        <label className={hideLabel ? "rgl-visually-hidden" : "rgl-textfield__label"} htmlFor={`${id}-text`} id={`${id}-label`}>
           {label}
         </label>
         <SegmentedControl
