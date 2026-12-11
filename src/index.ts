@@ -193,6 +193,8 @@ export { CatalogPortalApp } from "./templates/CatalogPortalApp";
 export type { CatalogPortalAppProps } from "./templates/CatalogPortalApp";
 export { DashboardApp } from "./templates/DashboardApp";
 export type { DashboardAppProps } from "./templates/DashboardApp";
+export { StoryMapApp, activeChapterIndex } from "./templates/StoryMapApp";
+export type { StoryMapAppProps, StoryChapter } from "./templates/StoryMapApp";
 
 // Headless core (also available alone from "@earthal-labs/regolith-ui/core"), plus the readers that load on first use
 export * from "./core";
