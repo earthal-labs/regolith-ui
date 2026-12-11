@@ -26,6 +26,7 @@ const iso = (t) => new Date(t).toISOString().replace(".000Z", "Z");
 const json = (path, value) => writeFileSync(`${out}/${path}`, JSON.stringify(value, null, 1));
 const children = [];
 
+// Typed arrays keep each sample one byte: a plain array makes the writer store eight per pixel.
 // Animated grid: 72 hourly single-band uint8 GeoTIFFs in EPSG:3857 over the lower 48 (nodata 255).
 {
   mkdirSync(`${out}/grid`, { recursive: true });
@@ -52,7 +53,7 @@ const children = [];
         const temp = 95 - (lat - 24) * 2.2 + 12 * Math.sin(((hour - 6) / 24) * 2 * Math.PI + lon / 15) + 8 * Math.sin(lon / 4 + k / 6);
         v[y * W + x] = Math.max(0, Math.min(254, Math.round(((temp + 20) / 140) * 254)));
       }
-    const tiff = writeArrayBuffer(Array.from(v), {
+    const tiff = writeArrayBuffer(v, {
       width: W,
       height: H,
       BitsPerSample: [8],
@@ -161,7 +162,7 @@ const children = [];
       ProjectedCSTypeGeoKey: 3857,
       GDAL_NODATA: "255",
     };
-    const tiff = writeArrayBuffer(Array.from(px), {
+    const tiff = writeArrayBuffer(px, {
       width: W,
       height: H,
       BitsPerSample: [8, 8],
@@ -171,7 +172,7 @@ const children = [];
       ...geo,
     });
     writeFileSync(`${out}/wind/w${k}.tif`, Buffer.from(tiff));
-    const gtiff = writeArrayBuffer(Array.from(gpx), { width: W, height: H, BitsPerSample: [8], SampleFormat: [1], PhotometricInterpretation: 1, ...geo });
+    const gtiff = writeArrayBuffer(gpx, { width: W, height: H, BitsPerSample: [8], SampleFormat: [1], PhotometricInterpretation: 1, ...geo });
     writeFileSync(`${out}/gust/g${k}.tif`, Buffer.from(gtiff));
     json(`gust/g${k}.json`, {
       type: "Feature",
@@ -322,8 +323,8 @@ json("catalog.json", {
   type: "Catalog",
   id: "time-catalog",
   stac_version: "1.1.0",
-  title: "Time series QA",
-  description: "Synthetic catalog for trying regolith-ui's time features.",
+  title: "Demo weather",
+  description: "Made-up hourly weather for trying the time slider, animated rasters and wind. Not real data.",
   links: children.map((href) => ({ rel: "child", href })),
 });
 console.log(`Wrote ${out}/catalog.json${reference ? "" : " (grid only: pass a Portolan reference catalog path for the joined forecast and loop)"}`);

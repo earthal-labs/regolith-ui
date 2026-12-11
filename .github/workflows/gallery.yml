@@ -1,0 +1,59 @@
+name: Gallery
+
+# The public component gallery (Storybook) at https://earthal-labs.github.io/regolith-ui/, built from main with a demo
+# catalog beside it so the map and time stories work for every visitor. It rebuilds weekly because the demo weather is
+# dated from the hour of the build. Settings > Pages must use "GitHub Actions" as its source.
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gallery
+  cancel-in-progress: true
+
+env:
+  # The Portolan reference catalog the map stories read, pinned so the gallery doesn't change under us.
+  PORTOLAN_SPEC_SHA: 8181e74b8810f73bc128107e600084326fce4bb4
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Fetch the Portolan reference catalog
+        run: |
+          git init -q "$RUNNER_TEMP/portolan-spec"
+          cd "$RUNNER_TEMP/portolan-spec"
+          git remote add origin https://github.com/portolan-sdi/portolan-spec.git
+          git sparse-checkout set examples/catalog/portolan-reference
+          git fetch -q --depth 1 --filter=blob:none origin "$PORTOLAN_SPEC_SHA"
+          git checkout -q FETCH_HEAD
+      - run: pnpm build-gallery "$RUNNER_TEMP/portolan-spec/examples/catalog/portolan-reference"
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: storybook-static
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
