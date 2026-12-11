@@ -365,7 +365,7 @@ export function InviteDialog({ open, onClose, onInvited, lead, heading = "Invite
         }}
       >
         <TextField label="Email" type="email" value={email} onChange={setEmail} required autoComplete="off" inputMode="email" />
-        <TextField label="Name" value={name} onChange={setName} hint="Optional. They can change it after signing in." />
+        <TextField label="Name" value={name} onChange={setName} />
         <RoleSelect roles={roles} value={role} onChange={setRole} />
         {error ? <Notice kind="error">{error}</Notice> : null}
       </form>

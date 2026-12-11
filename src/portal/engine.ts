@@ -499,9 +499,22 @@ export function createPortalEngine(state: PortalState, options: PortalEngineOpti
     getFeatured: () =>
       run(() => {
         const me = self();
+        const shownGroups = s.featured.groups.filter((id) => s.groups.some((g) => g.id === id && groupVisible(me, g)));
         return {
           items: s.featured.items.filter((id) => itemVisible(me, id)),
-          groups: s.featured.groups.filter((id) => s.groups.some((g) => g.id === id && groupVisible(me, g))),
+          groups: shownGroups,
+          ...(shownGroups.length
+            ? {
+                groupItems: Object.fromEntries(
+                  shownGroups.map((gid) => [
+                    gid,
+                    Object.entries(s.items)
+                      .filter(([iid, it]) => it.groups.includes(gid) && itemVisible(me, iid))
+                      .map(([iid]) => iid),
+                  ]),
+                ),
+              }
+            : {}),
           ...(s.featured.home ? { home: { ...s.featured.home } } : {}),
           ...(s.featured.site ? { site: { ...s.featured.site } } : {}),
         };

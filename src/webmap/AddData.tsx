@@ -139,7 +139,6 @@ export function AddDataDialog({ open, onClose, fromUrl = true }: AddDataDialogPr
               type="url"
               inputMode="url"
               placeholder="https://example.org/stac/roads/collection.json"
-              hint="A STAC collection.json, or a catalog.json to pick from. The server must allow this site to read it."
               status={urlError ? "invalid" : undefined}
               message={urlError ?? undefined}
             />

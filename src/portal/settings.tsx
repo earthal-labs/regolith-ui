@@ -1,8 +1,8 @@
 import { ExternalLink, LogOut, Pencil, ShieldCheck, Trash2 } from "lucide-react";
 import { useEffect, useState, type ReactElement } from "react";
 import { Notice } from "../layout/feedback";
-import { ActionButton } from "../ui/ActionButton";
 import { Dialog } from "../ui/Dialog";
+import { FormActions } from "../ui/FormActions";
 import { TextField } from "../ui/TextField";
 import { useAuth } from "../auth/AuthContext";
 import { displayName } from "../auth/components";
@@ -270,34 +270,26 @@ function ProfileDialog({
       heading="Edit profile"
       size="sm"
       footer={
-        <>
-          <button type="button" className="rgl-button" onClick={onClose}>
-            <span className="rgl-trim">Cancel</span>
-          </button>
-          <ActionButton
-            kind="primary"
-            busyLabel="Saving"
-            disabled={nameMissing || pictureBad}
-            onClick={async () => {
-              setError(null);
-              try {
-                await onSave({ name: name.trim(), imageUrl: picture.trim() || null });
-                onClose();
-              } catch (e) {
-                setError(e instanceof Error ? e.message : String(e));
-                throw e;
-              }
-            }}
-          >
-            Save profile
-          </ActionButton>
-        </>
+        <FormActions
+          onCancel={onClose}
+          disabled={nameMissing || pictureBad}
+          onSave={async () => {
+            setError(null);
+            try {
+              await onSave({ name: name.trim(), imageUrl: picture.trim() || null });
+              // "Saved" shows for a moment before the dialog closes.
+              setTimeout(onClose, 700);
+            } catch (e) {
+              setError(e instanceof Error ? e.message : String(e));
+              throw e;
+            }
+          }}
+        />
       }
     >
       <div className="rgl-profileedit">
         <div className="rgl-profileedit__who">
           <Avatar name={name.trim() || fallbackName} src={shown} size="xl" decorative />
-          <p className="rgl-muted">This is how others see you in members lists, groups and on your items.</p>
         </div>
         <TextField
           label="Name"
@@ -314,7 +306,6 @@ function ProfileDialog({
           onChange={setPicture}
           inputMode="url"
           placeholder="https://…"
-          hint="An https address of a square picture. Leave empty to show your initials."
           status={pictureBad ? "invalid" : "idle"}
           message={pictureBad ? "Use an https:// address." : undefined}
         />

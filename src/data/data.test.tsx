@@ -111,7 +111,7 @@ describe("ItemDetails and DataUrls", () => {
     expect(screen.getByText("STAC collection").getAttribute("title")).toBe(`${BASE}boundaries/boston-open-space/collection.json`);
     expect(screen.getByRole("button", { name: "Copy URL for GeoParquet" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Copy URL for PMTiles" })).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: /Open in map/ }));
+    fireEvent.click(screen.getByRole("button", { name: /^View$/ }));
     expect(open).toHaveBeenCalled();
   });
 });
