@@ -589,6 +589,57 @@ export function PortolanProvider({
   return <PortolanContext.Provider value={value}>{children}</PortolanContext.Provider>;
 }
 
+/**
+ * A second map inside the same provider: everything below it shares the catalog, time, opacity, filters and styles,
+ * but has its own map and keeps what it draws (layers drawn, problems, loading, joins) to itself. `CompareMaps` puts
+ * each of its maps in one, so one time slider drives both and neither map's layers reach the other's legend.
+ */
+export function MapScope({ children }: { children?: ReactNode }): ReactElement {
+  const outer = usePortolan();
+  const [map, setMap] = useState<MapLibreMap | null>(null);
+  const [renderedLayers, setRendered] = useState<Record<string, LayerSpecification[]>>({});
+  const [problems, setProblems] = useState<Record<string, string>>({});
+  const [loadingLayers, setLoadingLayers] = useState<string[]>([]);
+  const [joins, setJoins] = useState<Record<string, TableJoin>>({});
+  const [symbologyTargets, setTargets] = useState<Record<string, SymbologyTarget>>({});
+  const setRenderedLayers = useCallback(
+    (id: string, layers: LayerSpecification[] | null) => setRendered((r) => (layers ? { ...r, [id]: layers } : omit(r, id))),
+    [],
+  );
+  const setProblem = useCallback(
+    (id: string, problem: string | null) => setProblems((p) => (problem ? (p[id] === problem ? p : { ...p, [id]: problem }) : omit(p, id))),
+    [],
+  );
+  const setLayerLoading = useCallback(
+    (id: string, on: boolean) => setLoadingLayers((l) => (on ? (l.includes(id) ? l : [...l, id]) : l.includes(id) ? l.filter((x) => x !== id) : l)),
+    [],
+  );
+  const setJoin = useCallback((id: string, join: TableJoin | null) => setJoins((j) => (join ? { ...j, [id]: join } : omit(j, id))), []);
+  const setSymbologyTarget = useCallback(
+    (id: string, target: SymbologyTarget | null) => setTargets((t) => (target ? { ...t, [id]: target } : omit(t, id))),
+    [],
+  );
+  const value = useMemo<PortolanContextValue>(
+    () => ({
+      ...outer,
+      map,
+      setMap,
+      renderedLayers,
+      setRenderedLayers,
+      problems,
+      setProblem,
+      loadingLayers,
+      setLayerLoading,
+      joins,
+      setJoin,
+      symbologyTargets,
+      setSymbologyTarget,
+    }),
+    [outer, map, renderedLayers, setRenderedLayers, problems, setProblem, loadingLayers, setLayerLoading, joins, setJoin, symbologyTargets, setSymbologyTarget],
+  );
+  return <PortolanContext.Provider value={value}>{children}</PortolanContext.Provider>;
+}
+
 /** Everything the provider holds. Throws outside a <PortolanProvider>. */
 export function usePortolan(): PortolanContextValue {
   const ctx = useContext(PortolanContext);

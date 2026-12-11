@@ -6,8 +6,16 @@ All notable changes to this project are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.48.0] - 2026-12-11
+
 ### Added
 
+- `CompareMaps`: two maps of the same place kept in step, to compare two layers by dragging a divider (keyboard-operable
+  slider) or side by side, stacked on phones. A layer picker on each side, or fixed `left`/`right` layers with short labels;
+  one time slider plays both. `overlay` puts a legend or hover info inside each map.
+- `MapScope`: a second map inside a `PortolanProvider` that shares the catalog, time, opacity, filters and styles but keeps
+  its own map, drawn layers, problems and joins.
+- The demo weather catalog (`pnpm time-catalog`, and the gallery) has a coarse copy of its temperature grid to compare with.
 - A public component gallery at https://earthal-labs.github.io/regolith-ui/: Storybook with a new landing page and the
   library's logo, published from `main` with its own copy of the reference catalog and a demo weather catalog, so the time
   slider, animated raster and wind stories play for every visitor (`pnpm build-gallery`).

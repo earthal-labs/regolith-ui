@@ -27,14 +27,14 @@ const json = (path, value) => writeFileSync(`${out}/${path}`, JSON.stringify(val
 const children = [];
 
 // Typed arrays keep each sample one byte: a plain array makes the writer store eight per pixel.
-// Animated grid: 72 hourly single-band uint8 GeoTIFFs in EPSG:3857 over the lower 48 (nodata 255).
-{
-  mkdirSync(`${out}/grid`, { recursive: true });
+// Animated grid: 72 hourly single-band uint8 GeoTIFFs in EPSG:3857 over the lower 48 (nodata 255). The same field is
+// written twice: at full size, and at an eighth of the width as a "coarse" version to compare it with.
+const grid = (dir, id, title, W, description) => {
+  mkdirSync(`${out}/${dir}`, { recursive: true });
   const R = 6378137;
   const merc = (lon, lat) => [(R * lon * Math.PI) / 180, R * Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360))];
   const [w, s] = merc(-125, 24);
   const [e, n] = merc(-66.5, 49.6);
-  const W = GRID_WIDTH;
   const H = Math.round((W * (n - s)) / (e - w));
   const times = Array.from({ length: 72 }, (_, k) => start + k * HOUR);
   times.forEach((t, k) => {
@@ -65,8 +65,8 @@ const children = [];
       ProjectedCSTypeGeoKey: 3857,
       GDAL_NODATA: "255",
     });
-    writeFileSync(`${out}/grid/t${k}.tif`, Buffer.from(tiff));
-    json(`grid/t${k}.json`, {
+    writeFileSync(`${out}/${dir}/t${k}.tif`, Buffer.from(tiff));
+    json(`${dir}/t${k}.json`, {
       type: "Feature",
       stac_version: "1.1.0",
       id: `t${k}`,
@@ -86,12 +86,12 @@ const children = [];
       },
     });
   });
-  json("grid/collection.json", {
+  json(`${dir}/collection.json`, {
     type: "Collection",
     stac_version: "1.1.0",
-    id: "grid-temp",
-    title: "Temperature (national)",
-    description: "Synthetic hourly temperature grid.",
+    id,
+    title,
+    description,
     license: "CC0-1.0",
     extent: { spatial: { bbox: [[-125, 24, -66.5, 49.6]] }, temporal: { interval: [[iso(times[0]), iso(times.at(-1))]] } },
     "regolith:animate": true,
@@ -99,8 +99,10 @@ const children = [];
     links: times.map((_, k) => ({ rel: "item", href: `./t${k}.json` })),
     assets: {},
   });
-  children.push("./grid/collection.json");
-}
+  children.push(`./${dir}/collection.json`);
+};
+grid("grid", "grid-temp", "Temperature (national)", GRID_WIDTH, "Synthetic hourly temperature grid.");
+grid("grid-coarse", "grid-temp-coarse", "Temperature (coarse)", Math.round(GRID_WIDTH / 8), "The same synthetic temperatures on a grid eight times coarser.");
 
 // Wind: 48 hourly uint8 COGs (u, v and gust in mph, nodata 255). The u/v file is marked regolith:wind with style
 // "overlay" (white streaks alone), and the gusts are a separate single-band animated layer, as in the weather app.
