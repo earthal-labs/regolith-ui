@@ -62,7 +62,7 @@ export function useFeatureRows(collectionId: string, { inView = false, maxBytes 
     let live = true;
     setAll(null);
     setError(null);
-    readGeoParquetCached(asset.href)
+    readGeoParquetCached(asset.href, { allowPlain: true })
       .then((fc) => live && setAll(fc.features.map((f, i) => ({ id: i, props: f.properties ?? {}, bbox: f.geometry ? geometryBBox(f.geometry) : undefined }))))
       .catch((e: unknown) => live && setError(e instanceof Error ? e.message : String(e)));
     return () => {

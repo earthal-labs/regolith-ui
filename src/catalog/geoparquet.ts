@@ -5,6 +5,11 @@ export interface ReadGeoParquetOptions {
   requestInit?: RequestInit;
   /** Stop after this many rows. Default 100,000. */
   maxRows?: number;
+  /**
+   * Read a plain Parquet table too (no geometry column, e.g. values joined to boundaries by a key): its rows come back
+   * as features without geometry. Without it, such a file is an error.
+   */
+  allowPlain?: boolean;
 }
 
 function plain(value: unknown): unknown {
@@ -28,8 +33,8 @@ export async function readGeoParquet(url: string, options: ReadGeoParquetOptions
   const geoKv = metadata.key_value_metadata?.find((kv) => kv.key === "geo")?.value;
   const geo = geoKv ? (JSON.parse(geoKv) as { primary_column?: string; columns?: Record<string, unknown> }) : undefined;
   const geometryColumn = geo?.primary_column ?? Object.keys(geo?.columns ?? {})[0];
-  if (!geometryColumn) throw new Error(`${url} has no GeoParquet geometry column.`);
-  const skip = new Set([geometryColumn, ...Object.keys(geo?.columns ?? {}), "bbox"]);
+  if (!geometryColumn && !options.allowPlain) throw new Error(`${url} has no GeoParquet geometry column.`);
+  const skip = new Set([...(geometryColumn ? [geometryColumn] : []), ...Object.keys(geo?.columns ?? {}), "bbox"]);
 
   const rows = await parquetReadObjects({
     file,
@@ -40,14 +45,14 @@ export async function readGeoParquet(url: string, options: ReadGeoParquetOptions
 
   const features: Feature[] = [];
   rows.forEach((row, i) => {
-    const geometry = row[geometryColumn] as Geometry | undefined;
-    if (!geometry || typeof geometry !== "object" || !("type" in geometry)) return;
+    const geometry = geometryColumn ? (row[geometryColumn] as Geometry | undefined) : undefined;
+    if (geometryColumn && (!geometry || typeof geometry !== "object" || !("type" in geometry))) return;
     const properties: Record<string, unknown> = {};
     for (const [key, value] of Object.entries(row)) {
       if (skip.has(key) || (value !== null && typeof value === "object" && !(value instanceof Date))) continue;
       properties[key] = plain(value);
     }
-    features.push({ type: "Feature", id: i, geometry, properties });
+    features.push({ type: "Feature", id: i, geometry: geometry ?? (null as unknown as Geometry), properties });
   });
   return { type: "FeatureCollection", features };
 }
@@ -56,11 +61,12 @@ const cache = new Map<string, Promise<FeatureCollection>>();
 
 /** readGeoParquet, cached by URL for the life of the page, so a layer and a table share one read. */
 export function readGeoParquetCached(url: string, options: ReadGeoParquetOptions = {}): Promise<FeatureCollection> {
-  let hit = cache.get(url);
+  const key = options.allowPlain ? `${url}#plain` : url;
+  let hit = cache.get(key);
   if (!hit) {
     hit = readGeoParquet(url, options);
-    cache.set(url, hit);
-    hit.catch(() => cache.delete(url));
+    cache.set(key, hit);
+    hit.catch(() => cache.delete(key));
   }
   return hit;
 }

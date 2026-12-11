@@ -4,6 +4,23 @@ All notable changes to this project are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.45.0] - 2026-12-11
+
+### Added
+
+- `listItemOwners` on portal adapters (engine, memory, HTTP `GET /items/owners` with the `owner` feature): every owner
+  the caller may see, by item id. `PortalProvider` reads it and shares it through `ItemOwnersContext`, so cards and item
+  pages name an item's owner by the member's own name before the catalog's publisher, and update after Change owner.
+- `readGeoParquet` reads a plain Parquet table with `allowPlain` (rows without geometry). An item's Data tab uses it, so
+  tables joined to boundaries by a key show their rows instead of an error.
+
+### Changed
+
+- Cards in a grid are all the same size: two lines of title, two of summary, one row of tags and the footer always
+  take the same room, whatever a card has to show.
+- My content shows who an item is shared with as one icon (padlock, building or globe), with the words as its label
+  and tooltip.
+
 ## [0.44.0] - 2026-12-11
 
 ### Added

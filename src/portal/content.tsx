@@ -129,9 +129,14 @@ export function MyContent({ onOpen, itemHref, addHref, headingLevel = 2, classNa
             const Icon = s ? ACCESS_ICON[s.access] : null;
             const badge =
               s && Icon ? (
-                <span className="rgl-badge rgl-content__access">
-                  <Icon size={12} aria-hidden="true" />
-                  {sharingSummary(s)}
+                // One icon (padlock, building, globe); its words are for screen readers and the tooltip.
+                <span
+                  className="rgl-badge rgl-content__access rgl-content__access--icon"
+                  role="img"
+                  aria-label={`Shared with: ${sharingSummary(s)}`}
+                  title={sharingSummary(s)}
+                >
+                  <Icon size={14} aria-hidden="true" />
                 </span>
               ) : undefined;
             return (

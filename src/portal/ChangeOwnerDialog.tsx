@@ -19,7 +19,7 @@ export interface ChangeOwnerDialogProps {
 
 /** Give an item to another active member (administrators: "content:edit-any", through setItemOwner). */
 export function ChangeOwnerDialog({ open, onClose, itemId, itemTitle, ownerId, onSaved }: ChangeOwnerDialogProps): ReactElement | null {
-  const { adapter } = usePortal();
+  const { adapter, changed } = usePortal();
   const id = useId();
   const users = usePortalQuery((a) => (open ? a.listUsers({ status: "active" }) : Promise.resolve([])), [open]);
   const [picked, setPicked] = useState(ownerId ?? "");
@@ -45,6 +45,7 @@ export function ChangeOwnerDialog({ open, onClose, itemId, itemTitle, ownerId, o
             setError(null);
             try {
               await adapter.setItemOwner!(itemId, picked);
+              changed();
               onSaved?.(picked);
               setTimeout(onClose, 700);
             } catch (e) {

@@ -1,3 +1,4 @@
+import { ItemOwnersContext, type ItemByline } from "../discovery/itemOwners";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type DependencyList, type ReactNode } from "react";
 import { useAuth } from "../auth/AuthContext";
 import { BUILT_IN_ROLES, can as canDo } from "./privileges";
@@ -53,6 +54,25 @@ export function PortalProvider({ adapter, children }: PortalProviderProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- authKey stands for auth
   }, [adapter, authKey, tick]);
 
+  // Every item's owner, for cards and item pages: read again after any change (an owner change, a new item).
+  const [owners, setOwners] = useState<Record<string, ItemByline> | null>(null);
+  useEffect(() => {
+    if (!adapter.listItemOwners || self === undefined) return;
+    let live = true;
+    adapter
+      .listItemOwners()
+      .then((all) => {
+        if (!live) return;
+        const named: Record<string, ItemByline> = {};
+        for (const [id, o] of Object.entries(all ?? {})) if (o?.name) named[id] = { name: o.name, ...(o.imageUrl ? { image: o.imageUrl } : {}) };
+        setOwners(named);
+      })
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, [adapter, self, version]);
+
   const value = useMemo<PortalContextValue>(
     () => ({
       adapter,
@@ -65,7 +85,11 @@ export function PortalProvider({ adapter, children }: PortalProviderProps) {
     }),
     [adapter, self, roles, version],
   );
-  return <PortalContext.Provider value={value}>{children}</PortalContext.Provider>;
+  return (
+    <PortalContext.Provider value={value}>
+      <ItemOwnersContext.Provider value={owners}>{children}</ItemOwnersContext.Provider>
+    </PortalContext.Provider>
+  );
 }
 
 /** The portal, or throws outside a <PortalProvider>. */

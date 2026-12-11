@@ -197,6 +197,8 @@ describe("Edit on the item page", () => {
     await act(async () => fireEvent.click(view.getByRole("button", { name: "Save" })));
     await waitFor(() => expect(view.getAllByText("Vic").length).toBeGreaterThan(0));
     expect(await p.getItemOwner!("parks")).toMatchObject({ id: "vic", name: "Vic" });
+    // The page names the member, not the catalog's publisher, once the owners are read again.
+    await waitFor(() => expect(view.container.querySelector(".rgl-item__publisher")?.textContent).toBe("Vic"));
   });
 });
 

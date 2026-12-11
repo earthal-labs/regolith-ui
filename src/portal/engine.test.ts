@@ -97,6 +97,9 @@ describe("item owners", () => {
     expect(await e.setItemOwner!("a", "admin")).toMatchObject({ owner: "admin", access: "private", groups: ["team"] });
     expect(e.toState().items.a).toMatchObject({ owner: "admin", access: "private", groups: ["team"] });
     expect((await e.listActivity()).map((x) => x.action)).toContain("item.owner");
+    // Everyone's owners at once, only for items the caller may see.
+    expect(await reader.listItemOwners!()).toEqual({ b: { id: "pub" } });
+    expect(Object.keys(await e.listItemOwners!()).sort()).toEqual(["a", "b", "unlisted"]);
   });
 });
 

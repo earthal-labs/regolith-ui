@@ -10,6 +10,7 @@ import { siteBrandFields } from "./brandCore";
 import {
   PortalError,
   type Access,
+  type ItemOwner,
   type ActivityEntry,
   type FeaturedContent,
   type FooterLink,
@@ -210,6 +211,12 @@ export function createPortalEngine(state: PortalState, options: PortalEngineOpti
     if (!me) return false;
     return g.access === "org" || isMember(me, g.id) || can(me, "groups:manage-any");
   }
+  /** A member as an item's owner: their id, public name and picture only. */
+  function ownerInfo(userId: string): ItemOwner {
+    const u = s.users.find((x) => x.id === userId);
+    return u ? { id: u.id, ...(u.name ? { name: u.name } : {}), ...(u.imageUrl ? { imageUrl: u.imageUrl } : {}) } : { id: userId };
+  }
+
   function itemVisible(me: PortalSelf | null, id: string): boolean {
     const it = itemOf(id);
     if (!it || it.access === "public") return true;
@@ -531,8 +538,14 @@ export function createPortalEngine(state: PortalState, options: PortalEngineOpti
         const me = self();
         const it = itemOf(itemId);
         if (!it || !itemVisible(me, itemId)) return null;
-        const u = s.users.find((x) => x.id === it.owner);
-        return u ? { id: u.id, ...(u.name ? { name: u.name } : {}), ...(u.imageUrl ? { imageUrl: u.imageUrl } : {}) } : { id: it.owner };
+        return ownerInfo(it.owner);
+      }),
+    listItemOwners: () =>
+      run(() => {
+        const me = self();
+        const out: Record<string, ItemOwner> = {};
+        for (const [id, it] of Object.entries(s.items)) if (itemVisible(me, id)) out[id] = ownerInfo(it.owner);
+        return out;
       }),
     setItemOwner: (itemId, userId) =>
       run(() => {

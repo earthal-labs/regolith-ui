@@ -426,6 +426,11 @@ export interface PortalAdapter {
    */
   getItemOwner?(itemId: string): Promise<ItemOwner | null>;
   /**
+   * Every owner the caller may see at once, by item id: what cards and item pages name as an item's owner, so the name
+   * shown is the member's own. Optional: without it, cards name the catalog's publisher.
+   */
+  listItemOwners?(): Promise<Record<string, ItemOwner>>;
+  /**
    * Give an item to another active member ("content:edit-any"). An item the portal has no record of yet (published
    * straight to the catalog) gets one, public like before. Optional: without it, item pages offer no Change owner.
    */

@@ -14,6 +14,7 @@ import { CopyField } from "../ui/CopyField";
 import { Expandable } from "../ui/Expandable";
 import { firstSentence, ItemFacts, ItemOverview, ItemTags, ItemTerms, itemSideColumn, textField } from "../data/itemSections";
 import { Tabs } from "../layout/Tabs";
+import { useItemByline } from "../discovery/itemOwners";
 import { formatCoverage } from "../data/ItemDetails";
 import { Thumbnail } from "../ui/Thumbnail";
 import { Dropdown, type MenuItem } from "../ui/Dropdown";
@@ -60,6 +61,8 @@ export function WebMapItem({
   const c = useCollection(mapId);
   const { getCollection, webMaps, reloadWebMaps } = usePortolan();
   const [deleting, setDeleting] = useState(false);
+  // The owner as a member of the site knows them, before the catalog's publisher.
+  const byline = useItemByline(c?.id);
   const record = webMapOf(c);
   if (!c || !record) return null;
   const { map } = record;
@@ -67,10 +70,11 @@ export function WebMapItem({
   const Sub = `h${headingLevel + 1}` as ElementType;
   const info = datasetFacts(c);
   const freshness = freshnessLabel(info);
+  const who = byline ?? info.publisher;
   const canDelete = !!webMaps && record.source === "saved" && !!record.canEdit;
   const topFirst = [...map.layers].reverse();
   // Plain facts in the side card, as on any item page: what it is, what's in it, who made it and when.
-  const owner = portalOwner ?? record.owner?.name ?? info.publisher?.name;
+  const owner = portalOwner ?? byline?.name ?? record.owner?.name ?? info.publisher?.name;
   const menu: MenuItem[] = [...more, ...(canDelete ? [{ label: "Delete", onSelect: () => setDeleting(true) }] : [])];
   // A map published in the catalog has only a summary: it is the description too, as on a dataset.
   const description = map.description ?? map.summary;
@@ -162,15 +166,15 @@ export function WebMapItem({
             <AccessBadge collection={c} />
           </p>
           <Heading className="rgl-item__title">{map.title}</Heading>
-          {info.publisher || freshness ? (
+          {who || freshness ? (
             <p className="rgl-item__byline">
-              {info.publisher ? (
+              {who ? (
                 <>
-                  <Avatar name={info.publisher.name} src={info.publisher.image} size="sm" decorative />
-                  <span className="rgl-trim rgl-item__publisher">{info.publisher.name}</span>
+                  <Avatar name={who.name} src={who.image} size="sm" decorative />
+                  <span className="rgl-trim rgl-item__publisher">{who.name}</span>
                 </>
               ) : null}
-              {info.publisher && freshness ? (
+              {who && freshness ? (
                 <span className="rgl-item__dot" aria-hidden="true">
                   ·
                 </span>
