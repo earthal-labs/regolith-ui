@@ -42,8 +42,17 @@ function groupTitle(f: HealthFinding): string {
       return m.endsWith("description") ? "Files without a description" : "Files without a title";
     case "PTL-FIL-005":
       return m.includes("provenance") ? "README doesn't give the source" : "README doesn't give the licence";
+    case "PTL-PRO-001":
+      return "No link back to the original source";
+    case "PTL-PRO-002":
+      return "No link to the source's own catalog";
+    case "PTL-PRO-003":
+      return "No last-updated date";
+    case "PTL-CAT-001":
+      return "Long flat list of items";
   }
-  const g = general(m).replace(/\.$/, "");
+  // The checker's own words, without the advice it adds after a semicolon.
+  const g = m.split(";")[0]!.trim().replace(/\.$/, "");
   return g.charAt(0).toUpperCase() + g.slice(1);
 }
 
