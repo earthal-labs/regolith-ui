@@ -37,6 +37,8 @@ interface Drag {
   to: number;
   /** Where every row sat when the drag began, so the target doesn't move while the rows slide. */
   mids: number[];
+  /** Where the dragged row's top edge was when the drag began. */
+  top: number;
   /** How far the other rows slide to open a gap: the dragged row's height. */
   size: number;
   minDy: number;
@@ -263,14 +265,17 @@ export function LayerList({ opacity = true, removable = true, symbology = true, 
     else setVisible(id, false);
   };
 
-  // The new place is decided by the dragged row's middle against where the other rows' middles were when the drag
-  // began. Measuring the rows as they slide made the target flip back and forth.
+  // The new place is decided against where the other rows' middles were when the drag began (measuring the rows as
+  // they slide made the target flip back and forth). Going up, the dragged row passes a row once its top edge is above
+  // that row's middle; going down, once its bottom edge is below it. Its middle would not do: a tall row stopped at
+  // the end of the list never got its middle past a shorter row's, so it couldn't reach the top or bottom.
   const targetOf = (d: Drag, dy: number): number => {
-    const centre = d.mids[d.from]! + dy;
-    let to = 0;
+    const top = d.top + dy;
+    const bottom = d.top + d.size + dy;
+    let to = d.from;
     d.mids.forEach((mid, i) => {
-      // At the end of the list the row stops level with the last one, which counts as passing it.
-      if (i < d.from ? centre > mid : i > d.from && centre >= mid) to++;
+      if (i < d.from && top <= mid) to--;
+      else if (i > d.from && bottom >= mid) to++;
     });
     return to;
   };
@@ -291,6 +296,7 @@ export function LayerList({ opacity = true, removable = true, symbology = true, 
         dy: 0,
         to: index,
         mids: rows.map((r) => r.top + r.height / 2),
+        top: own?.top ?? 0,
         size: own?.height ?? 0,
         // The row stays inside the list: no dragging it off into the rest of the panel.
         minDy: own && first ? first.top - own.top : -Infinity,

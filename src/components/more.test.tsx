@@ -83,6 +83,25 @@ describe("LayerList", () => {
     fireEvent.pointerUp(handle, { clientY: 70, pointerId: 1 });
     expect(ctx.visible).toEqual(["boundaries/us-counties", "reference/natural-earth-countries"]);
   });
+  it("takes a tall row past a short one to the very top", async () => {
+    render(wrap(<LayerList />, ["reference/natural-earth-countries", "boundaries/us-counties"]));
+    await waitFor(() => expect(screen.getAllByRole("listitem")[0]!.textContent).toMatch(/United States Counties/));
+    // A one-line row on top, a two-line row under it.
+    const sizes = [
+      { top: 0, height: 40 },
+      { top: 40, height: 64 },
+    ];
+    screen.getAllByRole("listitem").forEach((row, i) => {
+      const { top, height } = sizes[i]!;
+      row.getBoundingClientRect = () => ({ top, height, bottom: top + height, left: 0, right: 300, width: 300, x: 0, y: top, toJSON: () => ({}) });
+    });
+    const handle = screen.getByRole("button", { name: /Reorder Natural Earth Countries/ });
+    fireEvent.pointerDown(handle, { clientY: 72, pointerId: 1 });
+    // Dragged as far up as the list allows: its top meets the list's top.
+    fireEvent.pointerMove(handle, { clientY: 0, pointerId: 1 });
+    fireEvent.pointerUp(handle, { clientY: 0, pointerId: 1 });
+    expect(ctx.visible).toEqual(["boundaries/us-counties", "reference/natural-earth-countries"]);
+  });
 });
 
 describe("FeatureFilter", () => {
