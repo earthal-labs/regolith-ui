@@ -38,9 +38,8 @@ const validDate = (iso: string | undefined) => {
 };
 
 /**
- * The signed-in person's account, laid out like the other portal pages: a card with who they are (name, email, role,
- * items, groups, joined) and its actions (Edit profile, Sign out, Delete account when the backend offers it), then their
- * profile (role and what it allows, member since, last sign-in, where to change sign-in).
+ * The signed-in person's account, as a plain settings page: Profile (who they are, Edit profile, role, dates, items,
+ * groups), Sign-in (where to change the password, Sign out) and Delete account when the backend offers it.
  */
 export function AccountSettings({ accountHref, headingLevel = 2, title, className }: AccountSettingsProps): ReactElement {
   const { self, roles, adapter, refresh } = usePortal();
@@ -55,7 +54,7 @@ export function AccountSettings({ accountHref, headingLevel = 2, title, classNam
       <div className={["rgl-settings", className].filter(Boolean).join(" ")}>
         {head}
         {/* The shape of the account card, so the page doesn't jump when it arrives. */}
-        <Skeleton shape="rect" height="13rem" />
+        <Skeleton shape="rect" height="22rem" />
       </div>
     );
   if (!self)
@@ -71,8 +70,6 @@ export function AccountSettings({ accountHref, headingLevel = 2, title, classNam
   // The same name as the user menu's, so the two avatars show the same initials.
   const name = displayName(self, auth?.user);
   const email = self.email ?? auth?.user?.email;
-  // The card's heading: their name, or their email address until they give one (then it isn't repeated below).
-  const shownName = name;
   const since = validDate(self.created);
   const seen = validDate(self.lastSeen);
   const signedIn = auth?.status === "signed-in";
@@ -81,114 +78,109 @@ export function AccountSettings({ accountHref, headingLevel = 2, title, classNam
     ...(since ? [["Member since", dateFormat.format(since)] as [string, string]] : []),
     ...(seen ? [["Last sign-in", timeFormat.format(seen)] as [string, string]] : []),
   ];
-  const signOut = signedIn ? (
-    <button type="button" className="rgl-button" onClick={() => setAsk("signout")}>
-      <CapIcon>
-        <LogOut size={16} aria-hidden="true" />
-      </CapIcon>
-      <span className="rgl-trim">Sign out</span>
-    </button>
-  ) : null;
   const roleName = role?.title ?? self.role;
+  const count = (list: unknown[] | undefined) => (list ? list.length.toLocaleString() : "–");
   return (
     <div className={["rgl-settings rgl-acct", className].filter(Boolean).join(" ")}>
       {head}
-      <section className="rgl-acct__card rgl-acct__who" aria-labelledby="rgl-account-name">
-        <div className="rgl-acct__person">
-          <Avatar name={name} src={self.imageUrl ?? auth?.user?.imageUrl} size="xl" decorative />
-          <div className="rgl-acct__identity">
-            <H id="rgl-account-name" className="rgl-acct__name">
-              {shownName}
-            </H>
-            {email && email !== shownName ? <p className="rgl-acct__email">{email}</p> : null}
-            <p className="rgl-settings__rolepill">
-              <CapIcon>
-                <ShieldCheck size={14} aria-hidden="true" />
-              </CapIcon>
-              <span className="rgl-trim">{roleName}</span>
-            </p>
-          </div>
-          {/* Edit profile, then Sign out and Delete account under it: everything about the account in one place. */}
-          <div className="rgl-acct__actions">
+      <section className="rgl-acct__section" aria-labelledby="rgl-account-profile">
+        <H id="rgl-account-profile" className="rgl-acct__title">
+          Profile
+        </H>
+        <div className="rgl-acct__card">
+          <div className="rgl-acct__person">
+            <Avatar name={name} src={self.imageUrl ?? auth?.user?.imageUrl} size="xl" decorative />
+            <div className="rgl-acct__identity">
+              <p className="rgl-acct__name">{name}</p>
+              {email && email !== name ? <p className="rgl-acct__email">{email}</p> : null}
+            </div>
             {adapter.updateMe ? (
-              <button type="button" className="rgl-button rgl-acct__manage" onClick={() => setAsk("profile")}>
+              <button type="button" className="rgl-button" onClick={() => setAsk("profile")}>
                 <CapIcon>
                   <Pencil size={16} aria-hidden="true" />
                 </CapIcon>
                 <span className="rgl-trim">Edit profile</span>
               </button>
             ) : null}
-            {signOut}
-            {deleteAccount ? (
+          </div>
+          <dl className="rgl-acct__rows">
+            <div>
+              <dt>Role</dt>
+              <dd>
+                <span className="rgl-settings__rolepill">
+                  <CapIcon>
+                    <ShieldCheck size={14} aria-hidden="true" />
+                  </CapIcon>
+                  <span className="rgl-trim">{roleName}</span>
+                </span>
+              </dd>
+            </div>
+            {facts.map(([k, v]) => (
+              <div key={k}>
+                <dt>{k}</dt>
+                <dd>{v}</dd>
+              </div>
+            ))}
+            <div>
+              <dt>Items</dt>
+              <dd>{count(items.data)}</dd>
+            </div>
+            <div>
+              <dt>Groups</dt>
+              <dd>{count(groups.data)}</dd>
+            </div>
+          </dl>
+        </div>
+      </section>
+
+      {signedIn || accountHref ? (
+        <section className="rgl-acct__section" aria-labelledby="rgl-account-signin">
+          <H id="rgl-account-signin" className="rgl-acct__title">
+            Sign-in
+          </H>
+          <div className="rgl-acct__card">
+            {accountHref ? (
+              <div className="rgl-acct__action">
+                <span>Password</span>
+                <a href={safeHref(accountHref)} target="_blank" rel="noreferrer" className="rgl-button rgl-acct__link">
+                  <span className="rgl-trim">Change</span>
+                  <ExternalLink size={14} aria-hidden="true" />
+                </a>
+              </div>
+            ) : null}
+            {signedIn ? (
+              <div className="rgl-acct__action">
+                <span>Sign out of this device</span>
+                <button type="button" className="rgl-button" onClick={() => setAsk("signout")}>
+                  <CapIcon>
+                    <LogOut size={16} aria-hidden="true" />
+                  </CapIcon>
+                  <span className="rgl-trim">Sign out</span>
+                </button>
+              </div>
+            ) : null}
+          </div>
+        </section>
+      ) : null}
+
+      {deleteAccount ? (
+        <section className="rgl-acct__section" aria-labelledby="rgl-account-delete">
+          <H id="rgl-account-delete" className="rgl-acct__title">
+            Delete account
+          </H>
+          <div className="rgl-acct__card rgl-acct__card--danger">
+            <div className="rgl-acct__action">
+              <span>Leave this site and delete your sign-in</span>
               <button type="button" className="rgl-button rgl-button--danger" onClick={() => setAsk("delete")}>
                 <CapIcon>
                   <Trash2 size={16} aria-hidden="true" />
                 </CapIcon>
                 <span className="rgl-trim">Delete account</span>
               </button>
-            ) : null}
-          </div>
-        </div>
-        <dl className="rgl-acct__stats">
-          <div>
-            <dt>Items</dt>
-            <dd>{items.data ? items.data.length.toLocaleString() : "–"}</dd>
-          </div>
-          <div>
-            <dt>Groups</dt>
-            <dd>{groups.data ? groups.data.length.toLocaleString() : "–"}</dd>
-          </div>
-          {since ? (
-            <div>
-              <dt>Joined</dt>
-              <dd>{since.toLocaleDateString(undefined, { month: "short", year: "numeric" })}</dd>
             </div>
-          ) : null}
-        </dl>
-      </section>
-
-      <section className="rgl-acct__section" aria-labelledby="rgl-account-profile">
-        <div className="rgl-acct__intro">
-          <H id="rgl-account-profile" className="rgl-acct__title">
-            Profile
-          </H>
-        </div>
-        <dl className="rgl-acct__card rgl-acct__rows">
-          <div>
-            <dt>Name</dt>
-            <dd>{self.name ?? auth?.user?.name ?? <span className="rgl-muted">Not set</span>}</dd>
           </div>
-          {email ? (
-            <div>
-              <dt>Email</dt>
-              <dd className="rgl-acct__wrap">{email}</dd>
-            </div>
-          ) : null}
-          <div>
-            <dt>Role</dt>
-            <dd>
-              <span className="rgl-acct__strong">{roleName}</span>
-            </dd>
-          </div>
-          {facts.map(([k, v]) => (
-            <div key={k}>
-              <dt>{k}</dt>
-              <dd>{v}</dd>
-            </div>
-          ))}
-          {accountHref ? (
-            <div>
-              <dt>Sign-in</dt>
-              <dd>
-                <a href={safeHref(accountHref)} target="_blank" rel="noreferrer" className="rgl-acct__link">
-                  Change your password or how you sign in
-                  <ExternalLink size={14} aria-hidden="true" />
-                </a>
-              </dd>
-            </div>
-          ) : null}
-        </dl>
-      </section>
+        </section>
+      ) : null}
 
       {adapter.updateMe ? (
         <ProfileDialog

@@ -6700,14 +6700,23 @@ a.rgl-button {
   display: contents;
 }
 
-/* ---------- Account (v0.24): a settings page. The person at the top, then sections with a short explanation on the
-   left and their card on the right (stacked on narrow screens), the layout people know from account settings. ---------- */
+/* ---------- Account (v0.39): a plain account page. One column under the page title, a section per subject (Profile,
+   Sign-in, Delete account), each a card of label/value rows with its action at the right. Phones stack the same cards. ---------- */
 .rgl-acct {
   display: grid;
   gap: 1.75rem;
+  max-inline-size: 48rem;
 }
 .rgl-acct > .rgl-pagehead {
   margin-block-end: -0.5rem;
+}
+.rgl-acct__section {
+  display: grid;
+  gap: 0.6rem;
+}
+.rgl-acct__title {
+  margin: 0;
+  font-size: 1.05rem;
 }
 .rgl-acct__card {
   margin: 0;
@@ -6716,26 +6725,24 @@ a.rgl-button {
   background: var(--rgl-bg);
   box-shadow: var(--rgl-shadow-sm);
 }
-.rgl-acct__who {
-  display: grid;
-}
 .rgl-acct__person {
   display: flex;
   align-items: center;
-  gap: 1rem 1.25rem;
-  padding: 1.5rem;
+  gap: 1rem;
+  padding: 1.25rem 1.5rem;
+  border-block-end: 1px solid var(--rgl-border);
 }
 .rgl-acct__identity {
   flex: 1 1 auto;
   min-inline-size: 0;
   display: grid;
-  justify-items: start;
-  gap: 0.25rem;
+  gap: 0.15rem;
 }
 .rgl-acct__name {
   margin: 0;
-  font-size: 1.4rem;
-  line-height: 1.2;
+  font-weight: 600;
+  font-size: 1.2rem;
+  line-height: 1.25;
   overflow-wrap: anywhere;
 }
 .rgl-acct__email {
@@ -6748,87 +6755,18 @@ a.rgl-button {
   color: inherit;
   text-decoration: none;
 }
-.rgl-acct__identity .rgl-settings__rolepill {
-  margin: 0.35rem 0 0;
-}
-/* Edit profile, Sign out, Delete account: one column of equal-width buttons at the card's right. */
-.rgl-acct__actions {
+.rgl-acct__person > .rgl-button {
   flex: none;
-  align-self: flex-start;
-  display: grid;
-  gap: 0.5rem;
 }
-.rgl-acct__actions > .rgl-button {
-  justify-content: flex-start;
-}
-.rgl-acct__link {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-}
-/* The person's numbers along the bottom of their card, divided by thin rules. */
-.rgl-acct__stats,
-.rgl-statstrip {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
+.rgl-acct__rows {
   margin: 0;
-  border-block-start: 1px solid var(--rgl-border);
-}
-.rgl-acct__stats > div,
-.rgl-statstrip > div {
-  display: flex;
-  flex-direction: column-reverse;
-  justify-content: flex-end;
-  gap: 0.1rem;
-  min-inline-size: 0;
-  padding: 0.85rem 1.5rem;
-}
-.rgl-acct__stats > div + div,
-.rgl-statstrip > div + div {
-  border-inline-start: 1px solid var(--rgl-border);
-}
-.rgl-acct__stats dt,
-.rgl-statstrip dt {
-  color: var(--rgl-muted);
-  font-size: var(--rgl-font-sm);
-}
-.rgl-acct__stats dd,
-.rgl-statstrip dd {
-  margin: 0;
-  font-size: 1.2rem;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-.rgl-acct__section {
-  display: grid;
-  gap: 0.75rem 2.5rem;
-  padding-block-start: 1.75rem;
-  border-block-start: 1px solid var(--rgl-border);
-}
-@media (min-width: 800px) {
-  .rgl-acct__section {
-    grid-template-columns: 16rem minmax(0, 1fr);
-    align-items: start;
-  }
-}
-.rgl-acct__intro p {
-  margin: 0.35rem 0 0;
-  color: var(--rgl-muted);
-  font-size: var(--rgl-font-sm);
-  line-height: 1.5;
-}
-.rgl-acct__title {
-  margin: 0;
-  font-size: var(--rgl-font-md);
-  font-weight: 600;
 }
 .rgl-acct__rows > div {
   display: grid;
-  grid-template-columns: 9rem minmax(0, 1fr);
+  grid-template-columns: 11rem minmax(0, 1fr);
+  align-items: center;
   gap: 0.25rem 1rem;
-  padding: 0.85rem 1.25rem;
+  padding: 0.85rem 1.5rem;
 }
 .rgl-acct__rows > div + div {
   border-block-start: 1px solid var(--rgl-border);
@@ -6836,121 +6774,58 @@ a.rgl-button {
 .rgl-acct__rows dt {
   color: var(--rgl-muted);
   font-size: var(--rgl-font-sm);
-  padding-block-start: 0.1rem;
 }
 .rgl-acct__rows dd {
   margin: 0;
-  display: grid;
-  gap: 0.15rem;
-}
-.rgl-acct__wrap {
+  min-inline-size: 0;
   overflow-wrap: anywhere;
 }
-.rgl-acct__strong {
-  font-weight: 600;
-}
-.rgl-acct__hint {
-  color: var(--rgl-muted);
-  font-size: var(--rgl-font-sm);
-  line-height: 1.45;
-}
-.rgl-acct__list {
-  list-style: none;
+.rgl-acct__rows .rgl-settings__rolepill {
   margin: 0;
-  padding: 0;
 }
-.rgl-acct__list li + li {
-  border-block-start: 1px solid var(--rgl-border);
-}
-.rgl-acct__listrow {
-  box-sizing: border-box;
-  display: flex;
+.rgl-acct__link {
+  display: inline-flex;
   align-items: center;
-  gap: 0.85rem;
-  inline-size: 100%;
-  padding: 0.75rem 1.25rem;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  text-align: start;
-  text-decoration: none;
-  cursor: pointer;
+  gap: 0.35rem;
 }
-.rgl-acct__listrow:hover {
-  background: var(--rgl-surface);
-}
-.rgl-acct__list li:first-child .rgl-acct__listrow {
-  border-start-start-radius: inherit;
-  border-start-end-radius: inherit;
-}
-.rgl-acct__listtext {
-  flex: 1 1 auto;
-  min-inline-size: 0;
-  display: grid;
-  gap: 0.1rem;
-}
-.rgl-acct__chevron {
-  flex: none;
-  color: var(--rgl-muted);
-}
-.rgl-acct__card > .rgl-empty {
-  padding-block: 1.5rem;
-}
+/* An action row: what it is at the left, its button at the right. */
 .rgl-acct__action {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
+  justify-content: space-between;
   gap: 0.75rem 1.25rem;
-  padding: 1rem 1.25rem;
+  padding: 0.85rem 1.5rem;
 }
-.rgl-acct__action .rgl-button {
+.rgl-acct__action + .rgl-acct__action {
+  border-block-start: 1px solid var(--rgl-border);
+}
+.rgl-acct__action > .rgl-button {
   flex: none;
 }
-.rgl-acct__dangertext {
-  color: var(--rgl-danger);
+.rgl-acct__card--danger {
+  border-color: color-mix(in srgb, var(--rgl-danger) 40%, var(--rgl-border));
 }
 @media (max-width: 480px) {
-  .rgl-acct__rows > div {
-    grid-template-columns: minmax(0, 1fr);
+  .rgl-acct {
+    gap: 1.25rem;
   }
   .rgl-acct__person {
     flex-wrap: wrap;
-    padding: 1.1rem;
-    gap: 0.9rem;
-  }
-  .rgl-acct__person .rgl-avatar {
-    inline-size: 3.5rem;
-    block-size: 3.5rem;
-    font-size: 1.15rem;
+    padding: 1rem;
   }
   .rgl-acct__identity {
-    flex-basis: calc(100% - 4.5rem);
+    flex-basis: calc(100% - 5rem);
   }
-  .rgl-acct__name {
-    font-size: 1.15rem;
-  }
-  /* Phones: under the name, Edit profile across the card, then Sign out and Delete account side by side. */
-  .rgl-acct__actions {
-    inline-size: 100%;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  }
-  .rgl-acct__actions > .rgl-button:first-child:nth-last-child(odd) {
-    grid-column: 1 / -1;
-  }
-  .rgl-acct__actions > .rgl-button {
-    justify-content: center;
-    padding-inline: 0.4rem;
-  }
-  .rgl-acct__stats > div {
-    padding: 0.7rem 0.9rem;
-  }
-  .rgl-acct__stats dd {
-    font-size: 1.05rem;
-  }
-  .rgl-acct__action > .rgl-button {
+  .rgl-acct__person > .rgl-button {
     inline-size: 100%;
     justify-content: center;
+  }
+  .rgl-acct__rows > div {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 0.6rem 1rem;
+  }
+  .rgl-acct__action {
+    padding: 0.75rem 1rem;
   }
 }
 
@@ -7524,6 +7399,97 @@ a.rgl-button {
   }
 }
 
+/* Recently updated, beside the title on wide screens: the newest three items on a glass panel, each with its picture,
+   title, a line of summary, and its kind and age. */
+.rgl-home__recent {
+  display: none;
+}
+@media (min-width: 1100px) {
+  .rgl-home__hero:has(.rgl-home__recent) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 28rem;
+    align-items: center;
+    column-gap: 3rem;
+    padding-inline: max(1.25rem, calc((100% - 80rem) / 2));
+  }
+  .rgl-home__hero:has(.rgl-home__recent) .rgl-home__inner {
+    max-inline-size: none;
+    margin-inline: 0;
+    padding-inline: 0;
+  }
+  .rgl-home__recent {
+    display: block;
+    padding: 1.1rem 0.75rem 0.5rem;
+    border: 1px solid rgb(255 255 255 / 0.18);
+    border-radius: calc(var(--rgl-radius) + 8px);
+    background: rgb(255 255 255 / 0.08);
+    backdrop-filter: blur(8px);
+    box-shadow: 0 12px 32px rgb(0 0 0 / 0.18);
+    color: var(--rgl-hero-text);
+  }
+}
+.rgl-home__recenttitle {
+  margin: 0 0.5rem 0.4rem;
+  font-size: var(--rgl-font-sm);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--rgl-hero-muted);
+}
+.rgl-home__recentlist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.rgl-home__recentlist li + li {
+  border-block-start: 1px solid rgb(255 255 255 / 0.12);
+}
+.rgl-home__recentrow {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.7rem 0.5rem;
+  border-radius: var(--rgl-radius);
+  color: inherit;
+  text-decoration: none;
+}
+.rgl-home__recentrow:hover {
+  background: rgb(255 255 255 / 0.1);
+}
+.rgl-home__recentthumb {
+  flex: none;
+  inline-size: 6.5rem;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--rgl-radius);
+  object-fit: cover;
+  background: rgb(255 255 255 / 0.1);
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.14);
+}
+.rgl-home__recenttext {
+  display: grid;
+  gap: 0.2rem;
+  min-inline-size: 0;
+}
+.rgl-home__recentname {
+  font-weight: 600;
+  line-height: 1.3;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rgl-home__recentsummary {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  color: var(--rgl-hero-text);
+  font-size: var(--rgl-font-sm);
+  line-height: 1.4;
+}
+.rgl-home__recentwhen {
+  color: var(--rgl-hero-muted);
+  font-size: var(--rgl-font-xs);
+}
 /* Phones: the tiles share one row, figures over labels, without their icons. */
 @media (max-width: 720px) {
   .rgl-homestats {
@@ -8189,23 +8155,23 @@ a.rgl-button {
    however long each description is. Each card spans three rows of the grid (picture, text, footer) through subgrid.
    Phones show one card per row, so they keep their own layout. */
 @media (min-width: 721px) {
-  :is(.rgl-discover__grid--grid, .rgl-groups__grid, .rgl-featured__grid, .rgl-home__cards) > li {
+  :is(.rgl-discover__grid--grid, .rgl-groups__grid, .rgl-featured__grid) > li {
     display: grid;
     grid-row: span 3;
     grid-template-rows: subgrid;
     row-gap: 0;
   }
-  :is(.rgl-discover__grid--grid, .rgl-groups__grid, .rgl-featured__grid, .rgl-home__cards) > li > .rgl-dcard {
+  :is(.rgl-discover__grid--grid, .rgl-groups__grid, .rgl-featured__grid) > li > .rgl-dcard {
     display: grid;
     grid-row: span 3;
     grid-template-rows: subgrid;
     row-gap: 0;
     min-block-size: 0;
   }
-  :is(.rgl-discover__grid--grid, .rgl-groups__grid, .rgl-featured__grid, .rgl-home__cards) .rgl-dcard__main {
+  :is(.rgl-discover__grid--grid, .rgl-groups__grid, .rgl-featured__grid) .rgl-dcard__main {
     display: contents;
   }
-  :is(.rgl-discover__grid--grid, .rgl-groups__grid, .rgl-featured__grid, .rgl-home__cards) .rgl-dcard__footer {
+  :is(.rgl-discover__grid--grid, .rgl-groups__grid, .rgl-featured__grid) .rgl-dcard__footer {
     margin-block-start: 0;
   }
 }
@@ -8216,71 +8182,6 @@ a.rgl-button {
   }
 }
 
-/* Home on wide screens: a shorter band, then the three most recently updated items as full cards, the same as the
-   catalog's, filling the rest of the screen. Narrower screens keep the band and the row of small tiles. */
-.rgl-home__recent {
-  display: none;
-}
-@media (min-width: 1100px) {
-  .rgl-home__hero:has(~ .rgl-home__recent) {
-    flex: none;
-  }
-  /* Same top inset as the catalog's band, so going between Home and Catalog moves nothing. */
-  .rgl-home__hero:has(~ .rgl-home__recent) .rgl-home__inner {
-    padding-block: 1.75rem 2.25rem;
-  }
-  .rgl-home__recent {
-    display: flex;
-    flex: 1 1 auto;
-    min-block-size: 0;
-    background: var(--rgl-surface);
-  }
-  .rgl-home__recentinner {
-    display: flex;
-    flex-direction: column;
-    inline-size: 100%;
-    max-inline-size: 80rem;
-    min-block-size: 0;
-    margin-inline: auto;
-    padding: 1.25rem 1.25rem 1.5rem;
-  }
-  .rgl-home__cards {
-    flex: 1 1 auto;
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    grid-template-rows: minmax(6rem, 1fr) auto auto;
-    column-gap: 1rem;
-    min-block-size: 0;
-    max-block-size: 34rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-  .rgl-home__cards .rgl-dcard__media {
-    aspect-ratio: auto;
-    min-block-size: 0;
-  }
-  .rgl-home__cards .rgl-dcard__img {
-    position: absolute;
-    inset: 0;
-  }
-  /* The catalog's first items would only repeat the cards: the small tiles stay for featured picks. */
-  .rgl-home--fallback:has(.rgl-home__recent) .rgl-home__featured {
-    display: none;
-  }
-}
-/* A laptop's shorter screen: a tighter band, and the cards take the place of the small featured tiles, so Home still
-   fits one screen. */
-@media (min-width: 1100px) and (max-height: 900px) {
-  .rgl-home:has(.rgl-home__recent) .rgl-home__featured {
-    display: none;
-  }
-}
-@media (min-width: 1100px) {
-  .rgl-home__recent {
-    overflow: hidden;
-  }
-}
 /* Home's tagline keeps two lines like the catalog's band, so the search sits at the same height on both pages. */
 .rgl-home .rgl-hero__text {
   min-block-size: 3em;
@@ -8296,77 +8197,6 @@ a.rgl-button {
   }
 }
 
-/* Account on wider screens: the person on a card of their own at the left (picture, name, role, numbers, actions),
-   their profile beside it. Phones keep the stacked layout. */
-@media (min-width: 900px) {
-  .rgl-acct {
-    grid-template-columns: 19rem minmax(0, 1fr);
-    align-items: start;
-    gap: 1rem 1.5rem;
-  }
-  .rgl-acct > .rgl-pagehead {
-    grid-column: 1 / -1;
-    margin-block-end: 0;
-  }
-  .rgl-acct__who {
-    grid-template-areas: "avatar" "identity" "stats" "actions";
-    justify-items: center;
-    gap: 1.1rem;
-    padding: 1.75rem 1.25rem 1.25rem;
-    text-align: center;
-  }
-  .rgl-acct__person {
-    display: contents;
-  }
-  .rgl-acct__person > .rgl-avatar {
-    grid-area: avatar;
-    inline-size: 5.5rem;
-    block-size: 5.5rem;
-    font-size: 1.9rem;
-  }
-  .rgl-acct__identity {
-    grid-area: identity;
-    justify-items: center;
-  }
-  .rgl-acct__stats {
-    grid-area: stats;
-    inline-size: 100%;
-    border: 1px solid var(--rgl-border);
-    border-radius: var(--rgl-radius);
-  }
-  .rgl-acct__stats > div {
-    align-items: center;
-    padding: 0.6rem 0.5rem;
-  }
-  .rgl-acct__actions {
-    grid-area: actions;
-    inline-size: 100%;
-    align-self: stretch;
-  }
-  .rgl-acct__actions > .rgl-button {
-    justify-content: center;
-  }
-  .rgl-acct__section {
-    grid-column: 2;
-    grid-row: 2;
-    grid-template-columns: minmax(0, 1fr);
-    padding: 0;
-    border: 0;
-  }
-  .rgl-acct__rows > div {
-    grid-template-columns: 11rem minmax(0, 1fr);
-    padding: 1rem 1.5rem;
-  }
-  /* The two cards start level: the profile's heading stays for screen readers only. */
-  .rgl-acct__section > .rgl-acct__intro {
-    position: absolute;
-    inline-size: 1px;
-    block-size: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-}
 /* The only administrator's role, in place of a select: it can't change. Same height as a select, so rows line up. */
 .rgl-orgmembers__locked {
   display: inline-flex;

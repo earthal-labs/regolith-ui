@@ -2,10 +2,9 @@ import { useEffect, useId, useState, type ReactElement } from "react";
 import { safeHref } from "../catalog/url";
 import type { PortolanCollection } from "../catalog/types";
 import { usePortolan } from "../context/PortolanContext";
-import { datasetFacts, facetOptions, isListed } from "../catalog/discovery";
+import { datasetFacts, facetOptions, freshnessLabel, isListed } from "../catalog/discovery";
 import { CollectionThumbnail } from "../ui/CollectionThumbnail";
-import { CollectionCard } from "../discovery/DatasetCard";
-import { Skeleton } from "../ui/Skeleton";
+import { cardSummary } from "../discovery/DatasetCard";
 import { catalogStats, HeroBackdrop, HeroSearch, HeroTopics } from "../discovery/HeroParts";
 import { Clock, Database, Building2, Map as MapIcon } from "lucide-react";
 import { isWebMap, webMapOf } from "../catalog/webmap";
@@ -118,8 +117,7 @@ export interface HomePageProps {
  * A one-screen landing page: a big title and tagline over the organization's picture (or the default band), a dataset
  * search, buttons to the catalog and the map, and up to four featured datasets. Administrators design it on the
  * Organization page (FeaturedEditor), so the page itself looks the same for everyone. It fills the space under the site
- * bar and never scrolls: on wide screens the three most recently updated items follow the band as full cards; on short
- * screens the featured row goes first.
+ * bar and never scrolls: on short screens the featured row goes first.
  */
 export function HomePage({ onSearch, datasetsHref, onBrowse, onOpenItem, itemHref, content, defaults, className }: HomePageProps): ReactElement {
   const { catalog, getCollection, collections, status } = usePortolan();
@@ -150,25 +148,17 @@ export function HomePage({ onSearch, datasetsHref, onBrowse, onOpenItem, itemHre
   const fallback = [...listed.filter((c) => isWebMap(c)), ...listed.filter((c) => !isWebMap(c))];
   const tiles = (picks.length ? picks : home.featured === false ? [] : fallback).slice(0, 4);
   const topics = showSearch ? facetOptions(listed, "keyword").slice(0, 5) : [];
-  // The newest three, as full cards under the band on wide screens: what changed lately, one click away.
+  // The newest three, beside the title on wide screens: what changed lately, one click away.
   const recent = listed
     .map((c) => ({ c, f: datasetFacts(c) }))
     .filter(({ f }) => f.updated || f.created)
     .sort((a, b) => Date.parse(b.f.updated ?? b.f.created!) - Date.parse(a.f.updated ?? a.f.created!))
     .slice(0, 3)
-    .map(({ c }) => c);
+    .map(({ c, f }) => ({ c, when: freshnessLabel(f), summary: cardSummary(c) }));
 
   return (
     <div
-      className={[
-        "rgl-home",
-        image ? "rgl-home--image" : "",
-        home.align === "center" ? "rgl-home--center" : "",
-        picks.length ? "" : "rgl-home--fallback",
-        className,
-      ]
-        .filter(Boolean)
-        .join(" ")}
+      className={["rgl-home", image ? "rgl-home--image" : "", home.align === "center" ? "rgl-home--center" : "", className].filter(Boolean).join(" ")}
       aria-busy={loading || undefined}
     >
       <section className="rgl-hero rgl-home__hero" aria-labelledby={`${searchId}-title`}>
@@ -214,34 +204,43 @@ export function HomePage({ onSearch, datasetsHref, onBrowse, onOpenItem, itemHre
             ) : null}
           </div>
         </div>
-      </section>
-      {recent.length || pending ? (
-        <section className="rgl-home__recent" aria-labelledby={`${searchId}-recent`} aria-busy={pending || undefined}>
-          <div className="rgl-home__recentinner">
-            <h2 id={`${searchId}-recent`} className="rgl-home__featuredtitle">
+        {recent.length && home.align !== "center" ? (
+          <aside className="rgl-home__recent" aria-labelledby={`${searchId}-recent`}>
+            <h2 id={`${searchId}-recent`} className="rgl-home__recenttitle">
               Recently updated
             </h2>
-            <ul className="rgl-home__cards" aria-hidden={pending || undefined}>
-              {pending
-                ? [0, 1, 2].map((i) => (
-                    <li key={i} className="rgl-dcard rgl-dcard--grid rgl-dcard--skeleton">
-                      <Skeleton shape="rect" className="rgl-dcard__media" />
-                      <div className="rgl-dcard__body">
-                        <Skeleton width="40%" />
-                        <Skeleton lines={2} />
-                      </div>
-                    </li>
-                  ))
-                : null}
-              {recent.map((c) => (
+            <ul className="rgl-home__recentlist">
+              {recent.map(({ c, when, summary }) => (
                 <li key={c.id}>
-                  <CollectionCard collection={c} headingLevel={3} href={itemHref?.(c) ?? "#"} onOpen={onOpenItem ? () => onOpenItem(c) : undefined} />
+                  <a
+                    className="rgl-home__recentrow"
+                    href={safeHref(itemHref?.(c) ?? "#")}
+                    onClick={
+                      onOpenItem
+                        ? (e) => {
+                            if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+                            e.preventDefault();
+                            onOpenItem(c);
+                          }
+                        : undefined
+                    }
+                  >
+                    <CollectionThumbnail className="rgl-home__recentthumb" collection={c} loading="lazy" />
+                    <span className="rgl-home__recenttext">
+                      <span className="rgl-home__recentname">{c.title}</span>
+                      {summary ? <span className="rgl-home__recentsummary">{summary}</span> : null}
+                      <span className="rgl-home__recentwhen">
+                        {datasetFacts(c).kind}
+                        {when ? ` · ${when}` : ""}
+                      </span>
+                    </span>
+                  </a>
                 </li>
               ))}
             </ul>
-          </div>
-        </section>
-      ) : null}
+          </aside>
+        ) : null}
+      </section>
       {tiles.length ? (
         <section className="rgl-home__featured" aria-labelledby={`${searchId}-featured`}>
           <div className="rgl-home__featuredinner">
