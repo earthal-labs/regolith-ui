@@ -7908,3 +7908,76 @@ a.rgl-button {
     font-size: max(16px, 1em);
   }
 }
+
+/* Row lists (v0.37): versions, activity, findings, roles. Lead, text, action; the action wraps under on phones. */
+.rgl-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--rgl-border);
+  border-radius: var(--rgl-radius);
+  background: var(--rgl-bg);
+}
+.rgl-rows__row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.65rem 0.85rem;
+  min-block-size: 3.25rem;
+}
+.rgl-rows__row + .rgl-rows__row {
+  border-top: 1px solid var(--rgl-border);
+}
+.rgl-rows__lead {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.rgl-rows__main {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+.rgl-rows__title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  font-weight: 600;
+}
+.rgl-rows__text {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+.rgl-rows__meta {
+  color: var(--rgl-muted);
+  font-size: var(--rgl-font-sm);
+  overflow-wrap: anywhere;
+}
+.rgl-rows__action {
+  flex: none;
+  display: inline-flex;
+  gap: 0.5rem;
+}
+@media (max-width: 480px) {
+  .rgl-rows__row {
+    flex-wrap: wrap;
+  }
+  .rgl-rows__action {
+    margin-inline-start: auto;
+  }
+}
+
+/* The More menu on an item page: a square button the height of its neighbours. */
+.rgl-item__actions .rgl-dropdown {
+  align-self: stretch;
+  display: inline-flex;
+}
+.rgl-item__more {
+  padding: 0;
+  aspect-ratio: 1;
+  min-inline-size: 2rem;
+}
