@@ -4,6 +4,22 @@ All notable changes to this project are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.34.0] - 2026-12-11
+
+### Changed
+
+- Thumbnails drawn from a dataset's data are kept in the browser between visits, so a reload paints every card at once
+  instead of reading each dataset's data again. A kept thumbnail is drawn again when the collection's JSON changes (an
+  edit or a push) or after six hours (series data changes without it), and shows meanwhile. They are encoded as WebP
+  where the browser can, about a fifth of the PNG size, and take at most about 1.5 MB of the site's local storage,
+  oldest out first.
+
+### Added
+
+- `configureThumbnailCache({ enabled, maxAgeHours, keep })` and `clearThumbnailCache()`: switch the cache off, change
+  its age, or keep only some collections (an app with restricted data should keep only public ones, since browser
+  storage outlives a sign-out).
+
 ## [0.33.0] - 2026-12-11
 
 ### Added

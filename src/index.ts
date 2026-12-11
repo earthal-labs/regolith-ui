@@ -23,6 +23,8 @@ export type { WindLayerProps } from "./components/WindLayer";
 export { WindParticlesGL } from "./components/windParticles";
 export { autoThumbnail, peekThumbnail } from "./catalog/thumbnails";
 export type { ThumbnailOptions } from "./catalog/thumbnails";
+export { clearThumbnailCache, configureThumbnailCache } from "./catalog/thumbnailStore";
+export type { ThumbnailCacheOptions } from "./catalog/thumbnailStore";
 export { FeatureInfo } from "./components/FeatureInfo";
 export type { FeatureInfoProps } from "./components/FeatureInfo";
 export { DownloadPanel } from "./components/DownloadPanel";

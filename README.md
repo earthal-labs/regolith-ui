@@ -169,6 +169,10 @@ checking, valid, warning, invalid), `ActionButton` (busy, then done or failed), 
 
 Hooks: `usePortolan`, `useCollection`, `useItems`, `useMap`.
 
+Thumbnails: a collection without a thumbnail asset gets one drawn from its data, which is kept in the browser between
+visits. `configureThumbnailCache({ keep })` limits what is kept (keep only public datasets when some are restricted), and
+`clearThumbnailCache()` empties it. A catalog that ships its own thumbnail assets costs visitors nothing to draw.
+
 **Catalog conventions.** Time series, joined tables, animated rasters, zoom hand-offs, the explorer's opening view,
 access rules and column titles all come from the catalog. Standard STAC and Portolan metadata come first, plus a few
 optional `regolith:` fields. Every one is listed in [docs/catalog-conventions.md](docs/catalog-conventions.md).
