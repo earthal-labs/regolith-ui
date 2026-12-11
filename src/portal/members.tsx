@@ -1,4 +1,4 @@
-import { MoreHorizontal, UserPlus, Users } from "lucide-react";
+import { Lock, MoreHorizontal, UserPlus, Users } from "lucide-react";
 import { useEffect, useId, useMemo, useRef, useState, type ReactElement, type ReactNode } from "react";
 import { Notice } from "../layout/feedback";
 import { PageHeader } from "../layout/PageHeader";
@@ -14,6 +14,7 @@ import { TextField } from "../ui/TextField";
 import { SegmentedControl } from "../ui/SegmentedControl";
 import { BulkInviteDialog } from "./bulkInvite";
 import { usePortal, usePortalQuery } from "./PortalContext";
+import { privilegesOf } from "./privileges";
 import type { PortalRole, PortalUser } from "./types";
 
 export interface RoleSelectProps {
@@ -102,6 +103,10 @@ export function MembersTable({ headingLevel = 2, pageTitle, toolbarStart, classN
   const filterId = useId();
   const H = `h${headingLevel}` as "h2" | "h3" | "h4";
   const titleOf = (r: string) => roles.find((x) => x.id === r)?.title ?? r;
+  const admins = useMemo(
+    () => (users.data ?? []).filter((u) => u.status === "active" && privilegesOf(u.role, roles).includes("members:manage")).map((u) => u.id),
+    [users.data, roles],
+  );
 
   const shown = useMemo(() => {
     const q = text.trim().toLowerCase();
@@ -181,8 +186,11 @@ export function MembersTable({ headingLevel = 2, pageTitle, toolbarStart, classN
               {shown.map((u) => {
                 const name = u.name ?? u.email ?? "Unnamed member";
                 const isSelf = u.id === self?.id;
+                // Every site keeps an administrator: the only one's role can't be changed, and they can't be disabled or
+                // removed (the server refuses it too).
+                const onlyAdmin = admins.length === 1 && admins[0] === u.id;
                 const items: MenuItem[] = [];
-                if (manage && !isSelf) {
+                if (manage && !isSelf && !onlyAdmin) {
                   if (u.status === "disabled") items.push({ label: "Enable", onSelect: () => void run(() => adapter.updateUser(u.id, { status: "active" })) });
                   else if (u.status === "active")
                     items.push({ label: "Disable", onSelect: () => void run(() => adapter.updateUser(u.id, { status: "disabled" })) });
@@ -203,7 +211,13 @@ export function MembersTable({ headingLevel = 2, pageTitle, toolbarStart, classN
                       </span>
                     </th>
                     <td className="rgl-orgmembers__rolecell">
-                      {manage ? (
+                      {manage && onlyAdmin ? (
+                        <span className="rgl-orgmembers__locked" title="Every site needs an administrator">
+                          {titleOf(u.role)}
+                          <Lock size={14} aria-hidden="true" />
+                          <span className="rgl-visually-hidden"> (the only administrator, so this role can&rsquo;t change)</span>
+                        </span>
+                      ) : manage ? (
                         <RoleSelect
                           label={`Role of ${name}`}
                           hideLabel

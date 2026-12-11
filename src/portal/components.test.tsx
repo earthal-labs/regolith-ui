@@ -170,6 +170,9 @@ describe("portal components", () => {
     expect(within(table).getByText("cora@example.org")).toBeTruthy();
     expect(within(table).getByRole("combobox", { name: "Role of Vic Viewer" })).toBeTruthy();
     expect(admin.getByRole("button", { name: /Invite members/ })).toBeTruthy();
+    // The only administrator: a fixed role, nothing to disable or remove, so the site always keeps one.
+    expect(within(table).queryByRole("combobox", { name: "Role of Ada Admin" })).toBeNull();
+    expect(within(table).getByText(/the only administrator/)).toBeTruthy();
     admin.unmount();
 
     render(

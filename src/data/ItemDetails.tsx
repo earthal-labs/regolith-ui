@@ -5,7 +5,7 @@ import type { ElementType, ReactElement, ReactNode } from "react";
 import { Skeleton } from "../ui/Skeleton";
 import { HeroBackdrop } from "../discovery/HeroParts";
 import { Expandable } from "../ui/Expandable";
-import { firstSentence, ItemFacts, ItemOverview, ItemTags, ItemTerms, textField } from "./itemSections";
+import { firstSentence, ItemFacts, ItemOverview, ItemTags, ItemTerms, itemSideColumn, textField } from "./itemSections";
 import { downloadableAssets, formatBytes, formatLabel, isGeoParquet, renderPath } from "../catalog/render";
 import type { StacLink } from "../catalog/types";
 import { resolveHref } from "../catalog/url";
@@ -125,7 +125,7 @@ export function ItemDetails({ collectionId, headingLevel = 2, onOpenInMap, actio
       id: "overview",
       label: "Overview",
       content: (
-        <Expandable className="rgl-item__prose" height="11rem" fill>
+        <Expandable className="rgl-item__prose" height="11rem" fill fillTo={itemSideColumn}>
           <ItemOverview
             headingLevel={(headingLevel + 1) as 2 | 3 | 4}
             summary={textField(c.raw, "regolith:summary", 300) ?? firstSentence(c.description)}
