@@ -209,7 +209,7 @@ export { BulkInviteDialog, sendInvitations } from "./portal/bulkInvite";
 export type { BulkInviteDialogProps } from "./portal/bulkInvite";
 export { OrganizationPage } from "./portal/organization";
 export type { OrganizationPageProps, OrganizationSection } from "./portal/organization";
-export { BUILT_IN_ROLES, privilegesOf, can, canEditItem, canManageGroup, shareLevels, widerAccess, accessLabel } from "./portal/privileges";
+export { BUILT_IN_ROLES, privilegesOf, can, canEditItem, canManageGroup, rolesWithin, shareLevels, widerAccess, accessLabel } from "./portal/privileges";
 export { createMemoryPortal, seedPortalState } from "./portal/memory";
 export type { MemoryPortal, MemoryPortalSeed } from "./portal/memory";
 export { createPortalEngine, emptyPortalState, claimMembership, MAX_BULK_INVITES, MAX_ACTIVITY, KNOWN_PRIVILEGES } from "./portal/engine";

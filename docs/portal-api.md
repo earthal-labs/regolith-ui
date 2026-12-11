@@ -99,6 +99,9 @@ Who may see what:
   (or any group, with `groups:manage-any`).
 - **A group's members** are changed by its owner, its managers and holders of `groups:manage-any`. Members may leave;
   the owner can't leave or be removed.
+- **Roles are given within one's own privileges.** Inviting someone, changing a member's role or status, and removing a
+  member need `members:manage`, and every privilege of both the member's current role and the new one (403 otherwise).
+  So a custom role that may manage members can't make anyone, its holder included, an administrator.
 - **Members' emails and last sign-in** go only to holders of `members:manage`; others see names and roles of active
   members.
 

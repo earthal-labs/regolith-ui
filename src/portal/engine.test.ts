@@ -244,6 +244,23 @@ describe("organization settings, roles and activity (v0.37)", () => {
     expect((await e.roles()).map((r) => r.id)).toEqual(["viewer", "contributor", "publisher", "administrator"]);
   });
 
+  it("never lets someone give, change or remove a role that holds more than theirs", async () => {
+    const admin = createPortalEngine(org(), { userId: "admin", now: at });
+    await admin.saveRole({ id: "", title: "Member manager", privileges: ["groups:join", "members:view", "members:manage"] });
+    await admin.updateUser("pub", { role: "member-manager" });
+    const e = createPortalEngine(admin.toState(), { userId: "pub", newId: () => "x", now: at });
+    await expect(e.updateUser("pub", { role: "administrator" })).rejects.toMatchObject({ status: 403 });
+    await expect(e.updateUser("viewer", { role: "administrator" })).rejects.toMatchObject({ status: 403 });
+    await expect(e.updateUser("viewer", { role: "publisher" })).rejects.toMatchObject({ status: 403 });
+    await expect(e.inviteUser({ email: "z@example.org", role: "administrator" })).rejects.toMatchObject({ status: 403 });
+    expect((await e.inviteUsers([{ email: "y@example.org", role: "administrator" }]))[0]).toMatchObject({ ok: false, status: 403 });
+    await expect(e.updateUser("admin", { status: "disabled" })).rejects.toMatchObject({ status: 403 });
+    await expect(e.removeUser("admin")).rejects.toMatchObject({ status: 403 });
+    // Within their own privileges, they still manage members.
+    expect((await e.inviteUser({ email: "z@example.org", role: "viewer" })).role).toBe("viewer");
+    expect((await e.updateUser("viewer", { status: "disabled" })).status).toBe("disabled");
+  });
+
   it("logs what happened, newest first, for administrators, and keeps at most MAX_ACTIVITY", async () => {
     const e = createPortalEngine(org(), { userId: "admin", newId: () => "g1", now: at });
     await e.inviteUser({ email: "z@example.org", role: "viewer" });
