@@ -4,6 +4,13 @@ All notable changes to this project are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.46.1] - 2026-12-11
+
+### Fixed
+
+- A tall layer row (a two-line title) can be dragged past a shorter one to the very top or bottom of the Layers list.
+  The new place now follows the dragged row's leading edge, not its middle, which never got past a shorter row's.
+
 ## [0.46.0] - 2026-12-11
 
 ### Added
