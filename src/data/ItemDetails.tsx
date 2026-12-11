@@ -13,6 +13,7 @@ import { DownloadPanel } from "../components/DownloadPanel";
 import { FieldsTable } from "./FieldsTable";
 import { useCollection } from "../context/PortolanContext";
 import { Tabs } from "../layout/Tabs";
+import { useItemByline } from "../discovery/itemOwners";
 import { AttributeTable } from "./AttributeTable";
 import { AccessBadge } from "../auth/components";
 import { DataUrls } from "./DataUrls";
@@ -92,6 +93,8 @@ export function ItemDetails({ collectionId, headingLevel = 2, onOpenInMap, actio
   const c = useCollection(collectionId);
   const history = useItemVersions(c);
   const readme = useReadme(c);
+  // The owner as a member of the site knows them, before the catalog's publisher.
+  const byline = useItemByline(c?.id);
   // Collections the user can't open never reach here: the provider leaves them out, so this is null for them.
   if (!c) return null;
   const mappable = renderPath(c).kind !== "none";
@@ -106,11 +109,12 @@ export function ItemDetails({ collectionId, headingLevel = 2, onOpenInMap, actio
   const info = datasetFacts(c);
   const KindIcon = KIND_ICONS[info.kind as keyof typeof KIND_ICONS] ?? Database;
   const freshness = freshnessLabel(info);
+  const who = byline ?? info.publisher;
   const licenceLink = ((Array.isArray(c.raw.links) ? c.raw.links : []) as StacLink[]).find((l) => l.rel === "license");
   // The same rows on every item page, in the same order (see itemSections).
   const facts: [string, string | undefined][] = [
     ["Type", info.kind],
-    ["Owner", owner ?? info.publisher?.name ?? producer?.name],
+    ["Owner", owner ?? byline?.name ?? info.publisher?.name ?? producer?.name],
     ["Published", info.created ? formatDate(info.created) : undefined],
     ["Updated", info.updated ? formatDate(info.updated) : undefined],
     ["Covers", formatCoverage(start, end)],
@@ -197,15 +201,15 @@ export function ItemDetails({ collectionId, headingLevel = 2, onOpenInMap, actio
             <AccessBadge collection={c} />
           </p>
           <Heading className="rgl-item__title">{c.title}</Heading>
-          {info.publisher || freshness ? (
+          {who || freshness ? (
             <p className="rgl-item__byline">
-              {info.publisher ? (
+              {who ? (
                 <>
-                  <Avatar name={info.publisher.name} src={info.publisher.image} size="sm" decorative />
-                  <span className="rgl-trim rgl-item__publisher">{info.publisher.name}</span>
+                  <Avatar name={who.name} src={who.image} size="sm" decorative />
+                  <span className="rgl-trim rgl-item__publisher">{who.name}</span>
                 </>
               ) : null}
-              {info.publisher && freshness ? (
+              {who && freshness ? (
                 <span className="rgl-item__dot" aria-hidden="true">
                   ·
                 </span>

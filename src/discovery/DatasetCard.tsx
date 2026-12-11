@@ -10,6 +10,7 @@ import { CapIcon } from "../ui/CapIcon";
 import { Chip } from "../ui/Chip";
 import { Thumbnail } from "../ui/Thumbnail";
 import { firstSentence, textField } from "../data/itemSections";
+import { useItemByline } from "./itemOwners";
 
 export interface DatasetCardProps {
   title: string;
@@ -70,6 +71,8 @@ export function DatasetCard({
   const link = href ? safeHref(href) : undefined;
   const shownTags = tags.slice(0, maxTags);
   const facts = meta.filter((m) => m !== null && m !== undefined && m !== false && m !== "");
+  // In a grid every card keeps the same shape, whatever it has to say: empty lines hold their place.
+  const grid = layout === "grid";
   return (
     <article className={[`rgl-dcard rgl-dcard--${layout}`, className].filter(Boolean).join(" ")}>
       <div className="rgl-dcard__media">
@@ -119,7 +122,7 @@ export function DatasetCard({
               </button>
             )}
           </Title>
-          {description ? <p className="rgl-dcard__text">{description}</p> : null}
+          {description ? <p className="rgl-dcard__text">{description}</p> : grid ? <p className="rgl-dcard__text" aria-hidden="true" /> : null}
           {shownTags.length ? (
             <ul className="rgl-dcard__tags" aria-label="Tags">
               {shownTags.map((t) => (
@@ -128,9 +131,11 @@ export function DatasetCard({
                 </li>
               ))}
             </ul>
+          ) : grid ? (
+            <div className="rgl-dcard__tags" aria-hidden="true" />
           ) : null}
         </div>
-        {publisher || facts.length ? (
+        {publisher || facts.length || grid ? (
           <footer className="rgl-dcard__footer">
             {publisher ? (
               <p className="rgl-dcard__publisher">
@@ -169,12 +174,13 @@ export interface CollectionCardProps extends Partial<DatasetCardProps> {
  */
 export function CollectionCard({ collection: c, ...rest }: CollectionCardProps): ReactElement {
   const f = datasetFacts(c);
+  const owner = useItemByline(c.id);
   return (
     <DatasetCard
       title={c.title}
       description={cardSummary(c)}
       thumbnail={<CollectionThumbnail className="rgl-dcard__img" collection={c} loading="lazy" />}
-      publisher={f.publisher}
+      publisher={owner ?? f.publisher}
       kind={f.kind}
       tags={f.keywords}
       badge={<AccessBadge collection={c} />}

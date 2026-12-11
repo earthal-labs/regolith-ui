@@ -8277,3 +8277,41 @@ a.rgl-button {
 .rgl-orgmembers__locked > svg {
   color: var(--rgl-muted);
 }
+
+/* ---------- Round 15 (v0.44): every card in a grid is the same size, whatever it has to say ---------- */
+/* Two lines of title, two of summary, one row of tags and the footer always take the same room, so a card with a short
+   title, no tags or no publisher lines up with its neighbours and with cards in other rows. */
+.rgl-dcard--grid .rgl-dcard__title {
+  line-height: 1.3;
+  min-block-size: calc(2 * 1.3em);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.rgl-dcard--grid .rgl-dcard__text {
+  line-height: 1.45;
+  min-block-size: calc(2 * 1.45em);
+}
+.rgl-dcard--grid .rgl-dcard__tags {
+  /* Tags that don't fit on the one row wrap out of sight rather than being cut in half. */
+  flex-wrap: wrap;
+  overflow: hidden;
+  min-block-size: 1.6rem;
+  max-block-size: 1.6rem;
+}
+.rgl-dcard--grid .rgl-dcard__tags > li {
+  flex: none;
+}
+.rgl-dcard--grid .rgl-dcard__footer {
+  min-block-size: 3rem;
+  box-sizing: border-box;
+}
+.rgl-content__access--icon {
+  align-items: center;
+  inline-size: 1.9rem;
+  block-size: 1.9rem;
+  padding: 0;
+  justify-content: center;
+  border-radius: 999px;
+}

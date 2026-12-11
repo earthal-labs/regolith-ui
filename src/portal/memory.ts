@@ -125,6 +125,7 @@ export function createMemoryPortal(seed: MemoryPortalSeed): MemoryPortal {
     setSharing: call("setSharing"),
     myItems: call("myItems"),
     getItemOwner: call("getItemOwner"),
+    listItemOwners: call("listItemOwners"),
     setItemOwner: call("setItemOwner"),
     getFeatured: call("getFeatured"),
     setFeatured: call("setFeatured"),

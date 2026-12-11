@@ -84,6 +84,7 @@ export function createHttpPortal({ baseUrl, fetch: doFetch = (u, i) => fetch(u, 
     ...(on.has("owner")
       ? {
           getItemOwner: (id) => call("GET", `/items/${enc(id)}/owner`, undefined, { nullOn: [403, 404] }),
+          listItemOwners: () => call("GET", "/items/owners"),
           setItemOwner: (id, userId) => call("PUT", `/items/${enc(id)}/owner`, { userId }),
         }
       : {}),
