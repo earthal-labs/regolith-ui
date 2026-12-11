@@ -4,6 +4,16 @@ All notable changes to this project are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.40.0] - 2026-12-11
+
+### Changed
+
+- Account is a plain settings page: one column of cards under the title. Profile (picture, name, email and Edit profile,
+  then role, member since, last sign-in, items and groups as rows), Sign-in (change password, Sign out) and Delete
+  account, each action at the right of its row.
+- Home goes back to the full-height band with Recently updated beside the title on wide screens (0.38's full cards
+  under a shorter band are gone). Each row now has a larger picture, a line of summary, and the item's kind and age.
+
 ## [0.39.0] - 2026-12-11
 
 ### Fixed
