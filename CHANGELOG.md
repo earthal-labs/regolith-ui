@@ -4,6 +4,28 @@ All notable changes to this project are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.37.0] - 2026-12-11
+
+### Added
+
+- Dataset history: a History tab on item pages lists the versions in Portolan's `versions.json`, with Restore on
+  older ones (`ItemHistory`, `useItemVersions`, `RowList`).
+- The item band's More menu: Upload new version (`updateHref`) and Delete, each shown only to people who may.
+- Saved styles: Save in the symbology panel names a style and keeps it with the dataset as a Portolan style asset,
+  optionally the one maps open with (`styleFromMap`, `PortalAdapter.saveItemStyle`).
+- Organization gains Roles (custom roles from the privilege list), Access (who can join, starting role, default sharing
+  and licence), Status (usage and a catalog check) and Activity (who did what) tabs, each when the backend offers it.
+- Organization > Site gains Organization (name, contact, credit), Maps (basemap, opening area, units) and Footer links;
+  `SiteFooter` shows the links on portal pages and the map viewer opens with the map defaults.
+- Item pages show a hand-written README (Portolan's generated one repeats the page, so it is skipped), bucket addresses
+  under Use in your GIS, and the original file when the collection keeps one (`source` role).
+- `createHttpPortal({ features })` and the optional routes in docs/portal-api.md.
+
+### Fixed
+
+- Menus in the item band open past its foot instead of being cut off.
+- Short portal pages keep the footer at the bottom of the window.
+
 ## [0.36.0] - 2026-12-11
 
 ### Changed

@@ -7686,17 +7686,24 @@ a.rgl-button {
   margin-block-end: 1rem;
 }
 /* An item page's tabs scroll sideways on a narrow phone rather than widening the page. */
+.rgl-org__tabs > .rgl-tabs__list,
 .rgl-item__main .rgl-tabs__list {
   overflow-x: auto;
   scrollbar-width: none;
 }
-.rgl-item__main .rgl-tabs__list::-webkit-scrollbar {
+.rgl-item__main .rgl-tabs__list::-webkit-scrollbar,
+.rgl-org__tabs > .rgl-tabs__list::-webkit-scrollbar {
   display: none;
 }
-.rgl-item__main .rgl-tabs__tab {
+.rgl-item__main .rgl-tabs__tab,
+.rgl-org__tabs > .rgl-tabs__list > .rgl-tabs__tab {
   flex: none;
 }
 @media (max-width: 420px) {
+  .rgl-org__tabs > .rgl-tabs__list {
+    gap: 0;
+  }
+  .rgl-org__tabs > .rgl-tabs__list > .rgl-tabs__tab,
   .rgl-item__main .rgl-tabs__tab {
     padding-inline: 0.6rem;
   }
@@ -7924,6 +7931,7 @@ a.rgl-button {
   background: var(--rgl-bg);
 }
 .rgl-rows__row {
+  box-sizing: border-box;
   display: flex;
   align-items: center;
   gap: 0.75rem;
@@ -7971,6 +7979,11 @@ a.rgl-button {
   .rgl-rows__row {
     flex-wrap: wrap;
   }
+  /* The picture and text share the first line; only the action drops under them when it can't fit beside. */
+  .rgl-rows__main {
+    flex: 1 1 0;
+    min-inline-size: 10rem;
+  }
   .rgl-rows__action {
     margin-inline-start: auto;
   }
@@ -7991,16 +8004,19 @@ a.rgl-button {
 .rgl-statstrip {
   grid-auto-flow: row;
   grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
-  gap: 1px;
+  gap: 0;
   border: 1px solid var(--rgl-border);
   border-radius: var(--rgl-radius);
-  background: var(--rgl-border);
+  background: var(--rgl-bg);
   overflow: hidden;
 }
+/* Rules on each tile's right and bottom edges (the frame clips the outer ones), so a short last row leaves no grey gap. */
 .rgl-statstrip > div,
 .rgl-statstrip > div + div {
-  background: var(--rgl-bg);
   border-inline-start: 0;
+  box-shadow:
+    1px 0 0 var(--rgl-border),
+    0 1px 0 var(--rgl-border);
   padding: 0.85rem 1rem;
 }
 .rgl-statstrip dd a {
@@ -8176,17 +8192,71 @@ a.rgl-button {
     padding-inline: 0.75rem;
   }
 }
-/* Home stays one screen with a footer: the page becomes a column and the Home band takes what the footer leaves. */
-.rgl-portal:has(> .rgl-portal__main--home):has(> .rgl-sitefooter) {
+/* Home stays one screen with a footer: the page becomes a column and the Home band takes what the footer leaves.
+   On phones the band keeps its own height and the footer follows it. */
+@media (min-width: 721px) {
+  .rgl-portal:has(> .rgl-portal__main--home):has(> .rgl-sitefooter) {
+    display: flex;
+    flex-direction: column;
+    block-size: 100dvh;
+    min-block-size: calc(22rem + var(--rgl-sitebar-h, 3.5rem));
+  }
+  .rgl-portal:has(> .rgl-sitefooter) > .rgl-portal__main--home {
+    flex: 1 1 auto;
+    min-block-size: 0;
+  }
+  .rgl-portal:has(> .rgl-sitefooter) > .rgl-portal__main--home > .rgl-home {
+    block-size: 100%;
+  }
+}
+/* Short pages keep the footer at the foot of the window. */
+.rgl-portal:has(> .rgl-sitefooter) {
   display: flex;
   flex-direction: column;
-  block-size: 100dvh;
-  min-block-size: calc(22rem + var(--rgl-sitebar-h, 3.5rem));
+  min-block-size: 100dvh;
 }
-.rgl-portal:has(> .rgl-sitefooter) > .rgl-portal__main--home {
-  flex: 1 1 auto;
-  min-block-size: 0;
+.rgl-portal:has(> .rgl-sitefooter) > .rgl-portal__main {
+  flex: 1 0 auto;
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-inline-size: 0;
 }
-.rgl-portal:has(> .rgl-sitefooter) > .rgl-portal__main--home > .rgl-home {
+/* A switch beside text fields in a settings form gets the same label as they do. */
+.rgl-sitesettings__grid .rgl-segmented__legend {
+  margin-block-end: 0.3rem;
+  font-size: var(--rgl-font-md);
+  font-weight: 500;
+  color: var(--rgl-text);
+}
+/* The item band's menus (More) open past its foot: the band keeps its corners without clipping. */
+.rgl-item__header.rgl-hero {
+  overflow: visible;
+  z-index: 2;
+}
+.rgl-item__header.rgl-hero::before {
+  border-radius: inherit;
+}
+.rgl-item__header.rgl-hero .rgl-hero__contours {
+  clip-path: inset(2rem round calc(var(--rgl-radius) + 8px));
+}
+@media (max-width: 720px) {
+  .rgl-item__header.rgl-hero .rgl-hero__contours {
+    clip-path: inset(2rem);
+  }
+}
+/* The band's contour drawing runs past its edges (clipped by the band's shape); keep it from widening the page. */
+.rgl-portal__main:has(> .rgl-item) {
+  overflow-x: clip;
+}
+.rgl-sitesettings__grid .rgl-segmented__options {
+  box-sizing: border-box;
+  block-size: calc(2.25rem + 2px);
+  align-items: stretch;
+}
+.rgl-sitesettings__grid .rgl-segmented__option span {
+  display: flex;
+  align-items: center;
   block-size: 100%;
+  box-sizing: border-box;
+  padding-block: 0;
 }

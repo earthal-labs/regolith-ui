@@ -19,7 +19,7 @@ Install a release tag from git in your `package.json`. With pnpm 10, allow the p
 ```json
 {
   "dependencies": {
-    "@earthal-labs/regolith-ui": "git+https://github.com/earthal-labs/regolith-ui.git#v0.36.0",
+    "@earthal-labs/regolith-ui": "git+https://github.com/earthal-labs/regolith-ui.git#v0.37.0",
     "maplibre-gl": "^6",
     "react": "^19",
     "react-dom": "^19"
@@ -208,7 +208,10 @@ leaks, not even its name). `createPortalEngine` (in `/core`) is those rules as a
 `FileDrop` build multistep forms such as an Add Data wizard. Pages: `FeaturedContent` (the home page's featured
 datasets and groups) and `FeaturedEditor`, `MyContent` with `BulkShareDialog`, and `GroupPage`. Give `CatalogPortalApp`
 a `portal` and it has them all: featured rows on the catalog, Groups, My content and Organization pages, and Share on
-item pages, each shown only to roles that can use it.
+item pages, each shown only to roles that can use it. Backends that serve the optional routes (`createHttpPortal({ features })`)
+add Organization tabs for Roles (custom roles), Access (who can join, default sharing and licence), Status (usage and a
+catalog check) and Activity, and on item pages a History tab with Restore, a More menu with Upload new version
+(`updateHref`) and Delete, and saved styles; `SiteFooter` shows the footer links set on Organization > Site.
 
 **One top bar on every page.** Give `CatalogPortalApp` a `mapHref` and `CatalogExplorerApp` a `portalHref` (plus the
 same `auth`, `portal` and `home`), and both show the same bar: the site's name (it leads Home), one tab, Datasets, plus

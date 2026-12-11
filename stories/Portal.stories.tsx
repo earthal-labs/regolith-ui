@@ -509,7 +509,7 @@ export const OrganizationSettings: Story = {
   parameters: { layout: "fullscreen" },
   render: function Render() {
     const portal = useMemo(() => createMemoryPortal(fullSeed()), []);
-    const auth = useDemoAuth(SITE_USER);
+    const auth = useDemoAuth(SITE_USER, true);
     return (
       <CatalogPortalApp
         catalogUrl={SAMPLE_CATALOG_URL}
@@ -530,7 +530,7 @@ export const DatasetLifecycle: Story = {
   parameters: { layout: "fullscreen" },
   render: function Render() {
     const portal = useMemo(() => createMemoryPortal(fullSeed()), []);
-    const auth = useDemoAuth(SITE_USER);
+    const auth = useDemoAuth(SITE_USER, true);
     return (
       <CatalogPortalApp
         catalogUrl={SAMPLE_CATALOG_URL}
