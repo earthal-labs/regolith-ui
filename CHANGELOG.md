@@ -6,6 +6,17 @@ All notable changes to this project are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.49.0] - 2026-12-11
+
+### Added
+
+- `Button`: the library's button as a component, in four variants (secondary, primary, quiet, danger), with an icon,
+  and square when it has only an icon.
+- `Card`: the dataset cards' frame for any content: picture, eyebrow, title, text and footer; the whole card is one link
+  (`href`) or button (`onClick`), named by its title.
+- The gallery opens on Foundations after the introduction: colours (every token, read live), type, buttons, cards, form
+  controls and navigation.
+
 ## [0.48.0] - 2026-12-11
 
 ### Added

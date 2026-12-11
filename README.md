@@ -26,7 +26,7 @@ Install a release tag from git in your `package.json`. With pnpm 10, allow the p
 ```json
 {
   "dependencies": {
-    "@earthal-labs/regolith-ui": "git+https://github.com/earthal-labs/regolith-ui.git#v0.48.0",
+    "@earthal-labs/regolith-ui": "git+https://github.com/earthal-labs/regolith-ui.git#v0.49.0",
     "maplibre-gl": "^6",
     "react": "^19",
     "react-dom": "^19"
@@ -174,7 +174,7 @@ pause on hover; errors stay), `ConfirmDialog` (busy while it runs, shows why it 
 checking, valid, warning, invalid), `ActionButton` (busy, then done or failed), `Chip` (tag, toggle, removable, status),
 `Skeleton` and `EmptyState`.
 
-**UI building blocks** (no catalog needed): `SearchBox`, `Thumbnail` (image with a placeholder when it is missing or fails), `CopyField` (and the `useCopy` hook), `Switch`, `Dropdown` (menu button), `Accordion`, `Flow` (drill in and back),
+**UI building blocks** (no catalog needed): `Button` (secondary, primary, quiet, danger; icon-only), `Card`, `SearchBox`, `Thumbnail` (image with a placeholder when it is missing or fails), `CopyField` (and the `useCopy` hook), `Switch`, `Dropdown` (menu button), `Accordion`, `Flow` (drill in and back),
 `SegmentedControl`, `Dialog` (native `<dialog>`), `Tooltip`. All keyboard-operable, following the WAI-ARIA patterns.
 
 Hooks: `usePortolan`, `useCollection`, `useItems`, `useMap`.
