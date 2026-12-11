@@ -15,7 +15,7 @@ import { TextField } from "../ui/TextField";
 import { SegmentedControl } from "../ui/SegmentedControl";
 import { BulkInviteDialog } from "./bulkInvite";
 import { usePortal, usePortalQuery } from "./PortalContext";
-import { privilegesOf } from "./privileges";
+import { privilegesOf, rolesWithin } from "./privileges";
 import type { PortalRole, PortalUser } from "./types";
 
 export interface RoleSelectProps {
@@ -104,6 +104,9 @@ export function MembersTable({ headingLevel = 2, pageTitle, toolbarStart, classN
   const filterId = useId();
   const H = `h${headingLevel}` as "h2" | "h3" | "h4";
   const titleOf = (r: string) => roles.find((x) => x.id === r)?.title ?? r;
+  // Only roles within the person's own privileges can be given, and a member whose role holds more can't be changed.
+  const giveable = useMemo(() => rolesWithin(roles, self), [roles, self]);
+  const canChange = (u: PortalUser) => giveable.some((r) => r.id === u.role);
   const admins = useMemo(
     () => (users.data ?? []).filter((u) => u.status === "active" && privilegesOf(u.role, roles).includes("members:manage")).map((u) => u.id),
     [users.data, roles],
@@ -221,11 +224,11 @@ export function MembersTable({ headingLevel = 2, pageTitle, toolbarStart, classN
                             <Lock size={14} aria-hidden="true" />
                             <span className="rgl-visually-hidden"> (the only administrator, so this role can&rsquo;t change)</span>
                           </span>
-                        ) : manage ? (
+                        ) : manage && canChange(u) ? (
                           <RoleSelect
                             label={`Role of ${name}`}
                             hideLabel
-                            roles={roles}
+                            roles={giveable}
                             value={u.role}
                             onChange={(role) => void run(() => adapter.updateUser(u.id, { role }), isSelf ? refresh : undefined)}
                           />
@@ -332,7 +335,8 @@ export function InviteMembersDialog({ open, onClose }: { open: boolean; onClose:
 
 /** Invite someone by email with a role. How the invitation is delivered is up to the backend. */
 export function InviteDialog({ open, onClose, onInvited, lead, heading = "Invite a member" }: InviteDialogProps) {
-  const { adapter, roles, changed } = usePortal();
+  const { adapter, self, roles: all, changed } = usePortal();
+  const roles = useMemo(() => rolesWithin(all, self), [all, self]);
   const [email, setEmail] = useState("");
   const [name, setName] = useState("");
   const [role, setRole] = useState("viewer");

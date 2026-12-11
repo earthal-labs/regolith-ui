@@ -213,7 +213,7 @@ export type { SiteBannerProps } from "./portal/SiteBanner";
 export { Banner } from "./ui/Banner";
 export type { BannerProps } from "./ui/Banner";
 export type { OrganizationPageProps, OrganizationSection } from "./portal/organization";
-export { BUILT_IN_ROLES, privilegesOf, can, canEditItem, canManageGroup, shareLevels, widerAccess, accessLabel } from "./portal/privileges";
+export { BUILT_IN_ROLES, privilegesOf, can, canEditItem, canManageGroup, rolesWithin, shareLevels, widerAccess, accessLabel } from "./portal/privileges";
 export { createMemoryPortal, seedPortalState } from "./portal/memory";
 export type { MemoryPortal, MemoryPortalSeed } from "./portal/memory";
 export {

@@ -264,13 +264,22 @@ export function createPortalEngine(state: PortalState, options: PortalEngineOpti
   }
   const admins = () => adminsIn(s);
 
+  /**
+   * Nobody gives a role more than they hold: someone who may manage members but not, say, configure the portal can't
+   * make anyone (themselves included) an administrator, nor change or remove a member whose role holds more than theirs.
+   */
+  function needRoleWithin(me: PortalSelf, roleId: string, what: string): void {
+    if (privilegesOf(roleId, s.roles).some((p) => !me.privileges.includes(p))) throw new PortalError(`Your role doesn't allow you to ${what}.`, 403);
+  }
+
   /** Adds one invited member, or throws a PortalError saying what is wrong with the invitation. */
-  function addInvitation(inv: Invitation): PortalUser {
+  function addInvitation(me: PortalSelf, inv: Invitation): PortalUser {
     const email = typeof inv?.email === "string" ? inv.email.trim().toLowerCase() : "";
     if (!EMAIL_RE.test(email) || email.length > 254) throw new PortalError("Enter an email address like name@example.org.");
     if (s.users.some((u) => u.email?.toLowerCase() === email)) throw new PortalError(`${email} is already a member or invited.`, 409);
     const role = inv.role || s.settings?.defaultRole || "viewer";
     if (!s.roles.some((r) => r.id === role)) throw new PortalError("Choose one of the organization's roles.");
+    needRoleWithin(me, role, "invite someone with that role");
     const name = typeof inv.name === "string" ? inv.name.trim().replace(/\s+/g, " ") : "";
     if (name.length > MAX_NAME) throw new PortalError(`Keep the name under ${MAX_NAME} characters.`);
     const u: PortalUser = { id: newId("user"), email, name: name || undefined, role, status: "invited", created: now() };
@@ -316,19 +325,21 @@ export function createPortalEngine(state: PortalState, options: PortalEngineOpti
       }),
     inviteUser: (inv) =>
       run(() => {
-        needPrivilege(need(), "members:manage", "invite members");
-        return addInvitation(inv);
+        const me = need();
+        needPrivilege(me, "members:manage", "invite members");
+        return addInvitation(me, inv);
       }, true),
     inviteUsers: (list) =>
       run(() => {
-        needPrivilege(need(), "members:manage", "invite members");
+        const me = need();
+        needPrivilege(me, "members:manage", "invite members");
         if (!Array.isArray(list)) throw new PortalError("Send a list of invitations.");
         if (list.length > MAX_BULK_INVITES) throw new PortalError(`Invite at most ${MAX_BULK_INVITES} people at a time.`, 413);
         // Each row stands alone: a bad row is reported and skipped, the others are saved.
         return list.map((inv): InviteOutcome => {
           const email = typeof inv?.email === "string" ? inv.email.trim().toLowerCase() : "";
           try {
-            return { email, ok: true, user: addInvitation(inv) };
+            return { email, ok: true, user: addInvitation(me, inv) };
           } catch (e) {
             if (!(e instanceof PortalError)) throw e;
             return { email, ok: false, message: e.message, status: e.status };
@@ -343,6 +354,8 @@ export function createPortalEngine(state: PortalState, options: PortalEngineOpti
         if (!u) throw new PortalError("That member doesn't exist.", 404);
         if (patch.role !== undefined && !s.roles.some((r) => r.id === patch.role)) throw new PortalError("Choose one of the organization's roles.");
         if (patch.status !== undefined && patch.status !== "active" && patch.status !== "disabled") throw new PortalError("Choose active or disabled.");
+        needRoleWithin(me, u.role, "change a member whose role holds more than yours");
+        if (patch.role !== undefined) needRoleWithin(me, patch.role, "give that role");
         // Only role and status change here; anything else in the patch is ignored.
         const clean = { ...(patch.role !== undefined && { role: patch.role }), ...(patch.status !== undefined && { status: patch.status }) };
         const next = { ...u, ...clean };
@@ -360,6 +373,8 @@ export function createPortalEngine(state: PortalState, options: PortalEngineOpti
       run(() => {
         const me = need();
         needPrivilege(me, "members:manage", "remove members");
+        const target = s.users.find((u) => u.id === id);
+        if (target) needRoleWithin(me, target.role, "remove a member whose role holds more than yours");
         if (admins().length === 1 && admins()[0]!.id === id) throw new PortalError("The organization needs at least one administrator.", 409);
         if (s.groups.some((g) => g.owner === id)) throw new PortalError("They own groups. Give those groups to someone else first.", 409);
         if (Object.values(s.items).some((it) => it.owner === id)) throw new PortalError("They own items. Give those items to someone else first.", 409);
