@@ -339,6 +339,45 @@ describe("portal pages", () => {
     expect(screen.queryByText("Never checked")).toBeNull();
   });
 
+  it("CatalogPanel groups findings: one row per kind, worst first, one line per dataset inside", async () => {
+    const adapter = createMemoryPortal(seed("ada"));
+    const warn = (dataset: string, key: string, field: string) => ({
+      severity: "warning" as const,
+      rule: "PTL-AST-010",
+      message: `asset '${key}' has no ${field}`,
+      fix: `add a '${field}'`,
+      dataset,
+    });
+    adapter.catalogHealth = async () => ({
+      checked: "2026-12-11T10:07:00Z",
+      state: "idle",
+      findings: [
+        warn("roads", "roads", "title"),
+        warn("roads", "roads-tiles", "title"),
+        warn("parks", "parks", "title"),
+        warn("roads", "roads", "description"),
+        { severity: "error", rule: "PTL-PRV-001", message: "collection declares no providers", dataset: "roads" },
+        { severity: "error", rule: "PTL-PRV-001", message: "collection declares no providers", dataset: "parks" },
+      ],
+    });
+    render(
+      <PortalProvider adapter={adapter}>
+        <CatalogPanel />
+      </PortalProvider>,
+    );
+    const groups = await screen.findAllByRole("button", { expanded: false });
+    expect(groups.map((b) => b.querySelector(".rgl-formsections__title")?.textContent)).toEqual([
+      "No providers",
+      "Files without a title",
+      "Files without a description",
+    ]);
+    expect(screen.getByText("2 errors, 4 warnings")).toBeTruthy();
+    fireEvent.click(groups[1]!);
+    const rows = screen.getByRole("list", { name: "Files without a title" });
+    expect([...rows.querySelectorAll(".rgl-rows__row")].map((r) => r.textContent)).toEqual(["roadsroads, roads-tiles", "parksparks"]);
+    expect(screen.getByText("add a 'title'")).toBeTruthy();
+  });
+
   it("OrganizationPage shows an added section only to people with its privilege", async () => {
     const sections = [{ id: "receipt", label: "Install receipt", content: <p>Receipt body</p>, privilege: "portal:configure" as const }];
     const admin = render(

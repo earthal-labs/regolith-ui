@@ -157,7 +157,26 @@ function fullSeed(): MemoryPortalSeed {
           fix: "Set a licence on its item page.",
           dataset: "weather/wind-gusts",
         },
-        { severity: "warning", rule: "PTL-THM-002", message: "The thumbnail is missing.", dataset: "boundaries/counties" },
+        ...["boundaries/counties", "weather/hrrr-temperature", "weather/wind-gusts"].map((dataset) => ({
+          severity: "error" as const,
+          rule: "PTL-PRV-001",
+          message: "collection declares no providers",
+          fix: 'add a providers array, e.g. [{"name": "Statistics Agency", "roles": ["producer", "host"]}]',
+          dataset,
+        })),
+        ...[
+          ["boundaries/counties", "counties"],
+          ["boundaries/counties", "counties-tiles"],
+          ["boundaries/counties", "thumbnail"],
+          ["weather/hrrr-temperature", "data"],
+        ].map(([dataset, key]) => ({
+          severity: "warning" as const,
+          rule: "PTL-AST-010",
+          message: `asset '${key}' has no description`,
+          fix: "add a 'description' that tells a reader what this file holds",
+          dataset,
+        })),
+        { severity: "warning", rule: "PTL-VIZ-001", message: "geospatial collection has no asset with the 'thumbnail' role", dataset: "boundaries/counties" },
         {
           severity: "info",
           rule: "PTL-DOC-004",

@@ -7751,6 +7751,10 @@ a.rgl-button {
   outline: 2px solid var(--rgl-focus);
   outline-offset: -2px;
 }
+.rgl-formsections__icon {
+  flex: none;
+  display: inline-flex;
+}
 .rgl-formsections__title {
   flex: none;
   font-weight: 600;
@@ -8034,6 +8038,12 @@ a.rgl-button {
 }
 .rgl-health .rgl-rows__title {
   font-weight: 500;
+}
+.rgl-health__fix {
+  margin: 0;
+  color: var(--rgl-muted);
+  font-size: var(--rgl-font-sm);
+  overflow-wrap: anywhere;
 }
 .rgl-selectfield select {
   inline-size: 100%;
