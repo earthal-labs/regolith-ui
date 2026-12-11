@@ -163,3 +163,95 @@ describe("claimMembership", () => {
     expect(JSON.stringify(input)).toBe(snapshot);
   });
 });
+
+describe("organization settings, roles and activity (v0.37)", () => {
+  it("keeps settings for administrators only, checked", async () => {
+    const e = createPortalEngine(org(), { userId: "admin", now: at });
+    await expect(e.setSettings({ joinDomains: ["not a domain"] })).rejects.toThrow(/email domain/);
+    const saved = await e.setSettings({ joinDomains: ["@Example.GOV", "example.gov"], defaultRole: "publisher", defaultAccess: "org", defaultLicense: "CC0-1.0" });
+    expect(saved).toEqual({ joinDomains: ["example.gov"], defaultRole: "publisher", defaultAccess: "org", defaultLicense: "CC0-1.0" });
+    await expect(e.setSettings({ joinDomains: ["example.gov"], defaultRole: "administrator" })).rejects.toThrow(/administrators/);
+    const viewer = createPortalEngine(e.toState(), { userId: "viewer" });
+    await expect(viewer.getSettings()).rejects.toMatchObject({ status: 403 });
+  });
+
+  it("lets people from an allowed domain join with the default role, never as administrators", () => {
+    const state = org();
+    state.settings = { joinDomains: ["city.gov"], defaultRole: "contributor" };
+    const claims = { sub: "s1", email: "Ann@City.gov", emailVerified: true, name: "Ann" };
+    const joined = claimMembership(state, claims, { now: at });
+    expect(joined.user).toMatchObject({ id: "s1", role: "contributor", status: "active", email: "ann@city.gov" });
+    expect(joined.state.activity?.at(-1)).toMatchObject({ action: "member.join", target: { id: "s1" } });
+    expect(claimMembership(state, { ...claims, emailVerified: false }).user).toBeNull();
+    expect(claimMembership(state, { ...claims, email: "ann@other.gov" }).user).toBeNull();
+    state.settings.defaultRole = "administrator";
+    expect(claimMembership(state, claims).user).toBeNull();
+  });
+
+  it("starts invitations and new items at the organization's defaults", async () => {
+    const state = org();
+    state.settings = { defaultRole: "contributor", defaultAccess: "public" };
+    const admin = createPortalEngine(state, { userId: "admin", newId: () => "n1" });
+    expect((await admin.inviteUser({ email: "x@example.org", role: "" })).role).toBe("contributor");
+    expect((await admin.addItem("new")).access).toBe("public");
+    // A contributor may not share publicly, so their new item starts private.
+    const s2 = admin.toState();
+    s2.users.push({ id: "c", role: "contributor", status: "active" });
+    s2.roles.find((r) => r.id === "contributor")!.privileges.push("content:create");
+    expect((await createPortalEngine(s2, { userId: "c" }).addItem("c1")).access).toBe("private");
+  });
+
+  it("makes, changes and deletes custom roles, never the built-in ones", async () => {
+    const e = createPortalEngine(org(), { userId: "admin", now: at });
+    const role = await e.saveRole({ id: "", title: "Data steward", privileges: ["content:create", "content:edit-any", "made:up"] });
+    expect(role).toEqual({ id: "data-steward", title: "Data steward", privileges: ["content:create", "content:edit-any"] });
+    await expect(e.saveRole({ id: "", title: "data steward", privileges: [] })).rejects.toMatchObject({ status: 409 });
+    await expect(e.saveRole({ id: "viewer", title: "Viewer", privileges: [] })).rejects.toMatchObject({ status: 409 });
+    expect((await e.saveRole({ ...role, title: "Steward" })).title).toBe("Steward");
+    await e.updateUser("pub", { role: "data-steward" });
+    await expect(e.deleteRole("data-steward")).rejects.toThrow(/1 member has this role/);
+    await e.updateUser("pub", { role: "publisher" });
+    await e.deleteRole("data-steward");
+    await expect(e.deleteRole("administrator")).rejects.toMatchObject({ status: 409 });
+    expect((await e.roles()).map((r) => r.id)).toEqual(["viewer", "contributor", "publisher", "administrator"]);
+  });
+
+  it("logs what happened, newest first, for administrators, and keeps at most MAX_ACTIVITY", async () => {
+    const e = createPortalEngine(org(), { userId: "admin", newId: () => "g1", now: at });
+    await e.inviteUser({ email: "z@example.org", role: "viewer" });
+    await e.updateUser("pub", { role: "contributor" });
+    await e.createGroup({ title: "Parks", access: "org", join: "open" });
+    e.record("item.restore", { id: "b", name: "Parks", kind: "item" }, "1.0.0");
+    const log = await e.listActivity();
+    expect(log.map((a) => a.action)).toEqual(["item.restore", "group.create", "member.role", "member.invite"]);
+    expect(log[2]).toMatchObject({ actor: { id: "admin", name: "admin@example.org" }, target: { id: "pub" }, detail: "Contributor" });
+    const state = e.toState();
+    state.activity = Array.from({ length: 300 }, (_, i) => ({ at: at(), action: "x", detail: String(i) }));
+    const e2 = createPortalEngine(state, { userId: "admin", now: at });
+    e2.record("item.delete");
+    const all = await e2.listActivity();
+    expect(all).toHaveLength(300);
+    expect(all[0]!.action).toBe("item.delete");
+    await expect(createPortalEngine(state, { userId: "pub" }).listActivity()).rejects.toMatchObject({ status: 403 });
+  });
+
+  it("keeps the profile, map defaults and footer on the site, checked and public", async () => {
+    const e = createPortalEngine(org(), { userId: "admin" });
+    await expect(e.setFeatured({ items: [], groups: [], footer: [{ label: "Terms", href: "javascript:alert(1)" }] })).rejects.toThrow(/https/);
+    await expect(e.setFeatured({ items: [], groups: [], map: { bbox: [10, 50, 0, 40] } })).rejects.toThrow(/valid box/);
+    await e.setFeatured({
+      items: [],
+      groups: [],
+      profile: { name: "City", email: "Data@City.gov", url: "https://city.gov" },
+      map: { basemap: "dark", units: "imperial", bbox: [-98, 30, -97, 31] },
+      footer: [{ label: "Privacy", href: "/privacy" }],
+    });
+    const seen = await createPortalEngine(e.toState(), { userId: null }).getFeatured();
+    expect(seen.profile).toEqual({ name: "City", email: "data@city.gov", url: "https://city.gov" });
+    expect(seen.map).toEqual({ basemap: "dark", units: "imperial", bbox: [-98, 30, -97, 31] });
+    expect(seen.footer).toEqual([{ label: "Privacy", href: "/privacy" }]);
+    // Left out of a save, they stay.
+    await e.setFeatured({ items: [], groups: [] });
+    expect((await e.getFeatured()).footer).toHaveLength(1);
+  });
+});

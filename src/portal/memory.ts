@@ -110,6 +110,11 @@ export function createMemoryPortal(seed: MemoryPortalSeed): MemoryPortal {
     myItems: call("myItems"),
     getFeatured: call("getFeatured"),
     setFeatured: call("setFeatured"),
+    getSettings: call("getSettings"),
+    setSettings: call("setSettings"),
+    saveRole: call("saveRole"),
+    deleteRole: call("deleteRole"),
+    listActivity: call("listActivity"),
     async updateItemDetails(itemId, details) {
       await sleep();
       const engine = createPortalEngine(state, { userId: signedIn });
