@@ -19,7 +19,7 @@ Install a release tag from git in your `package.json`. With pnpm 10, allow the p
 ```json
 {
   "dependencies": {
-    "@earthal-labs/regolith-ui": "git+https://github.com/earthal-labs/regolith-ui.git#v0.5.2",
+    "@earthal-labs/regolith-ui": "git+https://github.com/earthal-labs/regolith-ui.git#v0.35.0",
     "maplibre-gl": "^6",
     "react": "^19",
     "react-dom": "^19"
@@ -150,13 +150,13 @@ lock badges and signed catalog requests.
 
 **Data discovery** (a catalog as a marketplace)
 
-| Piece                                                        | What it does                                                                                                                                       | Reads from the catalog                                               |
-| ------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
-| `DataCatalog`                                                | Search, filters with counts (type, category, provider, tag, licence), sort, grid or list of dataset cards, skeletons while loading, an empty state | `providers`, `contacts`, `keywords`, `license`, `created`, `updated` |
-| `DatasetCard`                                                | One dataset: image, kind, the publisher's avatar and name, title, a line of description, tags, and "Published/Updated …". Plain values             |                                                                      |
-| `CatalogHero`                                                | The top of a catalog page: title, a big search, topic shortcuts and headline numbers on a dark band                                                |                                                                      |
-| `FacetGroup`                                                 | One filter: checkboxes with counts and "Show all"                                                                                                  |                                                                      |
-| `discover`, `facetOptions`, `datasetFacts`, `freshnessLabel` | The headless logic behind them, also in `/core`                                                                                                    |                                                                      |
+| Piece                                                        | What it does                                                                                                                                                                           | Reads from the catalog                                               |
+| ------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| `DataCatalog`                                                | Search, filters with counts (type, category, provider, tag, licence), sort, grid or list of dataset cards, skeletons while loading, an empty state                                     | `providers`, `contacts`, `keywords`, `license`, `created`, `updated` |
+| `DatasetCard`                                                | One dataset: image, kind, the publisher's avatar and name, title, its summary (`regolith:summary`, or the description's first sentence), tags, and "Published/Updated …". Plain values |                                                                      |
+| `CatalogHero`                                                | The top of a catalog page: title, a big search, topic shortcuts and headline numbers on a dark band                                                                                    |                                                                      |
+| `FacetGroup`                                                 | One filter: checkboxes with counts and "Show all"                                                                                                                                      |                                                                      |
+| `discover`, `facetOptions`, `datasetFacts`, `freshnessLabel` | The headless logic behind them, also in `/core`                                                                                                                                        |                                                                      |
 
 **Feedback and states**: `ProgressBar` (determinate, indeterminate, success, error), `Spinner`, `Avatar` and
 `AvatarGroup` (initials with a steady colour, or a picture), `ToastProvider` and `useToast` (alerts that close themselves and
@@ -211,12 +211,11 @@ a `portal` and it has them all: featured rows on the catalog, Groups, My content
 item pages, each shown only to roles that can use it.
 
 **One top bar on every page.** Give `CatalogPortalApp` a `mapHref` and `CatalogExplorerApp` a `portalHref` (plus the
-same `auth`, `portal` and `home`), and both show the same bar: Home, Datasets and Map as tabs, and the signed-in
-person's menu with Notifications (when you pass `notificationsHref`), My content, Groups, Organization and Settings,
-each only for people who can use it. The way back, on pages inside another, is an arrow at the bar's far left. Wrap a
-page of your own (an Add Data wizard) in `SitePage` for the identical bar, or build it with `useSiteNav`. With `home`,
-the portal opens on a one-screen Home page that administrators design on the Organization page, beside a live
-preview. Organization > Site sets the site's name (the bar and the browser tab), logo, tab icon and accent colour for
+same `auth`, `portal` and `home`), and both show the same bar: the site's name (it leads Home), one tab, Datasets, plus
+any `links` you pass, and the signed-in person's menu with Notifications (when you pass `notificationsHref`), My content,
+Groups, Organization and Account, each only for people who can use it. Maps open from their item pages, so the map has
+no tab. Wrap a page of your own (an Add Data wizard) in `SitePage` for the identical bar, or build it with `useSiteNav`.
+With `home`, the portal opens on a one-screen Home page that administrators design on Organization > Site. Organization > Site sets the site's name (the bar and the browser tab), logo, tab icon and accent colour for
 every page with a site bar. With `addHref`, an "Add data" button sits
 on the Datasets page for roles that may add content; it is never a tab.
 

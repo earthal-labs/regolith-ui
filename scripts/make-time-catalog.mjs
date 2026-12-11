@@ -19,7 +19,7 @@ const out = resolve(process.argv[2] ?? "time-catalog");
 const reference = process.argv[3] ? resolve(process.argv[3]) : undefined;
 const HOUR = 3_600_000;
 // Pixels across the lower 48 for the grid and wind layers. 480 is about 12 km; TIME_CATALOG_WIDTH=2000 is about 3 km,
-// the size of Earth-2's CorrDiff output, for testing performance at full size.
+// the size of a 3 km national forecast, for testing performance at full size.
 const GRID_WIDTH = Number(process.env.TIME_CATALOG_WIDTH ?? 480);
 const start = Math.floor(Date.now() / HOUR) * HOUR - 3 * HOUR;
 const iso = (t) => new Date(t).toISOString().replace(".000Z", "Z");

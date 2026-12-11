@@ -9,6 +9,7 @@ import { Avatar } from "../ui/Avatar";
 import { CapIcon } from "../ui/CapIcon";
 import { Chip } from "../ui/Chip";
 import { Thumbnail } from "../ui/Thumbnail";
+import { firstSentence, textField } from "../data/itemSections";
 
 export interface DatasetCardProps {
   title: string;
@@ -153,6 +154,11 @@ export function DatasetCard({
   );
 }
 
+/** A card's line of text: the collection's `regolith:summary`, or its description's first sentence. */
+export function cardSummary(c: PortolanCollection): string | undefined {
+  return textField(c.raw, "regolith:summary", 300) ?? firstSentence(c.description);
+}
+
 export interface CollectionCardProps extends Partial<DatasetCardProps> {
   collection: PortolanCollection;
 }
@@ -166,7 +172,7 @@ export function CollectionCard({ collection: c, ...rest }: CollectionCardProps):
   return (
     <DatasetCard
       title={c.title}
-      description={c.description?.split(/(?<=\.)\s/)[0]}
+      description={cardSummary(c)}
       thumbnail={<CollectionThumbnail className="rgl-dcard__img" collection={c} loading="lazy" />}
       publisher={f.publisher}
       kind={f.kind}

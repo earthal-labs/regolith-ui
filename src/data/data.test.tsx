@@ -155,3 +155,19 @@ describe("item sections", () => {
     expect(screen.getByText("Not given")).toBeTruthy();
   });
 });
+
+describe("formatCoverage", () => {
+  it("shows a week to the day, years by month, and one date once", async () => {
+    const { formatCoverage } = await import("./ItemDetails");
+    const week = formatCoverage("2026-12-08T00:00:00Z", "2026-12-15T00:00:00Z")!;
+    expect(week).toMatch(/8/);
+    expect(week).toMatch(/15/);
+    expect(week).not.toMatch(/7/); // read in UTC: midnight doesn't slip back to the 7th
+    const years = formatCoverage("2020-01-01T00:00:00Z", "2025-12-31T00:00:00Z")!;
+    expect(years).toMatch(/2020/);
+    expect(years).not.toMatch(/31/);
+    expect(formatCoverage("2026-12-08T00:00:00Z", "2026-12-08T00:00:00Z")).not.toMatch(/–|-\s/);
+    expect(formatCoverage(null, "2026-12-08T00:00:00Z")).toMatch(/^Open to /);
+    expect(formatCoverage(null, null)).toBeUndefined();
+  });
+});

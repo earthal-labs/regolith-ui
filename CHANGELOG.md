@@ -4,6 +4,21 @@ All notable changes to this project are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.35.0] - 2026-12-11
+
+### Fixed
+
+- Dataset cards show the collection's `regolith:summary` (the line written for cards), falling back to the
+  description's first sentence, as docs/catalog-conventions.md always said. They used to cut the description.
+- The item page's "Covers" row reads a short span to the day ("Dec 8 – 15, 2026") instead of "Dec 2026 to Dec 2026",
+  a long one by month, and one date once. Dates are read in UTC, so a midnight-UTC day doesn't slip back a day.
+
+### Changed
+
+- The README's install example pins the current release, and `pnpm check` (`release:check`) now fails when it
+  doesn't. The "One top bar" section describes today's bar (one Datasets tab, Account in the menu, no back arrow).
+- No third-party product names in comments, tests or the changelog.
+
 ## [0.34.0] - 2026-12-11
 
 ### Changed
@@ -612,14 +627,14 @@ problems before, about 20 after, all of them small shifts while a catalog loads)
 
 ### Fixed
 
-- An animated layer switched off and on again stayed blank when the layers left on had the same time steps (Earth-2
-  temperature beside Earth-2 wind). The frame player now re-runs whenever a layer is attached (`attach()`), instead
+- An animated layer switched off and on again stayed blank when the layers left on had the same time steps (3 km
+  temperature beside 3 km wind). The frame player now re-runs whenever a layer is attached (`attach()`), instead
   of waiting for some other change.
 - The portal's hero stopped at the content width: a v0.8.0 container rule overrode the full-bleed catalog page.
 
 ### Changed
 
-- Faster wind and large grids (Earth-2's 2 km CONUS, 6x NOAA's pixels). Wind reads the COG overview nearest
+- Faster wind and large grids (a 2 km grid of the lower 48, 6x the pixels of a 5 km one). Wind reads the COG overview nearest
   1024 px across (streaks don't need more), and sampling allocates nothing per frame. Animated rasters read the
   overview that matches what the screen shows and read again in full when you zoom in. Decoded frames are kept
   by a pixel budget, not a count, and the player never reads ahead further than that keeps. On 2000 px deflate
@@ -636,7 +651,7 @@ problems before, about 20 after, all of them small shifts while a catalog loads)
 - `"regolith:listed": false` leaves a supporting collection (join boundaries, say) out of dataset lists, counts and
   search; it still loads (docs/catalog-conventions.md). `isListed` is in `/core`.
 - `CatalogPortalApp` `links`. `scripts/make-time-catalog.mjs` takes `TIME_CATALOG_WIDTH` (2000 = about 3 km) to
-  test performance at Earth-2 size.
+  test performance at that size.
 
 ## [0.8.0] - 2026-12-10
 

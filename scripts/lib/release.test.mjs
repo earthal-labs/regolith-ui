@@ -39,3 +39,14 @@ describe("release notes", () => {
     expect(releaseProblems("0.2.0", "## [0.2.0] - 2026-12-10\n\n")[0]).toMatch(/empty/);
   });
 });
+
+describe("README install example", () => {
+  it("must pin the version being released", async () => {
+    const { readmeProblems } = await import("./release.mjs");
+    const readme = (v) => `"@earthal-labs/regolith-ui": "git+https://github.com/earthal-labs/regolith-ui.git#v${v}",`;
+    expect(readmeProblems("0.35.0", readme("0.35.0"))).toEqual([]);
+    expect(readmeProblems("0.35.0", readme("0.5.2"))[0]).toMatch(/pins v0\.5\.2/);
+    expect(readmeProblems("0.35.0", "no example")[0]).toMatch(/no install example/);
+    expect(readmeProblems("0.0.0", "")).toEqual([]);
+  });
+});

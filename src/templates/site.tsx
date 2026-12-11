@@ -4,7 +4,7 @@ import type { PortalAdapter } from "../portal/types";
 import type { MenuItem } from "../ui/Dropdown";
 import { AppProviders, SiteBar, type AppBaseProps, type SiteHome, type SiteLink } from "./AppFrame";
 
-/** The app's pages: tabs in the site bar (home, datasets, map) and pages in the user menu (the rest). */
+/** The app's pages: Datasets as the site bar's tab, Home behind the site's name, and pages in the user menu (the rest). */
 export type SiteSection = "home" | "datasets" | "map" | "notifications" | "content" | "groups" | "organization" | "settings";
 
 /** Pages the portal (CatalogPortalApp) shows itself. */
@@ -34,7 +34,7 @@ export interface SiteNavOptions {
 export interface SiteNav {
   /** Tabs: Datasets, then your links. */
   links: SiteLink[];
-  /** The user menu's pages: Notifications, My content, Groups, Organization, Settings. Sign out is added by the menu. */
+  /** The user menu's pages: Notifications, My content, Groups, Organization, Account. Sign out is added by the menu. */
   menu: MenuItem[];
   /** Where the site's name leads: the portal's first page (Home, or Datasets without one). Unset without a portal. */
   homeLink?: SiteHome;
@@ -55,9 +55,10 @@ export function portalHash(section: PortalSection, home = false): string {
 }
 
 /**
- * The site's navigation, the same on every page. Tabs: Home (when the portal has one), Datasets, Map. The signed-in
- * user's menu: Notifications (when you have that page), My content, Groups, Organization (people who can see members or
- * configure the portal) and Settings. A page someone can't use is left out.
+ * The site's navigation, the same on every page. One tab, Datasets, plus your `links`; the site's name leads to the
+ * portal's first page (Home, when it has one). The signed-in user's menu: Notifications (when you have that page), My
+ * content, Groups, Organization (people who can see members or configure the portal) and Account. A page someone can't
+ * use is left out.
  */
 export function useSiteNav({
   portalHref,

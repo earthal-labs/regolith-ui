@@ -91,7 +91,7 @@ function latestStep(steps: PortolanItem[]): PortolanItem | undefined {
   return steps.find((i) => toInstant(i.start) === last) ?? steps[0];
 }
 
-/** Thumbnails are small: read a fine grid (Earth-2's 2 km) from an overview about this wide. */
+/** Thumbnails are small: read a fine grid (2 km) from an overview about this wide. */
 const THUMB_READ_WIDTH = 640;
 
 /** A single-band raster series: colour its latest frame with the series' ramp. */

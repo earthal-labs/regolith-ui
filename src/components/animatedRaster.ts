@@ -91,7 +91,7 @@ export class AnimatedRasterGL implements CustomLayerInterface {
    * holding every step of a week of hours once crashed mobile browsers while scrubbing.
    */
   maxFrames = defaultMaxFrames();
-  /** Most frame pixels kept, so a 2400 px grid (Earth-2) keeps fewer frames than a 960 px one. */
+  /** Most frame pixels kept, so a 2400 px grid keeps fewer frames than a 960 px one. */
   pixelBudget = defaultPixelBudget();
   private framePixels = 0;
 

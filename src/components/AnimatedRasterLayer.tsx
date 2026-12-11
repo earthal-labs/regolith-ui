@@ -78,7 +78,7 @@ export function AnimatedRasterLayer({ collectionId, fallback = null, prefetch = 
   const [failed, setFailed] = useState<string | null>(null);
   const layer = useRef<AnimatedRasterGL | null>(null);
   const id = `${namespaceFor(collectionId)}/animated`;
-  // How many pixels across the screen needs, rounded up to 256 so small zooms don't re-read anything. A fine grid (Earth-2's 2 km)
+  // How many pixels across the screen needs, rounded up to 256 so small zooms don't re-read anything. A fine grid (2 km)
   // is read from a smaller overview while the whole country is in view, and again in full once you zoom in.
   const [detail, setDetail] = useState(0);
   useEffect(() => {
