@@ -23,10 +23,15 @@ export interface DropdownProps {
   items: (MenuItem | { group: string; items: MenuItem[] })[];
   align?: "start" | "end";
   triggerClassName?: string;
+  /**
+   * Name the trigger with visually hidden text instead of `aria-label`. Use it when the trigger shows something that
+   * looks like text but isn't its name (an avatar's initials), so the visible text never contradicts the spoken name.
+   */
+  labelAsText?: boolean;
 }
 
 /** A menu button (WAI-ARIA menu pattern): arrow keys move, Enter picks, Escape closes and returns focus. */
-export function Dropdown({ trigger, label, items, align = "end", triggerClassName = "rgl-icon-button" }: DropdownProps) {
+export function Dropdown({ trigger, label, items, align = "end", triggerClassName = "rgl-icon-button", labelAsText = false }: DropdownProps) {
   const [open, setOpen] = useState(false);
   const id = useId();
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -131,7 +136,7 @@ export function Dropdown({ trigger, label, items, align = "end", triggerClassNam
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={open ? id : undefined}
-        aria-label={label}
+        aria-label={labelAsText ? undefined : label}
         onClick={() => setOpen((o) => !o)}
         onKeyDown={(e) => {
           if (e.key === "ArrowDown") {
@@ -141,6 +146,7 @@ export function Dropdown({ trigger, label, items, align = "end", triggerClassNam
         }}
       >
         {trigger}
+        {labelAsText ? <span className="rgl-visually-hidden">{label}</span> : null}
       </button>
       {open ? (
         <div ref={menuRef} id={id} role="menu" aria-label={label} className={`rgl-menu rgl-menu--${align}`} onKeyDown={onKey}>

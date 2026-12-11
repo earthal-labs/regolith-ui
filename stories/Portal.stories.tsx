@@ -291,7 +291,7 @@ export const InviteFromCsv: Story = {
     const [open, setOpen] = useState(true);
     return (
       <Frame portal={portal}>
-        <button type="button" className="rgl-button" onClick={() => setOpen(true)}>
+        <button type="button" className="rgl-button" style={{ justifySelf: "start" }} onClick={() => setOpen(true)}>
           Invite from CSV
         </button>
         <BulkInviteDialog open={open} onClose={() => setOpen(false)} />
