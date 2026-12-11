@@ -53,7 +53,10 @@ export interface OverviewProps {
   headingLevel: 2 | 3 | 4;
 }
 
-/** The Overview tab: the standard sections, each only when it has something to say, except Description. */
+/**
+ * The Overview tab: the standard sections, each only when it has something to say, except Description. Item pages put the
+ * licence and terms in their own Terms tab (ItemTerms) and leave them out here.
+ */
 export function ItemOverview({
   summary,
   description,
@@ -175,5 +178,50 @@ export function ItemTags({ tags, headingLevel }: { tags: string[]; headingLevel:
         ))}
       </ul>
     </section>
+  );
+}
+
+/**
+ * The Terms tab: the licence (linked to its text when the catalog gives one) and any further conditions. Every item has
+ * the tab, so people always know where to look; when the catalog says nothing, it says so.
+ */
+export function ItemTerms({
+  licence,
+  licenceHref,
+  terms,
+  headingLevel,
+}: {
+  licence?: string;
+  licenceHref?: string;
+  terms?: string;
+  headingLevel: 2 | 3 | 4;
+}): ReactElement {
+  const H = `h${headingLevel}` as ElementType;
+  const sub = Math.min(4, headingLevel + 1) as 3 | 4;
+  return (
+    <div className="rgl-itemsec">
+      <section className="rgl-itemsec__section">
+        <H className="rgl-itemsec__title">Licence</H>
+        {licence ? (
+          <p>
+            {licenceHref ? (
+              <a href={safeHref(licenceHref)} className="rgl-item__inlinelink">
+                {licence}
+              </a>
+            ) : (
+              <strong>{licence}</strong>
+            )}
+          </p>
+        ) : (
+          <p className="rgl-muted">No licence given. Ask the publisher before you reuse it.</p>
+        )}
+      </section>
+      {terms ? (
+        <section className="rgl-itemsec__section">
+          <H className="rgl-itemsec__title">Terms of use</H>
+          <ItemText text={terms} headingBase={sub} />
+        </section>
+      ) : null}
+    </div>
   );
 }

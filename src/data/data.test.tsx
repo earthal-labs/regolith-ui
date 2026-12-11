@@ -94,7 +94,7 @@ describe("ItemDetails and DataUrls", () => {
     const open = vi.fn();
     render(wrap(<ItemDetails collectionId={ID} headingLevel={1} onOpenInMap={open} />));
     expect(await screen.findByRole("heading", { level: 1, name: "Boston Open Space" })).toBeTruthy();
-    expect(screen.getAllByRole("tab").map((t) => t.textContent)).toEqual(["Overview", expect.stringMatching(/^Fields \(\d+\)$/), "Data", "Files"]);
+    expect(screen.getAllByRole("tab").map((t) => t.textContent)).toEqual(["Overview", "Fields", "Data", "Files", "Terms"]);
     // Details has the same rows on every item page, "Not given" where the catalog doesn't say.
     const details = screen.getByRole("heading", { name: "Details" }).parentElement!;
     expect([...details.querySelectorAll("dt")].map((d) => d.textContent)).toEqual([
@@ -142,6 +142,14 @@ describe("item sections", () => {
     expect(screen.getByRole("heading", { name: "Terms of use" })).toBeTruthy();
     expect(screen.getByText("Cite us.")).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Acknowledgements" })).toBeTruthy();
+    cleanup();
+    const { ItemTerms } = await import("./itemSections");
+    render(<ItemTerms headingLevel={2} />);
+    expect(screen.getByText(/No licence given/)).toBeTruthy();
+    cleanup();
+    render(<ItemTerms headingLevel={2} licence="CC-BY-4.0" terms="Cite **us**." />);
+    expect(screen.getByText("CC-BY-4.0")).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Terms of use" })).toBeTruthy();
     cleanup();
     render(<ItemFacts headingLevel={2} rows={[["Owner", undefined]]} />);
     expect(screen.getByText("Not given")).toBeTruthy();

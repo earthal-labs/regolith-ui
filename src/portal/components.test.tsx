@@ -192,8 +192,14 @@ describe("BulkInviteDialog", () => {
         <MembersTable />
       </PortalProvider>,
     );
-    fireEvent.click(await screen.findByRole("button", { name: /Invite from CSV/ }));
-    const dialog = await screen.findByRole("dialog", { name: "Invite members from a file" });
+    // One Invite members button; its switch turns the one-person form into the file form.
+    expect(screen.queryByRole("button", { name: /Invite from CSV/ })).toBeNull();
+    fireEvent.click(await screen.findByRole("button", { name: /Invite members/ }));
+    const single = await screen.findByRole("dialog", { name: "Invite members" });
+    expect(within(single).getByLabelText(/Email/)).toBeTruthy();
+    fireEvent.click(within(single).getByLabelText("Many, from a file"));
+    const dialog = await screen.findByRole("dialog", { name: "Invite members" });
+    await waitFor(() => expect(dialog.querySelector('input[type="file"]')).toBeTruthy());
     const csv = "email,name,role\nnew@x.org,New One,Publisher\nvic@example.org,Vic,viewer\nbad,,\nnew@x.org,,\n";
     const input = dialog.querySelector('input[type="file"]') as HTMLInputElement;
     fireEvent.change(input, { target: { files: [new File([csv], "people.csv", { type: "text/csv" })] } });
@@ -215,8 +221,14 @@ describe("BulkInviteDialog", () => {
         <MembersTable />
       </PortalProvider>,
     );
-    fireEvent.click(await screen.findByRole("button", { name: /Invite from CSV/ }));
-    const dialog = await screen.findByRole("dialog", { name: "Invite members from a file" });
+    // One Invite members button; its switch turns the one-person form into the file form.
+    expect(screen.queryByRole("button", { name: /Invite from CSV/ })).toBeNull();
+    fireEvent.click(await screen.findByRole("button", { name: /Invite members/ }));
+    const single = await screen.findByRole("dialog", { name: "Invite members" });
+    expect(within(single).getByLabelText(/Email/)).toBeTruthy();
+    fireEvent.click(within(single).getByLabelText("Many, from a file"));
+    const dialog = await screen.findByRole("dialog", { name: "Invite members" });
+    await waitFor(() => expect(dialog.querySelector('input[type="file"]')).toBeTruthy());
     const input = dialog.querySelector('input[type="file"]') as HTMLInputElement;
     fireEvent.change(input, { target: { files: [new File([new Uint8Array([0x50, 0x4b, 3, 4])], "people.csv")] } });
     fireEvent.click(within(dialog).getByRole("button", { name: "Review" }));

@@ -119,8 +119,11 @@ export function HomePage({ onSearch, datasetsHref, onBrowse, onOpenItem, itemHre
   // While the saved design loads, show what this device saw last, or quiet bars: never the defaults, which would flash.
   const waiting = !content && loading;
   const shownText: HomeContent = waiting ? (cached ?? {}) : home;
-  const title = waiting && !cached ? undefined : shownText.title || defaults?.title || catalog?.title || "Data catalog";
-  const tagline = waiting && !cached ? undefined : shownText.tagline || defaults?.tagline || catalog?.description?.split(/(?<=\.)\s/)[0];
+  // Words that come from the catalog wait for it, rather than showing a stand-in that then changes size.
+  const catalogWait = !catalog && status === "loading";
+  const title = waiting && !cached ? undefined : shownText.title || defaults?.title || (catalogWait ? undefined : catalog?.title || "Data catalog");
+  // While the headline waits, its placeholder holds the tagline's place too.
+  const tagline = title === undefined ? undefined : shownText.tagline || defaults?.tagline || catalog?.description?.split(/(?<=\.)\s/)[0];
   const image = homeImageOk(home.image) ? home.image : undefined;
   const showSearch = home.search !== false && !!onSearch;
   const picks = home.featured === false ? [] : (featured?.items ?? []).map((id) => getCollection(id)).filter((c): c is PortolanCollection => !!c);
@@ -183,11 +186,6 @@ export function HomePage({ onSearch, datasetsHref, onBrowse, onOpenItem, itemHre
               </a>
             ) : null}
           </div>
-          {listed.length ? (
-            <HomeStats collections={listed} />
-          ) : pending ? (
-            <span className="rgl-homestats rgl-hero__pending rgl-hero__pending--homestats" aria-hidden="true" />
-          ) : null}
         </div>
         {recent.length && home.align !== "center" ? (
           <aside className="rgl-home__recent" aria-labelledby={`${searchId}-recent`}>
@@ -264,10 +262,11 @@ export function HomePage({ onSearch, datasetsHref, onBrowse, onOpenItem, itemHre
 }
 
 /**
- * The home page's numbers as tiles: datasets, maps, sources and the latest change, each with an icon, large enough to
- * read across a room. Hidden collections are left out, as everywhere.
+ * A catalog's numbers as tiles: datasets, maps, sources and the latest change, each with an icon, large enough to read
+ * across a room. Hidden collections are left out, as everywhere. Not on the Home page itself: for a page of your own,
+ * such as a dashboard or a band over a hero picture.
  */
-function HomeStats({ collections }: { collections: PortolanCollection[] }): ReactElement {
+export function HomeStats({ collections }: { collections: PortolanCollection[] }): ReactElement {
   const base = catalogStats(collections);
   const maps = collections.filter((c) => webMapOf(c)).length;
   const datasets = collections.length - maps;

@@ -10,6 +10,8 @@ import {
   type AuthUser,
   Can,
   FeaturedEditor,
+  HomeStats,
+  usePortolan,
   SiteBar,
   SiteEditor,
   AccountSettings,
@@ -406,6 +408,25 @@ export const Account: Story = {
             <AccountSettings title="Account" />
           </main>
         </PortalProvider>
+      </PortolanProvider>
+    );
+  },
+};
+
+/** A catalog's numbers as tiles (not on the Home page; for pages of your own). */
+export const CatalogNumbers: Story = {
+  name: "Catalog numbers (HomeStats)",
+  parameters: { layout: "fullscreen" },
+  render: function Render() {
+    function Stats() {
+      const { collections } = usePortolan();
+      return <HomeStats collections={collections} />;
+    }
+    return (
+      <PortolanProvider catalogUrl={SAMPLE_CATALOG_URL} fetch={sampleFetch}>
+        <div className="rgl-hero" style={{ padding: 32 }}>
+          <Stats />
+        </div>
       </PortolanProvider>
     );
   },
