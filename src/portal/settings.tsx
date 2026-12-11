@@ -38,8 +38,8 @@ const validDate = (iso: string | undefined) => {
 };
 
 /**
- * The signed-in person's account, as a plain settings page: Profile (who they are, Edit profile, role, dates, items,
- * groups), Sign-in (where to change the password, Sign out) and Delete account when the backend offers it.
+ * The signed-in person's account, as a plain settings page: Profile (who they are; Edit profile, Change password and
+ * Sign out; role, dates, items, groups) and Delete account when the backend offers it.
  */
 export function AccountSettings({ accountHref, headingLevel = 2, title, className }: AccountSettingsProps): ReactElement {
   const { self, roles, adapter, refresh } = usePortal();
@@ -94,14 +94,30 @@ export function AccountSettings({ accountHref, headingLevel = 2, title, classNam
               <p className="rgl-acct__name">{name}</p>
               {email && email !== name ? <p className="rgl-acct__email">{email}</p> : null}
             </div>
-            {adapter.updateMe ? (
-              <button type="button" className="rgl-button" onClick={() => setAsk("profile")}>
-                <CapIcon>
-                  <Pencil size={16} aria-hidden="true" />
-                </CapIcon>
-                <span className="rgl-trim">Edit profile</span>
-              </button>
-            ) : null}
+            <div className="rgl-acct__buttons">
+              {adapter.updateMe ? (
+                <button type="button" className="rgl-button" onClick={() => setAsk("profile")}>
+                  <CapIcon>
+                    <Pencil size={16} aria-hidden="true" />
+                  </CapIcon>
+                  <span className="rgl-trim">Edit profile</span>
+                </button>
+              ) : null}
+              {accountHref ? (
+                <a href={safeHref(accountHref)} target="_blank" rel="noreferrer" className="rgl-button rgl-acct__link">
+                  <span className="rgl-trim">Change password</span>
+                  <ExternalLink size={14} aria-hidden="true" />
+                </a>
+              ) : null}
+              {signedIn ? (
+                <button type="button" className="rgl-button" onClick={() => setAsk("signout")}>
+                  <CapIcon>
+                    <LogOut size={16} aria-hidden="true" />
+                  </CapIcon>
+                  <span className="rgl-trim">Sign out</span>
+                </button>
+              ) : null}
+            </div>
           </div>
           <dl className="rgl-acct__rows">
             <div>
@@ -132,36 +148,6 @@ export function AccountSettings({ accountHref, headingLevel = 2, title, classNam
           </dl>
         </div>
       </section>
-
-      {signedIn || accountHref ? (
-        <section className="rgl-acct__section" aria-labelledby="rgl-account-signin">
-          <H id="rgl-account-signin" className="rgl-acct__title">
-            Sign-in
-          </H>
-          <div className="rgl-acct__card">
-            {accountHref ? (
-              <div className="rgl-acct__action">
-                <span>Password</span>
-                <a href={safeHref(accountHref)} target="_blank" rel="noreferrer" className="rgl-button rgl-acct__link">
-                  <span className="rgl-trim">Change</span>
-                  <ExternalLink size={14} aria-hidden="true" />
-                </a>
-              </div>
-            ) : null}
-            {signedIn ? (
-              <div className="rgl-acct__action">
-                <span>Sign out of this device</span>
-                <button type="button" className="rgl-button" onClick={() => setAsk("signout")}>
-                  <CapIcon>
-                    <LogOut size={16} aria-hidden="true" />
-                  </CapIcon>
-                  <span className="rgl-trim">Sign out</span>
-                </button>
-              </div>
-            ) : null}
-          </div>
-        </section>
-      ) : null}
 
       {deleteAccount ? (
         <section className="rgl-acct__section" aria-labelledby="rgl-account-delete">
