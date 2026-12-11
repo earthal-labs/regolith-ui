@@ -7,6 +7,7 @@ import { ConfirmDialog } from "../ui/ConfirmDialog";
 import { Dialog } from "../ui/Dialog";
 import { Dropdown } from "../ui/Dropdown";
 import { FormActions } from "../ui/FormActions";
+import { usePaged } from "../ui/Pagination";
 import { RowList } from "../ui/RowList";
 import { Switch } from "../ui/Switch";
 import { TextField } from "../ui/TextField";
@@ -74,6 +75,7 @@ export function RolesPanel({ headingLevel = 2, className }: RolesPanelProps): Re
   const { adapter, can, roles, refresh, changed } = usePortal();
   const [editing, setEditing] = useState<PortalRole | null>(null);
   const [deleting, setDeleting] = useState<PortalRole | null>(null);
+  const page = usePaged(roles, 20, "Role pages");
   if (!can("portal:configure")) return null;
   const H = `h${headingLevel}` as "h2" | "h3";
   const editable = !!adapter.saveRole;
@@ -102,7 +104,7 @@ export function RolesPanel({ headingLevel = 2, className }: RolesPanelProps): Re
       </div>
       <RowList
         label="Roles"
-        items={roles.map((r) => {
+        items={page.items.map((r) => {
           const builtIn = BUILT_IN.has(r.id);
           return {
             id: r.id,
@@ -137,6 +139,7 @@ export function RolesPanel({ headingLevel = 2, className }: RolesPanelProps): Re
           };
         })}
       />
+      {page.pagination}
       {editing ? (
         <RoleDialog
           role={editing}

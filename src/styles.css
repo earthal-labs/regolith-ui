@@ -1090,20 +1090,15 @@
   border-radius: calc(var(--rgl-radius) - 2px);
   box-shadow: 0 4px 14px rgb(0 0 0 / 0.16);
 }
-.rgl-layerrow[data-drop="before"]::before,
-.rgl-layerrow[data-drop="after"]::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  height: 2px;
-  background: var(--rgl-accent);
+/* While a row is dragged the others slide out of its way; the dragged row follows the pointer exactly. When it is
+   dropped, the list reorders with no transition, so nothing jumps. */
+.rgl-layerlist__list[data-dragging] > .rgl-layerrow:not([data-dragging]) {
+  transition: transform 160ms ease;
 }
-.rgl-layerrow[data-drop="before"]::before {
-  top: -1px;
-}
-.rgl-layerrow[data-drop="after"]::after {
-  bottom: -1px;
+@media (prefers-reduced-motion: reduce) {
+  .rgl-layerlist__list[data-dragging] > .rgl-layerrow:not([data-dragging]) {
+    transition: none;
+  }
 }
 .rgl-layerrow__head {
   display: flex;
@@ -8314,4 +8309,26 @@ a.rgl-button {
   padding: 0;
   justify-content: center;
   border-radius: 999px;
+}
+
+/* ---------- Round 16 (v0.46) ---------- */
+/* Empty places that keep a short last page of the filled catalog grid in a full page's shape (wide screens only). */
+.rgl-discover__spacer {
+  display: none !important;
+}
+@media (min-width: 1100px) {
+  .rgl-discover__grid--fill > .rgl-discover__spacer {
+    display: grid !important;
+    visibility: hidden;
+  }
+}
+/* A button that just did its job (copied): a tick and the success colour for a moment, in place of any text beside it. */
+.rgl-button--done,
+.rgl-button--done:hover {
+  color: var(--rgl-success);
+  border-color: var(--rgl-success-line);
+  background: var(--rgl-success-soft);
+}
+.rgl-layerlist__list[data-dragging] > .rgl-layerrow {
+  border-top-color: transparent;
 }

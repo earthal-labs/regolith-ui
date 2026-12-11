@@ -45,6 +45,23 @@ describe("DataCatalog", () => {
     expect(screen.getByRole("button", { name: "Page 1" }).getAttribute("aria-current")).toBe("page");
   });
 
+  it("keeps a short last page the shape of a full one when the cards fill the window", async () => {
+    render(
+      <AuthProvider adapter={subscriber}>
+        <PortolanProvider catalogUrl={SAMPLE_CATALOG_URL} fetch={sampleFetch}>
+          <DataCatalog onOpen={vi.fn()} pageSize={5} fill />
+        </PortolanProvider>
+      </AuthProvider>,
+    );
+    await waitFor(() => expect(screen.getByRole("status", { name: "" }).textContent).toMatch(/^12 datasets/), { timeout: 5000 });
+    const spacers = () => document.querySelectorAll(".rgl-discover__spacer").length;
+    expect(spacers()).toBe(0);
+    fireEvent.click(screen.getByRole("button", { name: "Page 3" }));
+    expect(cards()).toHaveLength(2);
+    // Hidden placeholders hold the other three places: the two real cards stay the size they are on a full page.
+    expect(spacers()).toBe(3);
+  });
+
   it('leaves out a collection marked "regolith:listed": false, which still loads for joins and links', async () => {
     // US counties only supports a join elsewhere in this catalog.
     const fetch: typeof sampleFetch = async (url, init) => {

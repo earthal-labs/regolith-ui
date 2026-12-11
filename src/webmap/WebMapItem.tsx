@@ -10,7 +10,7 @@ import { Avatar } from "../ui/Avatar";
 import { CapIcon } from "../ui/CapIcon";
 import { ConfirmDialog } from "../ui/ConfirmDialog";
 import { CollectionThumbnail } from "../ui/CollectionThumbnail";
-import { CopyField } from "../ui/CopyField";
+import { CopyRow } from "../data/DataUrls";
 import { Expandable } from "../ui/Expandable";
 import { firstSentence, ItemFacts, ItemOverview, ItemTags, ItemTerms, itemSideColumn, textField } from "../data/itemSections";
 import { Tabs } from "../layout/Tabs";
@@ -219,9 +219,11 @@ export function WebMapItem({
           <ItemFacts rows={facts} headingLevel={(headingLevel + 1) as 2 | 3 | 4} />
           <ItemTags tags={map.tags ?? []} headingLevel={(headingLevel + 1) as 2 | 3 | 4} />
           {link ? (
-            <section className="rgl-item__card">
+            <section className="rgl-item__card rgl-urls">
               <Sub className="rgl-item__subtitle">Share</Sub>
-              <CopyField label="Map link" value={link} />
+              <ul className="rgl-urls__list">
+                <CopyRow name="Map link" url={link} />
+              </ul>
             </section>
           ) : null}
         </aside>

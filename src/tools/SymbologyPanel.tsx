@@ -131,11 +131,11 @@ function Footer({ id, sym, changed, copy, onReset }: { id: string; sym: Symbolog
       {copy && !canSave ? (
         <button
           type="button"
-          className="rgl-button rgl-button--quiet"
+          className={`rgl-button rgl-button--quiet${copied ? " rgl-button--done" : ""}`}
           disabled={!sym}
           onClick={() => void copyText(JSON.stringify({ "regolith:symbology": cleanSymbology(sym!) }, null, 2), `Style for ${id}`)}
         >
-          {copied ? "Copied" : "Copy style"}
+          Copy style
         </button>
       ) : null}
       <span className="rgl-visually-hidden" role="status">

@@ -77,6 +77,9 @@ describe("LayerList", () => {
     const handle = screen.getByRole("button", { name: /Reorder United States Counties/ });
     fireEvent.pointerDown(handle, { clientY: 20, pointerId: 1 });
     fireEvent.pointerMove(handle, { clientY: 70, pointerId: 1 });
+    // The row stops at the end of the list and the row it passed slides up to make room.
+    expect(rows[0]!.style.transform).toBe("translateY(40px)");
+    expect(rows[1]!.style.transform).toBe("translateY(-40px)");
     fireEvent.pointerUp(handle, { clientY: 70, pointerId: 1 });
     expect(ctx.visible).toEqual(["boundaries/us-counties", "reference/natural-earth-countries"]);
   });

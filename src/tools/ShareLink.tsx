@@ -1,5 +1,6 @@
-import { Link2 } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { Check, Link2 } from "lucide-react";
+import { useEffect, useRef } from "react";
+import { useCopy } from "../ui/useCopy";
 import { usePortolan } from "../context/PortolanContext";
 
 interface UrlState {
@@ -113,28 +114,24 @@ export interface ShareButtonProps {
   className?: string;
 }
 
-/** Copy a link to the current view. Pair it with <UrlStateSync /> so the link restores the view. */
+/**
+ * Copy a link to the current view. Pair it with <UrlStateSync /> so the link restores the view. On success the button
+ * itself shows it (a tick, a success colour) for a moment: no text appears beside it, so nothing moves.
+ */
 export function ShareButton({ label = "Copy link to this view", className }: ShareButtonProps) {
-  const [status, setStatus] = useState<string | null>(null);
+  const { copy, copied } = useCopy();
   return (
     <>
       <button
         type="button"
-        className={["rgl-button", className].filter(Boolean).join(" ")}
-        onClick={async () => {
-          try {
-            await navigator.clipboard.writeText(window.location.href);
-            setStatus("Link copied.");
-          } catch {
-            setStatus("Couldn't copy. Copy the address from the browser's address bar.");
-          }
-        }}
+        className={["rgl-button", copied ? "rgl-button--done" : "", className].filter(Boolean).join(" ")}
+        onClick={() => void copy(window.location.href, "Link to this view")}
       >
-        <Link2 size={16} aria-hidden="true" />
+        {copied ? <Check size={16} aria-hidden="true" /> : <Link2 size={16} aria-hidden="true" />}
         <span className="rgl-button__text">{label}</span>
       </button>
-      <span className="rgl-share__status" role="status">
-        {status}
+      <span className="rgl-visually-hidden" role="status">
+        {copied ? "Link copied" : ""}
       </span>
     </>
   );
