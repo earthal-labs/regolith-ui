@@ -43,7 +43,9 @@ export function ItemDetailsEditor({ open, onClose, value, onSave, kind = "item",
   const set = (patch: Partial<ItemDetailsEdit>) => setDraft((d) => ({ ...d, ...patch }));
   const titleMissing = has("title") && !draft.title?.trim();
   const summaryLong = (draft.summary ?? "").length > SUMMARY_MAX;
-  const licenceBad = has("license") && !!draft.license?.trim() && !/^[A-Za-z0-9.+-]{1,64}$/.test(draft.license.trim());
+  // Only a licence someone typed here is checked: a catalog's own (say "Public domain") never blocks saving other fields.
+  const licenceBad =
+    has("license") && (draft.license ?? "") !== (value.license ?? "") && !!draft.license?.trim() && !/^[A-Za-z0-9.+-]{1,64}$/.test(draft.license.trim());
 
   return (
     <Dialog

@@ -170,7 +170,6 @@ export function ItemDetails({ collectionId, headingLevel = 2, onOpenInMap, actio
               <KindIcon size={14} aria-hidden="true" />
               <span className="rgl-trim">{info.kind}</span>
             </span>
-            {info.group ? <span className="rgl-trim">{info.group}</span> : null}
             <AccessBadge collection={c} />
           </p>
           <Heading className="rgl-item__title">{c.title}</Heading>

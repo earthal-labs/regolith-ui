@@ -301,10 +301,10 @@ describe("portal pages", () => {
     const { CatalogPortalApp } = await import("../templates/CatalogPortalApp");
     const catalog = { type: "Catalog", id: "c", stac_version: "1.0.0", description: "Test", title: "Test catalog", links: [] };
     const fetch = async () => new Response(JSON.stringify(catalog), { status: 200, headers: { "content-type": "application/json" } });
-    // The tabs are the same for everyone (Datasets); a member's pages are in their user menu.
+    // The tabs are the same for everyone (Catalog); a member's pages are in their user menu.
     const pages = async (who: string | null) => {
       const view = render(<CatalogPortalApp catalogUrl="https://x.test/catalog.json" fetch={fetch} portal={createMemoryPortal(seed(who))} syncUrl={false} />);
-      await view.findByRole("link", { name: "Datasets" });
+      await view.findByRole("link", { name: "Catalog" });
       if (!who) {
         await new Promise((r) => setTimeout(r, 20));
         const none = view.queryByRole("button", { name: /^Account:/ });
@@ -316,8 +316,8 @@ describe("portal pages", () => {
       view.unmount();
       return names;
     };
-    expect(await pages("ada")).toEqual(["My content", "Groups", "Organization", "Account"]);
-    expect(await pages("vic")).toEqual(["My content", "Groups", "Organization", "Account"]);
+    expect(await pages("ada")).toEqual(["Account", "My content", "Groups", "Organization"]);
+    expect(await pages("vic")).toEqual(["Account", "My content", "Groups", "Organization"]);
     expect(await pages(null)).toEqual([]);
   });
 

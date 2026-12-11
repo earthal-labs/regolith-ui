@@ -37,8 +37,8 @@ describe("one site bar on every page", () => {
   it("gives the portal and an app page the same tabs and the same user menu, by role", async () => {
     const portal = createMemoryPortal(seed("ada"));
     render(<CatalogPortalApp catalogUrl={`${BASE}catalog.json`} fetch={fixtureFetch} portal={portal} home mapHref="./" syncUrl={false} />);
-    await waitFor(() => expect(tabs()).toEqual(["Datasets"]));
-    expect(await menuEntries()).toEqual(["My content", "Groups", "Organization", "Account"]);
+    await waitFor(() => expect(tabs()).toEqual(["Catalog"]));
+    expect(await menuEntries()).toEqual(["Account", "My content", "Groups", "Organization"]);
     cleanup();
 
     render(
@@ -54,9 +54,9 @@ describe("one site bar on every page", () => {
         <h1>Add data</h1>
       </SitePage>,
     );
-    await waitFor(() => expect(tabs()).toEqual(["Datasets"]));
-    expect(screen.getByRole("link", { name: "Datasets" }).getAttribute("href")).toBe("./portal.html#datasets");
-    expect(await menuEntries()).toEqual(["Notifications", "My content", "Groups", "Organization", "Account"]);
+    await waitFor(() => expect(tabs()).toEqual(["Catalog"]));
+    expect(screen.getByRole("link", { name: "Catalog" }).getAttribute("href")).toBe("./portal.html#datasets");
+    expect(await menuEntries()).toEqual(["Account", "Notifications", "My content", "Groups", "Organization"]);
     expect(screen.getByRole("menuitem", { name: "Groups" }).getAttribute("href")).toBe("./portal.html#groups");
   });
 
@@ -67,7 +67,7 @@ describe("one site bar on every page", () => {
       </SitePage>,
     );
     // Viewers may see the member list, so Organization stays; they can't change it (the page's own controls check).
-    expect(await menuEntries()).toEqual(["My content", "Groups", "Organization", "Account"]);
+    expect(await menuEntries()).toEqual(["Account", "My content", "Groups", "Organization"]);
     cleanup();
     render(
       <SitePage
@@ -81,7 +81,7 @@ describe("one site bar on every page", () => {
         <p>map</p>
       </SitePage>,
     );
-    await waitFor(() => expect(tabs()).toEqual(["Datasets"]));
+    await waitFor(() => expect(tabs()).toEqual(["Catalog"]));
     expect(screen.queryByRole("button", { name: /^Account:/ })).toBeNull();
   });
 });
@@ -98,7 +98,7 @@ describe("the site's name", () => {
         syncUrl={false}
       />,
     );
-    await waitFor(() => expect(tabs()).toEqual(["Datasets*"]));
+    await waitFor(() => expect(tabs()).toEqual(["Catalog*"]));
     const bar = screen.getByRole("navigation", { name: "Site" }).closest("header")!;
     expect(within(bar).queryByRole("link", { name: /^Back/ })).toBeNull();
     expect(within(bar).queryByRole("button", { name: /^Back/ })).toBeNull();
@@ -107,7 +107,7 @@ describe("the site's name", () => {
     expect(name.className).toBe("rgl-portalbar__home");
     fireEvent.click(name);
     await waitFor(() => expect(screen.queryByRole("link", { name: "Browse datasets" })).toBeTruthy());
-    expect(tabs()).toEqual(["Datasets"]);
+    expect(tabs()).toEqual(["Catalog"]);
   });
 });
 
@@ -152,7 +152,7 @@ describe("home page", () => {
     const box = await screen.findByRole("searchbox", { name: "Search datasets" });
     fireEvent.change(box, { target: { value: "roads" } });
     fireEvent.submit(box.closest("form")!);
-    await waitFor(() => expect(tabs()).toContain("Datasets*"));
+    await waitFor(() => expect(tabs()).toContain("Catalog*"));
     expect((screen.getByRole("searchbox") as HTMLInputElement).value).toBe("roads");
   });
 
@@ -194,12 +194,12 @@ describe("Add data on the Datasets page", () => {
         syncUrl={false}
       />,
     );
-    await waitFor(() => expect(tabs()).toContain("Datasets*"));
+    await waitFor(() => expect(tabs()).toContain("Catalog*"));
     await screen.findByRole("button", { name: /^Account:/ });
     expect(screen.queryByRole("link", { name: "Add data" })).toBeNull();
     cleanup();
     render(<CatalogPortalApp catalogUrl={`${BASE}catalog.json`} fetch={fixtureFetch} addHref="./add.html" syncUrl={false} />);
-    await screen.findByRole("link", { name: "Datasets" });
+    await screen.findByRole("link", { name: "Catalog" });
     expect(screen.queryByRole("link", { name: "Add data" })).toBeNull();
   });
 });
