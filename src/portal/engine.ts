@@ -526,6 +526,25 @@ export function createPortalEngine(state: PortalState, options: PortalEngineOpti
         if (it.access !== "public") s.featured.items = s.featured.items.filter((x) => x !== itemId);
         return visibleSharing(me, it);
       }, true),
+    getItemOwner: (itemId) =>
+      run(() => {
+        const me = self();
+        const it = itemOf(itemId);
+        if (!it || !itemVisible(me, itemId)) return null;
+        const u = s.users.find((x) => x.id === it.owner);
+        return u ? { id: u.id, ...(u.name ? { name: u.name } : {}), ...(u.imageUrl ? { imageUrl: u.imageUrl } : {}) } : { id: it.owner };
+      }),
+    setItemOwner: (itemId, userId) =>
+      run(() => {
+        const me = need();
+        needPrivilege(me, "content:edit-any", "change who owns an item");
+        const to = s.users.find((x) => x.id === userId);
+        if (!to || to.status !== "active") throw new PortalError("Choose an active member.", 400);
+        const it = itemOf(itemId) ?? (s.items[itemId] = { owner: to.id, access: "public", groups: [] });
+        it.owner = to.id;
+        log("item.owner", { id: itemId, kind: "item" }, to.name ?? to.email);
+        return visibleSharing(me, it);
+      }, true),
     myItems: () =>
       run(() => {
         const me = need();

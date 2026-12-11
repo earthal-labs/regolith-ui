@@ -4,6 +4,28 @@ All notable changes to this project are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.43.0] - 2026-12-11
+
+### Added
+
+- Item pages keep Edit details, Change owner, Upload new version and Delete in one More actions menu beside Share,
+  for datasets and web maps alike. Change owner (administrators) hands an item to any active member.
+- The item details editor takes a new thumbnail (PNG, JPEG, WebP or GIF up to 1 MB) when the adapter has
+  `updateItemThumbnail`.
+- Portal adapters: `getItemOwner`, `setItemOwner` and `updateItemThumbnail`; the HTTP adapter speaks them with the
+  `owner` and `thumbnail` features. The activity log records owner changes.
+
+### Changed
+
+- Web map item pages match dataset pages: the same Details rows (with Covers), Delete moved into the More actions
+  menu, and the owner from the portal. A map published in the catalog takes its publisher, dates, licence and time
+  span from its layers, so its card and Details are filled in, and its summary doubles as the description.
+- Home's button reads "Browse catalog".
+
+### Fixed
+
+- An item page with an animated thumbnail kept the picture beside the title instead of stretching it under the band.
+
 ## [0.42.1] - 2026-12-11
 
 ### Fixed

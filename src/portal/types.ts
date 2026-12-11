@@ -118,6 +118,19 @@ export interface ItemSharing {
   groups: string[];
 }
 
+/** An item's owner as item pages show them. */
+export interface ItemOwner {
+  id: string;
+  name?: string;
+  imageUrl?: string;
+}
+
+/** A new thumbnail for an item: the image's MIME type and its bytes as base64. */
+export interface ThumbnailUpload {
+  contentType: "image/png" | "image/jpeg" | "image/webp" | "image/gif";
+  data: string;
+}
+
 /** What the home page features, in order. */
 export interface FeaturedContent {
   /** Item (collection) ids. Older sites featured items directly; the editor now features groups, and these still show. */
@@ -212,6 +225,7 @@ export type ActivityAction =
   | "item.update"
   | "item.edit"
   | "item.share"
+  | "item.owner"
   | "item.restore"
   | "item.style"
   | "item.delete"
@@ -401,6 +415,21 @@ export interface PortalAdapter {
   setSharing(itemId: string, sharing: Pick<ItemSharing, "access" | "groups">): Promise<ItemSharing>;
   /** Ids of the items the current user owns. */
   myItems(): Promise<string[]>;
+  /**
+   * Who owns an item, as anyone who may see it sees them: their id and public name. Null when the portal has no record
+   * of the item or it isn't shared with the caller. Optional: without it, item pages name the catalog's publisher.
+   */
+  getItemOwner?(itemId: string): Promise<ItemOwner | null>;
+  /**
+   * Give an item to another active member ("content:edit-any"). An item the portal has no record of yet (published
+   * straight to the catalog) gets one, public like before. Optional: without it, item pages offer no Change owner.
+   */
+  setItemOwner?(itemId: string, userId: string): Promise<ItemSharing>;
+  /**
+   * Replace a dataset's thumbnail with an image (PNG, JPEG, WebP or GIF, base64, at most 1 MB). Allowed to whoever may
+   * edit its details. Optional: without it, Edit details has no Thumbnail field.
+   */
+  updateItemThumbnail?(itemId: string, image: ThumbnailUpload): Promise<void>;
 
   getFeatured(): Promise<FeaturedContent>;
   setFeatured(featured: FeaturedContent): Promise<FeaturedContent>;

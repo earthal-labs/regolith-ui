@@ -1,4 +1,4 @@
-import { Layers, Map as MapIcon, Trash2 } from "lucide-react";
+import { Layers, Map as MapIcon, MoreHorizontal } from "lucide-react";
 import { useState, type ElementType, type ReactElement, type ReactNode } from "react";
 import { AccessBadge } from "../auth/components";
 import { datasetFacts, freshnessLabel } from "../catalog/discovery";
@@ -14,7 +14,9 @@ import { CopyField } from "../ui/CopyField";
 import { Expandable } from "../ui/Expandable";
 import { firstSentence, ItemFacts, ItemOverview, ItemTags, ItemTerms, itemSideColumn, textField } from "../data/itemSections";
 import { Tabs } from "../layout/Tabs";
+import { formatCoverage } from "../data/ItemDetails";
 import { Thumbnail } from "../ui/Thumbnail";
+import { Dropdown, type MenuItem } from "../ui/Dropdown";
 
 export interface WebMapItemProps {
   /** The web map's id (as listed in the catalog's collections). */
@@ -30,6 +32,10 @@ export interface WebMapItemProps {
   onDeleted?: () => void;
   /** More buttons beside Open (Share…). */
   actions?: ReactNode;
+  /** Entries for the More actions menu (Edit details, Change owner…). Delete joins them when the map may be deleted. */
+  more?: MenuItem[];
+  /** The map's owner as people know them (a portal's sharing owner). Without it, whoever saved the map or the catalog's publisher. */
+  owner?: string;
   className?: string;
 }
 
@@ -39,7 +45,18 @@ function formatDate(iso: string): string {
 }
 
 /** A web map's item page: what it shows, who made it, its layers, and a button to open it in the map viewer. */
-export function WebMapItem({ mapId, headingLevel = 2, openHref, onOpen, onOpenLayer, onDeleted, actions, className }: WebMapItemProps): ReactElement | null {
+export function WebMapItem({
+  mapId,
+  headingLevel = 2,
+  openHref,
+  onOpen,
+  onOpenLayer,
+  onDeleted,
+  actions,
+  more = [],
+  owner: portalOwner,
+  className,
+}: WebMapItemProps): ReactElement | null {
   const c = useCollection(mapId);
   const { getCollection, webMaps, reloadWebMaps } = usePortolan();
   const [deleting, setDeleting] = useState(false);
@@ -53,13 +70,17 @@ export function WebMapItem({ mapId, headingLevel = 2, openHref, onOpen, onOpenLa
   const canDelete = !!webMaps && record.source === "saved" && !!record.canEdit;
   const topFirst = [...map.layers].reverse();
   // Plain facts in the side card, as on any item page: what it is, what's in it, who made it and when.
-  const owner = record.owner?.name ?? info.publisher?.name;
+  const owner = portalOwner ?? record.owner?.name ?? info.publisher?.name;
+  const menu: MenuItem[] = [...more, ...(canDelete ? [{ label: "Delete", onSelect: () => setDeleting(true) }] : [])];
+  // A map published in the catalog has only a summary: it is the description too, as on a dataset.
+  const description = map.description ?? map.summary;
   // The same rows as a dataset's Details, with Layers in place of format and size.
   const facts: [string, string | undefined][] = [
     ["Type", "Web map"],
     ["Owner", owner],
     ["Published", info.created ? formatDate(info.created) : undefined],
     ["Updated", info.updated ? formatDate(info.updated) : undefined],
+    ["Covers", c.temporal ? formatCoverage(c.temporal[0], c.temporal[1]) : undefined],
     ["Layers", map.layers.length.toLocaleString()],
     ["Licence", c.license],
   ];
@@ -111,7 +132,7 @@ export function WebMapItem({ mapId, headingLevel = 2, openHref, onOpen, onOpenLa
           <ItemOverview
             headingLevel={(headingLevel + 1) as 2 | 3 | 4}
             summary={map.summary ?? firstSentence(map.description)}
-            description={map.description}
+            description={description}
             acknowledgements={textField(c.raw, "regolith:acknowledgements")}
           />
         </Expandable>
@@ -174,13 +195,13 @@ export function WebMapItem({ mapId, headingLevel = 2, openHref, onOpen, onOpenLa
               </button>
             ) : null}
             {actions}
-            {canDelete ? (
-              <button type="button" className="rgl-button" onClick={() => setDeleting(true)}>
-                <CapIcon>
-                  <Trash2 size={16} aria-hidden="true" />
-                </CapIcon>
-                <span className="rgl-trim">Delete</span>
-              </button>
+            {menu.length ? (
+              <Dropdown
+                label="More actions"
+                triggerClassName="rgl-button rgl-item__more"
+                trigger={<MoreHorizontal size={18} aria-hidden="true" />}
+                items={menu}
+              />
             ) : null}
           </div>
         </div>

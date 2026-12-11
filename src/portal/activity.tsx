@@ -42,6 +42,8 @@ export function activitySentence(a: ActivityEntry): string {
       return `edited the details of ${t}`;
     case "item.share":
       return `shared ${t} with ${a.detail ? accessLabel(a.detail as Access).toLowerCase() : "others"}`;
+    case "item.owner":
+      return `gave ${t} to ${a.detail ?? "another member"}`;
     case "item.restore":
       return `restored ${t}${a.detail ? ` to version ${a.detail}` : ""}`;
     case "item.style":

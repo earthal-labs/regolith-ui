@@ -1,5 +1,5 @@
-import { MoreHorizontal, Pencil, Plus, Share2 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { MoreHorizontal, Plus, Share2 } from "lucide-react";
+import { useEffect, useState, type ReactNode } from "react";
 import { FeatureInfo } from "../components/FeatureInfo";
 import { CollectionLayer } from "../components/layers";
 import { Legend } from "../components/Legend";
@@ -33,6 +33,7 @@ import { CatalogLayers } from "../components/layers";
 import { isWebMap, webMapOf } from "../catalog/webmap";
 import { itemDetailsOf } from "../portal/itemDetails";
 import { ItemDetailsEditor } from "../portal/itemEditor";
+import { ChangeOwnerDialog } from "../portal/ChangeOwnerDialog";
 import { WebMapItem } from "../webmap/WebMapItem";
 import { WebMapSessionProvider } from "../webmap/session";
 
@@ -353,19 +354,13 @@ function Portal({
         ) : (
           <>
             {isWebMap(getCollection(page.id)) ? (
-              <WebMapItem
+              <WebMapPage
                 mapId={page.id}
-                headingLevel={1}
+                portal={!!portal}
                 openHref={mapViewerHref?.(page.id)}
                 onOpen={mapViewerHref ? undefined : () => go({ page: "map", id: page.id })}
                 onOpenLayer={(id) => go({ page: "item", id })}
                 onDeleted={() => go({ page: "gallery" })}
-                actions={
-                  <>
-                    <EditMapAction mapId={page.id} />
-                    {portal ? <ShareAction itemId={page.id} title={getCollection(page.id)?.title} /> : null}
-                  </>
-                }
               />
             ) : getCollection(page.id) ? (
               portal ? (
@@ -447,46 +442,6 @@ export function CatalogPortalApp({
   return <AppProviders {...data}>{portal ? <PortalProvider adapter={portal}>{page}</PortalProvider> : page}</AppProviders>;
 }
 
-function EditButton({ onClick }: { onClick: () => void }) {
-  return (
-    <button type="button" className="rgl-button" onClick={onClick}>
-      <CapIcon>
-        <Pencil size={16} aria-hidden="true" />
-      </CapIcon>
-      <span className="rgl-trim">Edit</span>
-    </button>
-  );
-}
-
-/**
- * Edit on a dataset's page: its owner (with content:edit-own) or anyone with content:edit-any, when the backend saves
- * details (updateItemDetails). After a save the catalog is read again, a few times, while the CDN catches up.
- */
-function EditDatasetAction({ itemId }: { itemId: string }) {
-  const { self, adapter, can } = usePortal();
-  const { getCollection } = usePortolan();
-  const catchUp = useCatalogCatchUp();
-  const sharing = usePortalQuery((a) => (self ? a.getSharing(itemId) : Promise.resolve(null)), [itemId, self?.id]);
-  const [open, setOpen] = useState(false);
-  const collection = getCollection(itemId);
-  if (!adapter.updateItemDetails || !collection || !(can("content:edit-any") || canEditItem(self, sharing.data))) return null;
-  return (
-    <>
-      <EditButton onClick={() => setOpen(true)} />
-      <ItemDetailsEditor
-        open={open}
-        onClose={() => setOpen(false)}
-        kind="dataset"
-        value={itemDetailsOf(collection.raw)}
-        onSave={async (details) => {
-          await adapter.updateItemDetails!(itemId, details);
-          catchUp();
-        }}
-      />
-    </>
-  );
-}
-
 /** Reads the catalog again a few times while the CDN catches up with a change. */
 function useCatalogCatchUp() {
   const { refreshCatalog } = usePortolan();
@@ -518,11 +473,18 @@ function DatasetPage({
   const { getCollection, refreshCatalog } = usePortolan();
   const catchUp = useCatalogCatchUp();
   const sharing = usePortalQuery((a) => (self ? a.getSharing(itemId) : Promise.resolve(null)), [itemId, self?.id]);
+  const [ownerRevision, setOwnerRevision] = useState(0);
+  const owner = usePortalQuery((a) => (a.getItemOwner ? a.getItemOwner(itemId) : Promise.resolve(null)), [itemId, self?.id, ownerRevision]);
   const [deleting, setDeleting] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const [owning, setOwning] = useState(false);
   const collection = getCollection(itemId);
   const editable = can("content:edit-any") || canEditItem(self, sharing.data);
+  // Everything an owner or administrator does to the dataset, past View and Share, lives in one More menu.
   const more: MenuItem[] = editable
     ? [
+        ...(adapter.updateItemDetails && collection ? [{ label: "Edit details", onSelect: () => setEditing(true) }] : []),
+        ...(adapter.setItemOwner && can("content:edit-any") ? [{ label: "Change owner", onSelect: () => setOwning(true) }] : []),
         ...(updateHref && can("content:create") ? [{ label: "Upload new version", href: updateHref(itemId) }] : []),
         ...(adapter.deleteItem ? [{ label: "Delete", onSelect: () => setDeleting(true) }] : []),
       ]
@@ -533,6 +495,7 @@ function DatasetPage({
         collectionId={itemId}
         headingLevel={1}
         onOpenInMap={onOpenInMap}
+        owner={owner.data ? (owner.data.name ?? undefined) : undefined}
         onRestoreVersion={
           editable && adapter.restoreItemVersion
             ? async (version) => {
@@ -543,7 +506,6 @@ function DatasetPage({
         }
         actions={
           <>
-            <EditDatasetAction itemId={itemId} />
             <ShareAction itemId={itemId} title={collection?.title} />
             {more.length ? (
               <Dropdown
@@ -555,6 +517,28 @@ function DatasetPage({
             ) : null}
           </>
         }
+      />
+      {collection && adapter.updateItemDetails ? (
+        <ItemDetailsEditor
+          open={editing}
+          onClose={() => setEditing(false)}
+          kind="dataset"
+          value={itemDetailsOf(collection.raw)}
+          thumbnail={collection.thumbnail}
+          onThumbnail={adapter.updateItemThumbnail ? (image) => adapter.updateItemThumbnail!(itemId, image) : undefined}
+          onSave={async (details) => {
+            await adapter.updateItemDetails!(itemId, details);
+            catchUp();
+          }}
+        />
+      ) : null}
+      <ChangeOwnerDialog
+        open={owning}
+        onClose={() => setOwning(false)}
+        itemId={itemId}
+        itemTitle={collection?.title}
+        ownerId={owner.data?.id ?? sharing.data?.owner}
+        onSaved={() => setOwnerRevision((n) => n + 1)}
       />
       {deleting && adapter.deleteItem ? (
         <ConfirmDialog
@@ -576,16 +560,99 @@ function DatasetPage({
   );
 }
 
-/** Edit on a saved web map's page, for people who may save over it: title, summary, description and tags. */
-function EditMapAction({ mapId }: { mapId: string }) {
+/** A web map's item page, with the same Share and More actions menu as a dataset's. */
+function WebMapPage({
+  mapId,
+  portal,
+  ...rest
+}: {
+  mapId: string;
+  portal: boolean;
+  openHref?: string;
+  onOpen?: () => void;
+  onOpenLayer: (id: string) => void;
+  onDeleted: () => void;
+}) {
+  const { getCollection } = usePortolan();
+  const title = getCollection(mapId)?.title;
+  return portal ? <PortalWebMapPage mapId={mapId} title={title} {...rest} /> : <PlainWebMapPage mapId={mapId} {...rest} />;
+}
+
+/** A web map's page without a portal: Edit details (saved maps) and Delete in the More actions menu. */
+function PlainWebMapPage({
+  mapId,
+  ...rest
+}: {
+  mapId: string;
+  openHref?: string;
+  onOpen?: () => void;
+  onOpenLayer: (id: string) => void;
+  onDeleted: () => void;
+}) {
+  const edit = useEditMap(mapId);
+  return (
+    <>
+      <WebMapItem mapId={mapId} headingLevel={1} {...rest} more={edit.item ? [edit.item] : []} />
+      {edit.dialog}
+    </>
+  );
+}
+
+function PortalWebMapPage({
+  mapId,
+  title,
+  ...rest
+}: {
+  mapId: string;
+  title?: string;
+  openHref?: string;
+  onOpen?: () => void;
+  onOpenLayer: (id: string) => void;
+  onDeleted: () => void;
+}) {
+  const { self, adapter, can } = usePortal();
+  const [ownerRevision, setOwnerRevision] = useState(0);
+  const owner = usePortalQuery((a) => (a.getItemOwner ? a.getItemOwner(mapId) : Promise.resolve(null)), [mapId, self?.id, ownerRevision]);
+  const sharing = usePortalQuery((a) => (self ? a.getSharing(mapId) : Promise.resolve(null)), [mapId, self?.id, ownerRevision]);
+  const [owning, setOwning] = useState(false);
+  const edit = useEditMap(mapId);
+  const more: MenuItem[] = [
+    ...(edit.item ? [edit.item] : []),
+    ...(adapter.setItemOwner && can("content:edit-any") ? [{ label: "Change owner", onSelect: () => setOwning(true) }] : []),
+  ];
+  return (
+    <>
+      <WebMapItem
+        mapId={mapId}
+        headingLevel={1}
+        {...rest}
+        owner={owner.data?.name ?? undefined}
+        more={more}
+        actions={<ShareAction itemId={mapId} title={title} />}
+      />
+      {edit.dialog}
+      <ChangeOwnerDialog
+        open={owning}
+        onClose={() => setOwning(false)}
+        itemId={mapId}
+        itemTitle={title}
+        ownerId={owner.data?.id ?? sharing.data?.owner}
+        onSaved={() => setOwnerRevision((n) => n + 1)}
+      />
+    </>
+  );
+}
+
+/** "Edit details" for a saved web map, for people who may save over it: title, summary, description and tags. */
+function useEditMap(mapId: string): { item?: MenuItem; dialog: ReactNode } {
   const { getCollection, webMaps, reloadWebMaps } = usePortolan();
   const [open, setOpen] = useState(false);
   const record = webMapOf(getCollection(mapId));
-  if (!webMaps || !record || record.source !== "saved" || !record.canEdit) return null;
+  if (!webMaps || !record || record.source !== "saved" || !record.canEdit) return { dialog: null };
   const { map } = record;
-  return (
-    <>
-      <EditButton onClick={() => setOpen(true)} />
+  return {
+    item: { label: "Edit details", onSelect: () => setOpen(true) },
+    dialog: (
       <ItemDetailsEditor
         open={open}
         onClose={() => setOpen(false)}
@@ -602,8 +669,8 @@ function EditMapAction({ mapId }: { mapId: string }) {
           await reloadWebMaps();
         }}
       />
-    </>
-  );
+    ),
+  };
 }
 
 /** Share on an item page, only for someone who may change the item's sharing. */

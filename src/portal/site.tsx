@@ -199,12 +199,12 @@ function BrandPreview({ brand, fallbackName }: { brand: SiteBrand; fallbackName:
         {logo && brandImageOk(logo) ? <img className="rgl-brandpreview__logo" src={logo} alt="" /> : null}
         <span className="rgl-brandpreview__name rgl-trim">{brand.name?.trim() || fallbackName}</span>
         <span className="rgl-brandpreview__tabitem" style={{ background: `color-mix(in srgb, ${accent} 10%, white)` }}>
-          Datasets
+          Catalog
         </span>
       </div>
       <div className="rgl-brandpreview__body" aria-hidden="true">
         <span className="rgl-brandpreview__button" style={{ background: accent }}>
-          Browse datasets
+          Browse catalog
         </span>
         <span className="rgl-brandpreview__link" style={{ color: accent }}>
           A link

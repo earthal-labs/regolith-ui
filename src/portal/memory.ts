@@ -124,6 +124,8 @@ export function createMemoryPortal(seed: MemoryPortalSeed): MemoryPortal {
     getSharing: call("getSharing"),
     setSharing: call("setSharing"),
     myItems: call("myItems"),
+    getItemOwner: call("getItemOwner"),
+    setItemOwner: call("setItemOwner"),
     getFeatured: call("getFeatured"),
     setFeatured: call("setFeatured"),
     getSettings: call("getSettings"),
@@ -164,6 +166,7 @@ export function createMemoryPortal(seed: MemoryPortalSeed): MemoryPortal {
         }),
       restoreItemVersion: (id, version) => asEditor(id, (e) => e.record("item.restore", { id, kind: "item" }, version)),
       saveItemStyle: (id, style) => asEditor(id, (e) => e.record("item.style", { id, kind: "item" }, style.title)),
+      updateItemThumbnail: (id) => asEditor(id, (e) => e.record("item.edit", { id, kind: "item" }, "thumbnail")),
       catalogHealth: async () => {
         await admin();
         return { ...health, findings: [...health.findings] };

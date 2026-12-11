@@ -1,4 +1,6 @@
-import { useEffect, useState, type ReactElement } from "react";
+import { useEffect, useMemo, useState, type ReactElement } from "react";
+import { FileDrop } from "../ui/FileDrop";
+import { safeHref } from "../catalog/url";
 import { Notice } from "../layout/feedback";
 import { Dialog } from "../ui/Dialog";
 import { FormActions } from "../ui/FormActions";
@@ -6,7 +8,7 @@ import { FormSections, type FormSection } from "../ui/FormSections";
 import { MarkdownEditor } from "../ui/MarkdownEditor";
 import { TextField } from "../ui/TextField";
 import { itemDetailsFields, parseTags, SUMMARY_MAX } from "./itemDetails";
-import type { ItemDetailsEdit } from "./types";
+import type { ItemDetailsEdit, ThumbnailUpload } from "./types";
 
 export interface ItemDetailsEditorProps {
   open: boolean;
@@ -19,6 +21,25 @@ export interface ItemDetailsEditorProps {
   kind?: string;
   /** Leave out fields an item kind doesn't have (a web map has no licence). */
   fields?: (keyof ItemDetailsEdit)[];
+  /** The item's thumbnail now, shown beside the Thumbnail field. */
+  thumbnail?: string;
+  /** Save a new thumbnail. With it, the editor has a Thumbnail field; it runs before onSave. */
+  onThumbnail?: (image: ThumbnailUpload) => Promise<void>;
+}
+
+/** Largest thumbnail accepted, in bytes. */
+export const THUMBNAIL_MAX_BYTES = 1024 * 1024;
+const THUMBNAIL_TYPES = ["image/png", "image/jpeg", "image/webp", "image/gif"] as const;
+
+/** A chosen image file as a ThumbnailUpload, or a message saying why it can't be one. */
+export async function thumbnailUpload(file: File): Promise<ThumbnailUpload | string> {
+  const type = (THUMBNAIL_TYPES as readonly string[]).includes(file.type) ? (file.type as ThumbnailUpload["contentType"]) : null;
+  if (!type) return "Use a PNG, JPEG, WebP or GIF image.";
+  if (file.size > THUMBNAIL_MAX_BYTES) return "Use an image under 1 MB.";
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  let bin = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return { contentType: type, data: btoa(bin) };
 }
 
 const ALL_FIELDS: (keyof ItemDetailsEdit)[] = ["title", "summary", "description", "terms", "acknowledgements", "keywords", "license"];
@@ -28,7 +49,19 @@ const ALL_FIELDS: (keyof ItemDetailsEdit)[] = ["title", "summary", "description"
  * fields are Markdown with a formatting tool bar and a preview. Show it only to people who may edit the item; the
  * backend checks again.
  */
-export function ItemDetailsEditor({ open, onClose, value, onSave, kind = "item", fields = ALL_FIELDS }: ItemDetailsEditorProps): ReactElement {
+export function ItemDetailsEditor({
+  open,
+  onClose,
+  value,
+  onSave,
+  kind = "item",
+  fields = ALL_FIELDS,
+  thumbnail,
+  onThumbnail,
+}: ItemDetailsEditorProps): ReactElement {
+  const [image, setImage] = useState<File[]>([]);
+  const imageUrl = useMemo(() => (image[0] && typeof URL.createObjectURL === "function" ? URL.createObjectURL(image[0]) : undefined), [image]);
+  useEffect(() => () => (imageUrl ? URL.revokeObjectURL(imageUrl) : undefined), [imageUrl]);
   const [draft, setDraft] = useState<ItemDetailsEdit>(value);
   const [tags, setTags] = useState((value.keywords ?? []).join(", "));
   const [error, setError] = useState<string | null>(null);
@@ -36,6 +69,7 @@ export function ItemDetailsEditor({ open, onClose, value, onSave, kind = "item",
     if (!open) return;
     setDraft(value);
     setTags((value.keywords ?? []).join(", "));
+    setImage([]);
     setError(null);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- reset only when the dialog opens
   }, [open]);
@@ -61,6 +95,11 @@ export function ItemDetailsEditor({ open, onClose, value, onSave, kind = "item",
           onSave={async () => {
             setError(null);
             try {
+              if (onThumbnail && image[0]) {
+                const upload = await thumbnailUpload(image[0]);
+                if (typeof upload === "string") throw new Error(upload);
+                await onThumbnail(upload);
+              }
               const picked = Object.fromEntries(Object.entries({ ...draft, keywords: parseTags(tags) }).filter(([k]) => has(k as keyof ItemDetailsEdit)));
               await onSave(itemDetailsFields(picked as ItemDetailsEdit));
               // "Saved" shows for a moment before the dialog closes.
@@ -94,6 +133,26 @@ export function ItemDetailsEditor({ open, onClose, value, onSave, kind = "item",
                       status={titleMissing ? "invalid" : "idle"}
                       message={titleMissing ? "Give it a title." : undefined}
                     />
+                  ),
+                }
+              : null,
+            onThumbnail
+              ? {
+                  id: "thumbnail",
+                  title: "Thumbnail",
+                  preview: image[0] ? image[0].name : thumbnail ? "Current picture" : "None",
+                  children: (
+                    <div className="rgl-itemedit__thumb">
+                      {imageUrl || safeHref(thumbnail) ? <img className="rgl-itemedit__thumbimg" src={imageUrl ?? safeHref(thumbnail)} alt="" /> : null}
+                      <FileDrop
+                        files={image}
+                        onChange={(files) => setImage(files.slice(-1))}
+                        accept="image/png,image/jpeg,image/webp,image/gif"
+                        multiple={false}
+                        maxSize={THUMBNAIL_MAX_BYTES}
+                        listLabel="Chosen image"
+                      />
+                    </div>
                   ),
                 }
               : null,

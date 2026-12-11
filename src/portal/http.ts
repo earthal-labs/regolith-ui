@@ -20,7 +20,7 @@ export interface HttpPortalOptions {
  * "delete" (DELETE /items/:id), "history" (POST /items/:id/restore), "styles" (POST /items/:id/styles), "health"
  * (GET/POST /health), "usage" (GET /usage).
  */
-export type PortalFeature = "settings" | "roles" | "activity" | "delete" | "history" | "styles" | "health" | "usage";
+export type PortalFeature = "settings" | "roles" | "activity" | "delete" | "history" | "styles" | "health" | "usage" | "owner" | "thumbnail";
 
 const enc = encodeURIComponent;
 
@@ -81,6 +81,13 @@ export function createHttpPortal({ baseUrl, fetch: doFetch = (u, i) => fetch(u, 
     ...(on.has("activity") ? { listActivity: () => call("GET", "/activity") } : {}),
     ...(on.has("delete") ? { deleteItem: (id) => call("DELETE", `/items/${enc(id)}`) } : {}),
     ...(on.has("history") ? { restoreItemVersion: (id, version) => call("POST", `/items/${enc(id)}/restore`, { version }) } : {}),
+    ...(on.has("owner")
+      ? {
+          getItemOwner: (id) => call("GET", `/items/${enc(id)}/owner`, undefined, { nullOn: [403, 404] }),
+          setItemOwner: (id, userId) => call("PUT", `/items/${enc(id)}/owner`, { userId }),
+        }
+      : {}),
+    ...(on.has("thumbnail") ? { updateItemThumbnail: (id, image) => call("PUT", `/items/${enc(id)}/thumbnail`, image) } : {}),
     ...(on.has("styles") ? { saveItemStyle: (id, style) => call("POST", `/items/${enc(id)}/styles`, style) } : {}),
     ...(on.has("health") ? { catalogHealth: () => call("GET", "/health"), checkCatalog: () => call("POST", "/health") } : {}),
     ...(on.has("usage") ? { usage: () => call("GET", "/usage") } : {}),

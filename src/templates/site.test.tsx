@@ -106,7 +106,7 @@ describe("the site's name", () => {
     const name = bar.querySelector("a, button")!;
     expect(name.className).toBe("rgl-portalbar__home");
     fireEvent.click(name);
-    await waitFor(() => expect(screen.queryByRole("link", { name: "Browse datasets" })).toBeTruthy());
+    await waitFor(() => expect(screen.queryByRole("link", { name: "Browse catalog" })).toBeTruthy());
     expect(tabs()).toEqual(["Catalog"]);
   });
 });

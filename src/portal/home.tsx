@@ -96,7 +96,7 @@ export function useHomeText(defaults?: HomeContent): { title?: string; tagline?:
 export interface HomePageProps {
   /** Search from the home page: open the catalog with this query. Leave out to hide the search. */
   onSearch?: (query: string) => void;
-  /** The catalog page ("Browse datasets"). */
+  /** The catalog page ("Browse catalog"). */
   datasetsHref?: string;
   /** Open the catalog in the app instead of following the link. */
   onBrowse?: () => void;
@@ -199,7 +199,7 @@ export function HomePage({ onSearch, datasetsHref, onBrowse, onOpenItem, itemHre
                     : undefined
                 }
               >
-                <span className="rgl-trim">Browse datasets</span>
+                <span className="rgl-trim">Browse catalog</span>
               </a>
             ) : null}
           </div>

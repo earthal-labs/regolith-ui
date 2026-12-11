@@ -163,11 +163,15 @@ describe("Edit on the item page", () => {
     { id: "vic", name: "Vic", email: "v@x.org", role: "viewer", status: "active" as const },
   ];
 
-  it("shows Edit to an administrator and saves through the portal; a viewer gets no Edit", async () => {
+  it("puts Edit details in the More actions menu for an administrator and saves through the portal; a viewer gets no menu", async () => {
     const { CatalogPortalApp } = await import("../templates/CatalogPortalApp");
-    const p = createMemoryPortal({ signedIn: "ada", users });
+    const p = createMemoryPortal({ signedIn: "ada", users, extras: {} });
     const view = render(<CatalogPortalApp catalogUrl="https://x.test/catalog.json" fetch={fetch} portal={p} syncUrl={false} initialItem="parks" />);
-    fireEvent.click(await view.findByRole("button", { name: "Edit" }, { timeout: 5000 }));
+    fireEvent.click(await view.findByRole("button", { name: "More actions" }, { timeout: 5000 }));
+    expect(view.getByRole("menuitem", { name: "Change owner" })).toBeTruthy();
+    expect(view.queryByRole("button", { name: "Edit" })).toBeNull();
+    fireEvent.click(view.getByRole("menuitem", { name: "Edit details" }));
+    expect(view.getByRole("button", { name: /Thumbnail/ })).toBeTruthy();
     expect((view.getByLabelText(/^Title/) as HTMLInputElement).value).toBe("Parks");
     fireEvent.change(view.getByLabelText(/^Title/), { target: { value: "City parks" } });
     await act(async () => fireEvent.click(view.getByRole("button", { name: "Save" })));
@@ -178,6 +182,30 @@ describe("Edit on the item page", () => {
     const other = render(<CatalogPortalApp catalogUrl="https://x.test/catalog.json" fetch={fetch} portal={p} syncUrl={false} initialItem="parks" />);
     await other.findByRole("heading", { name: "Parks" }, { timeout: 5000 });
     await new Promise((r) => setTimeout(r, 50));
-    expect(other.queryByRole("button", { name: "Edit" })).toBeNull();
+    expect(other.queryByRole("button", { name: "More actions" })).toBeNull();
+  });
+
+  it("hands an item to another member from Change owner, and shows the new owner", async () => {
+    const { CatalogPortalApp } = await import("../templates/CatalogPortalApp");
+    const p = createMemoryPortal({ signedIn: "ada", users });
+    const view = render(<CatalogPortalApp catalogUrl="https://x.test/catalog.json" fetch={fetch} portal={p} syncUrl={false} initialItem="parks" />);
+    fireEvent.click(await view.findByRole("button", { name: "More actions" }, { timeout: 5000 }));
+    fireEvent.click(view.getByRole("menuitem", { name: "Change owner" }));
+    const select = (await view.findByLabelText("New owner")) as HTMLSelectElement;
+    await waitFor(() => expect(select.querySelectorAll("option").length).toBeGreaterThan(1));
+    fireEvent.change(select, { target: { value: "vic" } });
+    await act(async () => fireEvent.click(view.getByRole("button", { name: "Save" })));
+    await waitFor(() => expect(view.getAllByText("Vic").length).toBeGreaterThan(0));
+    expect(await p.getItemOwner!("parks")).toMatchObject({ id: "vic", name: "Vic" });
+  });
+});
+
+describe("thumbnailUpload", () => {
+  it("takes small pictures and turns down other files", async () => {
+    const { thumbnailUpload, THUMBNAIL_MAX_BYTES } = await import("./itemEditor");
+    const png = new File([new Uint8Array([137, 80, 78, 71])], "a.png", { type: "image/png" });
+    expect(await thumbnailUpload(png)).toEqual({ contentType: "image/png", data: "iVBORw==" });
+    expect(await thumbnailUpload(new File(["x"], "a.svg", { type: "image/svg+xml" }))).toBe("Use a PNG, JPEG, WebP or GIF image.");
+    expect(await thumbnailUpload(new File([new Uint8Array(THUMBNAIL_MAX_BYTES + 1)], "big.png", { type: "image/png" }))).toBe("Use an image under 1 MB.");
   });
 });

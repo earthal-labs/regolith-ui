@@ -6699,6 +6699,16 @@ a.rgl-button {
 .rgl-thumbnail-picture {
   display: contents;
 }
+/* The animation's source is a hint, never a box: left in the layout it took a grid cell and pushed the picture out. */
+.rgl-thumbnail-picture > source {
+  display: none;
+}
+@media (min-width: 801px) {
+  .rgl-item__header .rgl-item__thumb {
+    grid-column: 2;
+    grid-row: 1;
+  }
+}
 
 /* ---------- Account (v0.39): a plain account page. One column under the page title, a section per subject (Profile,
    Sign-in, Delete account), each a card of label/value rows with its action at the right. Phones stack the same cards. ---------- */
@@ -7298,6 +7308,19 @@ a.rgl-button {
   border: 1px solid var(--rgl-border);
   border-radius: calc(var(--rgl-radius) - 2px);
   background: var(--rgl-bg);
+}
+.rgl-itemedit__thumb {
+  display: grid;
+  gap: 0.75rem;
+}
+.rgl-itemedit__thumbimg {
+  inline-size: 100%;
+  max-inline-size: 20rem;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: var(--rgl-radius);
+  border: 1px solid var(--rgl-border);
+  background: var(--rgl-surface);
 }
 .rgl-itemedit__fields {
   display: grid;
