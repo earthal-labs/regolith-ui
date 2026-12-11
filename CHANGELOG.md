@@ -6,6 +6,25 @@ All notable changes to this project are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.52.0] - 2026-12-11
+
+### Added
+
+- `StoryMapApp`: a story map template. Chapters of text sit beside the map (above it on phones); as a chapter scrolls
+  into place the map moves to its view (fit a box, or fly to a point and zoom) and shows its layers and time. Each chapter
+  has a Next button for keyboard and screen-reader users, and motion follows the reduced-motion setting.
+- Gallery: "Story map" (a tour of the reference catalog) and "Forecast story" (the demo weather catalog).
+
+## [0.51.0] - 2026-12-11
+
+### Added
+
+- `PointForecast`: click the map (or pass a `point`) to see every time-series raster layer at that spot over time: a value
+  and sparkline per layer, a click on the line picks the time, and an "All values" table lists each step. Reads one pixel
+  per file with range requests.
+- Core helpers `sampleCogAt` and `samplePointSeries`: read the value of a COG at a longitude and latitude, for one file or a
+  whole time series.
+
 ## [0.49.0] - 2026-12-11
 
 ### Added

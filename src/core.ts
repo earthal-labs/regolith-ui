@@ -39,6 +39,8 @@ export { itemsMirrorUrl, loadItemsFromMirror } from "./catalog/items";
 export type { ViewerConfig, ViewerTool, ViewerBookmark } from "./catalog/viewer";
 export { decodeRasterFrame, frameLevels, rampRGBA } from "./catalog/rasterFrames";
 export type { RasterFrame } from "./catalog/rasterFrames";
+export { sampleCogAt, samplePointSeries, pixelAt, physicalValue, toMercator } from "./catalog/pointSample";
+export type { PointValue } from "./catalog/pointSample";
 export { bandInfo, decodeWindFrame, sampleWind, toMetresPerSecond, windOf, windRamp } from "./catalog/wind";
 export type { BandInfo, WindBandRef, WindComponent, WindFrame, WindGrid, WindSpec } from "./catalog/wind";
 export type { TimePeriod } from "./catalog/time";

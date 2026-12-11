@@ -2,6 +2,7 @@
 export { PortolanProvider, MapScope, usePortolan, useCollection, useItems, useMap } from "./context/PortolanContext";
 export type { PortolanContextValue, PortolanProviderProps, CatalogRefreshOptions, TimeSummary } from "./context/PortolanContext";
 export { Map, DEFAULT_BASEMAP, BLANK_STYLE } from "./components/Map";
+export { PointForecast, type PointForecastProps } from "./components/PointForecast";
 export { CompareMaps, type CompareMapsProps, type CompareMode, type CompareSide, type CompareSideOptions } from "./components/CompareMaps";
 export type { MapProps } from "./components/Map";
 export { CatalogLayers, CollectionLayer, StaticCollectionLayer, PMTilesLayer, COGLayer, GeoParquetLayer } from "./components/layers";
@@ -192,6 +193,8 @@ export { CatalogPortalApp } from "./templates/CatalogPortalApp";
 export type { CatalogPortalAppProps } from "./templates/CatalogPortalApp";
 export { DashboardApp } from "./templates/DashboardApp";
 export type { DashboardAppProps } from "./templates/DashboardApp";
+export { StoryMapApp, activeChapterIndex } from "./templates/StoryMapApp";
+export type { StoryMapAppProps, StoryChapter } from "./templates/StoryMapApp";
 
 // Headless core (also available alone from "@earthal-labs/regolith-ui/core"), plus the readers that load on first use
 export * from "./core";
