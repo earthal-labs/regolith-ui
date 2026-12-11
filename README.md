@@ -1,5 +1,10 @@
 # regolith-ui
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/brand/regolith-ui-logo-dark.svg" />
+  <img src="docs/brand/regolith-ui-logo.svg" alt="" width="280" />
+</picture>
+
 React components that turn a [Portolan](https://github.com/portolan-sdi/portolan-spec) catalog URL into a working map.
 
 The catalog browser, layers drawn straight from PMTiles, COG and GeoParquet files, legends, a time slider, item pages,

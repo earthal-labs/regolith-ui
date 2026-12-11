@@ -260,7 +260,11 @@ describe("portal pages", () => {
         </PortalProvider>
       </AuthProvider>,
     );
-    fireEvent.click(await screen.findByRole("button", { name: "Sign out" }));
+    const signOutButton = await screen.findByRole("button", { name: "Sign out" });
+    // Beside Edit profile in the Profile card, with no Sign-in section of its own.
+    expect(signOutButton.closest(".rgl-acct__buttons")).not.toBeNull();
+    expect(screen.queryByRole("heading", { name: "Sign-in" })).toBeNull();
+    fireEvent.click(signOutButton);
     const dialog = await screen.findByRole("dialog", { name: "Sign out?" });
     expect(signedOut).toBe(0);
     fireEvent.click(within(dialog).getByRole("button", { name: "Cancel" }));
