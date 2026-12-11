@@ -96,6 +96,7 @@ export function CatalogPanel({ headingLevel = 2, className }: CatalogPanelProps)
   const portolan = useOptionalPortolan();
   const usage = usePortalQuery((a) => (a.usage ? a.usage() : Promise.resolve(null)), []);
   const health = usePortalQuery((a) => (a.catalogHealth ? a.catalogHealth() : Promise.resolve(null)), []);
+  const settings = usePortalQuery((a) => (a.getSettings ? a.getSettings() : Promise.resolve(null)), []);
   const running = health.data?.state === "running";
   useEffect(() => {
     if (!running) return;
@@ -116,9 +117,31 @@ export function CatalogPanel({ headingLevel = 2, className }: CatalogPanelProps)
     : [];
   const title = (id?: string) => (id ? (portolan?.getCollection(id)?.title ?? id) : "Catalog");
   const findings = [...(health.data?.findings ?? [])].sort((a, b) => SEVERITY[a.severity] - SEVERITY[b.severity]);
+  // Kinds of finding an administrator accepted for this catalog: listed apart, out of the counts.
+  const accepted = settings.data?.acceptedFindings ?? [];
+  const canAccept = !!adapter.getSettings && !!adapter.setSettings && !!settings.data;
+  const setAccepted = async (rules: string[]) => {
+    await adapter.setSettings!({ ...settings.data, acceptedFindings: rules.length ? rules : undefined });
+    settings.reload();
+  };
+  const open = findings.filter((f) => !f.rule || !accepted.includes(f.rule));
+  const acceptedGroups = groupFindings(findings.filter((f) => f.rule && accepted.includes(f.rule)));
   const counts = (["error", "warning", "info"] as HealthFinding["severity"][])
-    .map((s) => [s, findings.filter((f) => f.severity === s).length] as const)
+    .map((s) => [s, open.filter((f) => f.severity === s).length] as const)
     .filter(([, n]) => n);
+  // One row per dataset, naming the files or the host a finding is about.
+  const datasetRows = (g: FindingGroup) => {
+    const byDataset = new Map<string, string[]>();
+    for (const f of g.findings) {
+      const id = f.dataset ?? "";
+      const what = /^(?:asset|host) '([^']*)'/.exec(f.message)?.[1];
+      const list = byDataset.get(id) ?? [];
+      if (what && !list.includes(what)) list.push(what);
+      byDataset.set(id, list);
+    }
+    return [...byDataset].map(([id, what]) => ({ id: id || "catalog", title: title(id || undefined), meta: what.join(", ") || undefined }));
+  };
+  const preview = (names: string[]) => (names.length > 2 ? `${names.slice(0, 2).join(", ")} and ${names.length - 2} more` : names.join(", "));
   return (
     <div className={["rgl-catalogpanel", className].filter(Boolean).join(" ")}>
       {adapter.usage ? (
@@ -179,49 +202,82 @@ export function CatalogPanel({ headingLevel = 2, className }: CatalogPanelProps)
             <Skeleton shape="rect" height="10rem" />
           ) : findings.length ? (
             <>
-              <p className="rgl-health__summary">
-                {counts
-                  .map(
-                    ([s, n]) =>
-                      `${n} ${s === "error" ? (n === 1 ? "error" : "errors") : s === "warning" ? (n === 1 ? "warning" : "warnings") : n === 1 ? "note" : "notes"}`,
-                  )
-                  .join(", ")}
-              </p>
+              {open.length ? (
+                <p className="rgl-health__summary">
+                  {counts
+                    .map(
+                      ([s, n]) =>
+                        `${n} ${s === "error" ? (n === 1 ? "error" : "errors") : s === "warning" ? (n === 1 ? "warning" : "warnings") : n === 1 ? "note" : "notes"}`,
+                    )
+                    .join(", ")}
+                </p>
+              ) : (
+                <EmptyState icon={<CheckCircle2 size={20} />} heading="No problems found" headingLevel={3} compact>
+                  {null}
+                </EmptyState>
+              )}
               <FormSections
                 className="rgl-health"
                 headingLevel={headingLevel === 2 ? 3 : 4}
-                sections={groupFindings(findings).map((g, i) => {
-                  // One row per dataset, naming the files or hosts the finding is about.
-                  const byDataset = new Map<string, string[]>();
-                  for (const f of g.findings) {
-                    const id = f.dataset ?? "";
-                    const what = /'([^']*)'/.exec(f.message)?.[1];
-                    const list = byDataset.get(id) ?? [];
-                    if (what && !list.includes(what)) list.push(what);
-                    byDataset.set(id, list);
-                  }
-                  const names = [...byDataset.keys()].map(title);
-                  return {
-                    // The id lands in element ids: the group's key has spaces and quotes, its place doesn't.
-                    id: `group-${i}`,
-                    icon: ICONS[g.severity],
-                    title: g.title,
-                    preview: names.length > 2 ? `${names.slice(0, 2).join(", ")} and ${names.length - 2} more` : names.join(", "),
-                    children: (
-                      <>
-                        {g.fix ? <p className="rgl-health__fix">{g.fix}</p> : null}
-                        <RowList
-                          label={g.title}
-                          items={[...byDataset].map(([id, what]) => ({
-                            id: id || "catalog",
-                            title: title(id || undefined),
-                            meta: what.join(", ") || undefined,
-                          }))}
-                        />
-                      </>
-                    ),
-                  };
-                })}
+                sections={[
+                  ...groupFindings(open).map((g, i) => {
+                    const rows = datasetRows(g);
+                    const rule = g.findings[0]?.rule;
+                    return {
+                      // The id lands in element ids: the group's key has spaces and quotes, its place doesn't.
+                      id: `group-${i}`,
+                      icon: ICONS[g.severity],
+                      title: g.title,
+                      preview: preview(rows.map((r) => r.title)),
+                      children: (
+                        <>
+                          {g.fix ? <p className="rgl-health__fix">{g.fix}</p> : null}
+                          <RowList label={g.title} items={rows} />
+                          {canAccept && rule ? (
+                            <div className="rgl-health__accept">
+                              <ActionButton busyLabel="Accepting" errorLabel="Couldn't accept" onClick={() => setAccepted([...accepted, rule])}>
+                                Accept
+                              </ActionButton>
+                            </div>
+                          ) : null}
+                        </>
+                      ),
+                    };
+                  }),
+                  ...(acceptedGroups.length
+                    ? [
+                        {
+                          id: "accepted",
+                          icon: <CheckCircle2 size={18} className="rgl-health__icon rgl-health__icon--accepted" aria-label="Accepted" />,
+                          title: "Accepted",
+                          preview: acceptedGroups.map((g) => g.title).join(", "),
+                          children: (
+                            <RowList
+                              label="Accepted"
+                              items={acceptedGroups.map((g, i) => {
+                                const rule = g.findings[0]?.rule;
+                                return {
+                                  id: `accepted-${i}`,
+                                  title: g.title,
+                                  meta: preview(datasetRows(g).map((r) => r.title)),
+                                  action:
+                                    canAccept && rule ? (
+                                      <ActionButton
+                                        busyLabel="Undoing"
+                                        errorLabel="Couldn't undo"
+                                        onClick={() => setAccepted(accepted.filter((r) => r !== rule))}
+                                      >
+                                        Undo
+                                      </ActionButton>
+                                    ) : undefined,
+                                };
+                              })}
+                            />
+                          ),
+                        },
+                      ]
+                    : []),
+                ]}
               />
             </>
           ) : health.data?.state === "failed" && !health.data.checked ? null : health.data?.checked ? (

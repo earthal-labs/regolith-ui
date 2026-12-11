@@ -194,6 +194,8 @@ describe("organization settings, roles and activity (v0.37)", () => {
     });
     expect(saved).toEqual({ joinDomains: ["example.gov"], defaultRole: "publisher", defaultAccess: "org", defaultLicense: "CC0-1.0" });
     await expect(e.setSettings({ joinDomains: ["example.gov"], defaultRole: "administrator" })).rejects.toThrow(/administrators/);
+    const accepted = await e.setSettings({ acceptedFindings: ["PTL-PRO-002", "PTL-PRO-002", "<b>", 7 as unknown as string] });
+    expect(accepted.acceptedFindings).toEqual(["PTL-PRO-002"]);
     const viewer = createPortalEngine(e.toState(), { userId: "viewer" });
     await expect(viewer.getSettings()).rejects.toMatchObject({ status: 403 });
   });

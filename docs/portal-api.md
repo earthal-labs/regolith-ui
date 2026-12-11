@@ -182,7 +182,8 @@ first three; the rest touch the catalog's files, which only the backend can.
 
 `OrganizationSettings` holds who may join (`joinDomains`: people whose verified email is at one of these domains
 become members on first sign-in, as `defaultRole`), the role invitations start with (`defaultRole`), and what new
-content gets (`defaultAccess`, `defaultLicense`). Only offer domain joining (`CatalogPortalApp domainJoin`) when the
+content gets (`defaultAccess`, `defaultLicense`), and the catalog check rules an administrator has accepted
+(`acceptedFindings`, rule ids such as `PTL-PRO-002`), which Status lists apart and leaves out of its counts. Only offer domain joining (`CatalogPortalApp domainJoin`) when the
 sign-in provider lets new people sign up at all.
 
 The engine keeps an activity log in its state (`record(action, target)` for things it doesn't do itself, such as a

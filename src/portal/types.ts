@@ -195,6 +195,11 @@ export interface OrganizationSettings {
   defaultAccess?: Access;
   /** The licence new datasets start with: an SPDX id, "proprietary" or "other". */
   defaultLicense?: string;
+  /**
+   * Catalog check rules (e.g. "PTL-PRO-002") an administrator has looked at and accepted for this catalog. Status
+   * lists their findings apart and leaves them out of its counts.
+   */
+  acceptedFindings?: string[];
 }
 
 /** Something that happened in the organization, for its activity log. */

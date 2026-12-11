@@ -176,7 +176,7 @@ export async function loadCatalog(url: string, options: LoadOptions = {}): Promi
       }
       const { href, c } = result.value;
       if (c.type === "Collection") {
-        node.collections.push(parseCollection(c, href, path));
+        node.collections.push(await withGroupedItems(parseCollection(c, href, path), options));
       } else if (c.type === "Catalog") {
         const childPath = [...path, asString(c.title) ?? asString(c.id) ?? href];
         node.catalogs.push(await walk(href, c, depth + 1, childPath));
@@ -195,11 +195,37 @@ export async function loadCatalog(url: string, options: LoadOptions = {}): Promi
       description: asString(root.description),
       url,
       catalogs: [],
-      collections: [parseCollection(root, url)],
+      collections: [await withGroupedItems(parseCollection(root, url), options)],
       raw: root,
     };
   }
   return walk(url, root, 0, []);
+}
+
+/**
+ * A collection may group its items under subcatalogs (one per forecast day, say), which Portolan asks for once a
+ * collection holds twenty or more items. Follow its `child` catalogs, two levels at most, and add their `item` links to
+ * the collection's own, in link order, so a grouped time series plays like a flat one.
+ */
+async function withGroupedItems(collection: PortolanCollection, options: LoadOptions): Promise<PortolanCollection> {
+  const found: string[] = [];
+  const seen = new Set<string>([collection.url]);
+  async function follow(url: string, json: Json, depth: number): Promise<void> {
+    const children = links(json)
+      .filter((l) => l.rel === "child")
+      .map((l) => resolveHref(l.href, url))
+      .filter((href) => !seen.has(href) && seen.add(href));
+    const fetched = await Promise.allSettled(children.map((href) => fetchJson(href, options).then((c) => ({ href, c }))));
+    for (const result of fetched) {
+      if (result.status !== "fulfilled" || result.value.c.type !== "Catalog") continue;
+      const { href, c } = result.value;
+      for (const l of links(c)) if (l.rel === "item") found.push(resolveHref(l.href, href));
+      if (depth < 2) await follow(href, c, depth + 1);
+    }
+  }
+  if (!links(collection.raw).some((l) => l.rel === "child")) return collection;
+  await follow(collection.url, collection.raw, 1);
+  return found.length ? { ...collection, itemLinks: [...collection.itemLinks, ...found.filter((h) => !collection.itemLinks.includes(h))] } : collection;
 }
 
 /** Every collection in a catalog tree, depth first, in link order. */

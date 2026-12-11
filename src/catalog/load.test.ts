@@ -67,3 +67,43 @@ describe("loadCatalog on the Portolan reference catalog", () => {
     await expect(loadCatalog(`${BASE}nope.json`, { fetch: fixtureFetch })).rejects.toThrow(/HTTP 404/);
   });
 });
+
+describe("a collection that groups its items under subcatalogs", () => {
+  const base = "https://cat.example/";
+  const docs: Record<string, unknown> = {
+    "catalog.json": { type: "Catalog", id: "root", links: [{ rel: "child", href: "./temp/collection.json" }] },
+    "temp/collection.json": {
+      type: "Collection",
+      id: "temp",
+      title: "Temperature",
+      extent: {},
+      links: [
+        { rel: "item", href: "./h00/h00.json" },
+        { rel: "child", href: "./2026-12-11/catalog.json" },
+        { rel: "child", href: "./2026-12-12/catalog.json" },
+      ],
+    },
+    "temp/2026-12-11/catalog.json": {
+      type: "Catalog",
+      id: "d1",
+      links: [
+        { rel: "item", href: "../h01/h01.json" },
+        { rel: "item", href: "../h02/h02.json" },
+      ],
+    },
+    "temp/2026-12-12/catalog.json": { type: "Catalog", id: "d2", links: [{ rel: "item", href: "../h03/h03.json" }] },
+  };
+  const fetch = async (input: RequestInfo | URL) => {
+    const url = String(input);
+    const id = /\/(h\d\d)\.json$/.exec(url)?.[1];
+    const body = id ? { type: "Feature", id, properties: { datetime: `2026-12-11T${id.slice(1)}:00:00Z` }, assets: {} } : docs[url.slice(base.length)];
+    return body ? new Response(JSON.stringify(body)) : new Response("", { status: 404 });
+  };
+
+  it("collects the items of every day catalog, in link order, and loads them", async () => {
+    const [temp] = flattenCollections(await loadCatalog(`${base}catalog.json`, { fetch }));
+    expect(temp!.itemLinks).toEqual([`${base}temp/h00/h00.json`, `${base}temp/h01/h01.json`, `${base}temp/h02/h02.json`, `${base}temp/h03/h03.json`]);
+    const items = await loadItems(temp!, { fetch });
+    expect(items.map((i) => i.id)).toEqual(["h00", "h01", "h02", "h03"]);
+  });
+});
