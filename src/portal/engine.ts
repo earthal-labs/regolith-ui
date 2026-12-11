@@ -12,6 +12,7 @@ import {
   type Access,
   type ItemOwner,
   type ActivityEntry,
+  type BannerContent,
   type FeaturedContent,
   type FooterLink,
   type GroupMember,
@@ -151,8 +152,11 @@ function copyFeatured(f: FeaturedContent): FeaturedContent {
     ...(f.profile ? { profile: { ...f.profile } } : {}),
     ...(f.map ? { map: { ...f.map, ...(f.map.bbox ? { bbox: [...f.map.bbox] as MapDefaults["bbox"] } : {}) } } : {}),
     ...(f.footer ? { footer: f.footer.map((l) => ({ ...l })) } : {}),
+    ...(f.banner ? { banner: copyBanner(f.banner) } : {}),
   };
 }
+
+const copyBanner = (b: BannerContent): BannerContent => ({ ...b, ...(b.link ? { link: { ...b.link } } : {}) });
 
 const defaultNow = () => new Date().toISOString();
 const defaultId = () => globalThis.crypto.randomUUID();
@@ -641,6 +645,8 @@ export function createPortalEngine(state: PortalState, options: PortalEngineOpti
           ...(s.featured.profile ? { profile: { ...s.featured.profile } } : {}),
           ...(s.featured.map ? { map: copyFeatured(s.featured).map } : {}),
           ...(s.featured.footer ? { footer: s.featured.footer.map((l) => ({ ...l })) } : {}),
+          // A banner that is off is an administrator's draft: nobody else gets it.
+          ...(s.featured.banner && (s.featured.banner.enabled || can(me, "portal:configure")) ? { banner: copyBanner(s.featured.banner) } : {}),
         };
       }),
     setFeatured: (f) =>
@@ -658,6 +664,7 @@ export function createPortalEngine(state: PortalState, options: PortalEngineOpti
         const map = mapDefs && Object.keys(mapDefs).length ? mapDefs : undefined;
         const links = f.footer === undefined ? s.featured.footer : footerFields(f.footer);
         const footer = links?.length ? links : undefined;
+        const banner = f.banner === undefined ? s.featured.banner : bannerFields(f.banner);
         const before = JSON.stringify(copyFeatured(s.featured));
         s.featured = {
           items: [...new Set(f.items)],
@@ -667,6 +674,7 @@ export function createPortalEngine(state: PortalState, options: PortalEngineOpti
           ...(profile ? { profile } : {}),
           ...(map ? { map } : {}),
           ...(footer ? { footer } : {}),
+          ...(banner ? { banner } : {}),
         };
         if (JSON.stringify(s.featured) !== before) log("site.change", { id: "site", kind: "site" });
         return copyFeatured(s.featured);
@@ -815,6 +823,8 @@ export function mapFields(input: MapDefaults, _roles?: unknown): MapDefaults {
   return out;
 }
 
+const LINK_RE = /^(https:\/\/[^\s]+|mailto:[^\s@]+@[^\s@]+|\/(?!\/)[^\s]*)$/i;
+
 /** Footer links, checked: at most six, each with a label and an https, mailto: or site address. */
 export function footerFields(input: FooterLink[]): FooterLink[] {
   if (!Array.isArray(input)) return [];
@@ -822,10 +832,54 @@ export function footerFields(input: FooterLink[]): FooterLink[] {
   if (out.length > 6) throw new PortalError("Keep the footer to six links.");
   for (const l of out) {
     if (!l.label) throw new PortalError("Give every footer link a label.");
-    if (!/^(https:\/\/[^\s]+|mailto:[^\s@]+@[^\s@]+|\/(?!\/)[^\s]*)$/i.test(l.href))
-      throw new PortalError(`"${l.label}" needs an https:// or mailto: address, or a path such as /terms.`);
+    if (!LINK_RE.test(l.href)) throw new PortalError(`"${l.label}" needs an https:// or mailto: address, or a path such as /terms.`);
   }
   return out;
+}
+
+/** The longest banner message, in characters. */
+export const BANNER_MAX = 280;
+
+/**
+ * A site banner, checked: plain text up to BANNER_MAX characters, a known tone, an https, mailto: or site link, and a
+ * showing window whose end comes after its start. Undefined (no banner) when it has no words and is off.
+ */
+export function bannerFields(input: BannerContent | null): BannerContent | undefined {
+  if (!input || typeof input !== "object") return undefined;
+  const message = typeof input.message === "string" ? input.message.replace(/\s+/g, " ").trim() : "";
+  const enabled = input.enabled === true;
+  if (message.length > BANNER_MAX) throw new PortalError(`Keep the banner to ${BANNER_MAX} characters.`);
+  if (!message) {
+    if (enabled) throw new PortalError("Write the banner's message before turning it on.");
+    return undefined;
+  }
+  const tone = input.tone === "warning" || input.tone === "critical" ? input.tone : "info";
+  let link: FooterLink | undefined;
+  const label = text(input.link?.label, 40);
+  const href = text(input.link?.href, 2000);
+  if (label || href) {
+    if (!label) throw new PortalError("Give the banner's link a label.");
+    if (!href || !LINK_RE.test(href)) throw new PortalError("The banner's link needs an https:// or mailto: address, or a path such as /status.");
+    link = { label, href };
+  }
+  const when = (v: unknown, what: string) => {
+    if (typeof v !== "string" || !v.trim()) return undefined;
+    const t = Date.parse(v);
+    if (!Number.isFinite(t)) throw new PortalError(`The banner's ${what} time isn't a date.`);
+    return new Date(t).toISOString();
+  };
+  const starts = when(input.starts, "start");
+  const ends = when(input.ends, "end");
+  if (starts && ends && Date.parse(ends) <= Date.parse(starts)) throw new PortalError("The banner has to end after it starts.");
+  return {
+    enabled,
+    message,
+    tone,
+    ...(link ? { link } : {}),
+    ...(starts ? { starts } : {}),
+    ...(ends ? { ends } : {}),
+    dismissible: input.dismissible !== false,
+  };
 }
 
 /** Only the home page fields the editor knows, as plain short strings; a picture only from https or this site. */

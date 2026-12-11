@@ -208,11 +208,24 @@ export type { MembersTableProps, InviteDialogProps, RoleSelectProps } from "./po
 export { BulkInviteDialog, sendInvitations } from "./portal/bulkInvite";
 export type { BulkInviteDialogProps } from "./portal/bulkInvite";
 export { OrganizationPage } from "./portal/organization";
+export { SiteBanner, bannerShowing, bannerKey } from "./portal/SiteBanner";
+export type { SiteBannerProps } from "./portal/SiteBanner";
+export { Banner } from "./ui/Banner";
+export type { BannerProps } from "./ui/Banner";
 export type { OrganizationPageProps, OrganizationSection } from "./portal/organization";
 export { BUILT_IN_ROLES, privilegesOf, can, canEditItem, canManageGroup, rolesWithin, shareLevels, widerAccess, accessLabel } from "./portal/privileges";
 export { createMemoryPortal, seedPortalState } from "./portal/memory";
 export type { MemoryPortal, MemoryPortalSeed } from "./portal/memory";
-export { createPortalEngine, emptyPortalState, claimMembership, MAX_BULK_INVITES, MAX_ACTIVITY, KNOWN_PRIVILEGES } from "./portal/engine";
+export {
+  createPortalEngine,
+  emptyPortalState,
+  claimMembership,
+  MAX_BULK_INVITES,
+  MAX_ACTIVITY,
+  KNOWN_PRIVILEGES,
+  bannerFields,
+  BANNER_MAX,
+} from "./portal/engine";
 export type { PortalEngine, PortalEngineOptions, PortalState, NewItem, SignInClaims, ClaimResult } from "./portal/engine";
 export { createHttpPortal } from "./portal/http";
 export type { HttpPortalOptions, PortalFeature } from "./portal/http";

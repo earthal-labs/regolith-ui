@@ -4,6 +4,20 @@ All notable changes to this project are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.47.0] - 2026-12-11
+
+### Added
+
+- Organization-wide banner. Organization > Site has a Banner section first: turn it on, write up to 280 characters,
+  pick Info, Warning or Critical, add a link, set when it starts and ends, and choose whether people may close it, with
+  a preview. `SiteBar` shows it under itself on every page (portal, map, your own `SitePage`), so it reaches everyone
+  with no app changes; `banner={false}` leaves it out. A closed banner stays closed on that device until its words
+  change, a page left open picks up its start and end, and a return visit draws it at once from the last one seen.
+  Home still fits one screen under it (`--rgl-sitebanner-h`).
+- `FeaturedContent.banner` (`BannerContent`), checked by the engine (`bannerFields`, `BANNER_MAX`): plain text, a
+  known tone, a safe link, an end after the start. A banner that is off reaches administrators only.
+- `Banner`: the strip on its own, in three tones, with an optional link and close button, for any page.
+
 ## [0.46.2] - 2026-12-11
 
 ### Security

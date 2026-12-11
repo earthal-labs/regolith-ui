@@ -109,6 +109,8 @@ export {
   profileFields,
   mapFields,
   footerFields,
+  bannerFields,
+  BANNER_MAX,
 } from "./portal/engine";
 export type { PortalEngine, PortalEngineOptions, PortalState, NewItem, SignInClaims, ClaimResult } from "./portal/engine";
 export { createHttpPortal } from "./portal/http";

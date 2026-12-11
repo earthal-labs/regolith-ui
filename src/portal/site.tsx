@@ -19,6 +19,7 @@ import { FormSections, type FormSection } from "../ui/FormSections";
 import { homeImageOk } from "./home";
 import { HomePreview } from "./homePreview";
 import { isWebMap } from "../catalog/webmap";
+import { BannerFields, bannerDraft, bannerProblems, bannerSummary, bannerToSave } from "./bannerEditor";
 
 /** Accent colours to start from, each readable on white. The first is the library's own. */
 export const BRAND_SWATCHES: { value: string; label: string }[] = [
@@ -326,16 +327,19 @@ export function SiteSettings({ homeDefaults, headingLevel = 2, basemaps = DEFAUL
   const [draft, setDraft] = useState<Featured>({ items: [], groups: [] });
   const [error, setError] = useState<string | null>(null);
   const [previewing, setPreviewing] = useState(false);
+  // The banner's times are edited as local date-times; everything else as stored.
+  const editable = (f: Featured): Featured => ({ ...f, banner: bannerDraft(f.banner) });
   useEffect(() => {
-    if (featured.data) setDraft(featured.data);
+    if (featured.data) setDraft(editable(featured.data));
   }, [featured.data]);
   const site = draft.site ?? {};
   const home = draft.home ?? {};
   const clean = siteBrandFields(site);
   const savedSite = siteBrandFields(featured.data?.site ?? {});
   const brandDirty = !!featured.data && JSON.stringify(clean) !== JSON.stringify(savedSite);
-  const normal = (f: Featured, site: SiteBrand) => JSON.stringify({ ...f, site, footer: footerOf(f.footer), groupItems: undefined });
-  const dirty = !!featured.data && normal(draft, clean) !== normal(featured.data, savedSite);
+  const normal = (f: Featured, site: SiteBrand) =>
+    JSON.stringify({ ...f, site, footer: footerOf(f.footer), banner: f.banner ? bannerToSave(f.banner) : undefined, groupItems: undefined });
+  const dirty = !!featured.data && normal(draft, clean) !== normal(editable(featured.data), savedSite);
   useEffect(() => {
     previewSiteBrand(brandDirty ? clean : null);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- clean is derived from draft
@@ -366,13 +370,27 @@ export function SiteSettings({ homeDefaults, headingLevel = 2, basemaps = DEFAUL
   const placed = collections.filter((c) => c.bbox && !isWebMap(c));
   const startAt = !mapDefs.bbox ? "" : (placed.find((c) => sameBox(c.bbox, mapDefs.bbox))?.id ?? "custom");
   const basemapTitle = basemaps.find((b) => b.id === mapDefs.basemap)?.title ?? basemaps[0]?.title;
+  const banner = draft.banner ?? { message: "" };
+  const bannerBad = Object.keys(bannerProblems(banner)).length > 0;
   const invalid =
-    imageBad || footerBad || !!profileBad.email || !!profileBad.url || [site.logo, site.favicon].some((v) => !!v?.trim() && !brandImageOk(v.trim()));
+    bannerBad ||
+    imageBad ||
+    footerBad ||
+    !!profileBad.email ||
+    !!profileBad.url ||
+    [site.logo, site.favicon].some((v) => !!v?.trim() && !brandImageOk(v.trim()));
   const fallbackName = catalog?.title ?? "Catalog";
 
   const featuring = home.featured !== false;
   const sub = Math.min(headingLevel + 1, 4) as 3 | 4;
   const sections: FormSection[] = [
+    {
+      id: "banner",
+      title: "Banner",
+      preview: bannerSummary(banner),
+      invalid: bannerBad,
+      children: <BannerFields value={banner} onChange={(b) => setDraft((d) => ({ ...d, banner: b }))} />,
+    },
     {
       id: "brand",
       title: "Brand",
@@ -569,16 +587,23 @@ export function SiteSettings({ homeDefaults, headingLevel = 2, basemaps = DEFAUL
       {error ? <Notice kind="error">{error}</Notice> : null}
       <FormActions
         className="rgl-sitesettings__actions"
-        onCancel={() => featured.data && setDraft(featured.data)}
+        onCancel={() => featured.data && setDraft(editable(featured.data))}
         cancelDisabled={!dirty}
         disabled={!dirty || invalid}
         onSave={async () => {
           setError(null);
           try {
-            const { groupItems: _shown, ...rest } = draft;
+            const { groupItems: _shown, banner: draftBanner, ...rest } = draft;
             void _shown;
             const prof = Object.fromEntries(Object.entries(rest.profile ?? {}).map(([k, v]) => [k, typeof v === "string" ? v.trim() : v]));
-            await adapter.setFeatured({ ...rest, site: clean, profile: prof, map: rest.map ?? {}, footer: footerOf(rest.footer) });
+            await adapter.setFeatured({
+              ...rest,
+              site: clean,
+              profile: prof,
+              map: rest.map ?? {},
+              footer: footerOf(rest.footer),
+              banner: bannerToSave(draftBanner ?? { message: "" }),
+            });
             previewSiteBrand(null);
             changed();
           } catch (e) {
