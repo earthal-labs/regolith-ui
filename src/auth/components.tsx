@@ -3,7 +3,7 @@ import { useState, type ReactNode } from "react";
 import type { PortolanCollection } from "../catalog/types";
 import { Dropdown, type MenuItem } from "../ui/Dropdown";
 import { canAccess, collectionAccess, hasRole, useAuth } from "./AuthContext";
-import { Thumbnail } from "../ui/Thumbnail";
+import { Avatar } from "../ui/Avatar";
 import { ConfirmDialog } from "../ui/ConfirmDialog";
 import { useOptionalPortal } from "../portal/PortalContext";
 import type { Privilege } from "../portal/types";
@@ -42,25 +42,28 @@ export function Can({ role, privilege, fallback = null, children }: CanProps) {
   return <>{allowed ? children : fallback}</>;
 }
 
-function initials(name: string | undefined, email: string | undefined): string {
-  const source = name?.trim() || email?.split("@")[0] || "?";
-  return source
-    .split(/[\s._-]+/)
-    .slice(0, 2)
-    .map((p) => p[0]?.toUpperCase() ?? "")
-    .join("");
+/**
+ * The name to show for the signed-in person, the same everywhere (user menu, Account, member lists), so their avatar
+ * has the same initials and colour in each: the portal profile's name, then the sign-in provider's, then the email.
+ */
+export function displayName(...people: ({ name?: string | null; email?: string | null } | null | undefined)[]): string {
+  for (const p of people) if (p?.name?.trim()) return p.name.trim();
+  for (const p of people) if (p?.email?.trim()) return p.email.trim();
+  return "You";
 }
 
 export interface UserMenuProps {
-  /** More menu entries (pages such as My content and Settings), above Sign out. An entry with `href` is a link. */
+  /** More menu entries (pages such as My content and Account), above Sign out. An entry with `href` is a link. */
   items?: MenuItem[];
+  /** End the menu with Sign out (default). Turn it off when an Account page in `items` has its own. */
+  signOut?: boolean;
 }
 
 /**
  * A Sign in button, or the signed-in user's avatar with a menu (their name, your entries, Sign out). Without a sign-in
  * provider, the portal's member (a <PortalProvider>) is shown with your entries and no Sign out.
  */
-export function UserMenu({ items = [] }: UserMenuProps) {
+export function UserMenu({ items = [], signOut = true }: UserMenuProps) {
   const auth = useAuth();
   const portal = useOptionalPortal();
   // Sign out asks first, as it does on the Account page.
@@ -73,30 +76,21 @@ export function UserMenu({ items = [] }: UserMenuProps) {
       </button>
     );
   }
-  const u = auth?.user ?? portal?.self;
-  if (!u) return null;
-  const entries = auth ? [...items, { label: "Sign out", onSelect: () => setAsking(true) }] : items;
+  const self = portal?.self;
+  if (!auth?.user && !self) return null;
+  const name = displayName(self, auth?.user);
+  const picture = self?.imageUrl ?? auth?.user?.imageUrl;
+  const entries = auth && signOut ? [...items, { label: "Sign out", onSelect: () => setAsking(true) }] : items;
   if (!entries.length) return null;
   return (
     <>
       <Dropdown
-        label={`Account: ${u.name ?? u.email ?? "signed in"}`}
+        label={`Account: ${name}`}
         triggerClassName="rgl-avatar-button"
-        trigger={
-          <Thumbnail
-            className="rgl-avatar"
-            src={u.imageUrl}
-            fallback={
-              <span className="rgl-avatar" aria-hidden="true">
-                {/* Trimmed to the capitals, so the letters sit in the optical middle of the circle. */}
-                <span className="rgl-trim">{initials(u.name, u.email)}</span>
-              </span>
-            }
-          />
-        }
-        items={[{ group: u.name ?? u.email ?? "Account", items: entries }]}
+        trigger={<Avatar name={name} src={picture} decorative />}
+        items={[{ group: name, items: entries }]}
       />
-      {auth ? (
+      {auth && signOut ? (
         <ConfirmDialog open={asking} onClose={() => setAsking(false)} heading="Sign out?" confirmLabel="Sign out" onConfirm={() => auth.signOut()}>
           <p>You&rsquo;ll need to sign in again to see your content and groups on this device.</p>
         </ConfirmDialog>

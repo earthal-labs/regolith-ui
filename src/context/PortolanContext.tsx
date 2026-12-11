@@ -264,7 +264,9 @@ export function PortolanProvider({
     setError(null);
     itemCache.current.clear();
     catalogRef.current = null;
-    loadCatalog(catalogUrl, { fetch: doFetch, signal: controller.signal })
+    // "no-cache": ask the server every time (a cheap 304 when nothing changed). A catalog served without
+    // Cache-Control would otherwise be reused from the browser cache for hours, so a reload undid fresh edits.
+    loadCatalog(catalogUrl, { fetch: doFetch, signal: controller.signal, cache: "no-cache" })
       .then((c) => {
         catalogRef.current = { url: catalogUrl, json: JSON.stringify(c) };
         // The catalog's own opening layers, set in the same render as the catalog so URL state restored after it wins.
@@ -289,7 +291,8 @@ export function PortolanProvider({
   const refreshCatalog = useCallback((): Promise<boolean> => {
     if (refreshing.current) return refreshing.current;
     const url = catalogUrl;
-    const run = loadCatalog(url, { fetch: doFetch, cache: "no-store" })
+    // "no-cache" also updates the browser's copy, so the next page load starts from what this refresh saw.
+    const run = loadCatalog(url, { fetch: doFetch, cache: "no-cache" })
       .then((c) => {
         const json = JSON.stringify(c);
         // Ignore a refresh that raced a catalogUrl change, or the first load still running, or nothing new.

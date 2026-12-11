@@ -126,10 +126,25 @@ describe("home page", () => {
     expect(screen.queryByRole("tab", { name: "Home page" })).toBeNull();
     const title = await screen.findByLabelText("Headline", undefined, { timeout: 3000 });
     fireEvent.change(title, { target: { value: "Thurston data" } });
-    fireEvent.click(screen.getByRole("button", { name: "Save home page" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
     await waitFor(async () => expect((await portal.getFeatured()).home?.title).toBe("Thurston data"), { timeout: 3000 });
     fireEvent.click(document.querySelector(".rgl-portalbar__home")!);
     expect(await screen.findByRole("heading", { level: 1, name: "Thurston data" }, { timeout: 3000 })).toBeTruthy();
+  });
+
+  it("with nothing featured, leads with the catalog's map, then its datasets", async () => {
+    // The reference catalog plus a map of its own (an older "regolith:viewer"), as a weather catalog publishes.
+    const withMap: typeof fixtureFetch = async (input, init) => {
+      const res = await fixtureFetch(input, init);
+      if (String(input) !== `${BASE}catalog.json`) return res;
+      const root = (await res.json()) as Record<string, unknown>;
+      return new Response(JSON.stringify({ ...root, "regolith:viewer": { visible: ["boundaries"] } }), { headers: { "content-type": "application/json" } });
+    };
+    render(<CatalogPortalApp catalogUrl={`${BASE}catalog.json`} fetch={withMap} portal={createMemoryPortal(seed("ada"))} home syncUrl={false} />);
+    await waitFor(() => expect(document.querySelectorAll(".rgl-home__tile").length).toBeGreaterThan(1), { timeout: 3000 });
+    const tiles = [...document.querySelectorAll(".rgl-home__tile")].map((t) => t.textContent ?? "");
+    expect(tiles[0]).toMatch(/ map/);
+    expect(tiles.slice(1).some((t) => / map/.test(t))).toBe(false);
   });
 
   it("searches into Datasets", async () => {

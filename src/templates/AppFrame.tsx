@@ -139,6 +139,7 @@ export function SiteBar({
   links,
   menu,
   homeLink,
+  signOut = true,
   actions,
   center,
   fluid = false,
@@ -151,8 +152,10 @@ export function SiteBar({
   center?: ReactNode;
   /** Run the bar the full width of the window (a full-screen map) instead of the site's 80rem column. */
   fluid?: boolean;
-  /** The user menu's pages (useSiteNav gives them). Sign out is added after them. */
+  /** The user menu's pages (useSiteNav gives them). Sign out is added after them unless `signOut` is false. */
   menu?: MenuItem[];
+  /** End the user menu with Sign out (default). useSiteNav says false when the menu leads to an Account page that has it. */
+  signOut?: boolean;
   /** Makes the site's name a link to the site's first page. There is no back arrow: the name and the tabs are the way around. */
   homeLink?: SiteHome;
   actions?: ReactNode;
@@ -234,7 +237,7 @@ export function SiteBar({
         <div className="rgl-portalbar__actions">
           <CatalogUpdateNotice variant="inline" />
           {actions}
-          {auth || portal?.self ? <UserMenu items={menu} /> : null}
+          {auth || portal?.self ? <UserMenu items={menu} signOut={signOut} /> : null}
         </div>
       </div>
     </header>

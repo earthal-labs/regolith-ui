@@ -1,10 +1,9 @@
 import type { ReactElement, ReactNode } from "react";
 import { PageHeader } from "../layout/PageHeader";
 import { Tabs, type TabItem } from "../layout/Tabs";
-import { FeaturedEditor } from "./featured";
 import { MembersTable } from "./members";
 import { usePortal } from "./PortalContext";
-import { SiteEditor } from "./site";
+import { SiteSettings } from "./site";
 import type { HomeContent, Privilege } from "./types";
 
 /** One more section of the Organization page, after Members and Site: an install receipt, billing, and so on. */
@@ -39,12 +38,7 @@ export function OrganizationPage({ title = "Organization", sections = [], homeDe
           {
             id: "site",
             label: "Site",
-            content: (
-              <div className="rgl-org__site">
-                <SiteEditor headingLevel={2} />
-                <FeaturedEditor headingLevel={2} homeDefaults={homeDefaults} />
-              </div>
-            ),
+            content: <SiteSettings headingLevel={2} homeDefaults={homeDefaults} />,
           },
         ]
       : []),

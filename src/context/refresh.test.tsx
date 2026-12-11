@@ -41,11 +41,14 @@ describe("catalog refresh", () => {
     );
     await waitFor(() => expect(ctx.status).toBe("ready"));
     const firstTitle = ctx.catalog?.title;
+    // The first load revalidates too: a browser-cached catalog must never hide an edit after a reload.
+    expect(state.inits.length).toBeGreaterThan(0);
+    expect(state.inits.every((init) => init?.cache === "no-cache")).toBe(true);
 
     let changed = await act(() => ctx.refreshCatalog());
     expect(changed).toBe(false);
     expect(ctx.revision).toBe(0);
-    expect(state.inits.at(-1)?.cache).toBe("no-store");
+    expect(state.inits.at(-1)?.cache).toBe("no-cache");
 
     state.version = 1;
     changed = await act(() => ctx.refreshCatalog());

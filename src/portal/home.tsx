@@ -6,7 +6,7 @@ import { datasetFacts, facetOptions, freshnessLabel, isListed } from "../catalog
 import { CollectionThumbnail } from "../ui/CollectionThumbnail";
 import { catalogStats, HeroBackdrop, HeroSearch, HeroTopics } from "../discovery/HeroParts";
 import { Clock, Database, Building2, Map as MapIcon } from "lucide-react";
-import { webMapOf } from "../catalog/webmap";
+import { isWebMap, webMapOf } from "../catalog/webmap";
 import { SegmentedControl } from "../ui/SegmentedControl";
 import { Switch } from "../ui/Switch";
 import { TextField } from "../ui/TextField";
@@ -127,9 +127,10 @@ export function HomePage({ onSearch, datasetsHref, onBrowse, onOpenItem, itemHre
   const image = homeImageOk(home.image) ? home.image : undefined;
   const showSearch = home.search !== false && !!onSearch;
   const picks = home.featured === false ? [] : (featured?.items ?? []).map((id) => getCollection(id)).filter((c): c is PortolanCollection => !!c);
-  // Nothing picked: show the newest few, so a fresh catalog's home page isn't bare.
-  const tiles = (picks.length ? picks : home.featured === false ? [] : collections.slice(0, 4)).slice(0, 4);
   const listed = collections.filter(isListed);
+  // Nothing picked: the catalog's maps first (what a site shows off), then its datasets, so a home page is never bare.
+  const fallback = [...listed.filter((c) => isWebMap(c)), ...listed.filter((c) => !isWebMap(c))];
+  const tiles = (picks.length ? picks : home.featured === false ? [] : fallback).slice(0, 4);
   const topics = showSearch ? facetOptions(listed, "keyword").slice(0, 5) : [];
   // The newest three, beside the title on wide screens: what changed lately, one click away.
   const recent = listed

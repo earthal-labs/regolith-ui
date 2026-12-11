@@ -4,6 +4,38 @@ All notable changes to this project are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.32.0] - 2026-12-11
+
+### Fixed
+
+- A reload no longer shows a catalog from before an edit. The catalog is now always rechecked with the server (a quick
+  "not modified" when nothing changed), because a catalog served without a Cache-Control header was reused from the
+  browser cache for hours, so saved item details seemed to revert. Refreshes also update the browser's copy.
+
+### Added
+
+- `SiteSettings`: Organization > Site as one short form (Brand, Home page, Featured) with one skeleton while it loads, one
+  Save bar that stays in view while there are changes, and the Home preview in a dialog. `FeaturedPicks` is the featured
+  datasets and groups picker on its own; `AccentPicker` takes `hex` and `hint`.
+- `displayName`: the one name shown for the signed-in person (profile name, then the sign-in provider's, then the email),
+  so the user menu, Account and member lists show the same initials and colour.
+- `UserMenu` `signOut` and `SiteBar` `signOut`: `useSiteNav` leaves Sign out out of the menu when it leads to the portal's
+  Account page, which has it.
+
+### Changed
+
+- User menu: the person's name heads it (not their email), and its avatar is the same `Avatar` as everywhere else.
+- Account: Sign out and Delete account sit under Edit profile in the person's card; the Groups and Sign-in sections are
+  gone (a sign-in link, when given, is a row of the profile).
+- Members: the role filter comes first, then the search, as on My content and Groups, with no visible label. Phone rows
+  show the role picker and the last sign-in under the name, and the status only when it isn't Active.
+- Datasets on phones: Add data on the left, Filters on the right, and Sort by at the top of the Filters sheet.
+- My content uses the same cards and loading cards as Datasets.
+- Phones: an item page's band runs the full width of the screen, right under the site bar.
+- Home, with nothing featured: the catalog's maps first, then its datasets. A web map's picture is its base layer, not an
+  overlay drawn over it.
+- Loading: Account and Members hold their space with one block of the right size.
+
 ## [0.31.0] - 2026-12-11
 
 ### Added

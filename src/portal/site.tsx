@@ -1,4 +1,4 @@
-import { Check, ImageUp, X } from "lucide-react";
+import { Check, Eye, ImageUp, X } from "lucide-react";
 import { useEffect, useId, useRef, useState, type ReactElement } from "react";
 import { usePortolan } from "../context/PortolanContext";
 import { Notice } from "../layout/feedback";
@@ -8,7 +8,14 @@ import { InputMessage, TextField } from "../ui/TextField";
 import { previewSiteBrand } from "./brand";
 import { BRAND_DATA_URL_MAX, brandColorOk, brandImageOk, contrastRatio, readableAccent, siteBrandFields } from "./brandCore";
 import { usePortal, usePortalQuery } from "./PortalContext";
-import type { SiteBrand } from "./types";
+import type { FeaturedContent as Featured, HomeContent, SiteBrand } from "./types";
+import { CapIcon } from "../ui/CapIcon";
+import { Dialog } from "../ui/Dialog";
+import { SegmentedControl } from "../ui/SegmentedControl";
+import { Switch } from "../ui/Switch";
+import { FeaturedPicks } from "./featured";
+import { homeImageOk } from "./home";
+import { HomePreview } from "./homePreview";
 
 /** Accent colours to start from, each readable on white. The first is the library's own. */
 export const BRAND_SWATCHES: { value: string; label: string }[] = [
@@ -112,10 +119,19 @@ export function BrandImageField({ label, hint, value, onChange, shape = "logo" }
 export interface AccentPickerProps {
   value: string | undefined;
   onChange: (value: string | undefined) => void;
+  /** Also a hex text field (default). The colour well beside the swatches takes any colour either way. */
+  hex?: boolean;
+  /** The line under the label. Default: where the colour is used. Pass null for none. */
+  hint?: string | null;
 }
 
 /** The accent colour: a row of ready-made swatches, or any colour. Shows when a colour is darkened to stay readable. */
-export function AccentPicker({ value, onChange }: AccentPickerProps): ReactElement {
+export function AccentPicker({
+  value,
+  onChange,
+  hex: hexField = true,
+  hint = "Buttons, links, selected items and the Home band.",
+}: AccentPickerProps): ReactElement {
   const id = useId();
   const current = brandColorOk(value) ? value!.toLowerCase() : DEFAULT_ACCENT;
   const [hex, setHex] = useState(current);
@@ -125,7 +141,7 @@ export function AccentPicker({ value, onChange }: AccentPickerProps): ReactEleme
   return (
     <fieldset className="rgl-accent">
       <legend className="rgl-textfield__label">Accent colour</legend>
-      <span className="rgl-textfield__hint">Buttons, links, selected items and the Home band.</span>
+      {hint ? <span className="rgl-textfield__hint">{hint}</span> : null}
       <div className="rgl-accent__swatches">
         {BRAND_SWATCHES.map((s) => {
           const on = s.value === current;
@@ -147,21 +163,23 @@ export function AccentPicker({ value, onChange }: AccentPickerProps): ReactEleme
           <input type="color" value={current} onChange={(e) => onChange(e.target.value.toLowerCase())} aria-label="Any colour" />
         </label>
       </div>
-      <div className="rgl-accent__hex">
-        <TextField
-          label="Hex"
-          id={`${id}-hex`}
-          value={hex}
-          onChange={(v) => {
-            setHex(v);
-            const t = v.trim().toLowerCase();
-            const full = /^#?[0-9a-f]{6}$/.test(t) ? (t.startsWith("#") ? t : `#${t}`) : null;
-            if (full) onChange(full === DEFAULT_ACCENT ? undefined : full);
-          }}
-          status={/^#?[0-9a-f]{6}$/i.test(hex.trim()) ? "idle" : "invalid"}
-          message={/^#?[0-9a-f]{6}$/i.test(hex.trim()) ? undefined : "Six hex digits, such as #1d5fb8."}
-        />
-      </div>
+      {hexField ? (
+        <div className="rgl-accent__hex">
+          <TextField
+            label="Hex"
+            id={`${id}-hex`}
+            value={hex}
+            onChange={(v) => {
+              setHex(v);
+              const t = v.trim().toLowerCase();
+              const full = /^#?[0-9a-f]{6}$/.test(t) ? (t.startsWith("#") ? t : `#${t}`) : null;
+              if (full) onChange(full === DEFAULT_ACCENT ? undefined : full);
+            }}
+            status={/^#?[0-9a-f]{6}$/i.test(hex.trim()) ? "idle" : "invalid"}
+            message={/^#?[0-9a-f]{6}$/i.test(hex.trim()) ? undefined : "Six hex digits, such as #1d5fb8."}
+          />
+        </div>
+      ) : null}
       {shown !== current ? (
         <InputMessage status="warning">
           Shown as {shown}, a little darker, so white text on it and links in it stay readable ({contrastRatio(shown, "#ffffff").toFixed(1)}:1).
@@ -295,5 +313,154 @@ export function SiteEditor({ headingLevel = 2, className }: SiteEditorProps): Re
         </ActionButton>
       </div>
     </section>
+  );
+}
+
+export interface SiteSettingsProps {
+  /** What Home says until an administrator writes their own, for the placeholders and the preview. */
+  homeDefaults?: HomeContent;
+  /** Level of the section headings (Brand, Home page, Featured). Default 2. */
+  headingLevel?: 2 | 3;
+  className?: string;
+}
+
+/**
+ * Organization > Site in one short form (needs "portal:configure"): the brand (name, logo, tab icon, colour), the Home
+ * page's words and switches, and what is featured. One skeleton while it loads, one Save for all of it. The page
+ * previews the brand as you change it; Preview Home shows the Home page as a laptop would.
+ */
+export function SiteSettings({ homeDefaults, headingLevel = 2, className }: SiteSettingsProps): ReactElement | null {
+  const { adapter, can, changed } = usePortal();
+  const { catalog } = usePortolan();
+  const featured = usePortalQuery((a) => a.getFeatured(), []);
+  const [draft, setDraft] = useState<Featured>({ items: [], groups: [] });
+  const [error, setError] = useState<string | null>(null);
+  const [previewing, setPreviewing] = useState(false);
+  useEffect(() => {
+    if (featured.data) setDraft(featured.data);
+  }, [featured.data]);
+  const site = draft.site ?? {};
+  const home = draft.home ?? {};
+  const clean = siteBrandFields(site);
+  const savedSite = siteBrandFields(featured.data?.site ?? {});
+  const brandDirty = !!featured.data && JSON.stringify(clean) !== JSON.stringify(savedSite);
+  const dirty = !!featured.data && JSON.stringify({ ...draft, site: clean }) !== JSON.stringify({ ...featured.data, site: savedSite });
+  useEffect(() => {
+    previewSiteBrand(brandDirty ? clean : null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- clean is derived from draft
+  }, [brandDirty, JSON.stringify(clean)]);
+  useEffect(() => () => previewSiteBrand(null), []);
+
+  if (!can("portal:configure")) return null;
+  const H = `h${headingLevel}` as "h2" | "h3";
+  const cls = ["rgl-sitesettings", className].filter(Boolean).join(" ");
+  if (featured.loading && !featured.data)
+    return (
+      <div className={cls} aria-busy="true">
+        <Skeleton shape="rect" height="22rem" />
+      </div>
+    );
+  const setSite = (patch: Partial<SiteBrand>) => setDraft((d) => ({ ...d, site: { ...d.site, ...patch } }));
+  const setHome = (patch: Partial<HomeContent>) => setDraft((d) => ({ ...d, home: { ...d.home, ...patch } }));
+  const imageBad = !!home.image?.trim() && !homeImageOk(home.image.trim());
+  const invalid = imageBad || [site.logo, site.favicon].some((v) => !!v?.trim() && !brandImageOk(v.trim()));
+  const fallbackName = catalog?.title ?? "Catalog";
+
+  return (
+    <div className={cls}>
+      <section className="rgl-sitesettings__section" aria-labelledby="rgl-site-brand">
+        <H id="rgl-site-brand" className="rgl-sitesettings__title">
+          Brand
+        </H>
+        <div className="rgl-sitesettings__grid">
+          <TextField label="Site name" value={site.name ?? ""} onChange={(name) => setSite({ name })} placeholder={fallbackName} />
+          <AccentPicker value={site.accent} onChange={(accent) => setSite({ accent })} hex={false} hint={null} />
+          <BrandImageField label="Logo" value={site.logo ?? ""} onChange={(logo) => setSite({ logo })} />
+          <BrandImageField label="Tab icon" value={site.favicon ?? ""} onChange={(favicon) => setSite({ favicon })} shape="icon" />
+        </div>
+      </section>
+
+      <section className="rgl-sitesettings__section" aria-labelledby="rgl-site-home">
+        <div className="rgl-sitesettings__head">
+          <H id="rgl-site-home" className="rgl-sitesettings__title">
+            Home page
+          </H>
+          <button type="button" className="rgl-button rgl-button--quiet" onClick={() => setPreviewing(true)}>
+            <CapIcon>
+              <Eye size={16} aria-hidden="true" />
+            </CapIcon>
+            <span className="rgl-trim">Preview</span>
+          </button>
+        </div>
+        <div className="rgl-sitesettings__grid">
+          <TextField label="Headline" value={home.title ?? ""} onChange={(title) => setHome({ title })} placeholder={homeDefaults?.title ?? fallbackName} />
+          <TextField label="Tagline" value={home.tagline ?? ""} onChange={(tagline) => setHome({ tagline })} placeholder={homeDefaults?.tagline} />
+          <TextField
+            label="Background picture"
+            value={home.image ?? ""}
+            onChange={(image) => setHome({ image })}
+            inputMode="url"
+            placeholder="https://… (empty for the default band)"
+            status={imageBad ? "invalid" : "idle"}
+            message={imageBad ? "Use an https:// address or a path such as /images/home.jpg." : undefined}
+          />
+          <SegmentedControl
+            label="Text position"
+            options={[
+              { value: "start", label: "Left" },
+              { value: "center", label: "Centre" },
+            ]}
+            value={home.align ?? "start"}
+            onChange={(align) => setHome({ align })}
+          />
+        </div>
+        <div className="rgl-sitesettings__switches">
+          <Switch label="Dataset search" checked={home.search !== false} onChange={(search) => setHome({ search })} />
+          <Switch label="Featured datasets" checked={home.featured !== false} onChange={(featuredOn) => setHome({ featured: featuredOn })} />
+        </div>
+      </section>
+
+      <section className="rgl-sitesettings__section" aria-labelledby="rgl-site-featured">
+        <H id="rgl-site-featured" className="rgl-sitesettings__title">
+          Featured
+        </H>
+        <p className="rgl-sitesettings__lead">On Home and at the top of Datasets, in this order. Only what everyone can see.</p>
+        <FeaturedPicks value={draft} onChange={setDraft} headingLevel={Math.min(headingLevel + 1, 4) as 3 | 4} />
+      </section>
+
+      {error ? <Notice kind="error">{error}</Notice> : null}
+      {/* One Save for the whole page, kept in view at the bottom of the window while there is something to save. */}
+      <div className={`rgl-sitesettings__bar${dirty ? " rgl-sitesettings__bar--dirty" : ""}`}>
+        <span className="rgl-sitesettings__status rgl-muted" role="status">
+          {dirty ? "Unsaved changes" : "All changes saved"}
+        </span>
+        <button type="button" className="rgl-button" disabled={!dirty} onClick={() => featured.data && setDraft(featured.data)}>
+          <span className="rgl-trim">Undo</span>
+        </button>
+        <ActionButton
+          kind="primary"
+          disabled={!dirty || invalid}
+          busyLabel="Saving"
+          onClick={async () => {
+            setError(null);
+            try {
+              await adapter.setFeatured({ ...draft, site: clean });
+              previewSiteBrand(null);
+              changed();
+            } catch (e) {
+              setError(e instanceof Error ? e.message : String(e));
+              throw e;
+            }
+          }}
+        >
+          Save
+        </ActionButton>
+      </div>
+      {previewing ? (
+        <Dialog open onClose={() => setPreviewing(false)} heading="Home page preview" size="lg" className="rgl-sitesettings__preview">
+          <HomePreview home={home} defaults={homeDefaults} />
+        </Dialog>
+      ) : null}
+    </div>
   );
 }
