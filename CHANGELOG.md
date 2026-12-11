@@ -4,6 +4,18 @@ All notable changes to this project are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.41.0] - 2026-12-11
+
+### Changed
+
+- Account: Sign out (and Change password, when the deploy links one) sit beside Edit profile in the Profile card; the
+  Sign-in section is gone.
+
+### Fixed
+
+- Organization > Status: the Usage numbers were unstyled since 0.40.0 (their base rules went out with the old Account
+  card's). The stat strip has rules of its own again.
+
 ## [0.40.0] - 2026-12-11
 
 ### Changed

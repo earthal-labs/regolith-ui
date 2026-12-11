@@ -6755,8 +6755,11 @@ a.rgl-button {
   color: inherit;
   text-decoration: none;
 }
-.rgl-acct__person > .rgl-button {
+.rgl-acct__buttons {
   flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
 }
 .rgl-acct__rows {
   margin: 0;
@@ -6816,8 +6819,11 @@ a.rgl-button {
   .rgl-acct__identity {
     flex-basis: calc(100% - 5rem);
   }
-  .rgl-acct__person > .rgl-button {
+  .rgl-acct__buttons {
     inline-size: 100%;
+  }
+  .rgl-acct__buttons > .rgl-button {
+    flex: 1 1 0;
     justify-content: center;
   }
   .rgl-acct__rows > div {
@@ -7888,6 +7894,29 @@ a.rgl-button {
   min-inline-size: 2rem;
 }
 
+/* Stat strip: numbers over their labels, in tiles divided by thin rules (Organization > Status usage). */
+.rgl-statstrip {
+  display: grid;
+  margin: 0;
+}
+.rgl-statstrip > div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  gap: 0.1rem;
+  min-inline-size: 0;
+}
+.rgl-statstrip dt {
+  color: var(--rgl-muted);
+  font-size: var(--rgl-font-sm);
+}
+.rgl-statstrip dd {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
 /* Stat strip (v0.37): Organization > Catalog's usage. Hairline grid that wraps on phones. */
 .rgl-statstrip {
   grid-auto-flow: row;
