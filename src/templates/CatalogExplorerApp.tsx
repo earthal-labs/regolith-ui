@@ -320,6 +320,7 @@ function Explorer({
             links={links ?? []}
             menu={nav.menu}
             homeLink={nav.homeLink}
+            signOut={nav.signOut}
             actions={actions}
             center={session ? <WebMapTitle /> : undefined}
             fluid

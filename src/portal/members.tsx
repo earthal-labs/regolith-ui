@@ -146,23 +146,21 @@ export function MembersTable({ headingLevel = 2, pageTitle, toolbarStart, classN
       )}
       <div className="rgl-orgmembers__toolbar">
         {toolbarStart}
+        {/* The filter leads, then the search, as on My content and Groups. */}
+        <select className="rgl-orgmembers__role" aria-label="Show role" value={roleFilter} onChange={(e) => setRoleFilter(e.target.value)}>
+          <option value="">All roles</option>
+          {roles.map((r) => (
+            <option key={r.id} value={r.id}>
+              {r.title}
+            </option>
+          ))}
+        </select>
         <SearchBox label="Search members" value={text} onChange={setText} placeholder="Search by name or email" />
-        <div className="rgl-field">
-          <label htmlFor={filterId}>Role</label>
-          <select id={filterId} value={roleFilter} onChange={(e) => setRoleFilter(e.target.value)}>
-            <option value="">All roles</option>
-            {roles.map((r) => (
-              <option key={r.id} value={r.id}>
-                {r.title}
-              </option>
-            ))}
-          </select>
-        </div>
       </div>
       {error ? <Notice kind="error">{error}</Notice> : null}
       {users.error ? <Notice kind="error">{users.error}</Notice> : null}
       {users.loading && !users.data ? (
-        <Skeleton lines={5} />
+        <Skeleton shape="rect" height="16rem" />
       ) : shown.length ? (
         <div className="rgl-orgmembers__scroll">
           <table className="rgl-orgmembers__table rgl-orgmembers__table--people">
@@ -217,9 +215,11 @@ export function MembersTable({ headingLevel = 2, pageTitle, toolbarStart, classN
                         titleOf(u.role)
                       )}
                     </td>
-                    {manage ? <td className="rgl-orgmembers__status">{STATUS_LABEL[u.status]}</td> : null}
                     {manage ? (
-                      <td className="rgl-orgmembers__seen">
+                      <td className={`rgl-orgmembers__status${u.status === "active" ? " rgl-orgmembers__status--active" : ""}`}>{STATUS_LABEL[u.status]}</td>
+                    ) : null}
+                    {manage ? (
+                      <td className={`rgl-orgmembers__seen${u.status === "invited" ? " rgl-orgmembers__seen--none" : ""}`}>
                         <span className="rgl-orgmembers__seenlabel">Last sign-in </span>
                         {u.status === "invited" ? "—" : seen(u.lastSeen)}
                       </td>

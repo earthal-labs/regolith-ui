@@ -98,7 +98,7 @@ describe("site brand in the portal", () => {
     await waitFor(() => expect(screen.getAllByText("Draft name").length).toBeGreaterThan(0), { timeout: 5000 });
     expect((await p.getFeatured()).site).toBeUndefined();
     fireEvent.click(screen.getByRole("radio", { name: "Teal" }));
-    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Save site" })));
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Save" })));
     await waitFor(async () => expect((await p.getFeatured()).site).toEqual({ name: "Draft name", accent: "#0f6f74" }), { timeout: 5000 });
   });
 });

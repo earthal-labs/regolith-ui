@@ -38,6 +38,8 @@ export interface SiteNav {
   menu: MenuItem[];
   /** Where the site's name leads: the portal's first page (Home, or Datasets without one). Unset without a portal. */
   homeLink?: SiteHome;
+  /** Whether the user menu ends with Sign out. False when the menu leads to the portal's Account page, which has it. */
+  signOut: boolean;
 }
 
 /** The hash of each portal page. Datasets is the portal's own address unless the portal opens on Home. */
@@ -98,7 +100,9 @@ export function useSiteNav({
   const first: PortalSection = home ? "home" : "datasets";
   const onHome = handler(first);
   const homeLink: SiteHome | undefined = portalHref !== undefined ? { href: at(first), ...(onHome ? { onClick: onHome } : {}) } : undefined;
-  return { links: [...tabs, ...links], menu, ...(homeLink ? { homeLink } : {}) };
+  // The portal's own Account page has Sign out (with Delete account), so the menu doesn't repeat it.
+  const signOut = !(self && settingsHref === undefined && portalHref !== undefined);
+  return { links: [...tabs, ...links], menu, signOut, ...(homeLink ? { homeLink } : {}) };
 }
 
 export interface SitePageProps extends AppBaseProps, Omit<SiteNavOptions, "onNavigate"> {
@@ -147,10 +151,10 @@ function SitePageBody({
   children,
   ...nav
 }: Omit<SitePageProps, "portal" | keyof AppBaseProps> & Pick<AppBaseProps, "title" | "subtitle" | "logo">) {
-  const { links, menu, homeLink } = useSiteNav(nav);
+  const { links, menu, homeLink, signOut } = useSiteNav(nav);
   return (
     <div className="rgl-portal">
-      <SiteBar title={title} subtitle={subtitle} logo={logo} links={links} menu={menu} homeLink={homeLink} actions={actions} />
+      <SiteBar title={title} subtitle={subtitle} logo={logo} links={links} menu={menu} homeLink={homeLink} signOut={signOut} actions={actions} />
       <main className="rgl-portal__main">{children}</main>
     </div>
   );

@@ -132,6 +132,16 @@ describe("catalog web maps", () => {
     const facts = datasetFacts(c);
     expect([facts.kind, facts.publisher?.name, facts.created, c.keywords, c.description]).toEqual(["Map", "Pat", "2026-12-01T00:00:00Z", ["t"], "One line"]);
   });
+
+  it("pictures a map by its base layer, not an overlay drawn over it", () => {
+    const pics: Record<string, string> = { temperature: "temp.png", wind: "wind.png", hidden: "hidden.png" };
+    const record: WebMapRecord = {
+      id: "m2",
+      map: { version: 1, title: "Weather", layers: [{ collection: "hidden", visible: false }, { collection: "temperature" }, { collection: "wind" }] },
+    };
+    const c = webMapCollection(record, (id) => (pics[id] ? ({ thumbnail: pics[id] } as never) : undefined), BASE);
+    expect(c.thumbnail).toBe("temp.png");
+  });
 });
 
 describe("web map adapters", () => {

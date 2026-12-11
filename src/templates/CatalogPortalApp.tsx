@@ -205,7 +205,7 @@ function Portal({
     onNavigate: (s) => go(s === "datasets" ? { page: "gallery" } : { page: s }),
     links,
   });
-  const header = <SiteBar title={title} subtitle={subtitle} logo={logo} links={nav.links} menu={nav.menu} homeLink={nav.homeLink} />;
+  const header = <SiteBar title={title} subtitle={subtitle} logo={logo} links={nav.links} menu={nav.menu} homeLink={nav.homeLink} signOut={nav.signOut} />;
   const openItem = (c: { id: string }) => go({ page: "item", id: c.id });
   const openGroup = (g: { id: string }) => go({ page: "group", id: g.id });
 
@@ -247,6 +247,7 @@ function Portal({
         links={[]}
         menu={nav.menu}
         homeLink={nav.homeLink}
+        signOut={nav.signOut}
         center={mapTitle(getCollection(page.id)?.title)}
         fluid
       />

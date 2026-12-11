@@ -3870,6 +3870,25 @@ span.rgl-item__thumb {
 .rgl-discover__filterbtn {
   display: none;
 }
+/* Sort by, at the top of the phone Filters sheet. */
+.rgl-discover__dialogsort {
+  display: grid;
+  gap: 0.35rem;
+  margin-block-end: 1.25rem;
+  padding-block-end: 1.25rem;
+  border-block-end: 1px solid var(--rgl-border);
+}
+.rgl-discover__dialogsort label {
+  font-size: var(--rgl-font-xs);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--rgl-muted);
+}
+.rgl-discover__dialogsort select {
+  inline-size: 100%;
+  min-block-size: 2.5rem;
+}
 .rgl-discover__badge {
   display: inline-grid;
   place-items: center;
@@ -4120,7 +4139,8 @@ span.rgl-item__thumb {
   .rgl-discover__filterbtn {
     display: inline-flex;
   }
-  .rgl-discover__layoutbtns {
+  .rgl-discover__layoutbtns,
+  .rgl-discover__sort {
     display: none;
   }
   .rgl-dcard--list {
@@ -4654,6 +4674,15 @@ span.rgl-item__thumb {
   .rgl-portal .rgl-shell__header .rgl-headerbar,
   .rgl-portal__main:not(.rgl-portal__main--catalog, .rgl-portal__main--home) {
     padding-inline: 0.75rem;
+  }
+}
+/* Phones: an item page's blue band runs the full width of the screen and starts right under the site bar, like the
+   Home and Datasets heroes, instead of floating as a rounded card in the page margins. */
+@media (max-width: 720px) {
+  .rgl-portal__main > .rgl-item:first-child > .rgl-item__header.rgl-hero:first-child {
+    margin: -1.25rem -0.75rem 0;
+    padding: 1.5rem 0.75rem 1.75rem;
+    border-radius: 0;
   }
 }
 
@@ -5555,6 +5584,21 @@ button.rgl-stepper__button:hover {
 .rgl-orgmembers__toolbar select {
   min-block-size: 2.5rem;
 }
+.rgl-orgmembers__role {
+  font: inherit;
+  color: inherit;
+  background: var(--rgl-bg);
+  border: 1px solid var(--rgl-border);
+  border-radius: calc(var(--rgl-radius) - 2px);
+  padding: 0 0.5rem;
+}
+/* Phones and some browsers turn an email address into a link; in a member list it is just text. */
+.rgl-orgmembers__email a,
+a[x-apple-data-detectors] {
+  color: inherit !important;
+  text-decoration: none !important;
+  font: inherit !important;
+}
 .rgl-orgmembers__invite {
   display: flex;
   flex-wrap: wrap;
@@ -5710,29 +5754,41 @@ span.rgl-content__thumb {
     border: 0;
     white-space: normal;
   }
+  /* A member on a phone: avatar, name and email with the menu at the right; under the name, a compact role
+     picker and when they last signed in. "Active" is the usual case, so only other states are spelled out. */
   .rgl-orgmembers__table--people tbody tr {
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: auto minmax(0, 1fr) auto;
     grid-template-areas:
-      "who actions"
-      "role role"
-      "status seen";
+      "who who actions"
+      "role seen seen"
+      "role status status";
+    padding-block: 0.75rem;
   }
   .rgl-orgmembers__whocell {
     grid-area: who;
   }
   .rgl-orgmembers__rolecell {
     grid-area: role;
+    margin-inline-start: 2.1rem;
   }
-  .rgl-orgmembers__rolecell .rgl-roleselect,
   .rgl-orgmembers__rolecell .rgl-roleselect select {
-    inline-size: 100%;
+    min-block-size: 2rem;
+    padding-block: 0.15rem;
   }
   .rgl-orgmembers__status {
     grid-area: status;
+    text-align: end;
+  }
+  .rgl-orgmembers__table--people tbody tr:nth-child(n) :is(td.rgl-orgmembers__status--active, td.rgl-orgmembers__seen--none) {
+    display: none;
   }
   .rgl-orgmembers__seen {
     grid-area: seen;
     text-align: end;
+    align-self: center;
+  }
+  .rgl-orgmembers__rolecell {
+    align-self: center;
   }
   .rgl-orgmembers__table--people .rgl-orgmembers__actions {
     grid-area: actions;
@@ -6698,9 +6754,20 @@ a.rgl-button {
 .rgl-acct__identity .rgl-settings__rolepill {
   margin: 0.35rem 0 0;
 }
-.rgl-acct__manage {
+/* Edit profile, Sign out, Delete account: one column of equal-width buttons at the card's right. */
+.rgl-acct__actions {
   flex: none;
   align-self: flex-start;
+  display: grid;
+  gap: 0.5rem;
+}
+.rgl-acct__actions > .rgl-button {
+  justify-content: flex-start;
+}
+.rgl-acct__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
 }
 /* The person's numbers along the bottom of their card, divided by thin rules. */
 .rgl-acct__stats {
@@ -6861,9 +6928,17 @@ a.rgl-button {
   .rgl-acct__name {
     font-size: 1.15rem;
   }
-  .rgl-acct__manage {
+  /* Phones: under the name, Edit profile across the card, then Sign out and Delete account side by side. */
+  .rgl-acct__actions {
     inline-size: 100%;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .rgl-acct__actions > .rgl-button:first-child:nth-last-child(odd) {
+    grid-column: 1 / -1;
+  }
+  .rgl-acct__actions > .rgl-button {
     justify-content: center;
+    padding-inline: 0.4rem;
   }
   .rgl-acct__stats > div {
     padding: 0.7rem 0.9rem;
@@ -7627,4 +7702,127 @@ a.rgl-button {
 /* The bulk invite's template link is a full-size tap target. */
 .rgl-bulkinvite-dialog .rgl-linkbutton {
   min-block-size: 1.5rem;
+}
+
+/* Organization > Site (v0.32): one short form. Three plain sections (Brand, Home page, Featured) divided by rules,
+   fields in two columns on wide screens and one on phones, and one Save bar that stays in view while there are
+   changes. */
+.rgl-sitesettings {
+  display: grid;
+  gap: 0;
+  font-family: var(--rgl-font);
+}
+.rgl-sitesettings__section {
+  display: grid;
+  gap: 1rem;
+  padding-block: 1.5rem;
+}
+.rgl-sitesettings__section:first-child {
+  padding-block-start: 0.5rem;
+}
+.rgl-sitesettings__section + .rgl-sitesettings__section {
+  border-block-start: 1px solid var(--rgl-border);
+}
+.rgl-sitesettings__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.rgl-sitesettings__title {
+  margin: 0;
+  font-size: var(--rgl-font-lg);
+}
+.rgl-sitesettings__lead {
+  margin: -0.5rem 0 0;
+  color: var(--rgl-muted);
+  font-size: var(--rgl-font-sm);
+}
+.rgl-sitesettings__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem 1.5rem;
+  align-items: start;
+}
+.rgl-sitesettings__grid > * {
+  min-inline-size: 0;
+  margin: 0;
+}
+.rgl-sitesettings__grid .rgl-textfield,
+.rgl-sitesettings__grid .rgl-accent {
+  margin: 0;
+}
+.rgl-sitesettings__switches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 2rem;
+}
+.rgl-sitesettings__bar--dirty {
+  position: sticky;
+  inset-block-end: 0;
+  z-index: 2;
+}
+.rgl-sitesettings__bar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-block-start: 0.5rem;
+  padding: 0.75rem 0;
+  border-block-start: 1px solid var(--rgl-border);
+}
+.rgl-sitesettings__bar--dirty {
+  background: var(--rgl-surface);
+}
+.rgl-sitesettings__status {
+  margin-inline-end: auto;
+  font-size: var(--rgl-font-sm);
+}
+.rgl-sitesettings__bar--dirty .rgl-sitesettings__status {
+  color: var(--rgl-text);
+  font-weight: 600;
+}
+/* A picture field on one line: the address, then a thumbnail once there is one, Upload and Remove. */
+.rgl-sitesettings .rgl-brandimage {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  column-gap: 0.5rem;
+}
+.rgl-sitesettings .rgl-brandimage > :not(.rgl-brandimage__field, .rgl-brandimage__actions) {
+  grid-column: 1 / -1;
+}
+.rgl-sitesettings .rgl-brandimage__preview:empty {
+  display: none;
+}
+/* As tall as the address field beside it, so their edges line up. */
+.rgl-sitesettings .rgl-brandimage__actions .rgl-button {
+  min-block-size: 0;
+  block-size: 2.375rem;
+}
+.rgl-sitesettings__preview .rgl-homepreview {
+  margin: 0;
+}
+@media (max-width: 720px) {
+  .rgl-sitesettings__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* Upload and Remove become icon buttons (their names stay for screen readers), so the address keeps its room. */
+  .rgl-sitesettings .rgl-brandimage__actions .rgl-button {
+    inline-size: 2.375rem;
+    padding: 0;
+  }
+  .rgl-sitesettings .rgl-brandimage__actions .rgl-button .rgl-trim {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .rgl-sitesettings .rgl-brandimage__preview--logo {
+    inline-size: 3.5rem;
+  }
+  .rgl-sitesettings__section {
+    padding-block: 1.25rem;
+  }
 }

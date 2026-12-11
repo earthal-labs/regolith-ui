@@ -163,7 +163,7 @@ export type { PageHeaderProps } from "./layout/PageHeader";
 // Sign-in and access (works with any auth provider through an AuthAdapter)
 export { AuthProvider, useAuth, useAuthFetch, useDemoAuth, hasRole, canAccess, collectionAccess } from "./auth/AuthContext";
 export type { AuthAdapter, AuthUser, AuthProviderProps, AuthFetchOptions, CollectionAccess } from "./auth/AuthContext";
-export { SignedIn, SignedOut, Can, UserMenu, AccessBadge } from "./auth/components";
+export { SignedIn, SignedOut, Can, UserMenu, AccessBadge, displayName } from "./auth/components";
 export type { CanProps, UserMenuProps, AccessBadgeProps } from "./auth/components";
 
 // Templates: whole apps from a catalog URL
@@ -220,14 +220,14 @@ export { Stepper } from "./ui/Stepper";
 export type { StepperProps, StepperStep } from "./ui/Stepper";
 export { FileDrop, acceptsFile } from "./ui/FileDrop";
 export type { FileDropProps } from "./ui/FileDrop";
-export { FeaturedContent, FeaturedEditor } from "./portal/featured";
-export type { FeaturedContentProps, FeaturedEditorProps } from "./portal/featured";
+export { FeaturedContent, FeaturedEditor, FeaturedPicks } from "./portal/featured";
+export type { FeaturedContentProps, FeaturedEditorProps, FeaturedPicksProps } from "./portal/featured";
 export { HomePage, HomeFields, HomeStats, homeImageOk, useHomeText } from "./portal/home";
 export type { HomePageProps, HomeFieldsProps } from "./portal/home";
 export { HomePreview } from "./portal/homePreview";
 export type { HomePreviewProps } from "./portal/homePreview";
-export { SiteEditor, BrandImageField, AccentPicker, BRAND_SWATCHES } from "./portal/site";
-export type { SiteEditorProps, BrandImageFieldProps, AccentPickerProps } from "./portal/site";
+export { SiteEditor, SiteSettings, BrandImageField, AccentPicker, BRAND_SWATCHES } from "./portal/site";
+export type { SiteEditorProps, SiteSettingsProps, BrandImageFieldProps, AccentPickerProps } from "./portal/site";
 export { useSiteBrand, useApplySiteBrand, previewSiteBrand } from "./portal/brand";
 export { ItemDetailsEditor } from "./portal/itemEditor";
 export type { ItemDetailsEditorProps } from "./portal/itemEditor";

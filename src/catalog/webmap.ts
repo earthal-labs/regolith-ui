@@ -240,7 +240,9 @@ export function webMapCollection(record: WebMapRecord, lookup: (id: string) => P
   const bbox: BBox | undefined = boxes.length
     ? [Math.min(...boxes.map((b) => b[0])), Math.min(...boxes.map((b) => b[1])), Math.max(...boxes.map((b) => b[2])), Math.max(...boxes.map((b) => b[3]))]
     : undefined;
-  const thumbnail = [...map.layers].reverse().find((l) => l.visible !== false && lookup(l.collection)?.thumbnail);
+  // The picture of the map's base layer: the lowest one shown. Overlays drawn over it (wind streaks, outlines,
+  // labels) make poor pictures on their own.
+  const thumbnail = map.layers.find((l) => l.visible !== false && lookup(l.collection)?.thumbnail);
   const raw: Record<string, unknown> = {
     type: "Collection",
     id: record.id,

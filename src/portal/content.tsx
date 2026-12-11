@@ -1,15 +1,14 @@
 import { Building2, FolderOpen, Globe2, Lock, Plus, Share2 } from "lucide-react";
 import { useEffect, useId, useMemo, useState } from "react";
 import type { PortolanCollection } from "../catalog/types";
-import { datasetFacts, freshnessLabel, isListed } from "../catalog/discovery";
-import { DatasetCard } from "../discovery/DatasetCard";
+import { isListed } from "../catalog/discovery";
+import { CollectionCard, DatasetCard } from "../discovery/DatasetCard";
 import { SegmentedControl } from "../ui/SegmentedControl";
 import { usePortolan } from "../context/PortolanContext";
 import { Notice } from "../layout/feedback";
 import { PageHeader } from "../layout/PageHeader";
 import { ActionButton } from "../ui/ActionButton";
 import { CapIcon } from "../ui/CapIcon";
-import { CollectionThumbnail } from "../ui/CollectionThumbnail";
 import { Dialog } from "../ui/Dialog";
 import { SearchBox } from "../ui/SearchBox";
 import { EmptyState, Skeleton } from "../ui/Skeleton";
@@ -110,37 +109,45 @@ export function MyContent({ onOpen, itemHref, addHref, headingLevel = 2, classNa
       </div>
       {mine.error ? <Notice kind="error">{mine.error}</Notice> : null}
       {loading ? (
-        <div className="rgl-groups__grid" aria-busy="true">
+        // The same skeleton cards as Datasets, so nothing jumps when the real ones arrive.
+        <ul className="rgl-discover__grid rgl-discover__grid--grid" aria-hidden="true">
           {[0, 1, 2].map((i) => (
-            <Skeleton key={i} shape="rect" height="14rem" />
+            <li key={i} className="rgl-dcard rgl-dcard--grid rgl-dcard--skeleton">
+              <Skeleton shape="rect" className="rgl-dcard__media" />
+              <div className="rgl-dcard__body">
+                <Skeleton width="40%" />
+                <Skeleton lines={2} />
+              </div>
+            </li>
           ))}
-        </div>
+        </ul>
       ) : rows.length ? (
-        <ul className="rgl-groups__grid">
+        // The same cards as Datasets (CollectionCard), with who it is shared with as the badge on your own items.
+        <ul className="rgl-discover__grid rgl-discover__grid--grid">
           {rows.map(({ id, c }) => {
             const s = owned.has(id) ? sharing.data?.get(id) : undefined;
             const Icon = s ? ACCESS_ICON[s.access] : null;
-            const facts = c ? datasetFacts(c) : null;
+            const badge =
+              s && Icon ? (
+                <span className="rgl-badge rgl-content__access">
+                  <Icon size={12} aria-hidden="true" />
+                  {sharingSummary(s)}
+                </span>
+              ) : undefined;
             return (
               <li key={id}>
-                <DatasetCard
-                  title={c?.title ?? id}
-                  href={c ? itemHref?.(c) : undefined}
-                  onOpen={c && onOpen ? () => onOpen(c) : undefined}
-                  description={c ? undefined : "Not in the catalog yet: it appears once it is published."}
-                  thumbnail={c ? <CollectionThumbnail collection={c} loading="lazy" /> : undefined}
-                  kind={facts?.kind}
-                  badge={
-                    s && Icon ? (
-                      <span className="rgl-badge rgl-content__access">
-                        <Icon size={12} aria-hidden="true" />
-                        {sharingSummary(s)}
-                      </span>
-                    ) : undefined
-                  }
-                  meta={facts ? [freshnessLabel(facts)].filter(Boolean) : undefined}
-                  headingLevel={cardLevel}
-                />
+                {c ? (
+                  <CollectionCard
+                    collection={c}
+                    layout="grid"
+                    headingLevel={cardLevel}
+                    href={itemHref?.(c)}
+                    onOpen={onOpen ? () => onOpen(c) : undefined}
+                    {...(badge ? { badge } : {})}
+                  />
+                ) : (
+                  <DatasetCard title={id} description="Not in the catalog yet: it appears once it is published." layout="grid" headingLevel={cardLevel} />
+                )}
               </li>
             );
           })}
