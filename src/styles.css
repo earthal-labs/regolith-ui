@@ -1454,6 +1454,7 @@ fieldset.rgl-basemaps {
 /* Page numbers under a list of results (the catalog's cards). */
 .rgl-pagination {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
   gap: 0.35rem;
@@ -5119,6 +5120,7 @@ fieldset.rgl-symbology__ramps {
   font-family: var(--rgl-font);
 }
 .rgl-stepper__button {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -5169,12 +5171,19 @@ button.rgl-stepper__button:hover {
   border-color: var(--rgl-success);
   color: var(--rgl-success);
 }
+/* On phones only the current step shows its label. The others are hidden visually but keep it, so a done step's
+   "go back" button still has a name. */
 @media (max-width: 720px) {
-  .rgl-stepper__label {
-    display: none;
-  }
-  .rgl-stepper__step--current .rgl-stepper__label {
-    display: inline;
+  .rgl-stepper__step:not(.rgl-stepper__step--current) .rgl-stepper__label {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
   }
 }
 
@@ -8618,4 +8627,30 @@ a.rgl-button {
     grid-template-columns: 1fr;
     grid-template-rows: 1fr 1fr;
   }
+}
+
+/* Button (v0.49): a square icon-only button, the same height as the others. */
+.rgl-button--icon {
+  padding: 0;
+  min-inline-size: 2rem;
+  inline-size: 2rem;
+}
+/* Card (v0.49): the dataset card's frame for any content. Only cards that act change on hover. */
+.rgl-card--static:hover {
+  border-color: var(--rgl-border);
+}
+.rgl-card__eyebrow {
+  margin: 0 0 0.25rem;
+  color: var(--rgl-muted);
+  font-size: var(--rgl-font-xs);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+.rgl-card__footer {
+  margin-block-start: auto;
+  padding: 0.55rem 0.85rem;
+  border-block-start: 1px solid var(--rgl-border);
+  color: var(--rgl-muted);
+  font-size: var(--rgl-font-xs);
 }
