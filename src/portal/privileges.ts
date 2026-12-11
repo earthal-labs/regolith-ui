@@ -93,3 +93,9 @@ export function accessLabel(access: Access, of: "item" | "group" = "item"): stri
   if (access === "org") return "Organization";
   return of === "group" ? "Members only" : "Owner only";
 }
+
+/** The roles this person may give: those whose every privilege they hold themselves (all of them, for an administrator). */
+export function rolesWithin(roles: PortalRole[], self: Pick<PortalSelf, "privileges" | "status"> | null | undefined): PortalRole[] {
+  if (!self || self.status !== "active") return [];
+  return roles.filter((r) => r.privileges.every((p) => self.privileges.includes(p)));
+}

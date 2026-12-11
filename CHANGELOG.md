@@ -11,6 +11,16 @@ All notable changes to this project are listed here. The format follows
 - `SECURITY.md` (private vulnerability reports) and a README section on the outside services the components call
   (basemap tiles, place search), what they keep in the browser, and security notes for apps built on the library.
 
+## [0.46.2] - 2026-12-11
+
+### Security
+
+- A member whose role may manage members, but holds fewer privileges than an administrator (a custom role), could
+  invite an administrator or give any member, themselves included, the Administrator role. The portal engine now
+  refuses (403) to invite with, give, change or remove a role holding a privilege the caller lacks. Organization >
+  Members and the invite dialogs offer only the roles the person may give (`rolesWithin`). Built-in roles were not
+  affected: only Administrator manages members.
+
 ## [0.46.1] - 2026-12-11
 
 ### Fixed
