@@ -615,10 +615,21 @@ function PortalWebMapPage({
   const owner = usePortalQuery((a) => (a.getItemOwner ? a.getItemOwner(mapId) : Promise.resolve(null)), [mapId, self?.id, ownerRevision]);
   const sharing = usePortalQuery((a) => (self ? a.getSharing(mapId) : Promise.resolve(null)), [mapId, self?.id, ownerRevision]);
   const [owning, setOwning] = useState(false);
+  const [editingCatalogMap, setEditingCatalogMap] = useState(false);
+  const [deletingCatalogMap, setDeletingCatalogMap] = useState(false);
+  const { getCollection, refreshCatalog } = usePortolan();
+  const catchUp = useCatalogCatchUp();
   const edit = useEditMap(mapId);
+  // A map published in the catalog (not saved from the map viewer) is edited and deleted through the portal, like a
+  // dataset: the deploy writes the catalog.
+  const record = webMapOf(getCollection(mapId));
+  const editable = can("content:edit-any") || canEditItem(self, sharing.data);
+  const catalogMap = record?.source === "catalog" && editable ? record : null;
   const more: MenuItem[] = [
     ...(edit.item ? [edit.item] : []),
+    ...(catalogMap && adapter.updateItemDetails ? [{ label: "Edit details", onSelect: () => setEditingCatalogMap(true) }] : []),
     ...(adapter.setItemOwner && can("content:edit-any") ? [{ label: "Change owner", onSelect: () => setOwning(true) }] : []),
+    ...(catalogMap && adapter.deleteItem ? [{ label: "Delete", onSelect: () => setDeletingCatalogMap(true) }] : []),
   ];
   return (
     <>
@@ -631,6 +642,35 @@ function PortalWebMapPage({
         actions={<ShareAction itemId={mapId} title={title} />}
       />
       {edit.dialog}
+      {catalogMap && adapter.updateItemDetails ? (
+        <ItemDetailsEditor
+          open={editingCatalogMap}
+          onClose={() => setEditingCatalogMap(false)}
+          kind="map"
+          fields={["title", "summary", "description", "keywords"]}
+          value={{ title: catalogMap.map.title, summary: catalogMap.map.summary, description: catalogMap.map.description, keywords: catalogMap.map.tags ?? [] }}
+          onSave={async (details) => {
+            await adapter.updateItemDetails!(mapId, details);
+            catchUp();
+          }}
+        />
+      ) : null}
+      {catalogMap && deletingCatalogMap && adapter.deleteItem ? (
+        <ConfirmDialog
+          open
+          onClose={() => setDeletingCatalogMap(false)}
+          kind="danger"
+          heading="Delete this map?"
+          confirmLabel="Delete map"
+          onConfirm={async () => {
+            await adapter.deleteItem!(mapId);
+            await refreshCatalog().catch(() => false);
+            rest.onDeleted();
+          }}
+        >
+          <p>&ldquo;{catalogMap.map.title}&rdquo; is deleted for everyone. Its layers stay in the catalog.</p>
+        </ConfirmDialog>
+      ) : null}
       <ChangeOwnerDialog
         open={owning}
         onClose={() => setOwning(false)}

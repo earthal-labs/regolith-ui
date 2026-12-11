@@ -382,7 +382,7 @@ describe("portal pages", () => {
     expect(screen.getByText("add a 'title'")).toBeTruthy();
   });
 
-  it("CatalogPanel lets an administrator accept a kind of finding, and undo it", async () => {
+  it("CatalogPanel hides accepted findings, shows No problems once all are accepted, and Check now asks again", async () => {
     const adapter = createMemoryPortal(seed("ada"));
     adapter.catalogHealth = async () => ({
       checked: "2026-12-11T10:07:00Z",
@@ -392,6 +392,11 @@ describe("portal pages", () => {
         { severity: "warning", rule: "PTL-CAT-001", message: "collection holds 53 children", dataset: "parks" },
       ],
     });
+    let checked = 0;
+    adapter.checkCatalog = async () => {
+      checked++;
+      return { checked: "2026-12-11T10:08:00Z", state: "running", findings: [] };
+    };
     render(
       <PortalProvider adapter={adapter}>
         <CatalogPanel />
@@ -403,10 +408,13 @@ describe("portal pages", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Accept" }));
     expect(await screen.findByText("1 warning")).toBeTruthy();
     expect((await adapter.getSettings!()).acceptedFindings).toEqual(["PTL-PRO-002"]);
-    fireEvent.click(screen.getByRole("button", { name: /Accepted/ }));
-    fireEvent.click(screen.getByRole("button", { name: "Undo" }));
-    expect(await screen.findByText("1 warning, 1 note")).toBeTruthy();
-    expect((await adapter.getSettings!()).acceptedFindings).toBeUndefined();
+    expect(screen.queryByRole("button", { name: /Accepted/ })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: /Long flat list/ }));
+    fireEvent.click(await screen.findByRole("button", { name: "Accept" }));
+    expect(await screen.findByText("No problems found")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Check now" }));
+    await waitFor(() => expect(checked).toBe(1));
+    expect((await adapter.getSettings!()).acceptedFindings ?? []).toEqual([]);
   });
 
   it("OrganizationPage shows an added section only to people with its privilege", async () => {

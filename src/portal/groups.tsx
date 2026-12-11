@@ -15,6 +15,7 @@ import { Dropdown } from "../ui/Dropdown";
 import { SearchBox } from "../ui/SearchBox";
 import { SegmentedControl } from "../ui/SegmentedControl";
 import { EmptyState, Skeleton } from "../ui/Skeleton";
+import { usePaged } from "../ui/Pagination";
 import { TextField } from "../ui/TextField";
 import { usePortal, usePortalQuery } from "./PortalContext";
 import { accessLabel, can, canManageGroup } from "./privileges";
@@ -89,6 +90,7 @@ export function GroupsBrowser({ groupHref, onOpenGroup, onCreated, headingLevel 
     const q = text.trim().toLowerCase();
     return (groups.data ?? []).filter((g) => !q || `${g.title} ${g.summary ?? ""} ${(g.tags ?? []).join(" ")}`.toLowerCase().includes(q));
   }, [groups.data, text]);
+  const paged = usePaged(shown, 12, "Group pages", `${scope}:${text}`);
 
   const create = allowed("groups:create") ? (
     <button type="button" className="rgl-button rgl-button--primary" onClick={() => setCreating(true)}>
@@ -139,13 +141,16 @@ export function GroupsBrowser({ groupHref, onOpenGroup, onCreated, headingLevel 
               ))}
             </div>
           ) : shown.length ? (
-            <ul className="rgl-groups__grid">
-              {shown.map((g) => (
-                <li key={g.id}>
-                  <GroupCard group={g} href={groupHref?.(g)} onOpen={onOpenGroup ? () => onOpenGroup(g) : undefined} headingLevel={headingLevel} />
-                </li>
-              ))}
-            </ul>
+            <>
+              <ul className="rgl-groups__grid">
+                {paged.items.map((g) => (
+                  <li key={g.id}>
+                    <GroupCard group={g} href={groupHref?.(g)} onOpen={onOpenGroup ? () => onOpenGroup(g) : undefined} headingLevel={headingLevel} />
+                  </li>
+                ))}
+              </ul>
+              {paged.pagination}
+            </>
           ) : (
             <EmptyState
               icon={<Users size={28} />}
@@ -314,6 +319,7 @@ export function GroupMembers({ groupId, headingLevel = 3, className }: GroupMemb
   const [adding, setAdding] = useState(false);
   const [removing, setRemoving] = useState<GroupMember | null>(null);
   const H = `h${headingLevel}` as "h2" | "h3" | "h4";
+  const page = usePaged(members.data ?? [], 20, "Member pages", groupId);
 
   const manage = !!group.data && canManageGroup(self, group.data, members.data);
   const isMember = !!self && !!members.data?.some((m) => m.user.id === self.id);
@@ -360,36 +366,39 @@ export function GroupMembers({ groupId, headingLevel = 3, className }: GroupMemb
       {members.loading && !members.data ? (
         <Skeleton lines={3} />
       ) : (
-        <ul className="rgl-people">
-          {(members.data ?? []).map((m) => {
-            const name = m.user.name ?? m.user.email ?? "Unnamed member";
-            const editable = manage && m.role !== "owner" && m.user.id !== self?.id;
-            return (
-              <li key={m.user.id} className="rgl-people__row">
-                <Avatar name={name} src={m.user.imageUrl} size="sm" decorative />
-                <span className="rgl-people__name">
-                  {name}
-                  {m.user.id === self?.id ? <span className="rgl-muted"> (you)</span> : null}
-                </span>
-                <span className="rgl-people__role">{GROUP_ROLE_LABEL[m.role]}</span>
-                {editable ? (
-                  <Dropdown
-                    label={`Change ${name}`}
-                    trigger={<MoreHorizontal size={18} aria-hidden="true" />}
-                    items={[
-                      m.role === "member"
-                        ? { label: "Make manager", onSelect: () => void run(() => adapter.setGroupMemberRole(groupId, m.user.id, "manager")) }
-                        : { label: "Make member", onSelect: () => void run(() => adapter.setGroupMemberRole(groupId, m.user.id, "member")) },
-                      { label: "Remove from group", onSelect: () => setRemoving(m) },
-                    ]}
-                  />
-                ) : (
-                  <span className="rgl-people__spacer" aria-hidden="true" />
-                )}
-              </li>
-            );
-          })}
-        </ul>
+        <>
+          <ul className="rgl-people">
+            {page.items.map((m) => {
+              const name = m.user.name ?? m.user.email ?? "Unnamed member";
+              const editable = manage && m.role !== "owner" && m.user.id !== self?.id;
+              return (
+                <li key={m.user.id} className="rgl-people__row">
+                  <Avatar name={name} src={m.user.imageUrl} size="sm" decorative />
+                  <span className="rgl-people__name">
+                    {name}
+                    {m.user.id === self?.id ? <span className="rgl-muted"> (you)</span> : null}
+                  </span>
+                  <span className="rgl-people__role">{GROUP_ROLE_LABEL[m.role]}</span>
+                  {editable ? (
+                    <Dropdown
+                      label={`Change ${name}`}
+                      trigger={<MoreHorizontal size={18} aria-hidden="true" />}
+                      items={[
+                        m.role === "member"
+                          ? { label: "Make manager", onSelect: () => void run(() => adapter.setGroupMemberRole(groupId, m.user.id, "manager")) }
+                          : { label: "Make member", onSelect: () => void run(() => adapter.setGroupMemberRole(groupId, m.user.id, "member")) },
+                        { label: "Remove from group", onSelect: () => setRemoving(m) },
+                      ]}
+                    />
+                  ) : (
+                    <span className="rgl-people__spacer" aria-hidden="true" />
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+          {page.pagination}
+        </>
       )}
       <AddMembersDialog open={adding} onClose={() => setAdding(false)} groupId={groupId} existing={members.data ?? []} />
       <ConfirmDialog

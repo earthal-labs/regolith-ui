@@ -99,7 +99,7 @@ export interface PortalEngine extends PortalAdapter {
   setSettings(settings: OrganizationSettings): Promise<OrganizationSettings>;
   saveRole(role: PortalRole): Promise<PortalRole>;
   deleteRole(id: string): Promise<void>;
-  listActivity(): Promise<ActivityEntry[]>;
+  listActivity(options?: { since?: string }): Promise<ActivityEntry[]>;
   /**
    * Add something the backend did to the activity log, as the signed-in person (publishing, restoring or deleting a
    * dataset). Changes the state.
@@ -722,10 +722,14 @@ export function createPortalEngine(state: PortalState, options: PortalEngineOpti
         log("role.delete", { id, name: role.title, kind: "role" });
       }, true),
 
-    listActivity: () =>
+    listActivity: (options = {}) =>
       run(() => {
         needPrivilege(need(), "portal:configure", "see the organization's activity");
-        return (s.activity ?? []).map((a) => ({ ...a })).reverse();
+        const from = options.since ? Date.parse(options.since) : NaN;
+        return (s.activity ?? [])
+          .filter((a) => Number.isNaN(from) || Date.parse(a.at) >= from)
+          .map((a) => ({ ...a }))
+          .reverse();
       }),
     record: (action, target, detail) => {
       log(action, target, detail);

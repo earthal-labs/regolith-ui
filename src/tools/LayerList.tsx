@@ -35,6 +35,20 @@ interface Drag {
   startY: number;
   dy: number;
   to: number;
+  /** Where every row sat when the drag began, so the target doesn't move while the rows slide. */
+  mids: number[];
+  /** How far the other rows slide to open a gap: the dragged row's height. */
+  size: number;
+  minDy: number;
+  maxDy: number;
+}
+
+/** How far a row slides while another is dragged: rows between the old and new place make room. */
+function shiftOf(drag: Drag | null, index: number): number {
+  if (!drag || index === drag.from) return 0;
+  if (drag.from < drag.to && index > drag.from && index <= drag.to) return -drag.size;
+  if (drag.to < drag.from && index >= drag.to && index < drag.from) return drag.size;
+  return 0;
 }
 
 interface RowProps {
@@ -82,7 +96,7 @@ function LayerRow({
   const title = titleOf(id);
   const value = opacity[id] ?? 1;
   const dragging = drag?.id === id;
-  const dropHere = drag && !dragging && drag.to === index;
+  const shift = shiftOf(drag, index);
   const bbox = collection?.bbox;
 
   const onHandleKey = (e: KeyboardEvent<HTMLButtonElement>) => {
@@ -105,8 +119,7 @@ function LayerRow({
       className="rgl-layerrow"
       data-off={on ? undefined : ""}
       data-dragging={dragging || undefined}
-      data-drop={dropHere ? (drag.to < drag.from ? "before" : "after") : undefined}
-      style={dragging ? { transform: `translateY(${drag.dy}px)` } : undefined}
+      style={dragging ? { transform: `translateY(${drag.dy}px)` } : shift ? { transform: `translateY(${shift}px)` } : undefined}
     >
       <div className="rgl-layerrow__head">
         {count > 1 ? (
@@ -250,24 +263,45 @@ export function LayerList({ opacity = true, removable = true, symbology = true, 
     else setVisible(id, false);
   };
 
-  const targetAt = (y: number): number => {
-    const rows = [...(list.current?.querySelectorAll<HTMLElement>(":scope > .rgl-layerrow") ?? [])];
+  // The new place is decided by the dragged row's middle against where the other rows' middles were when the drag
+  // began. Measuring the rows as they slide made the target flip back and forth.
+  const targetOf = (d: Drag, dy: number): number => {
+    const centre = d.mids[d.from]! + dy;
     let to = 0;
-    rows.forEach((row, i) => {
-      const r = row.getBoundingClientRect();
-      if (y > r.top + r.height / 2) to = i;
+    d.mids.forEach((mid, i) => {
+      // At the end of the list the row stops level with the last one, which counts as passing it.
+      if (i < d.from ? centre > mid : i > d.from && centre >= mid) to++;
     });
-    return Math.min(to, order.length - 1);
+    return to;
   };
 
   const handlers = (id: string, index: number) => ({
     onHandleDown: (e: PointerEvent<HTMLButtonElement>) => {
+      if (e.button > 0) return;
+      e.preventDefault();
       e.currentTarget.setPointerCapture?.(e.pointerId);
-      setDrag({ id, from: index, startY: e.clientY, dy: 0, to: index });
+      const rows = [...(list.current?.querySelectorAll<HTMLElement>(":scope > .rgl-layerrow") ?? [])].map((row) => row.getBoundingClientRect());
+      const own = rows[index];
+      const first = rows[0];
+      const last = rows[rows.length - 1];
+      setDrag({
+        id,
+        from: index,
+        startY: e.clientY,
+        dy: 0,
+        to: index,
+        mids: rows.map((r) => r.top + r.height / 2),
+        size: own?.height ?? 0,
+        // The row stays inside the list: no dragging it off into the rest of the panel.
+        minDy: own && first ? first.top - own.top : -Infinity,
+        maxDy: own && last ? last.bottom - own.bottom : Infinity,
+      });
     },
     onHandleMove: (e: PointerEvent<HTMLButtonElement>) => {
       const d = dragRef.current;
-      if (d && d.id === id) setDrag({ ...d, dy: e.clientY - d.startY, to: targetAt(e.clientY) });
+      if (!d || d.id !== id) return;
+      const dy = Math.max(d.minDy, Math.min(d.maxDy, e.clientY - d.startY));
+      setDrag({ ...d, dy, to: targetOf(d, dy) });
     },
     onHandleUp: () => {
       const d = dragRef.current;

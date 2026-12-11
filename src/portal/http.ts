@@ -78,7 +78,7 @@ export function createHttpPortal({ baseUrl, fetch: doFetch = (u, i) => fetch(u, 
           deleteRole: (id) => call("DELETE", `/roles/${enc(id)}`),
         }
       : {}),
-    ...(on.has("activity") ? { listActivity: () => call("GET", "/activity") } : {}),
+    ...(on.has("activity") ? { listActivity: (o = {}) => call("GET", o.since ? `/activity?since=${encodeURIComponent(o.since)}` : "/activity") } : {}),
     ...(on.has("delete") ? { deleteItem: (id) => call("DELETE", `/items/${enc(id)}`) } : {}),
     ...(on.has("history") ? { restoreItemVersion: (id, version) => call("POST", `/items/${enc(id)}/restore`, { version }) } : {}),
     ...(on.has("owner")

@@ -200,6 +200,22 @@ describe("Edit on the item page", () => {
     // The page names the member, not the catalog's publisher, once the owners are read again.
     await waitFor(() => expect(view.container.querySelector(".rgl-item__publisher")?.textContent).toBe("Vic"));
   });
+
+  it("gives a map the catalog publishes Edit details and Delete in the More actions menu", async () => {
+    const { CatalogPortalApp } = await import("../templates/CatalogPortalApp");
+    const withMap = { ...root, "regolith:webmaps": [{ id: "parks-map", title: "Parks map", layers: [{ collection: "parks" }] }] };
+    const mapFetch = async (url: string | URL | Request) =>
+      new Response(JSON.stringify(String(url).includes("parks/") ? parks : withMap), { status: 200, headers: { "content-type": "application/json" } });
+    const p = createMemoryPortal({ signedIn: "ada", users, extras: {} });
+    const view = render(<CatalogPortalApp catalogUrl="https://x.test/catalog.json" fetch={mapFetch} portal={p} syncUrl={false} initialItem="parks-map" />);
+    fireEvent.click(await view.findByRole("button", { name: "More actions" }, { timeout: 5000 }));
+    expect(view.getAllByRole("menuitem").map((m) => m.textContent)).toEqual(["Edit details", "Change owner", "Delete"]);
+    fireEvent.click(view.getByRole("menuitem", { name: "Edit details" }));
+    expect((view.getByLabelText(/^Title/) as HTMLInputElement).value).toBe("Parks map");
+    fireEvent.change(view.getByLabelText(/^Title/), { target: { value: "City parks map" } });
+    await act(async () => fireEvent.click(view.getByRole("button", { name: "Save" })));
+    await waitFor(() => expect(p.itemDetails("parks-map")?.title).toBe("City parks map"));
+  });
 });
 
 describe("thumbnailUpload", () => {

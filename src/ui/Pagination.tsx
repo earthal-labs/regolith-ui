@@ -1,5 +1,5 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import type { ReactElement } from "react";
+import { useState, type ReactElement } from "react";
 
 export interface PaginationProps {
   /** The page shown, from 0. */
@@ -65,4 +65,33 @@ export function Pagination({ page, pages, onPage, label = "Pages", className }: 
       </button>
     </nav>
   );
+}
+
+export interface Paged<T> {
+  /** The items on the page shown. */
+  items: T[];
+  /** The page control, or null when everything fits on one page. */
+  pagination: ReactElement | null;
+  /** The page shown, from 0, and how many there are. */
+  page: number;
+  pages: number;
+}
+
+/**
+ * One page of a long list, and its control: members, groups, content, findings. `reset` is anything that changes
+ * what the list holds (a search, a filter): when it changes the list goes back to its first page. A page past the end
+ * (after items were removed) shows the last page.
+ */
+export function usePaged<T>(all: readonly T[], size: number, label: string, reset?: unknown): Paged<T> {
+  const [state, setState] = useState<{ page: number; reset: unknown }>({ page: 0, reset });
+  const wanted = Object.is(state.reset, reset) ? state.page : 0;
+  if (!Object.is(state.reset, reset)) setState({ page: 0, reset });
+  const pages = Math.max(1, Math.ceil(all.length / Math.max(1, size)));
+  const page = Math.min(wanted, pages - 1);
+  return {
+    items: all.slice(page * size, page * size + size),
+    pagination: pages > 1 ? <Pagination page={page} pages={pages} onPage={(p) => setState({ page: p, reset })} label={label} /> : null,
+    page,
+    pages,
+  };
 }

@@ -81,6 +81,15 @@ function when(iso: string): string {
 
 const PAGE = 20;
 
+/** How far back the log reaches: a busy organization's log runs long, so it opens on the last 30 days. */
+const PERIODS = [
+  { days: 7, label: "Last 7 days" },
+  { days: 30, label: "Last 30 days" },
+  { days: 90, label: "Last 90 days" },
+  { days: 365, label: "Last year" },
+] as const;
+const DAY = 86_400_000;
+
 export interface ActivityLogProps {
   headingLevel?: 2 | 3;
   className?: string;
@@ -90,7 +99,10 @@ export interface ActivityLogProps {
 export function ActivityLog({ headingLevel = 2, className }: ActivityLogProps): ReactElement | null {
   const { adapter, can } = usePortal();
   const portolan = useOptionalPortolan();
-  const raw = usePortalQuery((a) => (a.listActivity ? a.listActivity() : Promise.resolve([])), []);
+  const [days, setDays] = useState(30);
+  // Midnight UTC, so the request (and its cache) stays the same for the whole day.
+  const since = useMemo(() => new Date(Math.floor(Date.now() / DAY) * DAY - (days - 1) * DAY).toISOString(), [days]);
+  const raw = usePortalQuery((a) => (a.listActivity ? a.listActivity({ since }) : Promise.resolve([])), [since]);
   // Items the log names only by id take their title from the catalog.
   const log = useMemo(() => {
     const data = raw.data?.map((a) =>
@@ -102,9 +114,10 @@ export function ActivityLog({ headingLevel = 2, className }: ActivityLogProps): 
   const [page, setPage] = useState(0);
   const shown = useMemo(() => {
     const q = text.trim().toLowerCase();
-    const all = log.data ?? [];
+    // Older servers send everything they keep: the period applies here too.
+    const all = (log.data ?? []).filter((a) => Date.parse(a.at) >= Date.parse(since));
     return q ? all.filter((a) => `${a.actor?.name ?? ""} ${activitySentence(a)}`.toLowerCase().includes(q)) : all;
-  }, [log.data, text]);
+  }, [log.data, text, since]);
   if (!adapter.listActivity || !can("portal:configure")) return null;
   const H = `h${headingLevel}` as "h2" | "h3";
   const pages = Math.max(1, Math.ceil(shown.length / PAGE));
@@ -117,6 +130,21 @@ export function ActivityLog({ headingLevel = 2, className }: ActivityLogProps): 
         </H>
       </div>
       <div className="rgl-orgmembers__toolbar">
+        <select
+          className="rgl-orgmembers__role"
+          aria-label="Period"
+          value={days}
+          onChange={(e) => {
+            setDays(Number(e.target.value));
+            setPage(0);
+          }}
+        >
+          {PERIODS.map((p) => (
+            <option key={p.days} value={p.days}>
+              {p.label}
+            </option>
+          ))}
+        </select>
         <SearchBox
           label="Search activity"
           value={text}
@@ -148,7 +176,12 @@ export function ActivityLog({ headingLevel = 2, className }: ActivityLogProps): 
           {pages > 1 ? <Pagination page={at} pages={pages} onPage={setPage} label="Activity pages" /> : null}
         </>
       ) : (
-        <EmptyState icon={<History size={20} />} heading={text ? "Nothing matches" : "No activity yet"} headingLevel={3} compact>
+        <EmptyState
+          icon={<History size={20} />}
+          heading={text ? "Nothing matches" : `No activity in the ${PERIODS.find((p) => p.days === days)!.label.toLowerCase()}`}
+          headingLevel={3}
+          compact
+        >
           {null}
         </EmptyState>
       )}

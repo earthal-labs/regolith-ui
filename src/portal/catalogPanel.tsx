@@ -5,7 +5,8 @@ import { useOptionalPortolan } from "../context/PortolanContext";
 import { Notice } from "../layout/feedback";
 import { ActionButton } from "../ui/ActionButton";
 import { FormSections } from "../ui/FormSections";
-import { RowList } from "../ui/RowList";
+import { usePaged } from "../ui/Pagination";
+import { RowList, type RowListItem } from "../ui/RowList";
 import { EmptyState, Skeleton } from "../ui/Skeleton";
 import { usePortal, usePortalQuery } from "./PortalContext";
 import type { HealthFinding, HealthReport } from "./types";
@@ -54,6 +55,17 @@ function groupTitle(f: HealthFinding): string {
   // The checker's own words, without the advice it adds after a semicolon.
   const g = m.split(";")[0]!.trim().replace(/\.$/, "");
   return g.charAt(0).toUpperCase() + g.slice(1);
+}
+
+/** A finding's datasets, a page at a time: a big catalog can list hundreds under one kind of finding. */
+function PagedRows({ label, items }: { label: string; items: RowListItem[] }) {
+  const page = usePaged(items, 20, `${label}: pages`);
+  return (
+    <>
+      <RowList label={label} items={page.items} />
+      {page.pagination}
+    </>
+  );
 }
 
 interface FindingGroup {
@@ -125,7 +137,6 @@ export function CatalogPanel({ headingLevel = 2, className }: CatalogPanelProps)
     settings.reload();
   };
   const open = findings.filter((f) => !f.rule || !accepted.includes(f.rule));
-  const acceptedGroups = groupFindings(findings.filter((f) => f.rule && accepted.includes(f.rule)));
   const counts = (["error", "warning", "info"] as HealthFinding["severity"][])
     .map((s) => [s, open.filter((f) => f.severity === s).length] as const)
     .filter(([, n]) => n);
@@ -188,6 +199,8 @@ export function CatalogPanel({ headingLevel = 2, className }: CatalogPanelProps)
                 successLabel="Started"
                 errorLabel="Couldn't start"
                 onClick={async () => {
+                  // A new check asks again about every kind of finding: what was accepted comes back to accept or fix.
+                  if (canAccept && accepted.length) await setAccepted([]);
                   await adapter.checkCatalog!();
                   health.reload();
                 }}
@@ -200,7 +213,7 @@ export function CatalogPanel({ headingLevel = 2, className }: CatalogPanelProps)
           {health.data?.state === "failed" && health.data.error ? <Notice kind="error">{health.data.error}</Notice> : null}
           {health.loading && !health.data ? (
             <Skeleton shape="rect" height="10rem" />
-          ) : findings.length ? (
+          ) : open.length ? (
             <>
               {open.length ? (
                 <p className="rgl-health__summary">
@@ -232,7 +245,7 @@ export function CatalogPanel({ headingLevel = 2, className }: CatalogPanelProps)
                       children: (
                         <>
                           {g.fix ? <p className="rgl-health__fix">{g.fix}</p> : null}
-                          <RowList label={g.title} items={rows} />
+                          <PagedRows label={g.title} items={rows} />
                           {canAccept && rule ? (
                             <div className="rgl-health__accept">
                               <ActionButton busyLabel="Accepting" errorLabel="Couldn't accept" onClick={() => setAccepted([...accepted, rule])}>
@@ -244,39 +257,6 @@ export function CatalogPanel({ headingLevel = 2, className }: CatalogPanelProps)
                       ),
                     };
                   }),
-                  ...(acceptedGroups.length
-                    ? [
-                        {
-                          id: "accepted",
-                          icon: <CheckCircle2 size={18} className="rgl-health__icon rgl-health__icon--accepted" aria-label="Accepted" />,
-                          title: "Accepted",
-                          preview: acceptedGroups.map((g) => g.title).join(", "),
-                          children: (
-                            <RowList
-                              label="Accepted"
-                              items={acceptedGroups.map((g, i) => {
-                                const rule = g.findings[0]?.rule;
-                                return {
-                                  id: `accepted-${i}`,
-                                  title: g.title,
-                                  meta: preview(datasetRows(g).map((r) => r.title)),
-                                  action:
-                                    canAccept && rule ? (
-                                      <ActionButton
-                                        busyLabel="Undoing"
-                                        errorLabel="Couldn't undo"
-                                        onClick={() => setAccepted(accepted.filter((r) => r !== rule))}
-                                      >
-                                        Undo
-                                      </ActionButton>
-                                    ) : undefined,
-                                };
-                              })}
-                            />
-                          ),
-                        },
-                      ]
-                    : []),
                 ]}
               />
             </>

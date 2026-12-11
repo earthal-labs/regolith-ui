@@ -9,6 +9,7 @@ import { ConfirmDialog } from "../ui/ConfirmDialog";
 import { Dialog } from "../ui/Dialog";
 import { Dropdown, type MenuItem } from "../ui/Dropdown";
 import { SearchBox } from "../ui/SearchBox";
+import { usePaged } from "../ui/Pagination";
 import { EmptyState, Skeleton } from "../ui/Skeleton";
 import { TextField } from "../ui/TextField";
 import { SegmentedControl } from "../ui/SegmentedControl";
@@ -114,6 +115,7 @@ export function MembersTable({ headingLevel = 2, pageTitle, toolbarStart, classN
       .filter((u) => (!roleFilter || u.role === roleFilter) && (!q || `${u.name ?? ""} ${u.email ?? ""}`.toLowerCase().includes(q)))
       .sort((a, b) => (a.name ?? a.email ?? "").localeCompare(b.name ?? b.email ?? ""));
   }, [users.data, text, roleFilter]);
+  const page = usePaged(shown, 25, "Member pages", `${roleFilter}:${text}`);
 
   const run = async (fn: () => Promise<unknown>, after?: () => void) => {
     setError(null);
@@ -167,88 +169,92 @@ export function MembersTable({ headingLevel = 2, pageTitle, toolbarStart, classN
       {users.loading && !users.data ? (
         <Skeleton shape="rect" height="16rem" />
       ) : shown.length ? (
-        <div className="rgl-orgmembers__scroll">
-          <table className="rgl-orgmembers__table rgl-orgmembers__table--people">
-            <thead>
-              <tr>
-                <th scope="col">Name</th>
-                <th scope="col">Role</th>
-                {manage ? <th scope="col">Status</th> : null}
-                {manage ? <th scope="col">Last sign-in</th> : null}
-                {manage ? (
-                  <th scope="col">
-                    <span className="rgl-visually-hidden">Actions</span>
-                  </th>
-                ) : null}
-              </tr>
-            </thead>
-            <tbody>
-              {shown.map((u) => {
-                const name = u.name ?? u.email ?? "Unnamed member";
-                const isSelf = u.id === self?.id;
-                // Every site keeps an administrator: the only one's role can't be changed, and they can't be disabled or
-                // removed (the server refuses it too).
-                const onlyAdmin = admins.length === 1 && admins[0] === u.id;
-                const items: MenuItem[] = [];
-                if (manage && !isSelf && !onlyAdmin) {
-                  if (u.status === "disabled") items.push({ label: "Enable", onSelect: () => void run(() => adapter.updateUser(u.id, { status: "active" })) });
-                  else if (u.status === "active")
-                    items.push({ label: "Disable", onSelect: () => void run(() => adapter.updateUser(u.id, { status: "disabled" })) });
-                  items.push({ label: u.status === "invited" ? "Cancel invitation" : "Remove from organization", onSelect: () => setRemoving(u) });
-                }
-                return (
-                  <tr key={u.id} className={u.status === "disabled" ? "rgl-orgmembers__row--off" : undefined}>
-                    <th scope="row" className="rgl-orgmembers__whocell">
-                      <span className="rgl-orgmembers__person">
-                        <Avatar name={name} src={u.imageUrl} size="sm" decorative />
-                        <span className="rgl-orgmembers__who">
-                          <span className="rgl-orgmembers__name">
-                            {name}
-                            {isSelf ? <span className="rgl-muted"> (you)</span> : null}
-                          </span>
-                          {manage && u.name && u.email ? <span className="rgl-orgmembers__email">{u.email}</span> : null}
-                        </span>
-                      </span>
+        <>
+          <div className="rgl-orgmembers__scroll">
+            <table className="rgl-orgmembers__table rgl-orgmembers__table--people">
+              <thead>
+                <tr>
+                  <th scope="col">Name</th>
+                  <th scope="col">Role</th>
+                  {manage ? <th scope="col">Status</th> : null}
+                  {manage ? <th scope="col">Last sign-in</th> : null}
+                  {manage ? (
+                    <th scope="col">
+                      <span className="rgl-visually-hidden">Actions</span>
                     </th>
-                    <td className="rgl-orgmembers__rolecell">
-                      {manage && onlyAdmin ? (
-                        <span className="rgl-orgmembers__locked" title="Every site needs an administrator">
-                          {titleOf(u.role)}
-                          <Lock size={14} aria-hidden="true" />
-                          <span className="rgl-visually-hidden"> (the only administrator, so this role can&rsquo;t change)</span>
+                  ) : null}
+                </tr>
+              </thead>
+              <tbody>
+                {page.items.map((u) => {
+                  const name = u.name ?? u.email ?? "Unnamed member";
+                  const isSelf = u.id === self?.id;
+                  // Every site keeps an administrator: the only one's role can't be changed, and they can't be disabled or
+                  // removed (the server refuses it too).
+                  const onlyAdmin = admins.length === 1 && admins[0] === u.id;
+                  const items: MenuItem[] = [];
+                  if (manage && !isSelf && !onlyAdmin) {
+                    if (u.status === "disabled")
+                      items.push({ label: "Enable", onSelect: () => void run(() => adapter.updateUser(u.id, { status: "active" })) });
+                    else if (u.status === "active")
+                      items.push({ label: "Disable", onSelect: () => void run(() => adapter.updateUser(u.id, { status: "disabled" })) });
+                    items.push({ label: u.status === "invited" ? "Cancel invitation" : "Remove from organization", onSelect: () => setRemoving(u) });
+                  }
+                  return (
+                    <tr key={u.id} className={u.status === "disabled" ? "rgl-orgmembers__row--off" : undefined}>
+                      <th scope="row" className="rgl-orgmembers__whocell">
+                        <span className="rgl-orgmembers__person">
+                          <Avatar name={name} src={u.imageUrl} size="sm" decorative />
+                          <span className="rgl-orgmembers__who">
+                            <span className="rgl-orgmembers__name">
+                              {name}
+                              {isSelf ? <span className="rgl-muted"> (you)</span> : null}
+                            </span>
+                            {manage && u.name && u.email ? <span className="rgl-orgmembers__email">{u.email}</span> : null}
+                          </span>
                         </span>
-                      ) : manage ? (
-                        <RoleSelect
-                          label={`Role of ${name}`}
-                          hideLabel
-                          roles={roles}
-                          value={u.role}
-                          onChange={(role) => void run(() => adapter.updateUser(u.id, { role }), isSelf ? refresh : undefined)}
-                        />
-                      ) : (
-                        titleOf(u.role)
-                      )}
-                    </td>
-                    {manage ? (
-                      <td className={`rgl-orgmembers__status${u.status === "active" ? " rgl-orgmembers__status--active" : ""}`}>{STATUS_LABEL[u.status]}</td>
-                    ) : null}
-                    {manage ? (
-                      <td className={`rgl-orgmembers__seen${u.status === "invited" ? " rgl-orgmembers__seen--none" : ""}`}>
-                        <span className="rgl-orgmembers__seenlabel">Last sign-in </span>
-                        {u.status === "invited" ? "—" : seen(u.lastSeen)}
+                      </th>
+                      <td className="rgl-orgmembers__rolecell">
+                        {manage && onlyAdmin ? (
+                          <span className="rgl-orgmembers__locked" title="Every site needs an administrator">
+                            {titleOf(u.role)}
+                            <Lock size={14} aria-hidden="true" />
+                            <span className="rgl-visually-hidden"> (the only administrator, so this role can&rsquo;t change)</span>
+                          </span>
+                        ) : manage ? (
+                          <RoleSelect
+                            label={`Role of ${name}`}
+                            hideLabel
+                            roles={roles}
+                            value={u.role}
+                            onChange={(role) => void run(() => adapter.updateUser(u.id, { role }), isSelf ? refresh : undefined)}
+                          />
+                        ) : (
+                          titleOf(u.role)
+                        )}
                       </td>
-                    ) : null}
-                    {manage ? (
-                      <td className="rgl-orgmembers__actions">
-                        {items.length ? <Dropdown label={`Change ${name}`} trigger={<MoreHorizontal size={18} aria-hidden="true" />} items={items} /> : null}
-                      </td>
-                    ) : null}
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+                      {manage ? (
+                        <td className={`rgl-orgmembers__status${u.status === "active" ? " rgl-orgmembers__status--active" : ""}`}>{STATUS_LABEL[u.status]}</td>
+                      ) : null}
+                      {manage ? (
+                        <td className={`rgl-orgmembers__seen${u.status === "invited" ? " rgl-orgmembers__seen--none" : ""}`}>
+                          <span className="rgl-orgmembers__seenlabel">Last sign-in </span>
+                          {u.status === "invited" ? "—" : seen(u.lastSeen)}
+                        </td>
+                      ) : null}
+                      {manage ? (
+                        <td className="rgl-orgmembers__actions">
+                          {items.length ? <Dropdown label={`Change ${name}`} trigger={<MoreHorizontal size={18} aria-hidden="true" />} items={items} /> : null}
+                        </td>
+                      ) : null}
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+          {page.pagination}
+        </>
       ) : (
         <EmptyState icon={<Users size={28} />} heading="No members match" headingLevel={headingLevel === 4 ? 4 : ((headingLevel + 1) as 3 | 4)}>
           Try another name or role.

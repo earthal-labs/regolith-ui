@@ -458,8 +458,11 @@ export interface PortalAdapter {
   saveRole?(role: PortalRole): Promise<PortalRole>;
   /** Delete a custom role nobody holds (portal:configure). */
   deleteRole?(id: string): Promise<void>;
-  /** The organization's activity, newest first (portal:configure). Optional: without it, Organization has no Activity tab. */
-  listActivity?(): Promise<ActivityEntry[]>;
+  /**
+   * The organization's activity, newest first (portal:configure), from `since` (an ISO time) when given. Optional:
+   * without it, Organization has no Activity tab.
+   */
+  listActivity?(options?: { since?: string }): Promise<ActivityEntry[]>;
 
   /**
    * Delete a dataset from the catalog: its files, its place in the catalog and its sharing. Allowed to its owner and

@@ -4,6 +4,31 @@ All notable changes to this project are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.46.0] - 2026-12-11
+
+### Added
+
+- `usePaged(items, size, label, reset)`: one page of a long list and its `Pagination`, back to the first page when
+  `reset` (a search, a filter) changes. My content (12 cards a page), Groups (12), a group's members (20),
+  Organization > Members (25), Roles (20) and each kind of Health finding (20 datasets) use it.
+- `listActivity({ since })` on portal adapters (engine, memory, HTTP `GET /activity?since=`). Organization > Activity
+  opens on the last 30 days, with a period menu (7, 30, 90 days, a year); it also filters what an older server sends.
+- A map the catalog publishes (`regolith:webmaps` or the older `regolith:viewer`) gets Edit details and Delete in its
+  More actions menu for people who may edit it, through the portal adapter's `updateItemDetails` and `deleteItem`.
+
+### Changed
+
+- When the cards fill the window, a short last page keeps a full page's shape (hidden placeholders take the empty
+  places), so a lone card is the same size as on any other page.
+- My content counts a web map as yours when you saved it, or when the catalog publishes it and every layer in it is
+  yours. All content lists everything you can open, web maps and unlisted collections included.
+- Health hides accepted kinds of finding: when everything left is accepted it says "No problems found". Check now
+  clears the accepted list, so each kind comes back to accept or fix.
+- Copy and share buttons show success on the button itself (a tick and the success colour) and add no text beside
+  it, so nothing moves. `ShareButton` uses `useCopy`. A web map page's Share card is the same copy row as a dataset's.
+- Dragging a layer is smoother: the other rows slide out of its way, the new place is judged against where the rows
+  were when the drag began (no flicker), and the row can't be dragged out of the list.
+
 ## [0.45.0] - 2026-12-11
 
 ### Added

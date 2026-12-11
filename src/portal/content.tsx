@@ -1,7 +1,7 @@
 import { Building2, FolderOpen, Globe2, Lock, Plus, Share2 } from "lucide-react";
 import { useEffect, useId, useMemo, useState } from "react";
 import type { PortolanCollection } from "../catalog/types";
-import { isListed } from "../catalog/discovery";
+import { webMapOf } from "../catalog/webmap";
 import { CollectionCard, DatasetCard } from "../discovery/DatasetCard";
 import { SegmentedControl } from "../ui/SegmentedControl";
 import { usePortolan } from "../context/PortolanContext";
@@ -10,6 +10,7 @@ import { PageHeader } from "../layout/PageHeader";
 import { ActionButton } from "../ui/ActionButton";
 import { CapIcon } from "../ui/CapIcon";
 import { Dialog } from "../ui/Dialog";
+import { usePaged } from "../ui/Pagination";
 import { SearchBox } from "../ui/SearchBox";
 import { EmptyState, Skeleton } from "../ui/Skeleton";
 import { usePortal, usePortalQuery } from "./PortalContext";
@@ -17,6 +18,8 @@ import { accessLabel, can, shareLevels } from "./privileges";
 import type { Access, ItemSharing } from "./types";
 
 const ACCESS_ICON = { private: Lock, org: Building2, public: Globe2 } as const;
+/** Cards per page: four rows of three on a laptop. */
+const CONTENT_PAGE = 12;
 
 /** Who an item is shared with, in a few words: "Organization, 2 groups". */
 export function sharingSummary(s: Pick<ItemSharing, "access" | "groups">): string {
@@ -60,8 +63,23 @@ export function MyContent({ onOpen, itemHref, addHref, headingLevel = 2, classNa
   const headId = useId();
   const cardLevel = Math.min(headingLevel + 1, 4) as 2 | 3 | 4;
 
-  // "All content" is everything this person can open: the catalog already leaves out what isn't shared with them.
-  const ids = useMemo(() => (scope === "mine" ? (mine.data ?? []) : collections.filter(isListed).map((c) => c.id)), [scope, mine.data, collections]);
+  // "All content" is everything this person can open, datasets and web maps, including what the catalog page leaves
+  // unlisted (boundaries behind joined tables): this is where content is managed. The catalog already leaves out what
+  // isn't shared with them.
+  // Your content is the items you own, the web maps you saved, and the catalog's own maps when every layer in them is
+  // yours: those have no owner of their own, so without this they showed only under All content.
+  const mineIds = useMemo(() => {
+    const own = new Set(mine.data ?? []);
+    const out = new Set(own);
+    for (const c of collections) {
+      const record = webMapOf(c);
+      if (!record || out.has(c.id)) continue;
+      const layers = record.map.layers.map((l) => l.collection);
+      if ((self && record.owner?.id === self.id) || (record.source === "catalog" && layers.length && layers.every((id) => own.has(id)))) out.add(c.id);
+    }
+    return [...out];
+  }, [mine.data, collections, self]);
+  const ids = useMemo(() => (scope === "mine" ? mineIds : collections.map((c) => c.id)), [scope, mineIds, collections]);
   const rows = useMemo(() => {
     const q = text.trim().toLowerCase();
     return ids
@@ -69,6 +87,7 @@ export function MyContent({ onOpen, itemHref, addHref, headingLevel = 2, classNa
       .filter((r) => !q || `${r.c?.title ?? r.id} ${(r.c?.keywords ?? []).join(" ")}`.toLowerCase().includes(q))
       .sort((a, b) => (a.c?.title ?? a.id).localeCompare(b.c?.title ?? b.id));
   }, [ids, text, getCollection]);
+  const paged = usePaged(rows, CONTENT_PAGE, "Content pages", `${scope}:${text}`);
 
   if (!self) return null;
   const loading = scope === "mine" ? mine.loading && !mine.data : status === "loading" && !collections.length;
@@ -123,40 +142,43 @@ export function MyContent({ onOpen, itemHref, addHref, headingLevel = 2, classNa
         </ul>
       ) : rows.length ? (
         // The same cards as Datasets (CollectionCard), with who it is shared with as the badge on your own items.
-        <ul className="rgl-discover__grid rgl-discover__grid--grid">
-          {rows.map(({ id, c }) => {
-            const s = owned.has(id) ? sharing.data?.get(id) : undefined;
-            const Icon = s ? ACCESS_ICON[s.access] : null;
-            const badge =
-              s && Icon ? (
-                // One icon (padlock, building, globe); its words are for screen readers and the tooltip.
-                <span
-                  className="rgl-badge rgl-content__access rgl-content__access--icon"
-                  role="img"
-                  aria-label={`Shared with: ${sharingSummary(s)}`}
-                  title={sharingSummary(s)}
-                >
-                  <Icon size={14} aria-hidden="true" />
-                </span>
-              ) : undefined;
-            return (
-              <li key={id}>
-                {c ? (
-                  <CollectionCard
-                    collection={c}
-                    layout="grid"
-                    headingLevel={cardLevel}
-                    href={itemHref?.(c)}
-                    onOpen={onOpen ? () => onOpen(c) : undefined}
-                    {...(badge ? { badge } : {})}
-                  />
-                ) : (
-                  <DatasetCard title={id} description="Not in the catalog yet: it appears once it is published." layout="grid" headingLevel={cardLevel} />
-                )}
-              </li>
-            );
-          })}
-        </ul>
+        <>
+          <ul className="rgl-discover__grid rgl-discover__grid--grid">
+            {paged.items.map(({ id, c }) => {
+              const s = owned.has(id) ? sharing.data?.get(id) : undefined;
+              const Icon = s ? ACCESS_ICON[s.access] : null;
+              const badge =
+                s && Icon ? (
+                  // One icon (padlock, building, globe); its words are for screen readers and the tooltip.
+                  <span
+                    className="rgl-badge rgl-content__access rgl-content__access--icon"
+                    role="img"
+                    aria-label={`Shared with: ${sharingSummary(s)}`}
+                    title={sharingSummary(s)}
+                  >
+                    <Icon size={14} aria-hidden="true" />
+                  </span>
+                ) : undefined;
+              return (
+                <li key={id}>
+                  {c ? (
+                    <CollectionCard
+                      collection={c}
+                      layout="grid"
+                      headingLevel={cardLevel}
+                      href={itemHref?.(c)}
+                      onOpen={onOpen ? () => onOpen(c) : undefined}
+                      {...(badge ? { badge } : {})}
+                    />
+                  ) : (
+                    <DatasetCard title={id} description="Not in the catalog yet: it appears once it is published." layout="grid" headingLevel={cardLevel} />
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+          {paged.pagination}
+        </>
       ) : (
         <EmptyState
           icon={<FolderOpen size={28} />}

@@ -20,7 +20,8 @@ function fileName(a: PortolanAsset, all: PortolanAsset[], collection: PortolanCo
   return all.filter((b) => formatLabel(b, collection) === format).length > 1 ? `${a.title ?? a.key} (${format})` : format;
 }
 
-function CopyRow({ name, url }: { name: string; url: string }) {
+/** One "name + copy icon" row of a "Use in your GIS"-style list (inside `ul.rgl-urls__list`). */
+export function CopyRow({ name, url }: { name: string; url: string }) {
   const { copy: copyText, copied } = useCopy();
   const copy = () => copyText(url, `${name} URL`);
   return (
@@ -29,7 +30,12 @@ function CopyRow({ name, url }: { name: string; url: string }) {
         {name}
       </span>
       <Tooltip text={copied ? "Copied" : "Copy URL"} placement="top">
-        <button type="button" className="rgl-icon-button rgl-urls__copy" onClick={copy} aria-label={`Copy URL for ${name}`}>
+        <button
+          type="button"
+          className={`rgl-icon-button rgl-urls__copy${copied ? " rgl-button--done" : ""}`}
+          onClick={copy}
+          aria-label={`Copy URL for ${name}`}
+        >
           {copied ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
         </button>
       </Tooltip>

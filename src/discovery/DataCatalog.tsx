@@ -9,7 +9,7 @@ import { Dialog } from "../ui/Dialog";
 import { SearchBox } from "../ui/SearchBox";
 import { EmptyState, Skeleton } from "../ui/Skeleton";
 import { CatalogHero, type CatalogHeroProps } from "./CatalogHero";
-import { CollectionCard, type DatasetCardProps } from "./DatasetCard";
+import { CollectionCard, DatasetCard, type DatasetCardProps } from "./DatasetCard";
 import { FacetGroup } from "./FacetGroup";
 import { Pagination } from "../ui/Pagination";
 
@@ -292,6 +292,16 @@ export function DataCatalog({
                     <CollectionCard collection={c} layout={layout} headingLevel={headingLevel} onOpen={() => onOpen(c)} {...card?.(c)} />
                   </li>
                 ))}
+                {/* A short last page keeps a full page's shape, so its cards are the same size as on every other page. */}
+                {filling && pageSize > 0
+                  ? Array.from({ length: Math.max(0, pageSize - shown.length) }, (_, i) => (
+                      // An invisible empty card: its text and footer take the same room as a real card's, so the rows
+                      // split the window the same way as on a full page.
+                      <li key={`spacer-${i}`} className="rgl-discover__spacer" aria-hidden="true">
+                        <DatasetCard title={"\u00a0"} layout={layout} headingLevel={headingLevel} />
+                      </li>
+                    ))
+                  : null}
               </ul>
               <Pagination page={current} pages={pages} onPage={turn} label="Dataset pages" />
             </>

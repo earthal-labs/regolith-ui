@@ -22,9 +22,9 @@ export function CopyField({ label, value, hideLabel, className }: CopyFieldProps
       </label>
       <div className="rgl-copy__row">
         <input id={id} type="text" readOnly value={value} onFocus={(e) => e.currentTarget.select()} />
-        <button type="button" className="rgl-button" onClick={copy} aria-label={`Copy ${label}`}>
+        <button type="button" className={`rgl-button${copied ? " rgl-button--done" : ""}`} onClick={copy} aria-label={`Copy ${label}`}>
           {copied ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
-          <span aria-hidden="true">{copied ? "Copied" : "Copy"}</span>
+          <span aria-hidden="true">Copy</span>
         </button>
       </div>
       <span role="status" className="rgl-visually-hidden">

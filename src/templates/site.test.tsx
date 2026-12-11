@@ -124,13 +124,15 @@ describe("home page", () => {
     // Organization has a tab per section: Members, Site (with the Home page under it), and any an app adds.
     fireEvent.click(await screen.findByRole("tab", { name: "Site" }));
     expect(screen.queryByRole("tab", { name: "Home page" })).toBeNull();
-    const title = await screen.findByLabelText("Headline", undefined, { timeout: 3000 });
+    const title = (await screen.findByLabelText("Headline", undefined, { timeout: 5000 })) as HTMLInputElement;
+    // The form holds the saved design before it is changed, so a slow load can't overwrite the edit.
+    await waitFor(() => expect(title.value).toBe("County open data"), { timeout: 5000 });
     fireEvent.change(title, { target: { value: "Thurston data" } });
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
-    await waitFor(async () => expect((await portal.getFeatured()).home?.title).toBe("Thurston data"), { timeout: 3000 });
+    await waitFor(async () => expect((await portal.getFeatured()).home?.title).toBe("Thurston data"), { timeout: 5000 });
     fireEvent.click(document.querySelector(".rgl-portalbar__home")!);
-    expect(await screen.findByRole("heading", { level: 1, name: "Thurston data" }, { timeout: 3000 })).toBeTruthy();
-  });
+    expect(await screen.findByRole("heading", { level: 1, name: "Thurston data" }, { timeout: 5000 })).toBeTruthy();
+  }, 20_000);
 
   it("with nothing featured, leads with the catalog's map, then its datasets", async () => {
     // The reference catalog plus a map of its own (an older "regolith:viewer"), as a weather catalog publishes.
