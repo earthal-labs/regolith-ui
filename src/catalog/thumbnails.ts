@@ -12,6 +12,7 @@ import { autoJoinColor, joinFromCollection, loadJoinTable } from "./table";
 import { itemTimes, stepItems, toInstant } from "./time";
 import { decodeWindFrame, windDrawable, windOf, windRamp } from "./wind";
 import type { BBox, PortolanCollection, PortolanItem } from "./types";
+import { readThumbnail, writeThumbnail } from "./thumbnailStore";
 
 export interface ThumbnailOptions {
   /** Pixel size of the image. Default 480 × 320 (3:2, the gallery card shape). */
@@ -38,7 +39,10 @@ function thumbnailKey(collection: PortolanCollection, options: Pick<ThumbnailOpt
  * or undefined while it hasn't been drawn yet.
  */
 export function peekThumbnail(collection: PortolanCollection, options: Pick<ThumbnailOptions, "width" | "height"> = {}): string | null | undefined {
-  return done.get(thumbnailKey(collection, options));
+  const key = thumbnailKey(collection, options);
+  if (done.has(key)) return done.get(key);
+  // One kept from an earlier visit (see thumbnailStore), even if it is due to be drawn again: it shows meanwhile.
+  return readThumbnail(key, collection)?.url;
 }
 
 /** Run renders one at a time: each needs its own WebGL context, and browsers allow only a few. */
@@ -69,7 +73,15 @@ function rgbaToDataUrl(width: number, height: number, rgba: Uint8ClampedArray, o
   const h = height * scale;
   o.imageSmoothingQuality = "high";
   o.drawImage(src, (outW - w) / 2, (outH - h) / 2, w, h);
-  return out.toDataURL("image/png");
+  return encode(out);
+}
+
+/**
+ * WebP is a fifth the size of PNG for these opaque map images, so more of them fit the between-visits cache. A browser
+ * that can't encode WebP returns PNG, as the canvas spec says.
+ */
+function encode(canvas: HTMLCanvasElement): string {
+  return canvas.toDataURL("image/webp", 0.9);
 }
 
 /** The latest step of a dated series (the only one when undated). */
@@ -191,7 +203,7 @@ async function vectorThumbnail(pmtilesUrl: string, bbox: BBox, collection: Porto
           reject(e.error ?? new Error("map error"));
         });
       });
-      return map.getCanvas().toDataURL("image/png");
+      return encode(map.getCanvas());
     } finally {
       map.remove();
       container.remove();
@@ -202,18 +214,28 @@ async function vectorThumbnail(pmtilesUrl: string, bbox: BBox, collection: Porto
 /**
  * Make a thumbnail for a collection that has none, from its data: a single-band raster series' latest frame in its
  * colours, or its vector tiles (coloured by a `regolith:join` when it has one) fitted to their extent. Resolves to a
- * PNG data URL, or null when there is nothing suitable. Results are cached per collection URL.
+ * data URL (WebP where the browser can encode it, else PNG), or null when there is nothing suitable. Results are cached
+ * per collection URL, and kept in the browser between visits (configureThumbnailCache).
  */
 export function autoThumbnail(collection: PortolanCollection, options: ThumbnailOptions = {}): Promise<string | null> {
   const key = thumbnailKey(collection, options);
   let p = cache.get(key);
   if (!p) {
-    p = makeThumbnail(collection, options)
-      .catch(() => null)
-      .then((url) => {
-        done.set(key, url);
-        return url;
-      });
+    const kept = readThumbnail(key, collection);
+    if (kept && !kept.stale) {
+      done.set(key, kept.url);
+      p = Promise.resolve(kept.url);
+    } else {
+      p = makeThumbnail(collection, options)
+        .catch(() => null)
+        // A failed redraw of a kept thumbnail (offline, a data file mid-push) keeps showing the one we have.
+        .then((url) => url ?? kept?.url ?? null)
+        .then((url) => {
+          done.set(key, url);
+          if (url && url !== kept?.url) writeThumbnail(key, collection, url);
+          return url;
+        });
+    }
     cache.set(key, p);
   }
   return p;
