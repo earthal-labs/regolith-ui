@@ -27,6 +27,7 @@ import { PortalProvider, useOptionalPortal, usePortal, usePortalQuery } from "..
 import { canEditItem } from "../portal/privileges";
 import { ShareDialog } from "../portal/ShareDialog";
 import type { HomeContent, PortalAdapter } from "../portal/types";
+import type { BasemapOption } from "../tools/BasemapGallery";
 import { CatalogLayers } from "../components/layers";
 import { isWebMap, webMapOf } from "../catalog/webmap";
 import { itemDetailsOf } from "../portal/itemDetails";
@@ -72,8 +73,15 @@ export interface CatalogPortalAppProps extends AppBaseProps {
   home?: boolean;
   /** What Home and Datasets say until an administrator designs the home page: `{ title, tagline }`. Default: the catalog's own. */
   homeDefaults?: HomeContent;
-  /** More sections for the Organization page, as tabs after Members and Home page (an install receipt, say). */
+  /** More sections for the Organization page, as tabs after the built-in ones (an install receipt, say). */
   organizationSections?: OrganizationSection[];
+  /**
+   * Offer joining by email domain on Organization > Access. Turn it off when the sign-in provider can't let new people
+   * sign up. Default true.
+   */
+  domainJoin?: boolean;
+  /** The basemaps the map viewer offers, for Organization > Site > Maps. Default DEFAULT_BASEMAPS. */
+  basemaps?: BasemapOption[];
   /** Your notifications page, for the user menu. */
   notificationsHref?: string;
   /** Your own settings page, instead of the built-in one (profile, role, groups, Sign out). */
@@ -127,6 +135,8 @@ function Portal({
   home = false,
   homeDefaults,
   organizationSections,
+  domainJoin,
+  basemaps,
   notificationsHref,
   settingsHref,
   accountHref,
@@ -145,6 +155,8 @@ function Portal({
   | "home"
   | "homeDefaults"
   | "organizationSections"
+  | "domainJoin"
+  | "basemaps"
   | "notificationsHref"
   | "settingsHref"
   | "accountHref"
@@ -335,7 +347,7 @@ function Portal({
             />
           </>
         ) : page.page === "organization" ? (
-          <OrganizationPage sections={organizationSections} homeDefaults={homeDefaults} />
+          <OrganizationPage sections={organizationSections} homeDefaults={homeDefaults} domainJoin={domainJoin} basemaps={basemaps} />
         ) : (
           <>
             {isWebMap(getCollection(page.id)) ? (
@@ -392,6 +404,8 @@ export function CatalogPortalApp({
   home,
   homeDefaults,
   organizationSections,
+  domainJoin,
+  basemaps,
   notificationsHref,
   settingsHref,
   accountHref,
@@ -413,6 +427,8 @@ export function CatalogPortalApp({
         home,
         homeDefaults,
         organizationSections,
+        domainJoin,
+        basemaps,
         notificationsHref,
         settingsHref,
         accountHref,

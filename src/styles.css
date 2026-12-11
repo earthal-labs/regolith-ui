@@ -6767,14 +6767,16 @@ a.rgl-button {
   gap: 0.35rem;
 }
 /* The person's numbers along the bottom of their card, divided by thin rules. */
-.rgl-acct__stats {
+.rgl-acct__stats,
+.rgl-statstrip {
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: minmax(0, 1fr);
   margin: 0;
   border-block-start: 1px solid var(--rgl-border);
 }
-.rgl-acct__stats > div {
+.rgl-acct__stats > div,
+.rgl-statstrip > div {
   display: flex;
   flex-direction: column-reverse;
   justify-content: flex-end;
@@ -6782,14 +6784,17 @@ a.rgl-button {
   min-inline-size: 0;
   padding: 0.85rem 1.5rem;
 }
-.rgl-acct__stats > div + div {
+.rgl-acct__stats > div + div,
+.rgl-statstrip > div + div {
   border-inline-start: 1px solid var(--rgl-border);
 }
-.rgl-acct__stats dt {
+.rgl-acct__stats dt,
+.rgl-statstrip dt {
   color: var(--rgl-muted);
   font-size: var(--rgl-font-sm);
 }
-.rgl-acct__stats dd {
+.rgl-acct__stats dd,
+.rgl-statstrip dd {
   margin: 0;
   font-size: 1.2rem;
   font-weight: 700;
@@ -7980,4 +7985,152 @@ a.rgl-button {
   padding: 0;
   aspect-ratio: 1;
   min-inline-size: 2rem;
+}
+
+/* Stat strip (v0.37): Organization > Catalog's usage. Hairline grid that wraps on phones. */
+.rgl-statstrip {
+  grid-auto-flow: row;
+  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+  gap: 1px;
+  border: 1px solid var(--rgl-border);
+  border-radius: var(--rgl-radius);
+  background: var(--rgl-border);
+  overflow: hidden;
+}
+.rgl-statstrip > div,
+.rgl-statstrip > div + div {
+  background: var(--rgl-bg);
+  border-inline-start: 0;
+  padding: 0.85rem 1rem;
+}
+.rgl-statstrip dd a {
+  font-size: var(--rgl-font-md);
+  font-weight: 600;
+  color: var(--rgl-accent);
+}
+
+/* Organization > Site > Footer links: label and address side by side, remove at the end; stacked on phones. */
+.rgl-footeredit {
+  display: grid;
+  gap: 0.75rem;
+}
+.rgl-footeredit__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) auto;
+  align-items: end;
+  gap: 0.75rem;
+}
+.rgl-footeredit__remove {
+  margin-block-end: 0.25rem;
+}
+@media (max-width: 600px) {
+  .rgl-footeredit__row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .rgl-footeredit__row > :nth-child(2) {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .rgl-footeredit__row + .rgl-footeredit__row {
+    padding-block-start: 0.75rem;
+    border-block-start: 1px solid var(--rgl-border);
+  }
+}
+
+/* Organization > Roles. */
+.rgl-roles,
+.rgl-activity,
+.rgl-catalogpanel {
+  display: grid;
+  gap: 1rem;
+}
+.rgl-roles__icon {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 2rem;
+  block-size: 2rem;
+  border-radius: 50%;
+  background: var(--rgl-accent-soft);
+  color: var(--rgl-accent);
+}
+.rgl-roledialog {
+  display: grid;
+  gap: 1.1rem;
+}
+.rgl-roledialog__group {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.rgl-roledialog__legend {
+  padding: 0;
+  margin-block-end: 0.35rem;
+  font-weight: 600;
+}
+.rgl-roledialog__fixed {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  color: var(--rgl-muted);
+}
+.rgl-roledialog__fixed[data-on] {
+  color: var(--rgl-text);
+}
+.rgl-roledialog__mark {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  border-radius: 4px;
+  border: 1px solid var(--rgl-border);
+  color: var(--rgl-accent);
+}
+.rgl-roledialog__fixed[data-on] .rgl-roledialog__mark {
+  border-color: var(--rgl-accent);
+  background: var(--rgl-accent-soft);
+}
+
+/* Organization > Activity: the person in bold, what they did in plain weight. */
+.rgl-activity .rgl-rows__title {
+  font-weight: 400;
+}
+.rgl-activity__who {
+  font-weight: 600;
+}
+
+/* Organization > Catalog. */
+.rgl-catalogpanel {
+  gap: 1.75rem;
+}
+.rgl-catalogpanel__section {
+  display: grid;
+  gap: 0.85rem;
+}
+.rgl-catalogpanel__heading {
+  display: inline-flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+}
+.rgl-health__summary {
+  margin: 0;
+  color: var(--rgl-muted);
+}
+.rgl-health__icon--error {
+  color: var(--rgl-error);
+}
+.rgl-health__icon--warning {
+  color: var(--rgl-warning);
+}
+.rgl-health__icon--info {
+  color: var(--rgl-accent);
+}
+.rgl-health .rgl-rows__title {
+  font-weight: 500;
+}
+.rgl-selectfield select {
+  inline-size: 100%;
 }

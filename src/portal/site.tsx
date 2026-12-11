@@ -1,5 +1,5 @@
-import { Check, Eye, ImageUp, X } from "lucide-react";
-import { useEffect, useId, useRef, useState, type ReactElement } from "react";
+import { Check, Eye, ImageUp, Plus, X } from "lucide-react";
+import { useEffect, useId, useRef, useState, type ReactElement, type ReactNode } from "react";
 import { usePortolan } from "../context/PortolanContext";
 import { Notice } from "../layout/feedback";
 import { Skeleton } from "../ui/Skeleton";
@@ -7,7 +7,8 @@ import { InputMessage, TextField } from "../ui/TextField";
 import { previewSiteBrand } from "./brand";
 import { BRAND_DATA_URL_MAX, brandColorOk, brandImageOk, contrastRatio, readableAccent, siteBrandFields } from "./brandCore";
 import { usePortal, usePortalQuery } from "./PortalContext";
-import type { FeaturedContent as Featured, HomeContent, SiteBrand } from "./types";
+import type { FeaturedContent as Featured, FooterLink, HomeContent, MapDefaults, OrganizationProfile, SiteBrand } from "./types";
+import { DEFAULT_BASEMAPS, type BasemapOption } from "../tools/BasemapGallery";
 import { CapIcon } from "../ui/CapIcon";
 import { Dialog } from "../ui/Dialog";
 import { SegmentedControl } from "../ui/SegmentedControl";
@@ -17,6 +18,7 @@ import { FormActions } from "../ui/FormActions";
 import { FormSections, type FormSection } from "../ui/FormSections";
 import { homeImageOk } from "./home";
 import { HomePreview } from "./homePreview";
+import { isWebMap } from "../catalog/webmap";
 
 /** Accent colours to start from, each readable on white. The first is the library's own. */
 export const BRAND_SWATCHES: { value: string; label: string }[] = [
@@ -290,17 +292,36 @@ export interface SiteSettingsProps {
   homeDefaults?: HomeContent;
   /** Level of the section headings (Brand, Home page, Featured). Default 2. */
   headingLevel?: 2 | 3;
+  /** The basemaps maps can open on (the map viewer's own list), for Maps. Default DEFAULT_BASEMAPS. */
+  basemaps?: BasemapOption[];
   className?: string;
 }
+
+const EMAIL_OK = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const LINK_OK = /^(https:\/\/[^\s]+|mailto:[^\s@]+@[^\s@]+|\/(?!\/)[^\s]*)$/i;
+
+function profileProblems(p: OrganizationProfile): { email?: boolean; url?: boolean } {
+  return {
+    email: !!p.email?.trim() && !EMAIL_OK.test(p.email.trim()),
+    url: !!p.url?.trim() && !/^https:\/\/[^\s]+$/i.test(p.url.trim()),
+  };
+}
+
+/** The footer links as typed, without the empty rows. */
+function footerOf(links: FooterLink[] | undefined): FooterLink[] {
+  return (links ?? []).map((l) => ({ label: l.label.trim(), href: l.href.trim() })).filter((l) => l.label || l.href);
+}
+
+const sameBox = (a?: number[], b?: number[]) => !!a && !!b && a.length === b.length && a.every((v, i) => Math.abs(v - b[i]!) < 1e-9);
 
 /**
  * Organization > Site in one short form (needs "portal:configure"): the brand (name, logo, tab icon, colour), the Home
  * page's words and switches, and what is featured. One skeleton while it loads, one Save for all of it. The page
  * previews the brand as you change it; Preview Home shows the Home page as a laptop would.
  */
-export function SiteSettings({ homeDefaults, headingLevel = 2, className }: SiteSettingsProps): ReactElement | null {
+export function SiteSettings({ homeDefaults, headingLevel = 2, basemaps = DEFAULT_BASEMAPS, className }: SiteSettingsProps): ReactElement | null {
   const { adapter, can, changed } = usePortal();
-  const { catalog } = usePortolan();
+  const { catalog, collections } = usePortolan();
   const featured = usePortalQuery((a) => a.getFeatured(), []);
   const [draft, setDraft] = useState<Featured>({ items: [], groups: [] });
   const [error, setError] = useState<string | null>(null);
@@ -313,7 +334,8 @@ export function SiteSettings({ homeDefaults, headingLevel = 2, className }: Site
   const clean = siteBrandFields(site);
   const savedSite = siteBrandFields(featured.data?.site ?? {});
   const brandDirty = !!featured.data && JSON.stringify(clean) !== JSON.stringify(savedSite);
-  const dirty = !!featured.data && JSON.stringify({ ...draft, site: clean }) !== JSON.stringify({ ...featured.data, site: savedSite });
+  const normal = (f: Featured, site: SiteBrand) => JSON.stringify({ ...f, site, footer: footerOf(f.footer), groupItems: undefined });
+  const dirty = !!featured.data && normal(draft, clean) !== normal(featured.data, savedSite);
   useEffect(() => {
     previewSiteBrand(brandDirty ? clean : null);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- clean is derived from draft
@@ -332,7 +354,20 @@ export function SiteSettings({ homeDefaults, headingLevel = 2, className }: Site
   const setSite = (patch: Partial<SiteBrand>) => setDraft((d) => ({ ...d, site: { ...d.site, ...patch } }));
   const setHome = (patch: Partial<HomeContent>) => setDraft((d) => ({ ...d, home: { ...d.home, ...patch } }));
   const imageBad = !!home.image?.trim() && !homeImageOk(home.image.trim());
-  const invalid = imageBad || [site.logo, site.favicon].some((v) => !!v?.trim() && !brandImageOk(v.trim()));
+  const profile = draft.profile ?? {};
+  const setProfile = (patch: Partial<OrganizationProfile>) => setDraft((d) => ({ ...d, profile: { ...d.profile, ...patch } }));
+  const profileBad = profileProblems(profile);
+  const mapDefs = draft.map ?? {};
+  const setMap = (patch: Partial<MapDefaults>) => setDraft((d) => ({ ...d, map: { ...d.map, ...patch } }));
+  const links = draft.footer ?? [];
+  const setLinks = (footer: FooterLink[]) => setDraft((d) => ({ ...d, footer }));
+  const linkBad = (l: FooterLink) => (!!l.label.trim() || !!l.href.trim()) && (!l.label.trim() || !LINK_OK.test(l.href.trim()));
+  const footerBad = links.some(linkBad);
+  const placed = collections.filter((c) => c.bbox && !isWebMap(c));
+  const startAt = !mapDefs.bbox ? "" : (placed.find((c) => sameBox(c.bbox, mapDefs.bbox))?.id ?? "custom");
+  const basemapTitle = basemaps.find((b) => b.id === mapDefs.basemap)?.title ?? basemaps[0]?.title;
+  const invalid =
+    imageBad || footerBad || !!profileBad.email || !!profileBad.url || [site.logo, site.favicon].some((v) => !!v?.trim() && !brandImageOk(v.trim()));
   const fallbackName = catalog?.title ?? "Catalog";
 
   const featuring = home.featured !== false;
@@ -349,6 +384,36 @@ export function SiteSettings({ homeDefaults, headingLevel = 2, className }: Site
           <AccentPicker value={site.accent} onChange={(accent) => setSite({ accent })} hex={false} hint={null} />
           <BrandImageField label="Logo" value={site.logo ?? ""} onChange={(logo) => setSite({ logo })} />
           <BrandImageField label="Tab icon" value={site.favicon ?? ""} onChange={(favicon) => setSite({ favicon })} shape="icon" />
+        </div>
+      ),
+    },
+    {
+      id: "organization",
+      title: "Organization",
+      preview: profile.name,
+      invalid: !!profileBad.email || !!profileBad.url,
+      children: (
+        <div className="rgl-sitesettings__grid">
+          <TextField label="Name" value={profile.name ?? ""} onChange={(name) => setProfile({ name })} placeholder="City of Example" />
+          <TextField
+            label="Contact email"
+            value={profile.email ?? ""}
+            onChange={(email) => setProfile({ email })}
+            inputMode="email"
+            placeholder="data@example.gov"
+            status={profileBad.email ? "invalid" : "idle"}
+            message={profileBad.email ? "Enter an address like data@example.gov." : undefined}
+          />
+          <TextField
+            label="Website"
+            value={profile.url ?? ""}
+            onChange={(url) => setProfile({ url })}
+            inputMode="url"
+            placeholder="https://example.gov"
+            status={profileBad.url ? "invalid" : "idle"}
+            message={profileBad.url ? "Use an https:// address." : undefined}
+          />
+          <TextField label="Credit line" value={profile.credit ?? ""} onChange={(credit) => setProfile({ credit })} placeholder="Data: City of Example" />
         </div>
       ),
     },
@@ -407,6 +472,84 @@ export function SiteSettings({ homeDefaults, headingLevel = 2, className }: Site
           },
         ]
       : []),
+    {
+      id: "maps",
+      title: "Maps",
+      preview: [basemapTitle, mapDefs.units === "imperial" ? "Imperial" : "Metric"].filter(Boolean).join(" · "),
+      children: (
+        <div className="rgl-sitesettings__grid">
+          <SelectField label="Basemap" value={mapDefs.basemap ?? basemaps[0]?.id ?? ""} onChange={(basemap) => setMap({ basemap })}>
+            {basemaps.map((b) => (
+              <option key={b.id} value={b.id}>
+                {b.title}
+              </option>
+            ))}
+          </SelectField>
+          <SelectField
+            label="Opens on"
+            value={startAt}
+            onChange={(id) => setMap({ bbox: id ? (placed.find((c) => c.id === id)?.bbox as MapDefaults["bbox"]) : undefined })}
+          >
+            <option value="">All the data</option>
+            {startAt === "custom" ? <option value="custom">The area set before</option> : null}
+            {placed.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.title}
+              </option>
+            ))}
+          </SelectField>
+          <SegmentedControl
+            label="Units"
+            options={[
+              { value: "metric", label: "Metric" },
+              { value: "imperial", label: "Imperial" },
+            ]}
+            value={mapDefs.units ?? "metric"}
+            onChange={(units) => setMap({ units })}
+          />
+        </div>
+      ),
+    },
+    {
+      id: "footer",
+      title: "Footer links",
+      preview: footerOf(links)
+        .map((l) => l.label)
+        .filter(Boolean)
+        .join(", "),
+      invalid: footerBad,
+      children: (
+        <div className="rgl-footeredit">
+          {links.map((l, i) => (
+            <div key={i} className="rgl-footeredit__row">
+              <TextField label="Label" value={l.label} onChange={(label) => setLinks(links.map((x, j) => (j === i ? { ...x, label } : x)))} placeholder="Privacy" />
+              <TextField
+                label="Address"
+                value={l.href}
+                onChange={(href) => setLinks(links.map((x, j) => (j === i ? { ...x, href } : x)))}
+                inputMode="url"
+                placeholder="https://example.gov/privacy"
+                status={linkBad(l) && l.href.trim() ? "invalid" : "idle"}
+                message={linkBad(l) && l.href.trim() ? "Use https://, mailto: or a path such as /terms." : undefined}
+              />
+              <button type="button" className="rgl-icon-button rgl-footeredit__remove" aria-label={`Remove ${l.label || "link"}`} onClick={() => setLinks(links.filter((_, j) => j !== i))}>
+                <X size={16} aria-hidden="true" />
+              </button>
+            </div>
+          ))}
+          {links.length < 6 ? (
+            <div>
+              <button type="button" className="rgl-button" onClick={() => setLinks([...links, { label: "", href: "" }])}>
+                <CapIcon>
+                  <Plus size={16} aria-hidden="true" />
+                </CapIcon>
+                <span className="rgl-trim">Add link</span>
+              </button>
+            </div>
+          ) : null}
+        </div>
+      ),
+    },
   ];
 
   return (
@@ -424,7 +567,8 @@ export function SiteSettings({ homeDefaults, headingLevel = 2, className }: Site
           try {
             const { groupItems: _shown, ...rest } = draft;
             void _shown;
-            await adapter.setFeatured({ ...rest, site: clean });
+            const prof = Object.fromEntries(Object.entries(rest.profile ?? {}).map(([k, v]) => [k, typeof v === "string" ? v.trim() : v]));
+            await adapter.setFeatured({ ...rest, site: clean, profile: prof, map: rest.map ?? {}, footer: footerOf(rest.footer) });
             previewSiteBrand(null);
             changed();
           } catch (e) {
@@ -438,6 +582,19 @@ export function SiteSettings({ homeDefaults, headingLevel = 2, className }: Site
           <HomePreview home={home} defaults={homeDefaults} />
         </Dialog>
       ) : null}
+    </div>
+  );
+}
+
+/** A labelled native select, styled like the other fields. */
+function SelectField({ label, value, onChange, children }: { label: string; value: string; onChange: (value: string) => void; children: ReactNode }) {
+  const id = useId();
+  return (
+    <div className="rgl-field rgl-field--block rgl-selectfield">
+      <label htmlFor={id}>{label}</label>
+      <select id={id} value={value} onChange={(e) => onChange(e.target.value)}>
+        {children}
+      </select>
     </div>
   );
 }
