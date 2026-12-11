@@ -11,8 +11,6 @@ export interface DataUrlsProps {
   headingLevel?: 2 | 3 | 4 | 5;
   /** Heading text. Default "Use in your GIS". */
   heading?: string;
-  /** Show the short "how to add it" notes for desktop GIS. Default true. */
-  showHowTo?: boolean;
   className?: string;
 }
 
@@ -46,7 +44,7 @@ function CopyRow({ name, url }: { name: string; url: string }) {
  * The URLs to plug a collection into desktop GIS and code: the STAC collection (for STAC connections in
  * desktop GIS) and each data file. No server needed: they are the catalog's own files.
  */
-export function DataUrls({ collectionId, headingLevel = 3, heading = "Use in your GIS", showHowTo = true, className }: DataUrlsProps) {
+export function DataUrls({ collectionId, headingLevel = 3, heading = "Use in your GIS", className }: DataUrlsProps) {
   const c = useCollection(collectionId);
   const Heading = `h${headingLevel}` as ElementType;
   if (!c) return null;
@@ -60,16 +58,6 @@ export function DataUrls({ collectionId, headingLevel = 3, heading = "Use in you
           <CopyRow key={a.key} name={fileName(a, files, c)} url={a.href} />
         ))}
       </ul>
-      {showHowTo ? (
-        <details className="rgl-urls__help">
-          <summary>How to add it</summary>
-          <ul>
-            <li>STAC: add a STAC connection in your desktop GIS and paste the STAC URL.</li>
-            <li>GeoParquet or COG in QGIS: Add Vector (or Raster) Layer, choose HTTP(S), paste the URL.</li>
-            <li>PMTiles in QGIS: add a Vector Tiles connection with the URL.</li>
-          </ul>
-        </details>
-      ) : null}
     </section>
   );
 }

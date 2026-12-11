@@ -83,7 +83,7 @@ describe("item details", () => {
     fireEvent.change(screen.getByLabelText("Summary"), { target: { value: "Hourly heat." } });
     fireEvent.change(screen.getByLabelText("Tags"), { target: { value: "a, b" } });
     fireEvent.change(screen.getByLabelText("Description"), { target: { value: "| a | b |\n| --- | --- |\n| 1 | 2 |" } });
-    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Save details" })));
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Save" })));
     await waitFor(() => expect(saved).not.toBeNull());
     expect(saved).toMatchObject({
       title: "Heat",
@@ -96,7 +96,7 @@ describe("item details", () => {
 
   it("won't save without a title", () => {
     render(<ItemDetailsEditor open onClose={() => {}} value={{ title: "" }} onSave={async () => {}} />);
-    expect((screen.getByRole("button", { name: "Save details" }) as HTMLButtonElement).disabled).toBe(true);
+    expect((screen.getByRole("button", { name: "Save" }) as HTMLButtonElement).disabled).toBe(true);
   });
 });
 
@@ -132,7 +132,7 @@ describe("Edit profile", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Edit profile" }, { timeout: 5000 }));
     const field = await screen.findByLabelText(/^Name/);
     fireEvent.change(field, { target: { value: "Pat Lee" } });
-    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Save profile" })));
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Save" })));
     await waitFor(async () => expect((await p.me())?.name).toBe("Pat Lee"));
   });
 });
@@ -170,7 +170,7 @@ describe("Edit on the item page", () => {
     fireEvent.click(await view.findByRole("button", { name: "Edit" }, { timeout: 5000 }));
     expect((view.getByLabelText(/^Title/) as HTMLInputElement).value).toBe("Parks");
     fireEvent.change(view.getByLabelText(/^Title/), { target: { value: "City parks" } });
-    await act(async () => fireEvent.click(view.getByRole("button", { name: "Save details" })));
+    await act(async () => fireEvent.click(view.getByRole("button", { name: "Save" })));
     await waitFor(() => expect(p.itemDetails("parks")?.title).toBe("City parks"));
     view.unmount();
 

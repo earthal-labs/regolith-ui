@@ -84,7 +84,7 @@ export const PortalWithMaps: Story = {
   },
 };
 
-/** A web map's item page: Open in Map Viewer, its layers (each links to its dataset), tags, Delete for its owner. */
+/** A web map's item page: View, its layers (each links to its dataset), tags, Delete for its owner. */
 export const MapItemPage: Story = {
   render: function Render() {
     const webMaps = useMemo(() => createMemoryWebMaps({ owner: me, maps: sampleMaps() }), []);

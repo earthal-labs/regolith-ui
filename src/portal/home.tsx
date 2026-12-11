@@ -14,6 +14,16 @@ import { useOptionalPortal } from "./PortalContext";
 import type { FeaturedContent, HomeContent } from "./types";
 
 /** An image the home page may show: https, or a path on this site. Anything else is ignored. */
+/**
+ * What a site features: the items of its featured groups, in the groups' order, then any items an older site featured
+ * on their own. Each once.
+ */
+export function featuredItems(featured: FeaturedContent | null | undefined): string[] {
+  if (!featured) return [];
+  const fromGroups = featured.groups.flatMap((g) => featured.groupItems?.[g] ?? []);
+  return [...new Set([...fromGroups, ...featured.items])];
+}
+
 export function homeImageOk(src: string | undefined): boolean {
   return !!src && (/^https:\/\//i.test(src) || /^\.{0,2}\/(?!\/)/.test(src));
 }
@@ -126,7 +136,12 @@ export function HomePage({ onSearch, datasetsHref, onBrowse, onOpenItem, itemHre
   const tagline = title === undefined ? undefined : shownText.tagline || defaults?.tagline || catalog?.description?.split(/(?<=\.)\s/)[0];
   const image = homeImageOk(home.image) ? home.image : undefined;
   const showSearch = home.search !== false && !!onSearch;
-  const picks = home.featured === false ? [] : (featured?.items ?? []).map((id) => getCollection(id)).filter((c): c is PortolanCollection => !!c);
+  const picks =
+    home.featured === false
+      ? []
+      : featuredItems(featured)
+          .map((id) => getCollection(id))
+          .filter((c): c is PortolanCollection => !!c);
   const listed = collections.filter(isListed);
   // Nothing picked: the catalog's maps first (what a site shows off), then its datasets, so a home page is never bare.
   const fallback = [...listed.filter((c) => isWebMap(c)), ...listed.filter((c) => !isWebMap(c))];
@@ -315,21 +330,14 @@ export function HomeFields({ value, onChange, headingLevel = 3 }: HomeFieldsProp
   return (
     <div className="rgl-homefields">
       <H className="rgl-featurededit__subtitle">Look</H>
-      <TextField
-        label="Headline"
-        value={value.title ?? ""}
-        onChange={(title) => set({ title })}
-        placeholder={catalog?.title}
-        hint="The big words on the Home page. The site's name, in the bar and the browser tab, is set under Site."
-      />
-      <TextField label="Tagline" value={value.tagline ?? ""} onChange={(tagline) => set({ tagline })} hint="One or two sentences." />
+      <TextField label="Headline" value={value.title ?? ""} onChange={(title) => set({ title })} placeholder={catalog?.title} />
+      <TextField label="Tagline" value={value.tagline ?? ""} onChange={(tagline) => set({ tagline })} />
       <TextField
         label="Background picture"
         value={value.image ?? ""}
         onChange={(image) => set({ image })}
         inputMode="url"
         placeholder="https://…"
-        hint="An https address, or a path on this site. Leave empty for the default band."
         status={imageBad ? "invalid" : "idle"}
         message={imageBad ? "Use an https:// address or a path such as /images/home.jpg." : undefined}
       />
@@ -342,8 +350,8 @@ export function HomeFields({ value, onChange, headingLevel = 3 }: HomeFieldsProp
         value={value.align ?? "start"}
         onChange={(align) => set({ align })}
       />
-      <Switch label="Show the dataset search" checked={value.search !== false} onChange={(search) => set({ search })} />
-      <Switch label="Show featured datasets" checked={value.featured !== false} onChange={(featured) => set({ featured })} />
+      <Switch label="Dataset search" checked={value.search !== false} onChange={(search) => set({ search })} />
+      <Switch label="Featured groups" checked={value.featured !== false} onChange={(featured) => set({ featured })} />
     </div>
   );
 }

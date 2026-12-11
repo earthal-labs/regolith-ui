@@ -4,6 +4,30 @@ All notable changes to this project are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.33.0] - 2026-12-11
+
+### Added
+
+- `FormActions`: the one footer for every form. A grey Cancel on the left and a primary Save on the right, which shows a
+  spinner while saving and then "Saved" or "Couldn't save". Used by item details, profile, groups, sharing, saving a map,
+  the Site page and the featured editor.
+- `FormSections`: a long form in sections, one open at a time, each closed row showing what it holds now. Item details and
+  Organization > Site use it.
+
+### Changed
+
+- Item pages and web map pages say "View" instead of "Open in map" / "Open in Map Viewer".
+- Featured content is groups only: Organization > Site no longer picks single datasets (feature a dataset by putting it in
+  a featured group). The public featured endpoint now returns each featured group's visible items (`groupItems`) so Home
+  can show them. The "Featured groups" section only appears while Home shows featured groups.
+- Logo and tab icon fields hold their upload and remove buttons inside the box, so they line up with the field.
+- Less help text: field hints, lead paragraphs and the "How to add it" notes under "Use in your GIS" are gone
+  (`DataUrls` loses `showHowTo`).
+
+### Fixed
+
+- Phones no longer zoom into a form field on focus: fields use 16 px text on touch screens.
+
 ## [0.32.0] - 2026-12-11
 
 ### Fixed
