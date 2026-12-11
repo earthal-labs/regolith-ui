@@ -152,6 +152,32 @@ export interface FeaturedContent {
   map?: MapDefaults;
   /** Links along the foot of the site's pages (terms, privacy, accessibility). Left out of a save, the current ones are kept. */
   footer?: FooterLink[];
+  /**
+   * A notice under the site bar on every page (planned maintenance, an outage, news). Everyone reads it while it is on;
+   * only administrators get it back while it is off. Left out of a save, the current one is kept.
+   */
+  banner?: BannerContent;
+}
+
+/** How serious a site banner is: its colour and icon. */
+export type BannerTone = "info" | "warning" | "critical";
+
+/** The organization-wide banner an administrator writes on Organization > Site. */
+export interface BannerContent {
+  /** Shown only while true. Off, the words are kept for next time. */
+  enabled?: boolean;
+  /** Plain text, one or two sentences (at most 280 characters). */
+  message: string;
+  /** Default "info". */
+  tone?: BannerTone;
+  /** A link after the message, e.g. "Details" to a status page. */
+  link?: FooterLink;
+  /** ISO 8601 time to start showing it. Default: at once. */
+  starts?: string;
+  /** ISO 8601 time to stop showing it. Default: until turned off. */
+  ends?: string;
+  /** People may close it for themselves; it comes back when its words change. Default true. */
+  dismissible?: boolean;
 }
 
 /** The organization as the publisher of the catalog: a deploy may write it into the catalog as its host provider. */

@@ -388,6 +388,50 @@ export const PortalApp: Story = {
   },
 };
 
+/**
+ * The organization's banner (Organization > Site > Banner) under the site bar on every page: here a maintenance notice
+ * on Home, which still fits one screen. Close it and it stays closed on this device until its words change.
+ */
+function bannerSeed(): MemoryPortalSeed {
+  const seed = sampleSeed();
+  return {
+    ...seed,
+    latency: 0,
+    featured: {
+      ...seed.featured!,
+      banner: {
+        enabled: true,
+        tone: "warning",
+        message: "Scheduled maintenance Saturday from 8 to 10 PM. Sign-in and uploads will be unavailable.",
+        link: { label: "Details", href: "#status" },
+        // This one stays: the administrator turned off "People can close it".
+        dismissible: false,
+      },
+    },
+  };
+}
+
+export const PortalWithBanner: Story = {
+  name: "Organization banner",
+  parameters: { layout: "fullscreen" },
+  render: function Render() {
+    const portal = useMemo(() => createMemoryPortal(bannerSeed()), []);
+    const auth = useDemoAuth(SITE_USER);
+    return <CatalogPortalApp catalogUrl={SAMPLE_CATALOG_URL} fetch={sampleFetch} auth={auth} portal={portal} home mapHref="#map" syncUrl={false} />;
+  },
+};
+
+/** The same banner over a full-screen map: it takes its row under the bar, and the map fills what is left. */
+export const MapWithBanner: Story = {
+  name: "Organization banner on a map",
+  parameters: { layout: "fullscreen" },
+  render: function Render() {
+    const portal = useMemo(() => createMemoryPortal(bannerSeed()), []);
+    const auth = useDemoAuth(SITE_USER);
+    return <CatalogExplorerApp catalogUrl={SAMPLE_CATALOG_URL} fetch={sampleFetch} auth={auth} portal={portal} portalHref="#portal" home syncUrl={false} />;
+  },
+};
+
 const SITE_USER: AuthUser = { id: "ada", name: "Ada Okafor", email: "ada@example.org", roles: ["administrator"] };
 
 /**

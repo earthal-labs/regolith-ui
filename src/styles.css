@@ -6016,7 +6016,8 @@ a.rgl-button {
 .rgl-home {
   display: flex;
   flex-direction: column;
-  block-size: calc(100dvh - var(--rgl-sitebar-h, 3.5rem));
+  /* The organization's banner, when one shows, sits between the bar and Home (SiteBanner publishes its height). */
+  block-size: calc(100dvh - var(--rgl-sitebar-h, 3.5rem) - var(--rgl-sitebanner-h, 0px));
   min-block-size: 22rem;
   overflow: hidden;
   font-family: var(--rgl-font);
@@ -8151,7 +8152,7 @@ a.rgl-button {
     display: flex;
     flex-direction: column;
     block-size: 100dvh;
-    min-block-size: calc(22rem + var(--rgl-sitebar-h, 3.5rem));
+    min-block-size: calc(22rem + var(--rgl-sitebar-h, 3.5rem) + var(--rgl-sitebanner-h, 0px));
   }
   .rgl-portal:has(> .rgl-sitefooter) > .rgl-portal__main--home {
     flex: 1 1 auto;
@@ -8331,4 +8332,126 @@ a.rgl-button {
 }
 .rgl-layerlist__list[data-dragging] > .rgl-layerrow {
   border-top-color: transparent;
+}
+
+/* ---------- Banner (v0.47): the organization's notice under the site bar ---------- */
+.rgl-banner {
+  font-family: var(--rgl-font);
+  font-size: var(--rgl-font-md);
+  color: var(--rgl-text);
+  background: var(--rgl-info-soft);
+  border-block-end: 1px solid var(--rgl-info-line);
+}
+.rgl-banner--warning {
+  background: var(--rgl-warning-soft);
+  border-block-end-color: var(--rgl-warning-line);
+}
+.rgl-banner--critical {
+  background: var(--rgl-error-soft);
+  border-block-end-color: var(--rgl-error-line);
+}
+.rgl-banner__inner {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  max-inline-size: 80rem;
+  margin-inline: auto;
+  padding-block: 0.5rem;
+  padding-inline: 1.25rem;
+  box-sizing: border-box;
+  min-block-size: 2.75rem;
+}
+.rgl-banner--fluid .rgl-banner__inner {
+  max-inline-size: none;
+}
+.rgl-banner__icon {
+  flex: none;
+  color: var(--rgl-accent);
+}
+.rgl-banner--warning .rgl-banner__icon {
+  color: var(--rgl-warning);
+}
+.rgl-banner--critical .rgl-banner__icon {
+  color: var(--rgl-error);
+}
+.rgl-banner__text {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  margin: 0;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.rgl-banner--critical .rgl-banner__text {
+  font-weight: 500;
+}
+.rgl-banner__link {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  white-space: nowrap;
+}
+.rgl-banner__link:hover {
+  text-decoration-thickness: 2px;
+}
+.rgl-banner__close {
+  flex: none;
+  margin-block: -0.25rem;
+  margin-inline-end: -0.4rem;
+}
+.rgl-banner__close:hover:not(:disabled) {
+  background: rgb(255 255 255 / 0.6);
+}
+@media (max-width: 720px) {
+  .rgl-banner__inner {
+    padding-inline: 0.75rem;
+    align-items: flex-start;
+  }
+  .rgl-banner__icon {
+    margin-block-start: 0.1rem;
+  }
+}
+@media (forced-colors: active) {
+  .rgl-banner {
+    border-block-end: 1px solid CanvasText;
+  }
+}
+/* Organization > Site > Banner. */
+.rgl-banneredit {
+  display: grid;
+  gap: 1rem;
+}
+.rgl-banneredit .rgl-textarea {
+  inline-size: 100%;
+  box-sizing: border-box;
+}
+/* The message and the type read like the text fields around them. */
+.rgl-banneredit .rgl-field > label,
+.rgl-banneredit .rgl-segmented__legend {
+  margin-block-end: 0.3rem;
+  font-size: var(--rgl-font-md);
+  font-weight: 500;
+  color: var(--rgl-text);
+}
+.rgl-banneredit__count {
+  margin: 0.3rem 0 0;
+  font-size: var(--rgl-font-sm);
+}
+.rgl-banneredit__preview {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0;
+}
+.rgl-banneredit__preview figcaption {
+  font-size: var(--rgl-font-sm);
+}
+.rgl-banneredit__preview .rgl-banner {
+  border: 1px solid var(--rgl-info-line);
+  border-radius: var(--rgl-radius);
+}
+.rgl-banneredit__preview .rgl-banner--warning {
+  border-color: var(--rgl-warning-line);
+}
+.rgl-banneredit__preview .rgl-banner--critical {
+  border-color: var(--rgl-error-line);
 }
