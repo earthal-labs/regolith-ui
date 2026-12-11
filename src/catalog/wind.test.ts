@@ -231,7 +231,7 @@ describe("wind particles", () => {
   });
 });
 
-describe("wind at Earth-2 size", () => {
+describe("wind on a 2 km national grid", () => {
   it("samples without allocating, matching sampleWind", async () => {
     const { sampleWind, sampleWindInto } = await import("./wind");
     const W = 64;

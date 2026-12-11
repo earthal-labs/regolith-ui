@@ -196,7 +196,7 @@ describe("AnimatedRasterGL memory", () => {
     // NOAA's national grid: the full 40.
     gl.addFrame("noaa", frame(960, 540));
     expect(gl.capacity()).toBe(40);
-    // Earth-2's 2400 x 1335 grid holds six times the pixels: six frames' worth of memory each.
+    // A 2400 x 1335 grid (2 km) holds six times the pixels: six frames' worth of memory each.
     const big = new AnimatedRasterGL("y", new Uint8Array(1024));
     big.maxFrames = 40;
     big.pixelBudget = 40 * 960 * 540;

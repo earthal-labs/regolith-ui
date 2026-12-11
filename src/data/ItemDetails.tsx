@@ -52,6 +52,27 @@ function formatYear(iso: string): string {
   return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString(undefined, { year: "numeric", month: "short" });
 }
 
+const DAY_MS = 86_400_000;
+
+/**
+ * The "Covers" row: a short span to the day ("Dec 8 – 15, 2026"), a longer one by month ("Jan 2020 – Dec 2025"),
+ * one date once. Dates are read in UTC, as catalogs write them, so a midnight-UTC day doesn't slip back a day.
+ */
+export function formatCoverage(start: string | null, end: string | null): string | undefined {
+  if (!start && !end) return undefined;
+  const a = start ? new Date(start) : null;
+  const b = end ? new Date(end) : null;
+  if (!a || !b || Number.isNaN(a.getTime()) || Number.isNaN(b.getTime())) {
+    return `${start ? formatYear(start) : "Open"} to ${end ? formatYear(end) : "now"}`;
+  }
+  const short = Math.abs(b.getTime() - a.getTime()) <= 92 * DAY_MS;
+  const fmt = new Intl.DateTimeFormat(
+    undefined,
+    short ? { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" } : { year: "numeric", month: "short", timeZone: "UTC" },
+  );
+  return a <= b ? fmt.formatRange(a, b) : fmt.formatRange(b, a);
+}
+
 const LINK_LABELS: Record<string, string> = {
   describedby: "Documentation",
   via: "Original source",
@@ -86,7 +107,7 @@ export function ItemDetails({ collectionId, headingLevel = 2, onOpenInMap, actio
     ["Owner", owner ?? info.publisher?.name ?? producer?.name],
     ["Published", info.created ? formatDate(info.created) : undefined],
     ["Updated", info.updated ? formatDate(info.updated) : undefined],
-    ["Covers", start || end ? `${start ? formatYear(start) : "Open"} to ${end ? formatYear(end) : "now"}` : undefined],
+    ["Covers", formatCoverage(start, end)],
     ["Format", formats.join(", ") || undefined],
     ["Size", totalSize ? formatBytes(totalSize) : undefined],
     ["Licence", c.license],

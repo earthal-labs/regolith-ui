@@ -25,3 +25,13 @@ export function releaseProblems(version, changelog) {
   if (!notes) return [`CHANGELOG.md's section for ${version} is empty.`];
   return [];
 }
+
+/** Problems with the README's install example: every `regolith-ui.git#vX.Y.Z` pin must name this version, so people
+ * who copy it get the release they are reading about. */
+export function readmeProblems(version, readme) {
+  if (version === "0.0.0") return [];
+  const pins = [...readme.matchAll(/regolith-ui\.git#v(\d+\.\d+\.\d+[^"'\s]*)/g)].map((m) => m[1]);
+  if (!pins.length) return ["README.md has no install example pinned to a release tag (regolith-ui.git#vX.Y.Z)."];
+  const stale = pins.filter((p) => p !== version);
+  return stale.length ? [`README.md's install example pins v${stale[0]}; package.json is ${version}. Update the tag.`] : [];
+}

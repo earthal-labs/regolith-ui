@@ -274,8 +274,8 @@ export interface WindFrame {
 }
 
 /**
- * Pixels across that the streaks need. Particles follow the wind smoothly at any grid size, so finer grids (Earth-2's
- * 2 km) only cost decoding time and memory: they are read from the file's smallest overview at least this wide.
+ * Pixels across that the streaks need. Particles follow the wind smoothly at any grid size, so finer grids (a
+ * 2 km national grid) only cost decoding time and memory: they are read from the file's smallest overview at least this wide.
  */
 export const WIND_MAX_WIDTH = 1024;
 

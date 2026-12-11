@@ -168,3 +168,12 @@ describe("CatalogHero", () => {
     expect(container.querySelectorAll(".rgl-hero__pending")).toHaveLength(3);
   });
 });
+
+describe("cardSummary", () => {
+  it("prefers the written summary and falls back to the description's first sentence", async () => {
+    const { cardSummary } = await import("./DatasetCard");
+    const base = { id: "a", title: "A", description: "First sentence here. Second one.", raw: {} } as unknown as Parameters<typeof cardSummary>[0];
+    expect(cardSummary(base)).toBe("First sentence here.");
+    expect(cardSummary({ ...base, raw: { "regolith:summary": "  A short pitch.  " } })).toBe("A short pitch.");
+  });
+});
