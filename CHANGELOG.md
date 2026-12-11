@@ -4,6 +4,31 @@ All notable changes to this project are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.31.0] - 2026-12-11
+
+### Added
+
+- `InviteMembersDialog`: one Invite members button, with a switch between one person (email, name, role) and many from a
+  CSV file. `InviteDialog` and `BulkInviteDialog` take `lead` and `heading`.
+- `ItemTerms`: the licence and terms of use as their own Terms tab on dataset and web map pages, saying so when the
+  catalog gives no licence.
+- `HomeStats` is exported for pages of your own; it is no longer on the Home page.
+
+### Changed
+
+- Home has no number tiles. On phones its band is as tall as its words and the featured list takes the rest of the screen.
+- The site bar is one row on phones too: the name, the tabs, then the user menu (the tabs had a row of their own).
+- Organization has one Site tab: the site's brand, then its Home page.
+- The Home page preview is drawn in a laptop-sized frame, so it shows the page as it really looks, on any screen.
+- Item tabs: Fields and Layers without counts; Terms moves out of Overview into its own tab after Files.
+- Account: no colour band on the profile card; the numbers sit in a row along its bottom; Sign-in details, Sign out and
+  Delete account are one section; Edit profile sits beside the name.
+
+### Fixed
+
+- Account on phones: a long email address no longer turns the heading into a large link, and the number tiles no longer
+  stretch to four lines.
+
 ## [0.30.0] - 2026-12-10
 
 ### Added

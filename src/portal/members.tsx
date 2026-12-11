@@ -1,5 +1,5 @@
-import { FileUp, MoreHorizontal, UserPlus, Users } from "lucide-react";
-import { useEffect, useId, useMemo, useState, type ReactNode } from "react";
+import { MoreHorizontal, UserPlus, Users } from "lucide-react";
+import { useEffect, useId, useMemo, useRef, useState, type ReactElement, type ReactNode } from "react";
 import { Notice } from "../layout/feedback";
 import { PageHeader } from "../layout/PageHeader";
 import { ActionButton } from "../ui/ActionButton";
@@ -11,6 +11,7 @@ import { Dropdown, type MenuItem } from "../ui/Dropdown";
 import { SearchBox } from "../ui/SearchBox";
 import { EmptyState, Skeleton } from "../ui/Skeleton";
 import { TextField } from "../ui/TextField";
+import { SegmentedControl } from "../ui/SegmentedControl";
 import { BulkInviteDialog } from "./bulkInvite";
 import { usePortal, usePortalQuery } from "./PortalContext";
 import type { PortalRole, PortalUser } from "./types";
@@ -94,7 +95,6 @@ export function MembersTable({ headingLevel = 2, pageTitle, toolbarStart, classN
   const [text, setText] = useState("");
   const [roleFilter, setRoleFilter] = useState("");
   const [inviting, setInviting] = useState(false);
-  const [bulk, setBulk] = useState(false);
   const [removing, setRemoving] = useState<PortalUser | null>(null);
   const [error, setError] = useState<string | null>(null);
   const users = usePortalQuery((a) => (can("members:view") ? a.listUsers() : Promise.resolve([])), [self?.id]);
@@ -123,20 +123,12 @@ export function MembersTable({ headingLevel = 2, pageTitle, toolbarStart, classN
 
   if (!can("members:view")) return null;
   const invite = manage ? (
-    <span className="rgl-orgmembers__invite">
-      <button type="button" className="rgl-button" onClick={() => setBulk(true)}>
-        <CapIcon>
-          <FileUp size={16} aria-hidden="true" />
-        </CapIcon>
-        <span className="rgl-trim">Invite from CSV</span>
-      </button>
-      <button type="button" className="rgl-button rgl-button--primary" onClick={() => setInviting(true)}>
-        <CapIcon>
-          <UserPlus size={16} aria-hidden="true" />
-        </CapIcon>
-        <span className="rgl-trim">Invite members</span>
-      </button>
-    </span>
+    <button type="button" className="rgl-button rgl-button--primary" onClick={() => setInviting(true)}>
+      <CapIcon>
+        <UserPlus size={16} aria-hidden="true" />
+      </CapIcon>
+      <span className="rgl-trim">Invite members</span>
+    </button>
   ) : null;
 
   return (
@@ -248,8 +240,7 @@ export function MembersTable({ headingLevel = 2, pageTitle, toolbarStart, classN
           Try another name or role.
         </EmptyState>
       )}
-      <InviteDialog open={inviting} onClose={() => setInviting(false)} />
-      {manage ? <BulkInviteDialog open={bulk} onClose={() => setBulk(false)} /> : null}
+      {manage ? <InviteMembersDialog open={inviting} onClose={() => setInviting(false)} /> : null}
       <ConfirmDialog
         open={!!removing}
         onClose={() => setRemoving(null)}
@@ -273,10 +264,54 @@ export interface InviteDialogProps {
   open: boolean;
   onClose: () => void;
   onInvited?: (user: PortalUser) => void;
+  /** Shown above the fields (InviteMembersDialog's one/many switch). */
+  lead?: ReactNode;
+  /** The dialog's heading. Default "Invite a member". */
+  heading?: string;
+}
+
+/**
+ * Invite members, one or many: a switch at the top picks the form. One person takes an email, a name and a role;
+ * many takes a CSV file (BulkInviteDialog), checked row by row before anything is sent.
+ */
+export function InviteMembersDialog({ open, onClose }: { open: boolean; onClose: () => void }): ReactElement {
+  const [mode, setModeState] = useState<"one" | "many">("one");
+  // Switching closes one dialog and opens the other; the browser then reports the first as closed. Only the dialog in
+  // use may close the whole thing.
+  const current = useRef(mode);
+  const setMode = (m: "one" | "many") => {
+    current.current = m;
+    setModeState(m);
+  };
+  useEffect(() => {
+    if (open) setMode("one");
+  }, [open]);
+  const closeFrom = (m: "one" | "many") => () => {
+    if (current.current === m) onClose();
+  };
+  const lead = (
+    <SegmentedControl
+      label="Who to invite"
+      hideLabel
+      className="rgl-invitemode"
+      options={[
+        { value: "one", label: "One person" },
+        { value: "many", label: "Many, from a file" },
+      ]}
+      value={mode}
+      onChange={setMode}
+    />
+  );
+  return (
+    <>
+      <InviteDialog open={open && mode === "one"} onClose={closeFrom("one")} lead={lead} heading="Invite members" />
+      <BulkInviteDialog open={open && mode === "many"} onClose={closeFrom("many")} lead={lead} heading="Invite members" />
+    </>
+  );
 }
 
 /** Invite someone by email with a role. How the invitation is delivered is up to the backend. */
-export function InviteDialog({ open, onClose, onInvited }: InviteDialogProps) {
+export function InviteDialog({ open, onClose, onInvited, lead, heading = "Invite a member" }: InviteDialogProps) {
   const { adapter, roles, changed } = usePortal();
   const [email, setEmail] = useState("");
   const [name, setName] = useState("");
@@ -308,8 +343,8 @@ export function InviteDialog({ open, onClose, onInvited }: InviteDialogProps) {
     <Dialog
       open={open}
       onClose={onClose}
-      heading="Invite a member"
-      size="sm"
+      heading={heading}
+      size={lead ? "md" : "sm"}
       footer={
         <>
           <button type="button" className="rgl-button" onClick={onClose}>
@@ -321,6 +356,7 @@ export function InviteDialog({ open, onClose, onInvited }: InviteDialogProps) {
         </>
       }
     >
+      {lead}
       <form
         className="rgl-form"
         onSubmit={(e) => {

@@ -7,7 +7,7 @@ import { usePortal } from "./PortalContext";
 import { SiteEditor } from "./site";
 import type { HomeContent, Privilege } from "./types";
 
-/** One more section of the Organization page, after Members, Site and Home page: an install receipt, billing, and so on. */
+/** One more section of the Organization page, after Members and Site: an install receipt, billing, and so on. */
 export interface OrganizationSection {
   id: string;
   label: string;
@@ -28,7 +28,7 @@ export interface OrganizationPageProps {
 
 /**
  * The Organization page: its heading, like Groups and My content, then a row of section tabs that has room for more
- * (Members, Site, Home page, then yours). Each built-in section shows only to people who may use it.
+ * (Members, Site with its Home page, then yours). Each built-in section shows only to people who may use it.
  */
 export function OrganizationPage({ title = "Organization", sections = [], homeDefaults, className }: OrganizationPageProps): ReactElement | null {
   const { can } = usePortal();
@@ -36,8 +36,16 @@ export function OrganizationPage({ title = "Organization", sections = [], homeDe
     ...(can("members:view") ? [{ id: "members", label: "Members", content: <MembersTable headingLevel={2} /> }] : []),
     ...(can("portal:configure")
       ? [
-          { id: "site", label: "Site", content: <SiteEditor headingLevel={2} /> },
-          { id: "home", label: "Home page", content: <FeaturedEditor headingLevel={2} homeDefaults={homeDefaults} /> },
+          {
+            id: "site",
+            label: "Site",
+            content: (
+              <div className="rgl-org__site">
+                <SiteEditor headingLevel={2} />
+                <FeaturedEditor headingLevel={2} homeDefaults={homeDefaults} />
+              </div>
+            ),
+          },
         ]
       : []),
     ...sections.filter((s) => !s.privilege || can(s.privilege)).map(({ id, label, content }) => ({ id, label, content })),

@@ -12,7 +12,7 @@ import { ConfirmDialog } from "../ui/ConfirmDialog";
 import { CollectionThumbnail } from "../ui/CollectionThumbnail";
 import { CopyField } from "../ui/CopyField";
 import { Expandable } from "../ui/Expandable";
-import { firstSentence, ItemFacts, ItemOverview, ItemTags, textField } from "../data/itemSections";
+import { firstSentence, ItemFacts, ItemOverview, ItemTags, ItemTerms, textField } from "../data/itemSections";
 import { Tabs } from "../layout/Tabs";
 import { Thumbnail } from "../ui/Thumbnail";
 
@@ -112,8 +112,6 @@ export function WebMapItem({ mapId, headingLevel = 2, openHref, onOpen, onOpenLa
             headingLevel={(headingLevel + 1) as 2 | 3 | 4}
             summary={map.summary ?? firstSentence(map.description)}
             description={map.description}
-            licence={c.license}
-            terms={textField(c.raw, "regolith:terms")}
             acknowledgements={textField(c.raw, "regolith:acknowledgements")}
           />
         </Expandable>
@@ -121,8 +119,13 @@ export function WebMapItem({ mapId, headingLevel = 2, openHref, onOpen, onOpenLa
     },
     {
       id: "layers",
-      label: `Layers (${map.layers.length})`,
+      label: "Layers",
       content: map.layers.length ? layerList : <p className="rgl-muted">This map has no layers yet.</p>,
+    },
+    {
+      id: "terms",
+      label: "Terms",
+      content: <ItemTerms headingLevel={(headingLevel + 1) as 2 | 3 | 4} licence={c.license} terms={textField(c.raw, "regolith:terms")} />,
     },
   ];
   return (

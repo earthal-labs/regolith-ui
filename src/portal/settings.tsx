@@ -69,6 +69,8 @@ export function AccountSettings({ accountHref, onOpenGroup, groupHref, headingLe
   // The same name as the user menu's, so the two avatars show the same initials.
   const name = self.name ?? auth?.user?.name ?? self.email ?? "You";
   const email = self.email ?? auth?.user?.email;
+  // The card's heading: their name, or their email address until they give one (then it isn't repeated below).
+  const shownName = name;
   const since = validDate(self.created);
   const seen = validDate(self.lastSeen);
   const signedIn = auth?.status === "signed-in";
@@ -91,18 +93,28 @@ export function AccountSettings({ accountHref, onOpenGroup, groupHref, headingLe
     <div className={["rgl-settings rgl-acct", className].filter(Boolean).join(" ")}>
       {head}
       <section className="rgl-acct__card rgl-acct__who" aria-labelledby="rgl-account-name">
-        <Avatar name={name} src={self.imageUrl ?? auth?.user?.imageUrl} size="xl" decorative />
-        <div className="rgl-acct__identity">
-          <H id="rgl-account-name" className="rgl-acct__name">
-            {name}
-          </H>
-          {email && email !== name ? <p className="rgl-acct__email">{email}</p> : null}
-          <p className="rgl-settings__rolepill">
-            <CapIcon>
-              <ShieldCheck size={14} aria-hidden="true" />
-            </CapIcon>
-            <span className="rgl-trim">{roleName}</span>
-          </p>
+        <div className="rgl-acct__person">
+          <Avatar name={name} src={self.imageUrl ?? auth?.user?.imageUrl} size="xl" decorative />
+          <div className="rgl-acct__identity">
+            <H id="rgl-account-name" className="rgl-acct__name">
+              {shownName}
+            </H>
+            {email && email !== shownName ? <p className="rgl-acct__email">{email}</p> : null}
+            <p className="rgl-settings__rolepill">
+              <CapIcon>
+                <ShieldCheck size={14} aria-hidden="true" />
+              </CapIcon>
+              <span className="rgl-trim">{roleName}</span>
+            </p>
+          </div>
+          {adapter.updateMe ? (
+            <button type="button" className="rgl-button rgl-acct__manage" onClick={() => setAsk("profile")}>
+              <CapIcon>
+                <Pencil size={16} aria-hidden="true" />
+              </CapIcon>
+              <span className="rgl-trim">Edit profile</span>
+            </button>
+          ) : null}
         </div>
         <dl className="rgl-acct__stats">
           <div>
@@ -115,30 +127,11 @@ export function AccountSettings({ accountHref, onOpenGroup, groupHref, headingLe
           </div>
           {since ? (
             <div>
-              <dt>Member since</dt>
+              <dt>Joined</dt>
               <dd>{since.toLocaleDateString(undefined, { month: "short", year: "numeric" })}</dd>
             </div>
           ) : null}
         </dl>
-        {adapter.updateMe ? (
-          <button type="button" className="rgl-button rgl-acct__manage" onClick={() => setAsk("profile")}>
-            <CapIcon>
-              <Pencil size={16} aria-hidden="true" />
-            </CapIcon>
-            <span className="rgl-trim">Edit profile</span>
-          </button>
-        ) : null}
-        {accountHref ? (
-          <a className="rgl-button rgl-acct__manage" href={safeHref(accountHref)} target="_blank" rel="noreferrer">
-            <CapIcon>
-              <KeyRound size={16} aria-hidden="true" />
-            </CapIcon>
-            <span className="rgl-trim">Sign-in details</span>
-            <CapIcon>
-              <ExternalLink size={14} aria-hidden="true" />
-            </CapIcon>
-          </a>
-        ) : null}
       </section>
 
       <section className="rgl-acct__section" aria-labelledby="rgl-account-profile">
@@ -239,44 +232,56 @@ export function AccountSettings({ accountHref, onOpenGroup, groupHref, headingLe
         </div>
       </section>
 
-      {signedIn ? (
-        <section className="rgl-acct__section" aria-labelledby="rgl-account-session">
+      {signedIn || deleteAccount || accountHref ? (
+        <section className="rgl-acct__section" aria-labelledby="rgl-account-access">
           <div className="rgl-acct__intro">
-            <H id="rgl-account-session" className="rgl-acct__title">
-              Sign-in
+            <H id="rgl-account-access" className="rgl-acct__title">
+              Sign-in and account
             </H>
-            <p>You&rsquo;re signed in on this device.</p>
+            <p>How you sign in, ending your session on this device, and leaving for good.</p>
           </div>
-          <div className="rgl-acct__card rgl-acct__action">
-            <span className="rgl-acct__listtext">
-              <span className="rgl-acct__strong">Sign out</span>
-              <span className="rgl-acct__hint">End your session here. Your content and groups stay as they are.</span>
-            </span>
-            {signOut}
-          </div>
-        </section>
-      ) : null}
-
-      {deleteAccount ? (
-        <section className="rgl-acct__section" aria-labelledby="rgl-account-delete">
-          <div className="rgl-acct__intro">
-            <H id="rgl-account-delete" className="rgl-acct__title">
-              Delete account
-            </H>
-            <p>Permanent, and can&rsquo;t be undone.</p>
-          </div>
-          <div className="rgl-acct__card rgl-acct__action rgl-acct__danger">
-            <span className="rgl-acct__listtext">
-              <span className="rgl-acct__strong">Delete your account</span>
-              <span className="rgl-acct__hint">Leave this organization and every group, and delete your sign-in.</span>
-            </span>
-            <button type="button" className="rgl-button rgl-button--danger" onClick={() => setAsk("delete")}>
-              <CapIcon>
-                <Trash2 size={16} aria-hidden="true" />
-              </CapIcon>
-              <span className="rgl-trim">Delete account</span>
-            </button>
-          </div>
+          <ul className="rgl-acct__card rgl-acct__list">
+            {accountHref ? (
+              <li className="rgl-acct__action">
+                <span className="rgl-acct__listtext">
+                  <span className="rgl-acct__strong">Sign-in details</span>
+                  <span className="rgl-acct__hint">Change your password or how you sign in.</span>
+                </span>
+                <a className="rgl-button" href={safeHref(accountHref)} target="_blank" rel="noreferrer">
+                  <CapIcon>
+                    <KeyRound size={16} aria-hidden="true" />
+                  </CapIcon>
+                  <span className="rgl-trim">Manage</span>
+                  <CapIcon>
+                    <ExternalLink size={14} aria-hidden="true" />
+                  </CapIcon>
+                </a>
+              </li>
+            ) : null}
+            {signedIn ? (
+              <li className="rgl-acct__action">
+                <span className="rgl-acct__listtext">
+                  <span className="rgl-acct__strong">Sign out</span>
+                  <span className="rgl-acct__hint">End your session on this device. Your content and groups stay as they are.</span>
+                </span>
+                {signOut}
+              </li>
+            ) : null}
+            {deleteAccount ? (
+              <li className="rgl-acct__action">
+                <span className="rgl-acct__listtext">
+                  <span className="rgl-acct__strong rgl-acct__dangertext">Delete account</span>
+                  <span className="rgl-acct__hint">Leave this organization and every group, and delete your sign-in. This can&rsquo;t be undone.</span>
+                </span>
+                <button type="button" className="rgl-button rgl-button--danger" onClick={() => setAsk("delete")}>
+                  <CapIcon>
+                    <Trash2 size={16} aria-hidden="true" />
+                  </CapIcon>
+                  <span className="rgl-trim">Delete account</span>
+                </button>
+              </li>
+            ) : null}
+          </ul>
         </section>
       ) : null}
       {adapter.updateMe ? (

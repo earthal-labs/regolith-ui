@@ -1,5 +1,5 @@
 import { Download } from "lucide-react";
-import { useEffect, useId, useRef, useState, type ReactElement } from "react";
+import { useEffect, useId, useRef, useState, type ReactElement, type ReactNode } from "react";
 import { Notice } from "../layout/feedback";
 import { FileDrop } from "../ui/FileDrop";
 import { ProgressBar } from "../ui/ProgressBar";
@@ -15,6 +15,10 @@ export interface BulkInviteDialogProps {
   onClose: () => void;
   /** After sending, with what became of each invitation. */
   onInvited?: (outcomes: InviteOutcome[]) => void;
+  /** Shown at the top while a file is being chosen (InviteMembersDialog's one/many switch). */
+  lead?: ReactNode;
+  /** The dialog's heading. Default "Invite members from a file". */
+  heading?: string;
 }
 
 /** Invitations per request: small enough for a backend to create each sign-in within a short request. */
@@ -89,7 +93,7 @@ const plural = (n: number, one: string, many = `${one}s`) => `${n.toLocaleString
  * (bad emails, unknown roles, people listed twice, people already in the organization), then send and see what
  * happened to each. Rows that weren't invited can be downloaded to fix and upload again.
  */
-export function BulkInviteDialog({ open, onClose, onInvited }: BulkInviteDialogProps): ReactElement {
+export function BulkInviteDialog({ open, onClose, onInvited, lead, heading = "Invite members from a file" }: BulkInviteDialogProps): ReactElement {
   const { adapter, roles, changed } = usePortal();
   const [files, setFiles] = useState<File[]>([]);
   const [role, setRole] = useState("viewer");
@@ -357,14 +361,8 @@ export function BulkInviteDialog({ open, onClose, onInvited }: BulkInviteDialogP
   }
 
   return (
-    <Dialog
-      open={open}
-      onClose={close}
-      heading="Invite members from a file"
-      size={step.at === "review" ? "lg" : "md"}
-      footer={footer}
-      className="rgl-bulkinvite-dialog"
-    >
+    <Dialog open={open} onClose={close} heading={heading} size={step.at === "review" ? "lg" : "md"} footer={footer} className="rgl-bulkinvite-dialog">
+      {lead && step.at === "choose" ? lead : null}
       {body}
     </Dialog>
   );

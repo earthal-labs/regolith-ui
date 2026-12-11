@@ -3676,6 +3676,12 @@ span.rgl-item__thumb {
     block-size: 1.6rem;
   }
 }
+/* Small phones: a headline in the band's large type takes two lines, so its placeholder does too. */
+@media (max-width: 420px) {
+  .rgl-hero__title.rgl-hero__pending {
+    block-size: 2.2em;
+  }
+}
 .rgl-hero__pending--topics::before,
 .rgl-hero__pending--stats::before {
   content: none;
@@ -4836,28 +4842,19 @@ span.rgl-item__thumb {
 .rgl-portalbar__tab {
   white-space: nowrap;
 }
-/* Phones: name and user menu on the first row, the tabs on a second row that scrolls sideways if it must. */
+/* Phones: one row, as on a computer: the name (shortened if it must be), the tabs (scrolling sideways if there are
+   many), then the user menu. A second row cost a band of the small screen for a single tab. */
 @media (max-width: 720px) {
   .rgl-portalbar__inner {
-    flex-wrap: wrap;
-    column-gap: 0.75rem;
-    row-gap: 0;
+    column-gap: 0.25rem;
     padding-inline: 0.75rem;
-    block-size: auto;
+    block-size: 3.25rem;
   }
   .rgl-portalbar__start {
-    block-size: 3rem;
-    flex: 1 1 0;
-  }
-  .rgl-portalbar__actions {
-    block-size: 3rem;
+    flex: 0 1 auto;
   }
   .rgl-portalbar__nav {
-    order: 3;
-    flex: 1 0 100%;
-    block-size: 2.75rem;
-    margin-inline: -0.75rem;
-    padding-inline: 0.25rem;
+    flex: 0 1 auto;
     overflow-x: auto;
     scrollbar-width: none;
   }
@@ -4928,7 +4925,7 @@ span.rgl-item__thumb {
 }
 @media (max-width: 720px) {
   .rgl-portal {
-    --rgl-sitebar-h: calc(5.75rem + 1px);
+    --rgl-sitebar-h: calc(3.25rem + 1px);
   }
 }
 
@@ -6159,12 +6156,25 @@ a.rgl-button {
   }
 }
 @media (max-width: 720px) {
+  /* Phones: the band is as tall as its words, and the featured list below takes the rest of the screen, rather than
+     a tall empty band over a short list. */
+  .rgl-home__hero {
+    flex: none;
+  }
+  .rgl-home__featured {
+    flex: 1 1 auto;
+    min-block-size: 0;
+    overflow: hidden;
+  }
+  .rgl-home__tiles li:nth-child(n + 3) {
+    display: list-item;
+  }
   .rgl-home__inner {
-    padding: 1.25rem 0.75rem;
-    gap: 0.8rem;
+    padding: 2rem 1rem 2.25rem;
+    gap: 0.9rem;
   }
   .rgl-home__featuredinner {
-    padding: 0.75rem 0.75rem 0.9rem;
+    padding: 1rem;
   }
   .rgl-home__tiles {
     gap: 0.5rem;
@@ -6654,28 +6664,20 @@ a.rgl-button {
   box-shadow: var(--rgl-shadow-sm);
 }
 .rgl-acct__who {
-  position: relative;
-  overflow: hidden;
+  display: grid;
+}
+.rgl-acct__person {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   gap: 1rem 1.25rem;
   padding: 1.5rem;
 }
-/* A thin band of the site's hero colour along the top, so the card reads as the person's own, not one more form. */
-.rgl-acct__who::before {
-  content: "";
-  position: absolute;
-  inset: 0 0 auto;
-  block-size: 4px;
-  background: var(--rgl-hero-bg);
-}
 .rgl-acct__identity {
-  flex: 1 1 14rem;
+  flex: 1 1 auto;
   min-inline-size: 0;
   display: grid;
   justify-items: start;
-  gap: 0.3rem;
+  gap: 0.25rem;
 }
 .rgl-acct__name {
   margin: 0;
@@ -6688,23 +6690,36 @@ a.rgl-button {
   color: var(--rgl-muted);
   overflow-wrap: anywhere;
 }
-.rgl-acct__identity .rgl-settings__rolepill {
-  margin: 0.3rem 0 0;
+/* Phones turn addresses into links of their own; this one is plain text. */
+.rgl-acct a[x-apple-data-detectors] {
+  color: inherit;
+  text-decoration: none;
 }
-/* The person's numbers on the right of their card: what they own and belong to. */
+.rgl-acct__identity .rgl-settings__rolepill {
+  margin: 0.35rem 0 0;
+}
+.rgl-acct__manage {
+  flex: none;
+  align-self: flex-start;
+}
+/* The person's numbers along the bottom of their card, divided by thin rules. */
 .rgl-acct__stats {
-  display: flex;
-  gap: 0.5rem;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
   margin: 0;
+  border-block-start: 1px solid var(--rgl-border);
 }
 .rgl-acct__stats > div {
   display: flex;
   flex-direction: column-reverse;
+  justify-content: flex-end;
   gap: 0.1rem;
-  min-inline-size: 6.5rem;
-  padding: 0.6rem 0.9rem;
-  border-radius: var(--rgl-radius);
-  background: var(--rgl-surface);
+  min-inline-size: 0;
+  padding: 0.85rem 1.5rem;
+}
+.rgl-acct__stats > div + div {
+  border-inline-start: 1px solid var(--rgl-border);
 }
 .rgl-acct__stats dt {
   color: var(--rgl-muted);
@@ -6712,9 +6727,10 @@ a.rgl-button {
 }
 .rgl-acct__stats dd {
   margin: 0;
-  font-size: 1.25rem;
+  font-size: 1.2rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 .rgl-acct__section {
   display: grid;
@@ -6822,26 +6838,42 @@ a.rgl-button {
 .rgl-acct__action .rgl-button {
   flex: none;
 }
-.rgl-acct__danger {
-  border-color: color-mix(in srgb, var(--rgl-danger) 35%, var(--rgl-border));
+.rgl-acct__dangertext {
+  color: var(--rgl-danger);
 }
 @media (max-width: 480px) {
   .rgl-acct__rows > div {
     grid-template-columns: minmax(0, 1fr);
   }
-  .rgl-acct__who {
-    padding: 1.25rem;
+  .rgl-acct__person {
+    flex-wrap: wrap;
+    padding: 1.1rem;
+    gap: 0.9rem;
+  }
+  .rgl-acct__person .rgl-avatar {
+    inline-size: 3.5rem;
+    block-size: 3.5rem;
+    font-size: 1.15rem;
+  }
+  .rgl-acct__identity {
+    flex-basis: calc(100% - 4.5rem);
+  }
+  .rgl-acct__name {
+    font-size: 1.15rem;
   }
   .rgl-acct__manage {
     inline-size: 100%;
     justify-content: center;
   }
-  .rgl-acct__stats {
-    inline-size: 100%;
-  }
   .rgl-acct__stats > div {
-    flex: 1 1 0;
-    min-inline-size: 0;
+    padding: 0.7rem 0.9rem;
+  }
+  .rgl-acct__stats dd {
+    font-size: 1.05rem;
+  }
+  .rgl-acct__action > .rgl-button {
+    inline-size: 100%;
+    justify-content: center;
   }
 }
 
@@ -7143,7 +7175,17 @@ a.rgl-button {
   color: var(--rgl-muted);
   font-size: var(--rgl-font-md);
 }
-.rgl-homepreview .rgl-homepreview__home {
+/* Inside the preview's frame: the bar, then Home filling the rest of the laptop-sized screen. */
+.rgl-homepreview__doc {
+  display: flex;
+  flex-direction: column;
+  block-size: 100vh;
+  overflow: hidden;
+  background: var(--rgl-bg);
+  font-family: var(--rgl-font);
+  color: var(--rgl-text);
+}
+.rgl-homepreview__doc .rgl-homepreview__home {
   flex: 1;
   block-size: auto;
   min-block-size: 0;
@@ -7546,4 +7588,43 @@ a.rgl-button {
 }
 .rgl-itemsec__section > p:last-child {
   margin-block-end: 0;
+}
+
+/* Organization > Site (v0.31): the site's brand, then its Home page, one section under the other. */
+.rgl-org__site {
+  display: grid;
+  gap: 2rem;
+}
+.rgl-org__site > * + * {
+  padding-block-start: 2rem;
+  border-block-start: 1px solid var(--rgl-border);
+}
+
+/* Phones: the bar's buttons (Sign in) keep their label on one line; the site's name gives way instead. */
+.rgl-portalbar__actions .rgl-button {
+  white-space: nowrap;
+}
+/* Invite members: the one/many switch sits above the form with room to breathe. */
+.rgl-invitemode {
+  margin-block-end: 1rem;
+}
+/* An item page's tabs scroll sideways on a narrow phone rather than widening the page. */
+.rgl-item__main .rgl-tabs__list {
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.rgl-item__main .rgl-tabs__list::-webkit-scrollbar {
+  display: none;
+}
+.rgl-item__main .rgl-tabs__tab {
+  flex: none;
+}
+@media (max-width: 420px) {
+  .rgl-item__main .rgl-tabs__tab {
+    padding-inline: 0.6rem;
+  }
+}
+/* The bulk invite's template link is a full-size tap target. */
+.rgl-bulkinvite-dialog .rgl-linkbutton {
+  min-block-size: 1.5rem;
 }

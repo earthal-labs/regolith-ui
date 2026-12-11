@@ -4,7 +4,7 @@ import type { ElementType, ReactElement, ReactNode } from "react";
 import { Skeleton } from "../ui/Skeleton";
 import { HeroBackdrop } from "../discovery/HeroParts";
 import { Expandable } from "../ui/Expandable";
-import { firstSentence, ItemFacts, ItemOverview, ItemTags, textField } from "./itemSections";
+import { firstSentence, ItemFacts, ItemOverview, ItemTags, ItemTerms, textField } from "./itemSections";
 import { downloadableAssets, formatBytes, formatLabel, isGeoParquet, renderPath } from "../catalog/render";
 import type { StacLink } from "../catalog/types";
 import { resolveHref } from "../catalog/url";
@@ -102,9 +102,6 @@ export function ItemDetails({ collectionId, headingLevel = 2, onOpenInMap, actio
             headingLevel={(headingLevel + 1) as 2 | 3 | 4}
             summary={textField(c.raw, "regolith:summary", 300) ?? firstSentence(c.description)}
             description={c.description}
-            licence={c.license}
-            licenceHref={licenceLink ? resolveHref(licenceLink.href, c.url) : undefined}
-            terms={textField(c.raw, "regolith:terms")}
             acknowledgements={textField(c.raw, "regolith:acknowledgements")}
             providers={providers.filter((p) => typeof p?.name === "string").map((p) => ({ name: p.name, url: p.url }))}
             links={links.filter((l) => l.rel !== "license").map((l) => ({ label: LINK_LABELS[l.rel]!, href: resolveHref(l.href, c.url) }))}
@@ -116,7 +113,7 @@ export function ItemDetails({ collectionId, headingLevel = 2, onOpenInMap, actio
       ? [
           {
             id: "fields",
-            label: `Fields (${c.columns.length})`,
+            label: "Fields",
             content: (
               <div className="rgl-attrtable__scroll" tabIndex={0} role="region" aria-label="Fields">
                 <FieldsTable columns={c.columns} />
@@ -127,6 +124,18 @@ export function ItemDetails({ collectionId, headingLevel = 2, onOpenInMap, actio
       : []),
     ...(hasTable ? [{ id: "data", label: "Data", content: <AttributeTable collectionId={c.id} pageSize={15} /> }] : []),
     { id: "files", label: "Files", content: <DownloadPanel collectionIds={[c.id]} inView={false} headingLevel={(headingLevel + 1) as 2} /> },
+    {
+      id: "terms",
+      label: "Terms",
+      content: (
+        <ItemTerms
+          headingLevel={(headingLevel + 1) as 2 | 3 | 4}
+          licence={c.license}
+          licenceHref={licenceLink ? resolveHref(licenceLink.href, c.url) : undefined}
+          terms={textField(c.raw, "regolith:terms")}
+        />
+      ),
+    },
   ];
 
   return (
