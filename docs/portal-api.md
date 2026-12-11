@@ -189,7 +189,10 @@ sign-in provider lets new people sign up at all.
 The engine keeps an activity log in its state (`record(action, target)` for things it doesn't do itself, such as a
 publish or a restore). `FeaturedContent` also carries `profile` (the organization's name, contact and credit, which a
 backend writes into the root catalog's host provider), `map` (the basemap, opening area and units maps start with) and
-`footer` (up to six links along the foot of every page).
+`footer` (up to six links along the foot of every page) and `banner` (an organization-wide notice under the site bar:
+`enabled`, `message` up to 280 characters of plain text, `tone` info, warning or critical, an optional `link`, an
+optional `starts`/`ends` window in ISO 8601, and `dismissible`). `getFeatured` gives everyone a banner that is on, and
+gives a banner that is off only to administrators (it is their draft). Saving one with no words and off removes it.
 
 History reads `versions.json` beside each collection (Portolan's version log), so `GET` needs no route; only restoring
 does. A saved style is written as `styles/<slug>.json` beside the collection with roles `["style"]`, plus `"default"`

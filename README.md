@@ -24,7 +24,7 @@ Install a release tag from git in your `package.json`. With pnpm 10, allow the p
 ```json
 {
   "dependencies": {
-    "@earthal-labs/regolith-ui": "git+https://github.com/earthal-labs/regolith-ui.git#v0.46.1",
+    "@earthal-labs/regolith-ui": "git+https://github.com/earthal-labs/regolith-ui.git#v0.47.0",
     "maplibre-gl": "^6",
     "react": "^19",
     "react-dom": "^19"
@@ -152,6 +152,7 @@ lock badges and signed catalog requests.
 | `Tabs`                      | WAI-ARIA tabs with arrow-key navigation                                                    |
 | `MapOverlay`                | Put any component in a map corner, stacked with MapLibre's controls                        |
 | `Notice`, `Loader`          | Status messages and a labelled spinner                                                     |
+| `Banner`, `SiteBanner`      | A full-width notice strip; `SiteBanner` is the organization's own, under the site bar      |
 
 **Data discovery** (a catalog as a marketplace)
 
@@ -216,7 +217,9 @@ a `portal` and it has them all: featured rows on the catalog, Groups, My content
 item pages, each shown only to roles that can use it. Backends that serve the optional routes (`createHttpPortal({ features })`)
 add Organization tabs for Roles (custom roles), Access (who can join, default sharing and licence), Status (usage and a
 catalog check) and Activity, and on item pages a History tab with Restore, a More menu with Upload new version
-(`updateHref`) and Delete, and saved styles; `SiteFooter` shows the footer links set on Organization > Site.
+(`updateHref`) and Delete, and saved styles; `SiteFooter` shows the footer links set on Organization > Site. Organization > Site > Banner turns on
+an organization-wide banner (maintenance, an outage, news), which `SiteBar` shows under itself on every page, inside
+an optional time window; people may close it when the administrator allows, and it comes back when its words change.
 
 **One top bar on every page.** Give `CatalogPortalApp` a `mapHref` and `CatalogExplorerApp` a `portalHref` (plus the
 same `auth`, `portal` and `home`), and both show the same bar: the site's name (it leads Home), one tab, Datasets, plus

@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Layers, Settings } from "lucide-react";
 import { useState } from "react";
-import { Accordion, AccordionItem, CopyField, Dialog, Dropdown, Flow, SegmentedControl, Switch, Tooltip } from "../src";
+import { Accordion, AccordionItem, Banner, CopyField, Dialog, Dropdown, Flow, SegmentedControl, Switch, Tooltip } from "../src";
 
 const meta = { title: "UI building blocks", parameters: { layout: "padded" } } satisfies Meta;
 export default meta;
@@ -157,6 +157,23 @@ export const CopyFieldStory: Story = {
   render: () => (
     <div className="rgl-root" style={box}>
       <CopyField label="Catalog URL" value="https://example.com/catalog.json" />
+    </div>
+  ),
+};
+
+/** Banner: a full-width notice under a site bar, in three tones, with an optional link and close button. */
+export const BannerStory: Story = {
+  name: "Banner",
+  parameters: { layout: "fullscreen" },
+  render: () => (
+    <div style={{ display: "grid", gap: "1rem", paddingBlock: "1rem" }}>
+      <Banner link={{ label: "What's new", href: "#news" }} onDismiss={() => undefined}>
+        Three new datasets were added this week.
+      </Banner>
+      <Banner tone="warning" link={{ label: "Details", href: "#status" }} onDismiss={() => undefined}>
+        Scheduled maintenance Saturday from 8 to 10 PM. Sign-in and uploads will be unavailable.
+      </Banner>
+      <Banner tone="critical">Map downloads are failing. We are working on it.</Banner>
     </div>
   ),
 };

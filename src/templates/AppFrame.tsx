@@ -12,6 +12,7 @@ import { safeHref } from "../catalog/url";
 import { useOptionalPortal } from "../portal/PortalContext";
 import { useApplySiteBrand, useSiteBrand } from "../portal/brand";
 import { brandImageOk } from "../portal/brandCore";
+import { SiteBanner } from "../portal/SiteBanner";
 import type { MenuItem } from "../ui/Dropdown";
 import type { WebMapAdapter } from "../webmap/adapter";
 
@@ -143,6 +144,7 @@ export function SiteBar({
   actions,
   center,
   fluid = false,
+  banner = true,
 }: {
   title?: ReactNode;
   subtitle?: ReactNode;
@@ -152,6 +154,8 @@ export function SiteBar({
   center?: ReactNode;
   /** Run the bar the full width of the window (a full-screen map) instead of the site's 80rem column. */
   fluid?: boolean;
+  /** Show the organization's banner (Organization > Site > Banner) under the bar while it is on. Default true. */
+  banner?: boolean;
   /** The user menu's pages (useSiteNav gives them). Sign out is added after them unless `signOut` is false. */
   menu?: MenuItem[];
   /** End the user menu with Sign out (default). useSiteNav says false when the menu leads to an Account page that has it. */
@@ -179,67 +183,70 @@ export function SiteBar({
     </>
   );
   return (
-    <header className={["rgl-portalbar", center ? "rgl-portalbar--center" : "", fluid ? "rgl-portalbar--fluid" : ""].filter(Boolean).join(" ")}>
-      <div className="rgl-portalbar__inner">
-        <div className="rgl-portalbar__left">
-          <div className="rgl-portalbar__start">
-            <p className="rgl-portalbar__brand">
-              {homeLink ? (
-                <a
-                  className="rgl-portalbar__home"
-                  href={safeHref(homeLink.href)}
-                  onClick={
-                    homeLink.onClick
-                      ? (e) => {
-                          if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
-                          e.preventDefault();
-                          homeLink.onClick!();
+    <>
+      <header className={["rgl-portalbar", center ? "rgl-portalbar--center" : "", fluid ? "rgl-portalbar--fluid" : ""].filter(Boolean).join(" ")}>
+        <div className="rgl-portalbar__inner">
+          <div className="rgl-portalbar__left">
+            <div className="rgl-portalbar__start">
+              <p className="rgl-portalbar__brand">
+                {homeLink ? (
+                  <a
+                    className="rgl-portalbar__home"
+                    href={safeHref(homeLink.href)}
+                    onClick={
+                      homeLink.onClick
+                        ? (e) => {
+                            if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+                            e.preventDefault();
+                            homeLink.onClick!();
+                          }
+                        : undefined
+                    }
+                  >
+                    {brand}
+                  </a>
+                ) : (
+                  brand
+                )}
+                {subtitle ? <span className="rgl-portalbar__subtitle rgl-trim">{subtitle}</span> : null}
+              </p>
+            </div>
+            {links.length ? (
+              <nav className="rgl-portalbar__nav" aria-label="Site">
+                <ul className="rgl-portalbar__tabs">
+                  {links.map((l) => (
+                    <li key={l.href + l.label}>
+                      <a
+                        className="rgl-portalbar__tab"
+                        href={safeHref(l.href)}
+                        aria-current={l.current === "section" ? "true" : l.current ? "page" : undefined}
+                        onClick={
+                          l.onClick
+                            ? (e) => {
+                                if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+                                e.preventDefault();
+                                l.onClick!();
+                              }
+                            : undefined
                         }
-                      : undefined
-                  }
-                >
-                  {brand}
-                </a>
-              ) : (
-                brand
-              )}
-              {subtitle ? <span className="rgl-portalbar__subtitle rgl-trim">{subtitle}</span> : null}
-            </p>
+                      >
+                        <span className="rgl-trim">{l.label}</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            ) : null}
           </div>
-          {links.length ? (
-            <nav className="rgl-portalbar__nav" aria-label="Site">
-              <ul className="rgl-portalbar__tabs">
-                {links.map((l) => (
-                  <li key={l.href + l.label}>
-                    <a
-                      className="rgl-portalbar__tab"
-                      href={safeHref(l.href)}
-                      aria-current={l.current === "section" ? "true" : l.current ? "page" : undefined}
-                      onClick={
-                        l.onClick
-                          ? (e) => {
-                              if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
-                              e.preventDefault();
-                              l.onClick!();
-                            }
-                          : undefined
-                      }
-                    >
-                      <span className="rgl-trim">{l.label}</span>
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-          ) : null}
+          {center ? <div className="rgl-portalbar__center">{center}</div> : null}
+          <div className="rgl-portalbar__actions">
+            <CatalogUpdateNotice variant="inline" />
+            {actions}
+            {auth || portal?.self ? <UserMenu items={menu} signOut={signOut} /> : null}
+          </div>
         </div>
-        {center ? <div className="rgl-portalbar__center">{center}</div> : null}
-        <div className="rgl-portalbar__actions">
-          <CatalogUpdateNotice variant="inline" />
-          {actions}
-          {auth || portal?.self ? <UserMenu items={menu} signOut={signOut} /> : null}
-        </div>
-      </div>
-    </header>
+      </header>
+      {banner ? <SiteBanner fluid={fluid} /> : null}
+    </>
   );
 }
