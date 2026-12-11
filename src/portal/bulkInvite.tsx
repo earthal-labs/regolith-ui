@@ -1,5 +1,5 @@
 import { Download } from "lucide-react";
-import { useEffect, useId, useRef, useState, type ReactElement, type ReactNode } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type ReactElement, type ReactNode } from "react";
 import { Notice } from "../layout/feedback";
 import { FileDrop } from "../ui/FileDrop";
 import { ProgressBar } from "../ui/ProgressBar";
@@ -8,6 +8,7 @@ import { CapIcon } from "../ui/CapIcon";
 import { inviteTemplateCsv, planInvites, toCsv, type InvitePlan, type InviteRow } from "./csv";
 import { RoleSelect } from "./members";
 import { usePortal } from "./PortalContext";
+import { rolesWithin } from "./privileges";
 import { PortalError, type Invitation, type InviteOutcome, type PortalAdapter, type PortalUser } from "./types";
 
 export interface BulkInviteDialogProps {
@@ -94,7 +95,8 @@ const plural = (n: number, one: string, many = `${one}s`) => `${n.toLocaleString
  * happened to each. Rows that weren't invited can be downloaded to fix and upload again.
  */
 export function BulkInviteDialog({ open, onClose, onInvited, lead, heading = "Invite members from a file" }: BulkInviteDialogProps): ReactElement {
-  const { adapter, roles, changed } = usePortal();
+  const { adapter, self, roles, changed } = usePortal();
+  const giveable = useMemo(() => rolesWithin(roles, self), [roles, self]);
   const [files, setFiles] = useState<File[]>([]);
   const [role, setRole] = useState("viewer");
   const [step, setStep] = useState<Step>({ at: "choose" });
@@ -197,7 +199,7 @@ export function BulkInviteDialog({ open, onClose, onInvited, lead, heading = "In
             setError(null);
           }}
         />
-        <RoleSelect label="Role for rows without one" roles={roles} value={role} onChange={setRole} />
+        <RoleSelect label="Role for rows without one" roles={giveable} value={role} onChange={setRole} />
         {error ? <Notice kind="error">{error}</Notice> : null}
       </div>
     );
