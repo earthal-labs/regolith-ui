@@ -64,6 +64,7 @@
     "release:check": "node scripts/release.mjs check",
     "check:git-install": "node scripts/check-git-install.mjs",
     "build-storybook": "storybook build -o storybook-static",
+    "build-gallery": "node scripts/build-gallery.mjs",
     "smoke": "node scripts/smoke.mjs",
     "align": "node scripts/align-check.mjs",
     "layout": "node scripts/layout-check.mjs",

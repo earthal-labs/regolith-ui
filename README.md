@@ -12,6 +12,8 @@ click-for-details and downloads all come from the catalog's own STAC metadata, s
 Portolan catalog without per-dataset code. It is the map layer of [Regolith](https://www.earthallabs.com/regolith),
 Earthal Labs' serverless GIS, and it is meant to be useful to anyone who publishes a Portolan catalog.
 
+**[Explore the component gallery](https://earthal-labs.github.io/regolith-ui/)**: every component and template, live.
+
 ## Status
 
 v0, pre-release: the API will change before 1.0. Not published to npm yet; install a tagged release from git.
@@ -322,6 +324,7 @@ Report a vulnerability privately: see [SECURITY.md](SECURITY.md).
 | `pnpm format`            | Format everything with Prettier                                                              |
 | `pnpm check:git-install` | Install the current commit from git as a consumer would, with the store under `node_modules` |
 | `pnpm build-storybook`   | Build the docs site into `storybook-static/`                                                 |
+| `pnpm build-gallery`     | Build the public gallery: Storybook plus a demo catalog beside it (below)                    |
 | `pnpm smoke`             | Every story at desktop and mobile widths: no errors, axe WCAG 2.2 AA, screenshots            |
 | `pnpm layout`            | Every story at 320, 390, 768 and 1280 px: sideways scroll, stray scrollbars, layout shift    |
 | `pnpm time-catalog`      | Build a synthetic dated catalog for the time stories (below)                                 |
@@ -337,6 +340,10 @@ node scripts/serve-static.mjs storybook-static 6006 &
 pnpm smoke
 pnpm layout           # LAYOUT_ONLY=portal,templates for some stories, LAYOUT_SHOTS=1 for screenshots
 ```
+
+The public gallery at https://earthal-labs.github.io/regolith-ui/ is built from `main` by the Gallery workflow (and weekly,
+so the made-up weather stays current). `pnpm build-gallery path/to/portolan-reference` builds the same thing locally: it
+copies the reference catalog and a demo weather catalog into `storybook-static/demo/`, so every story works offline.
 
 `pnpm layout` fails a story when, at any of the four sizes, the page scrolls sideways or an element pokes off screen, a
 full-screen app scrolls as a page, a box scrolls inside a scrolling page, content moves after first paint (cumulative

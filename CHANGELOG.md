@@ -8,6 +8,10 @@ All notable changes to this project are listed here. The format follows
 
 ### Added
 
+- A public component gallery at https://earthal-labs.github.io/regolith-ui/: Storybook with a new landing page and the
+  library's logo, published from `main` with its own copy of the reference catalog and a demo weather catalog, so the time
+  slider, animated raster and wind stories play for every visitor (`pnpm build-gallery`).
+- `pnpm time-catalog` writes one byte per pixel: its GeoTIFFs were eight times larger than they needed to be.
 - `SECURITY.md` (private vulnerability reports) and a README section on the outside services the components call
   (basemap tiles, place search), what they keep in the browser, and security notes for apps built on the library.
 

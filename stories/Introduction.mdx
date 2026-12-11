@@ -1,15 +1,89 @@
 import { Meta } from "@storybook/addon-docs/blocks";
+import marketplace from "./assets/gallery/marketplace.jpg";
+import portal from "./assets/gallery/portal.jpg";
+import wind from "./assets/gallery/wind.jpg";
+import dashboard from "./assets/gallery/dashboard.jpg";
+import itemPage from "./assets/gallery/item-page.jpg";
+import mapViewer from "./assets/gallery/map-viewer.jpg";
 
 <Meta title="Introduction" />
 
-# regolith-ui
+<style>{`
+  .rgl-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 1rem; margin: 1.5rem 0 2rem; }
+  .rgl-gallery a { display: flex; flex-direction: column; border: 1px solid #d5dce4; border-radius: 8px; overflow: hidden;
+    color: inherit; text-decoration: none; background: #fff; }
+  .rgl-gallery a:hover { border-color: #1d5fb8; box-shadow: 0 2px 10px rgb(11 31 51 / 0.12); }
+  .rgl-gallery a:focus-visible { outline: 2px solid #1d5fb8; outline-offset: 2px; }
+  .rgl-gallery img { display: block; width: 100%; aspect-ratio: 8 / 5; object-fit: cover; object-position: top left; border-bottom: 1px solid #e6ebf0; }
+  .rgl-gallery strong { display: block; padding: 0.75rem 0.9rem 0.2rem; font-size: 15px; }
+  .rgl-gallery span { display: block; padding: 0 0.9rem 0.9rem; font-size: 13px; line-height: 1.45; color: #4a5a6a; }
+  .rgl-intro-logo { display: block; width: 260px; max-width: 70%; margin: 0 0 1rem; }
+`}</style>
 
-React components that turn a [Portolan](https://github.com/portolan-sdi/portolan-spec) catalog URL into a working map.
-Everything shown comes from the catalog's own STAC metadata: layers, styles, legends, column descriptions and download links.
+<img className="rgl-intro-logo" src="brand/regolith-ui-logo.svg" alt="Regolith-UI" />
+
+# A gallery of map and data components for Portolan catalogs
+
+Regolith-UI is a free, open-source React library that turns a [Portolan](https://github.com/portolan-sdi/portolan-spec) catalog
+into a working map portal: a searchable catalog, a page for every dataset, a map anyone can open, and the tools around it. Every
+story here is live: click, search, filter, play the time slider and restyle layers.
+
+<div className="rgl-gallery">
+  <a href="./index.html?path=/story/portal--portal-app" target="_top">
+    <img src={portal} alt="" />
+    <strong>Open-data portal</strong>
+    <span>A home page, a searchable catalog, item pages and a map, with sign-in, groups and sharing.</span>
+  </a>
+  <a href="./index.html?path=/story/data-discovery--marketplace" target="_top">
+    <img src={marketplace} alt="" />
+    <strong>Data catalog</strong>
+    <span>Search with filters and counts, and a card for every dataset, read straight from the catalog.</span>
+  </a>
+  <a href="./index.html?path=/story/time-and-places--wind-flow" target="_top">
+    <img src={wind} alt="" />
+    <strong>Time and weather</strong>
+    <span>Animated forecasts, flowing wind and a time slider, from hourly files in the catalog.</span>
+  </a>
+  <a href="./index.html?path=/story/templates--dashboard" target="_top">
+    <img src={dashboard} alt="" />
+    <strong>Dashboard</strong>
+    <span>Headline figures and charts for one dataset that follow the map and the filter.</span>
+  </a>
+  <a href="./index.html?path=/story/data-discovery--item-page" target="_top">
+    <img src={itemPage} alt="" />
+    <strong>Item page</strong>
+    <span>Everything about one dataset: overview, fields, files, history and ready-to-copy data links.</span>
+  </a>
+  <a href="./index.html?path=/story/web-maps--map-viewer" target="_top">
+    <img src={mapViewer} alt="" />
+    <strong>Map viewer</strong>
+    <span>Add layers, reorder them, change their symbology, and save the result as a web map.</span>
+  </a>
+</div>
+
+## Find your way around
+
+- **Templates**: whole apps from one catalog URL (explorer, data viewer, time viewer, portal, dashboard).
+- **Portal** and **Data discovery**: the pieces of an open-data site, from the hero search to members and sharing.
+- **Time and places**: time sliders, animated rasters, wind, and place search. These stories use a made-up weather catalog.
+- **Tools**: layer list, symbology, basemaps, filters, tables, charts, measure and bookmarks.
+- **Feedback and states**, **Layout** and **UI building blocks**: the smaller pieces everything else is made of, all keyboard-operable.
+
+Each story has a **Docs** tab with its props, and the **Accessibility** panel checks it as you go.
+
+## Use it
+
+```tsx
+import { CatalogPortalApp } from "@earthal-labs/regolith-ui";
+import "@earthal-labs/regolith-ui/style.css";
+
+export const App = () => <CatalogPortalApp catalogUrl="https://example.org/catalog.json" />;
+```
+
+Or compose the pieces yourself:
 
 ```tsx
 import { PortolanProvider, CatalogBrowser, Map, CatalogLayers, FeatureInfo, Legend, DownloadPanel } from "@earthal-labs/regolith-ui";
-import "@earthal-labs/regolith-ui/style.css";
 
 <PortolanProvider catalogUrl="https://example.org/catalog.json">
   <CatalogBrowser />
@@ -22,5 +96,8 @@ import "@earthal-labs/regolith-ui/style.css";
 </PortolanProvider>;
 ```
 
-The stories load the public [Portolan reference catalog](https://browser.portolan-sdi.org/#/external/data.source.coop/portolan-mirrors/portolan-spec-examples/portolan-reference/main/catalog.json).
-Set `STORYBOOK_CATALOG_URL` to try your own.
+Install, catalog conventions and the full component list are in the [README on GitHub](https://github.com/earthal-labs/regolith-ui).
+The library is in pre-release: it is what runs every Regolith site today.
+
+The map stories read a copy of the public Portolan reference catalog. To try your own catalog, run the gallery locally with
+`STORYBOOK_CATALOG_URL` set (see the README's Develop section).
