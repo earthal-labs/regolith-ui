@@ -152,8 +152,8 @@ export function ItemDetails({ collectionId, headingLevel = 2, onOpenInMap, actio
       : []),
     ...(hasTable ? [{ id: "data", label: "Data", content: <AttributeTable collectionId={c.id} pageSize={15} /> }] : []),
     { id: "files", label: "Files", content: <DownloadPanel collectionIds={[c.id]} inView={false} headingLevel={(headingLevel + 1) as 2} /> },
-    // History: the versions Portolan keeps (versions.json), while they load or when there are some.
-    ...(history.loading || history.versions?.length
+    // History: the versions Portolan keeps (versions.json), once there are some.
+    ...(history.versions?.length
       ? [
           {
             id: "history",

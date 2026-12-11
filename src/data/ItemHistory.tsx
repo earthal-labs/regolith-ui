@@ -42,20 +42,21 @@ export function parseVersions(json: unknown): ItemVersion[] | null {
 export function useItemVersions(collection: PortolanCollection | undefined): { versions: ItemVersion[] | null; loading: boolean } {
   const { fetch } = usePortolan();
   const url = collection ? resolveHref("versions.json", collection.url) : undefined;
-  const [state, setState] = useState<{ key?: unknown; versions: ItemVersion[] | null }>({ versions: null });
+  const [state, setState] = useState<{ key?: unknown; url?: string; versions: ItemVersion[] | null }>({ versions: null });
   useEffect(() => {
     if (!url) return;
     let live = true;
     fetch(url, { cache: "no-cache" })
       .then((r) => (r.ok ? r.json() : null))
-      .then((json) => live && setState({ key: collection, versions: parseVersions(json) }))
-      .catch(() => live && setState({ key: collection, versions: null }));
+      .then((json) => live && setState({ key: collection, url, versions: parseVersions(json) }))
+      .catch(() => live && setState({ key: collection, url, versions: null }));
     return () => {
       live = false;
     };
     // The collection object changes when the catalog is read again (after a restore or an upload).
   }, [url, fetch, collection]);
-  return { versions: state.key === collection ? state.versions : null, loading: !!url && state.key !== collection };
+  // While the same dataset is read again, the list it had stays up.
+  return { versions: state.url === url ? state.versions : null, loading: !!url && state.key !== collection };
 }
 
 /** Plain words for what changed: data, thumbnail, source file, by the files' names. */
