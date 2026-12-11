@@ -4,6 +4,13 @@ All notable changes to this project are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.42.1] - 2026-12-11
+
+### Fixed
+
+- Organization > Status: a finding without a plain name showed its specifics as "'…'" in the row title. It now uses the
+  checker's own words up to its advice, and source, last-updated and long-list findings get plain names.
+
 ## [0.42.0] - 2026-12-11
 
 ### Changed
