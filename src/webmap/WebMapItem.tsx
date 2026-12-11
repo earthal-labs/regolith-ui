@@ -12,7 +12,7 @@ import { ConfirmDialog } from "../ui/ConfirmDialog";
 import { CollectionThumbnail } from "../ui/CollectionThumbnail";
 import { CopyField } from "../ui/CopyField";
 import { Expandable } from "../ui/Expandable";
-import { firstSentence, ItemFacts, ItemOverview, ItemTags, ItemTerms, textField } from "../data/itemSections";
+import { firstSentence, ItemFacts, ItemOverview, ItemTags, ItemTerms, itemSideColumn, textField } from "../data/itemSections";
 import { Tabs } from "../layout/Tabs";
 import { Thumbnail } from "../ui/Thumbnail";
 
@@ -107,7 +107,7 @@ export function WebMapItem({ mapId, headingLevel = 2, openHref, onOpen, onOpenLa
       id: "overview",
       label: "Overview",
       content: (
-        <Expandable className="rgl-item__prose" height="11rem" fill>
+        <Expandable className="rgl-item__prose" height="11rem" fill fillTo={itemSideColumn}>
           <ItemOverview
             headingLevel={(headingLevel + 1) as 2 | 3 | 4}
             summary={map.summary ?? firstSentence(map.description)}

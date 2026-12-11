@@ -3,6 +3,9 @@ import { brandColorVars, brandImageOk } from "./brandCore";
 import { useOptionalPortal } from "./PortalContext";
 import type { FeaturedContent, PortalAdapter, SiteBrand } from "./types";
 
+// A deploy may read this key before its scripts load, to put the site's name and icon on the tab at once (Regolith's
+// brand-early.js). It then keeps the page's own title in <html data-rgl-title>, and the icon's in the link's
+// data-rgl-href and data-rgl-type, as useApplySiteBrand does. Change the key or shape only with the deploys that read it.
 const BRAND_CACHE = "regolith:site-brand";
 
 /** The brand last seen on this device, so a return visit shows the right name and colour at once. */
@@ -94,7 +97,7 @@ let originalTitle: string | null = null;
 export function useApplySiteBrand(brand: SiteBrand, name: string | undefined) {
   useEffect(() => {
     if (typeof document === "undefined") return;
-    if (originalTitle === null) originalTitle = document.title;
+    if (originalTitle === null) originalTitle = document.documentElement.dataset.rglTitle ?? document.title;
     document.title = brand.name && name ? name : originalTitle;
   }, [brand.name, name]);
   useEffect(() => {

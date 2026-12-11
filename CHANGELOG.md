@@ -4,6 +4,24 @@ All notable changes to this project are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.38.0] - 2026-12-11
+
+### Changed
+
+- Home on wide screens: a shorter band, then the three most recently updated items as full catalog cards filling the
+  rest of the screen (in place of the small Recently updated panel). The band's text sits where the catalog's does, so
+  moving between the two pages moves nothing. Phones are unchanged.
+- Cards in a row are the same size: picture, text and footer line up across the row whatever each description's length
+  (catalog, My content, groups, featured, Home).
+- Item pages (datasets and web maps): the tabbed card ends with the side column, and grows past it only for a tab with
+  more to show. The Overview text fills the card, with View more for the rest (`Expandable` `fillTo`).
+- Account on wider screens: the person's card at the left (picture, name, role, numbers, actions), the profile beside
+  it. The profile's explanation and the role's description are gone.
+- Members: the only administrator's role is shown fixed, and they can't be disabled or removed from the table, so every
+  site keeps an administrator (the server already refused it).
+- The site brand hook keeps a title a deploy saved in `<html data-rgl-title>`, for deploys that set the cached name and
+  icon before their scripts load.
+
 ## [0.37.0] - 2026-12-11
 
 ### Added

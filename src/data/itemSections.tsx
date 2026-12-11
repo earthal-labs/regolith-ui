@@ -225,3 +225,8 @@ export function ItemTerms({
     </div>
   );
 }
+
+/** An item page's side column (Details, Tags, Use in your GIS), for the Overview text to end with it. */
+export function itemSideColumn(box: HTMLElement): HTMLElement | null {
+  return box.closest(".rgl-item__body")?.querySelector<HTMLElement>(":scope > .rgl-item__side") ?? null;
+}

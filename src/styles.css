@@ -7524,84 +7524,6 @@ a.rgl-button {
   }
 }
 
-/* Recently updated, beside the title on wide screens: the newest three items as compact rows on a glass panel. */
-.rgl-home__recent {
-  display: none;
-}
-@media (min-width: 1100px) {
-  .rgl-home__hero:has(.rgl-home__recent) {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 22rem;
-    align-items: center;
-    column-gap: 2.5rem;
-    padding-inline: max(1.25rem, calc((100% - 80rem) / 2));
-  }
-  .rgl-home__hero:has(.rgl-home__recent) .rgl-home__inner {
-    max-inline-size: none;
-    margin-inline: 0;
-    padding-inline: 0;
-  }
-  .rgl-home__recent {
-    display: block;
-    padding: 1.1rem 1.1rem 0.6rem;
-    border: 1px solid rgb(255 255 255 / 0.16);
-    border-radius: calc(var(--rgl-radius) + 8px);
-    background: rgb(255 255 255 / 0.08);
-    backdrop-filter: blur(6px);
-    color: var(--rgl-hero-text);
-  }
-}
-.rgl-home__recenttitle {
-  margin: 0 0 0.5rem;
-  font-size: var(--rgl-font-sm);
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--rgl-hero-muted);
-}
-.rgl-home__recentlist {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-.rgl-home__recentlist li + li {
-  border-block-start: 1px solid rgb(255 255 255 / 0.12);
-}
-.rgl-home__recentrow {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  padding: 0.6rem 0.35rem;
-  border-radius: var(--rgl-radius);
-  color: inherit;
-  text-decoration: none;
-}
-.rgl-home__recentrow:hover {
-  background: rgb(255 255 255 / 0.08);
-}
-.rgl-home__recentthumb {
-  flex: none;
-  inline-size: 4.5rem;
-  aspect-ratio: 4 / 3;
-  border-radius: calc(var(--rgl-radius) - 1px);
-  object-fit: cover;
-  background: rgb(255 255 255 / 0.1);
-}
-.rgl-home__recenttext {
-  display: grid;
-  gap: 0.15rem;
-  min-inline-size: 0;
-}
-.rgl-home__recentname {
-  font-weight: 600;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.rgl-home__recentwhen {
-  color: var(--rgl-hero-muted);
-  font-size: var(--rgl-font-sm);
-}
 /* Phones: the tiles share one row, figures over labels, without their icons. */
 @media (max-width: 720px) {
   .rgl-homestats {
@@ -8259,4 +8181,200 @@ a.rgl-button {
   block-size: 100%;
   box-sizing: border-box;
   padding-block: 0;
+}
+
+/* ---------- Round 11 (v0.38): cards in a row match, Home's recent cards, item pages end with their side cards ---------- */
+
+/* Cards in a row share one height for each part: the pictures match, the titles start on one line and the footers line up,
+   however long each description is. Each card spans three rows of the grid (picture, text, footer) through subgrid.
+   Phones show one card per row, so they keep their own layout. */
+@media (min-width: 721px) {
+  :is(.rgl-discover__grid--grid, .rgl-groups__grid, .rgl-featured__grid, .rgl-home__cards) > li {
+    display: grid;
+    grid-row: span 3;
+    grid-template-rows: subgrid;
+    row-gap: 0;
+  }
+  :is(.rgl-discover__grid--grid, .rgl-groups__grid, .rgl-featured__grid, .rgl-home__cards) > li > .rgl-dcard {
+    display: grid;
+    grid-row: span 3;
+    grid-template-rows: subgrid;
+    row-gap: 0;
+    min-block-size: 0;
+  }
+  :is(.rgl-discover__grid--grid, .rgl-groups__grid, .rgl-featured__grid, .rgl-home__cards) .rgl-dcard__main {
+    display: contents;
+  }
+  :is(.rgl-discover__grid--grid, .rgl-groups__grid, .rgl-featured__grid, .rgl-home__cards) .rgl-dcard__footer {
+    margin-block-start: 0;
+  }
+}
+@media (min-width: 1100px) {
+  .rgl-discover__grid--fill {
+    /* Two rows of cards, each a flexible picture over its text and footer: the pictures take what the words leave. */
+    grid-template-rows: repeat(2, minmax(6rem, 1fr) auto auto);
+  }
+}
+
+/* Home on wide screens: a shorter band, then the three most recently updated items as full cards, the same as the
+   catalog's, filling the rest of the screen. Narrower screens keep the band and the row of small tiles. */
+.rgl-home__recent {
+  display: none;
+}
+@media (min-width: 1100px) {
+  .rgl-home__hero:has(~ .rgl-home__recent) {
+    flex: none;
+  }
+  /* Same top inset as the catalog's band, so going between Home and Catalog moves nothing. */
+  .rgl-home__hero:has(~ .rgl-home__recent) .rgl-home__inner {
+    padding-block: 1.75rem 2.25rem;
+  }
+  .rgl-home__recent {
+    display: flex;
+    flex: 1 1 auto;
+    min-block-size: 0;
+    background: var(--rgl-surface);
+  }
+  .rgl-home__recentinner {
+    display: flex;
+    flex-direction: column;
+    inline-size: 100%;
+    max-inline-size: 80rem;
+    min-block-size: 0;
+    margin-inline: auto;
+    padding: 1.25rem 1.25rem 1.5rem;
+  }
+  .rgl-home__cards {
+    flex: 1 1 auto;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: minmax(6rem, 1fr) auto auto;
+    column-gap: 1rem;
+    min-block-size: 0;
+    max-block-size: 34rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .rgl-home__cards .rgl-dcard__media {
+    aspect-ratio: auto;
+    min-block-size: 0;
+  }
+  .rgl-home__cards .rgl-dcard__img {
+    position: absolute;
+    inset: 0;
+  }
+  /* The catalog's first items would only repeat the cards: the small tiles stay for featured picks. */
+  .rgl-home--fallback:has(.rgl-home__recent) .rgl-home__featured {
+    display: none;
+  }
+}
+/* A laptop's shorter screen: a tighter band, and the cards take the place of the small featured tiles, so Home still
+   fits one screen. */
+@media (min-width: 1100px) and (max-height: 900px) {
+  .rgl-home:has(.rgl-home__recent) .rgl-home__featured {
+    display: none;
+  }
+}
+@media (min-width: 1100px) {
+  .rgl-home__recent {
+    overflow: hidden;
+  }
+}
+/* Home's tagline keeps two lines like the catalog's band, so the search sits at the same height on both pages. */
+.rgl-home .rgl-hero__text {
+  min-block-size: 3em;
+}
+/* Item pages: the tabbed card ends with the side column (Details, Tags, Use in your GIS), and grows past it only for a
+   tab with more to show. The Overview text fills the card (Expandable fillTo), with View more for the rest. */
+@media (min-width: 801px) {
+  .rgl-item__body {
+    align-items: stretch;
+  }
+  .rgl-item__side {
+    align-self: start;
+  }
+}
+
+/* Account on wider screens: the person on a card of their own at the left (picture, name, role, numbers, actions),
+   their profile beside it. Phones keep the stacked layout. */
+@media (min-width: 900px) {
+  .rgl-acct {
+    grid-template-columns: 19rem minmax(0, 1fr);
+    align-items: start;
+    gap: 1rem 1.5rem;
+  }
+  .rgl-acct > .rgl-pagehead {
+    grid-column: 1 / -1;
+    margin-block-end: 0;
+  }
+  .rgl-acct__who {
+    grid-template-areas: "avatar" "identity" "stats" "actions";
+    justify-items: center;
+    gap: 1.1rem;
+    padding: 1.75rem 1.25rem 1.25rem;
+    text-align: center;
+  }
+  .rgl-acct__person {
+    display: contents;
+  }
+  .rgl-acct__person > .rgl-avatar {
+    grid-area: avatar;
+    inline-size: 5.5rem;
+    block-size: 5.5rem;
+    font-size: 1.9rem;
+  }
+  .rgl-acct__identity {
+    grid-area: identity;
+    justify-items: center;
+  }
+  .rgl-acct__stats {
+    grid-area: stats;
+    inline-size: 100%;
+    border: 1px solid var(--rgl-border);
+    border-radius: var(--rgl-radius);
+  }
+  .rgl-acct__stats > div {
+    align-items: center;
+    padding: 0.6rem 0.5rem;
+  }
+  .rgl-acct__actions {
+    grid-area: actions;
+    inline-size: 100%;
+    align-self: stretch;
+  }
+  .rgl-acct__actions > .rgl-button {
+    justify-content: center;
+  }
+  .rgl-acct__section {
+    grid-column: 2;
+    grid-row: 2;
+    grid-template-columns: minmax(0, 1fr);
+    padding: 0;
+    border: 0;
+  }
+  .rgl-acct__rows > div {
+    grid-template-columns: 11rem minmax(0, 1fr);
+    padding: 1rem 1.5rem;
+  }
+  /* The two cards start level: the profile's heading stays for screen readers only. */
+  .rgl-acct__section > .rgl-acct__intro {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+/* The only administrator's role, in place of a select: it can't change. Same height as a select, so rows line up. */
+.rgl-orgmembers__locked {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-block-size: 2.25rem;
+  color: var(--rgl-text);
+}
+.rgl-orgmembers__locked > svg {
+  color: var(--rgl-muted);
 }

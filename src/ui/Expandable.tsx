@@ -13,6 +13,14 @@ export interface ExpandableProps {
   fill?: boolean;
   /** Pixels kept free under the box when filling: the View more button, the card's padding, the page's. Default 96. */
   fillReserve?: number;
+  /**
+   * With `fill`: end with this element instead of the window, when it stands beside the box (a page's side column), so
+   * the box's card and the column end together. Returns null (or an element below the box, as on phones) to use the
+   * window. The View more button's room is added when needed.
+   */
+  fillTo?: (box: HTMLElement) => HTMLElement | null | undefined;
+  /** With `fillTo`: pixels between the box and the foot of its card (padding and border). Default 25. */
+  fillToReserve?: number;
   children: ReactNode;
   className?: string;
 }
@@ -21,23 +29,47 @@ export interface ExpandableProps {
  * A box of a set height: longer content fades out at the bottom with a View more button that opens it fully. Shorter
  * content keeps the same height, so a page laid out around it doesn't jump from one item to the next.
  */
-export function Expandable({ height = "12rem", fit = "fixed", fill = false, fillReserve = 96, children, className }: ExpandableProps): ReactElement {
+/** Room the View more button takes under the box: its height and the gap above it. */
+const TOGGLE = 40;
+
+export function Expandable({
+  height = "12rem",
+  fit = "fixed",
+  fill = false,
+  fillReserve = 96,
+  fillTo,
+  fillToReserve = 25,
+  children,
+  className,
+}: ExpandableProps): ReactElement {
   const ref = useRef<HTMLDivElement>(null);
   const [overflows, setOverflows] = useState(false);
   const [open, setOpen] = useState(false);
   const [room, setRoom] = useState<number | null>(null);
+  // Filling to a side column: the room is the column's, less the View more button's when the text overflows.
+  const [toSide, setToSide] = useState(false);
   const id = useId();
   useLayoutEffect(() => {
     if (!fill) return;
+    const el = ref.current;
+    const beside = el ? fillTo?.(el) : null;
     const measure = () => {
-      const el = ref.current;
       if (!el) return;
-      setRoom(Math.floor(window.innerHeight - (el.getBoundingClientRect().top + window.scrollY) - fillReserve));
+      const top = el.getBoundingClientRect().top;
+      const side = beside?.getBoundingClientRect();
+      const nextToSide = !!side && side.top < top;
+      setToSide(nextToSide);
+      setRoom(Math.floor(nextToSide ? side!.bottom - top - fillToReserve : window.innerHeight - (top + window.scrollY) - fillReserve));
     };
     measure();
     window.addEventListener("resize", measure);
-    return () => window.removeEventListener("resize", measure);
-  }, [fill, fillReserve]);
+    const ro = beside && typeof ResizeObserver !== "undefined" ? new ResizeObserver(measure) : null;
+    if (beside) ro?.observe(beside);
+    return () => {
+      window.removeEventListener("resize", measure);
+      ro?.disconnect();
+    };
+  }, [fill, fillReserve, fillTo, fillToReserve]);
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
@@ -48,7 +80,7 @@ export function Expandable({ height = "12rem", fit = "fixed", fill = false, fill
     ro.observe(el);
     return () => ro.disconnect();
   }, [children, room]);
-  const size = fill && room !== null ? `max(${height}, ${room}px)` : height;
+  const size = fill && room !== null ? `max(${height}, ${toSide && overflows ? room - TOGGLE : room}px)` : height;
   const clipped = overflows && !open;
   return (
     <div className={["rgl-expandable", clipped ? "rgl-expandable--clipped" : "", className].filter(Boolean).join(" ")}>

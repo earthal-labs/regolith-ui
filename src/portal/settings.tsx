@@ -152,7 +152,6 @@ export function AccountSettings({ accountHref, headingLevel = 2, title, classNam
           <H id="rgl-account-profile" className="rgl-acct__title">
             Profile
           </H>
-          <p>How you appear to others here, and what your role lets you do.</p>
         </div>
         <dl className="rgl-acct__card rgl-acct__rows">
           <div>
@@ -169,7 +168,6 @@ export function AccountSettings({ accountHref, headingLevel = 2, title, classNam
             <dt>Role</dt>
             <dd>
               <span className="rgl-acct__strong">{roleName}</span>
-              {role?.description ? <span className="rgl-acct__hint">{role.description}</span> : null}
             </dd>
           </div>
           {facts.map(([k, v]) => (
