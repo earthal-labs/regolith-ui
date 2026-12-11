@@ -8654,3 +8654,100 @@ a.rgl-button {
   color: var(--rgl-muted);
   font-size: var(--rgl-font-xs);
 }
+
+/* PointForecast (v0.51): every time series at a clicked spot. */
+.rgl-pointcast {
+  display: grid;
+  gap: 0.75rem;
+  inline-size: min(20rem, 100%);
+  font-family: var(--rgl-font);
+  font-size: var(--rgl-font-md);
+  color: var(--rgl-text);
+}
+.rgl-pointcast__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.rgl-pointcast__title {
+  margin: 0;
+  font-size: var(--rgl-font-lg);
+}
+.rgl-pointcast__where,
+.rgl-pointcast__none {
+  margin: 0.15rem 0 0;
+  color: var(--rgl-muted);
+  font-size: var(--rgl-font-sm);
+}
+.rgl-pointcast__series {
+  margin: 0;
+  display: grid;
+  gap: 0.3rem;
+  padding-block-start: 0.6rem;
+  border-block-start: 1px solid var(--rgl-border);
+}
+.rgl-pointcast__name {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-weight: 600;
+}
+.rgl-pointcast__now {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.rgl-pointcast__spark {
+  display: block;
+  inline-size: 100%;
+  block-size: 3.5rem;
+  color: var(--rgl-accent);
+  background: var(--rgl-surface);
+  border-radius: calc(var(--rgl-radius) - 2px);
+  cursor: pointer;
+}
+.rgl-pointcast__cursor {
+  stroke: var(--rgl-text);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+.rgl-pointcast__range {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  color: var(--rgl-muted);
+  font-size: var(--rgl-font-xs);
+  font-variant-numeric: tabular-nums;
+}
+.rgl-pointcast__values summary {
+  cursor: pointer;
+  color: var(--rgl-accent);
+  font-size: var(--rgl-font-sm);
+  min-block-size: 1.5rem;
+}
+.rgl-pointcast__values table {
+  margin-block-start: 0.35rem;
+  font-size: var(--rgl-font-sm);
+}
+.rgl-pointcast__values .rgl-timeline__pick {
+  min-block-size: 1.5rem;
+}
+.rgl-pointcast__values td {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+.rgl-pointcast__values tbody {
+  display: block;
+  max-block-size: 8rem;
+  overflow-y: auto;
+}
+.rgl-pointcast__values tr {
+  display: flex;
+  justify-content: space-between;
+}
+@media (forced-colors: active) {
+  .rgl-pointcast__spark {
+    color: CanvasText;
+  }
+}

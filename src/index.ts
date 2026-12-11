@@ -2,6 +2,7 @@
 export { PortolanProvider, MapScope, usePortolan, useCollection, useItems, useMap } from "./context/PortolanContext";
 export type { PortolanContextValue, PortolanProviderProps, CatalogRefreshOptions, TimeSummary } from "./context/PortolanContext";
 export { Map, DEFAULT_BASEMAP, BLANK_STYLE } from "./components/Map";
+export { PointForecast, type PointForecastProps } from "./components/PointForecast";
 export { CompareMaps, type CompareMapsProps, type CompareMode, type CompareSide, type CompareSideOptions } from "./components/CompareMaps";
 export type { MapProps } from "./components/Map";
 export { CatalogLayers, CollectionLayer, StaticCollectionLayer, PMTilesLayer, COGLayer, GeoParquetLayer } from "./components/layers";

@@ -26,7 +26,7 @@ Install a release tag from git in your `package.json`. With pnpm 10, allow the p
 ```json
 {
   "dependencies": {
-    "@earthal-labs/regolith-ui": "git+https://github.com/earthal-labs/regolith-ui.git#v0.49.0",
+    "@earthal-labs/regolith-ui": "git+https://github.com/earthal-labs/regolith-ui.git#v0.51.0",
     "maplibre-gl": "^6",
     "react": "^19",
     "react-dom": "^19"
@@ -113,6 +113,7 @@ lock badges and signed catalog requests.
 | `HoverInfo`, `FeatureTimeline`                | A feature's name and value next to the mouse; one feature's values over time as an accessible bar chart                                                                                                                        | the styled column, `unit` on columns              |
 | `CompareMaps`                                 | Two maps kept in step to compare layers: drag a divider across them, or see them side by side; a layer picker on each side, one time slider for both                                                                           |                                                   |
 | `MapScope`                                    | A second map inside the same provider: shares catalog, time and styles, keeps its own map and drawn layers (used by `CompareMaps`)                                                                                             |                                                   |
+| `PointForecast`                               | Click a spot to chart every forecast layer there over time, with a table of each step                                                                                                                                          |                                                   |
 | `PlaceSearch`                                 | Go to an address or place, with a pluggable `Geocoder` (Photon by default, biased to the view)                                                                                                                                 |                                                   |
 | `CatalogUpdateNotice`                         | A quiet note when `PortolanProvider`'s `refresh` brings newer data                                                                                                                                                             |                                                   |
 | `DownloadPanel`                               | Files for what's in view, with format and size; items in view at the current time                                                                                                                                              | asset hrefs, `file:size`, bboxes                  |
