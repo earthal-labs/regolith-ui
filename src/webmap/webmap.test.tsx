@@ -133,6 +133,38 @@ describe("catalog web maps", () => {
     expect([facts.kind, facts.publisher?.name, facts.created, c.keywords, c.description]).toEqual(["Map", "Pat", "2026-12-01T00:00:00Z", ["t"], "One line"]);
   });
 
+  it("gives a catalog map without an owner or dates those of its layers, so its card reads like a dataset's", () => {
+    const layer = (created: string, updated: string, temporal: [string | null, string | null], license = "CC-BY-4.0") =>
+      ({ raw: { created, updated, contacts: [{ name: "Weather desk", roles: ["publisher"] }] }, license, temporal }) as never;
+    const layers: Record<string, never> = {
+      a: layer("2026-11-02T00:00:00Z", "2026-12-01T00:00:00Z", ["2026-12-01T00:00:00Z", "2026-12-07T00:00:00Z"]),
+      b: layer("2026-11-01T00:00:00Z", "2026-12-09T00:00:00Z", ["2026-12-02T00:00:00Z", "2026-12-09T00:00:00Z"]),
+    };
+    const record: WebMapRecord = {
+      id: "catalog-map",
+      source: "catalog",
+      map: { version: 1, title: "Weather", layers: [{ collection: "a" }, { collection: "b" }] },
+    };
+    const c = webMapCollection(record, (id) => layers[id], BASE);
+    const facts = datasetFacts(c);
+    expect([facts.publisher?.name, facts.created, facts.updated, c.license, c.temporal]).toEqual([
+      "Weather desk",
+      "2026-11-01T00:00:00Z",
+      "2026-12-09T00:00:00Z",
+      "CC-BY-4.0",
+      ["2026-12-01T00:00:00Z", "2026-12-09T00:00:00Z"],
+    ]);
+    // Layers with different licences give the map none; its own owner and dates win over its layers'.
+    layers.b = layer("2026-11-01T00:00:00Z", "2026-12-09T00:00:00Z", ["2026-12-02T00:00:00Z", null], "MIT");
+    const own = webMapCollection({ ...record, owner: { id: "u", name: "Pat" }, created: "2026-12-10T00:00:00Z" }, (id) => layers[id], BASE);
+    expect([datasetFacts(own).publisher?.name, datasetFacts(own).created, own.license, own.temporal?.[1]]).toEqual([
+      "Pat",
+      "2026-12-10T00:00:00Z",
+      undefined,
+      null,
+    ]);
+  });
+
   it("pictures a map by its base layer, not an overlay drawn over it", () => {
     const pics: Record<string, string> = { temperature: "temp.png", wind: "wind.png", hidden: "hidden.png" };
     const record: WebMapRecord = {

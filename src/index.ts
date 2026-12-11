@@ -237,6 +237,8 @@ export type { SiteEditorProps, SiteSettingsProps, BrandImageFieldProps, AccentPi
 export { useSiteBrand, useApplySiteBrand, previewSiteBrand } from "./portal/brand";
 export { ItemDetailsEditor } from "./portal/itemEditor";
 export type { ItemDetailsEditorProps } from "./portal/itemEditor";
+export { ChangeOwnerDialog } from "./portal/ChangeOwnerDialog";
+export type { ChangeOwnerDialogProps } from "./portal/ChangeOwnerDialog";
 export { Markdown, markdownText } from "./ui/Markdown";
 export type { MarkdownProps } from "./ui/Markdown";
 export { MarkdownEditor } from "./ui/MarkdownEditor";

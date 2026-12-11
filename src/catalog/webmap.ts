@@ -243,23 +243,53 @@ export function webMapCollection(record: WebMapRecord, lookup: (id: string) => P
   // The picture of the map's base layer: the lowest one shown. Overlays drawn over it (wind streaks, outlines,
   // labels) make poor pictures on their own.
   const thumbnail = map.layers.find((l) => l.visible !== false && lookup(l.collection)?.thumbnail);
+  // A map published in the catalog carries no owner or dates of its own: it takes them from its layers, so its card
+  // and Details read like a dataset's (who publishes the data, when it first appeared, when it last changed).
+  const layers = map.layers.map((l) => lookup(l.collection)).filter((c): c is PortolanCollection => !!c);
+  const times = (key: "created" | "updated") =>
+    layers
+      .map((c) => c.raw?.[key])
+      .filter((t): t is string => typeof t === "string" && !Number.isNaN(Date.parse(t)))
+      .sort((a, b) => Date.parse(a) - Date.parse(b));
+  const created = record.created ?? times("created")[0];
+  const updated = record.updated ?? times("updated").at(-1);
+  const layerPublisher = layers
+    .flatMap((c) => (Array.isArray(c.raw?.contacts) ? (c.raw.contacts as unknown[]) : []))
+    .find((x) => isObj(x) && Array.isArray(x.roles) && x.roles.includes("publisher") && (typeof x.name === "string" || typeof x.organization === "string"));
+  const contacts = record.owner?.name
+    ? [{ name: record.owner.name, roles: ["publisher"], ...(record.owner.imageUrl ? { logo: { href: record.owner.imageUrl } } : {}) }]
+    : layerPublisher
+      ? [layerPublisher]
+      : undefined;
+  const licences = [...new Set(layers.map((c) => c.license).filter(Boolean))];
+  // The time its layers cover together, open-ended when any of them is.
+  const spans = layers.map((c) => c.temporal).filter((t): t is [string | null, string | null] => !!t);
+  const starts = spans.map((t) => t[0]);
+  const ends = spans.map((t) => t[1]);
+  const temporal: [string | null, string | null] | undefined = spans.length
+    ? [
+        starts.includes(null) ? null : [...(starts as string[])].sort((x, y) => Date.parse(x) - Date.parse(y))[0]!,
+        ends.includes(null) ? null : [...(ends as string[])].sort((x, y) => Date.parse(x) - Date.parse(y)).at(-1)!,
+      ]
+    : undefined;
   const raw: Record<string, unknown> = {
     type: "Collection",
     id: record.id,
     title: map.title,
     [WEBMAP_FIELD]: record,
     // The listing's byline and freshness, read the same way as a dataset's.
-    ...(record.owner?.name
-      ? { contacts: [{ name: record.owner.name, roles: ["publisher"], ...(record.owner.imageUrl ? { logo: { href: record.owner.imageUrl } } : {}) }] }
-      : {}),
-    ...(record.created ? { created: record.created } : {}),
-    ...(record.updated ? { updated: record.updated } : {}),
+    ...(contacts ? { contacts } : {}),
+    ...(created ? { created } : {}),
+    ...(updated ? { updated } : {}),
+    ...(licences.length === 1 ? { license: licences[0] } : {}),
   };
   return {
     id: record.id,
     title: map.title,
     description: map.summary ?? map.description,
     keywords: map.tags ?? [],
+    license: licences.length === 1 ? licences[0] : undefined,
+    temporal,
     url: new URL(`#webmap=${encodeURIComponent(record.id)}`, baseUrl).href,
     bbox,
     thumbnail: thumbnail ? lookup(thumbnail.collection)?.thumbnail : undefined,

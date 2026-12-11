@@ -82,6 +82,24 @@ describe("createPortalEngine", () => {
   });
 });
 
+describe("item owners", () => {
+  it("tells anyone who owns a visible item, and lets only administrators hand it to an active member", async () => {
+    const reader = createPortalEngine(org(), { userId: null });
+    expect(await reader.getItemOwner!("b")).toEqual({ id: "pub" });
+    expect(await reader.getItemOwner!("a")).toBeNull();
+    expect(await reader.getItemOwner!("unlisted")).toBeNull();
+    await expect(createPortalEngine(org(), { userId: "pub" }).setItemOwner!("b", "admin")).rejects.toMatchObject({ status: 403 });
+    const e = createPortalEngine(org(), { userId: "admin", now: at });
+    await expect(e.setItemOwner!("b", "inv")).rejects.toThrow("Choose an active member.");
+    await expect(e.setItemOwner!("b", "nobody")).rejects.toThrow("Choose an active member.");
+    // An item with no record (public by default) gets one, still public; an existing record keeps its sharing.
+    expect(await e.setItemOwner!("unlisted", "admin")).toMatchObject({ owner: "admin", access: "public", groups: [] });
+    expect(await e.setItemOwner!("a", "admin")).toMatchObject({ owner: "admin", access: "private", groups: ["team"] });
+    expect(e.toState().items.a).toMatchObject({ owner: "admin", access: "private", groups: ["team"] });
+    expect((await e.listActivity()).map((x) => x.action)).toContain("item.owner");
+  });
+});
+
 describe("deleteAccount", () => {
   it("lets a member leave, but not while they own things or are the last administrator", async () => {
     const s = org();
