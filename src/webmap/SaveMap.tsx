@@ -1,5 +1,5 @@
 import { ChevronDown, Save } from "lucide-react";
-import { useEffect, useId, useState, type ReactElement } from "react";
+import { useEffect, useState, type ReactElement } from "react";
 import { ActionButton } from "../ui/ActionButton";
 import { Dialog } from "../ui/Dialog";
 import { FormActions } from "../ui/FormActions";
@@ -35,7 +35,6 @@ export function SaveMapDialog({ open, onClose, mode }: SaveMapDialogProps): Reac
   const [tags, setTags] = useState("");
   const [touched, setTouched] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const descId = useId();
   const saved = session?.saved;
 
   useEffect(() => {
@@ -91,16 +90,14 @@ export function SaveMapDialog({ open, onClose, mode }: SaveMapDialogProps): Reac
           message={touched && missingTitle ? "Give the map a title." : undefined}
         />
         <TextField label="Summary" value={summary} onChange={setSummary} />
-        <div className="rgl-field rgl-field--block">
-          <label htmlFor={descId}>Description</label>
-          <textarea id={descId} className="rgl-textarea" rows={3} value={description} onChange={(e) => setDescription(e.target.value)} />
-        </div>
+        <TextField label="Description" multiline value={description} onChange={setDescription} />
         <TextField label="Tags" value={tags} onChange={setTags} placeholder="weather, heat, forecast" />
         {error ? (
           <p className="rgl-error" role="alert">
             {error}
           </p>
         ) : null}
+        {/* base-components: plumbing, not a control: lets Enter in a field submit; the visible Save is in the dialog footer. */}
         <button type="submit" hidden />
       </form>
     </Dialog>
@@ -253,7 +250,8 @@ export function WebMapControls({ newMapHref }: { newMapHref?: string }): ReactEl
           {more.length ? (
             <Dropdown
               label="More save options"
-              triggerClassName="rgl-button rgl-webmapbar__more"
+              triggerVariant="secondary"
+              triggerClassName="rgl-webmapbar__more"
               trigger={<ChevronDown size={16} aria-hidden="true" />}
               items={more}
             />

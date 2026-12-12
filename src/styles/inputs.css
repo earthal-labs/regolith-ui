@@ -1,0 +1,888 @@
+.rgl-check {
+  display: inline-flex;
+  gap: 0.35rem;
+}
+.rgl-check input {
+  accent-color: var(--rgl-accent);
+}
+.rgl-search {
+  margin-bottom: 0.5rem;
+}
+.rgl-search input::placeholder {
+  color: var(--rgl-muted);
+}
+.rgl-switch {
+  display: inline-grid;
+  place-items: center;
+  padding: 0.3rem;
+  margin: 0;
+  background: none;
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.rgl-switch:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+.rgl-switch__track {
+  position: relative;
+  display: block;
+  width: 2rem;
+  height: 1.125rem;
+  border-radius: 999px;
+  background: var(--rgl-control-off);
+  transition: background 120ms ease;
+}
+.rgl-switch__thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: calc(1.125rem - 4px);
+  height: calc(1.125rem - 4px);
+  border-radius: 50%;
+  background: var(--rgl-bg);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.25);
+  transition: transform 120ms ease;
+}
+.rgl-switch[aria-checked="true"] .rgl-switch__track {
+  background: var(--rgl-accent);
+}
+.rgl-switch[aria-checked="true"] .rgl-switch__thumb {
+  transform: translateX(0.875rem);
+}
+.rgl-switch:focus-visible {
+  outline: 2px solid var(--rgl-focus);
+  outline-offset: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rgl-switch__track,
+  .rgl-switch__thumb {
+    transition: none;
+  }
+}
+@media (forced-colors: active) {
+  .rgl-switch__track {
+    border: 1px solid ButtonText;
+  }
+  .rgl-switch[aria-checked="true"] .rgl-switch__track {
+    background: Highlight;
+  }
+}
+.rgl-switch-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  cursor: pointer;
+}
+fieldset.rgl-segmented {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.rgl-segmented__legend {
+  padding: 0;
+  margin-bottom: 0.25rem;
+  font-size: var(--rgl-font-sm);
+  color: var(--rgl-muted);
+}
+.rgl-segmented__options {
+  display: inline-flex;
+  /* More options than the width holds scroll sideways inside the control, never the page. */
+  max-inline-size: 100%;
+  box-sizing: border-box;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 2px;
+  background: var(--rgl-surface);
+  border: 1px solid var(--rgl-border);
+  border-radius: calc(var(--rgl-radius) - 1px);
+}
+.rgl-segmented__option {
+  position: relative;
+  flex: none;
+}
+.rgl-segmented__option input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  margin: 0;
+  cursor: pointer;
+}
+.rgl-segmented__option span {
+  display: block;
+  white-space: nowrap;
+  padding: 0.3rem 0.75rem;
+  border-radius: calc(var(--rgl-radius) - 3px);
+  font-size: var(--rgl-font-md);
+  color: var(--rgl-muted);
+}
+.rgl-segmented__option input:checked + span {
+  background: var(--rgl-bg);
+  color: var(--rgl-text);
+  font-weight: 600;
+  box-shadow: var(--rgl-shadow-sm);
+}
+.rgl-segmented__option input:focus-visible + span {
+  outline: 2px solid var(--rgl-focus);
+  outline-offset: 1px;
+}
+.rgl-fsearch {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+}
+.rgl-fsearch__label {
+  color: var(--rgl-muted);
+  font-size: var(--rgl-font-sm);
+}
+.rgl-fsearch__box {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.rgl-fsearch__icon {
+  position: absolute;
+  inset-inline-start: 0.55rem;
+  color: var(--rgl-muted);
+  pointer-events: none;
+}
+.rgl-fsearch__box input {
+  inline-size: 100%;
+  min-width: 0;
+  font: inherit;
+  color: var(--rgl-text);
+  background: var(--rgl-bg);
+  border: 1px solid var(--rgl-border);
+  border-radius: calc(var(--rgl-radius) - 2px);
+  padding: 0.4rem 0.5rem 0.4rem 2rem;
+}
+.rgl-fsearch__popup {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: 100%;
+  z-index: 10;
+  margin-block-start: 0.25rem;
+  background: var(--rgl-bg);
+  border: 1px solid var(--rgl-border);
+  border-radius: var(--rgl-radius);
+  box-shadow: var(--rgl-shadow-md);
+  overflow: hidden;
+}
+.rgl-fsearch__popup[hidden] {
+  display: none;
+}
+.rgl-fsearch__list {
+  margin: 0;
+  padding: 0.25rem 0;
+  list-style: none;
+  max-block-size: 18rem;
+  overflow-y: auto;
+}
+.rgl-fsearch__footer {
+  margin: 0;
+  padding: 0.3rem 0.75rem;
+  border-block-start: 1px solid var(--rgl-border);
+  color: var(--rgl-muted);
+  font-size: var(--rgl-font-xs);
+}
+.rgl-fsearch__option {
+  display: flex;
+  flex-direction: column;
+  padding: 0.4rem 0.75rem;
+  cursor: pointer;
+}
+.rgl-fsearch__option[aria-selected="true"] {
+  background: var(--rgl-accent-soft);
+}
+.rgl-fsearch__title {
+  color: var(--rgl-text);
+}
+.rgl-fsearch__detail {
+  color: var(--rgl-muted);
+  font-size: var(--rgl-font-sm);
+}
+.rgl-fsearch__empty {
+  padding: 0.4rem 0.75rem;
+  color: var(--rgl-muted);
+}
+.rgl-headerbar__search .rgl-fsearch__label {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.rgl-textfield {
+  display: grid;
+  /* A long hint must wrap, not widen the field past its container. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.3rem;
+  font-family: var(--rgl-font);
+  color: var(--rgl-text);
+  font-size: var(--rgl-font-md);
+}
+.rgl-textfield__label {
+  font-weight: 500;
+}
+.rgl-textfield__required {
+  color: var(--rgl-error);
+}
+.rgl-textfield__hint {
+  margin: 0;
+  color: var(--rgl-muted);
+  font-size: var(--rgl-font-sm);
+}
+.rgl-textfield__box {
+  box-sizing: border-box;
+  display: flex;
+  gap: 0.4rem;
+  min-block-size: 2.25rem;
+  padding-inline: 0.6rem;
+  background: var(--rgl-bg);
+  border: 1px solid var(--rgl-border);
+  border-radius: calc(var(--rgl-radius) - 2px);
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+.rgl-textfield__box:hover {
+  border-color: var(--rgl-muted);
+}
+.rgl-textfield__box:focus-within {
+  border-color: var(--rgl-focus);
+  box-shadow: 0 0 0 1px var(--rgl-focus);
+}
+.rgl-textfield__box input {
+  flex: 1;
+  min-inline-size: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font: inherit;
+  color: inherit;
+}
+.rgl-textfield__affix {
+  color: var(--rgl-muted);
+}
+.rgl-textfield__suffix {
+  display: inline-flex;
+}
+.rgl-textfield__state {
+  flex: none;
+}
+.rgl-textfield--invalid .rgl-textfield__box {
+  border-color: var(--rgl-error);
+}
+.rgl-textfield--invalid .rgl-textfield__box:focus-within {
+  box-shadow: 0 0 0 1px var(--rgl-error);
+}
+.rgl-textfield--invalid .rgl-textfield__state {
+  color: var(--rgl-error);
+}
+.rgl-textfield--valid .rgl-textfield__box {
+  border-color: var(--rgl-success);
+}
+.rgl-textfield--valid .rgl-textfield__state {
+  color: var(--rgl-success);
+}
+.rgl-textfield--warning .rgl-textfield__box {
+  border-color: var(--rgl-warning);
+}
+.rgl-textfield--warning .rgl-textfield__state {
+  color: var(--rgl-warning);
+}
+.rgl-textfield--disabled .rgl-textfield__box {
+  background: var(--rgl-surface);
+  opacity: 0.7;
+}
+
+/* Text field: inputs can't be trimmed, so the row lines up on the input's baseline. */
+.rgl-textfield__box {
+  align-items: baseline;
+  padding-block: 0;
+}
+.rgl-textfield__box input {
+  block-size: calc(2.25rem - 2px);
+  padding-block: 0;
+}
+.rgl-inputmsg {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.3rem;
+  margin: 0;
+  font-size: var(--rgl-font-sm);
+  color: var(--rgl-muted);
+  font-family: var(--rgl-font);
+}
+.rgl-inputmsg svg {
+  flex: none;
+  margin-block-start: 0.15rem;
+}
+.rgl-inputmsg--invalid {
+  color: var(--rgl-error);
+}
+.rgl-inputmsg--valid {
+  color: var(--rgl-success);
+}
+.rgl-inputmsg--warning {
+  color: var(--rgl-warning);
+}
+
+/* Icon and text that can wrap: line the icon up with the first line. */
+.rgl-inputmsg,
+.rgl-notice,
+.rgl-toast {
+  align-items: flex-start;
+}
+.rgl-inputmsg svg {
+  margin: 0;
+}
+.rgl-inputmsg {
+  line-height: 1.35;
+}
+
+.rgl-filedrop {
+  display: grid;
+  gap: 0.5rem;
+  font-family: var(--rgl-font);
+}
+.rgl-filedrop__zone {
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+  padding: 2rem 1rem;
+  border: 1px dashed var(--rgl-control-off);
+  border-radius: var(--rgl-radius);
+  background: var(--rgl-surface);
+  text-align: center;
+}
+.rgl-filedrop__zone--over {
+  background: var(--rgl-accent-soft);
+  border-color: var(--rgl-accent);
+}
+.rgl-filedrop__zone--disabled {
+  opacity: 0.6;
+}
+.rgl-filedrop__icon {
+  color: var(--rgl-accent);
+}
+.rgl-filedrop__text {
+  margin: 0;
+  font-weight: 600;
+}
+.rgl-filedrop__hint {
+  margin: 0;
+  max-inline-size: 36rem;
+  color: var(--rgl-muted);
+  font-size: var(--rgl-font-xs);
+}
+.rgl-filedrop__problem {
+  margin: 0;
+  color: var(--rgl-error);
+  font-size: var(--rgl-font-sm);
+}
+.rgl-filedrop__problem:empty {
+  display: none;
+}
+.rgl-filedrop__files {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--rgl-border);
+  border-radius: var(--rgl-radius);
+}
+.rgl-filedrop__file {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.25rem 0.25rem 0.25rem 0.75rem;
+}
+.rgl-filedrop__file + .rgl-filedrop__file {
+  border-top: 1px solid var(--rgl-border);
+}
+.rgl-filedrop__name {
+  flex: 1;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+.rgl-filedrop__size {
+  color: var(--rgl-muted);
+  font-size: var(--rgl-font-sm);
+  font-variant-numeric: tabular-nums;
+}
+.rgl-filedrop__status {
+  inline-size: 8rem;
+}
+@media (max-width: 720px) {
+  .rgl-filedrop__status {
+    inline-size: 5rem;
+  }
+}
+.rgl-form {
+  display: grid;
+  gap: 1rem;
+}
+.rgl-choice {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--rgl-border);
+  border-radius: var(--rgl-radius);
+  background: var(--rgl-bg);
+  cursor: pointer;
+}
+.rgl-choice--compact {
+  padding: 0.5rem 0.75rem;
+}
+.rgl-choice:hover:not(.rgl-choice--off) {
+  border-color: var(--rgl-accent);
+}
+.rgl-choice--on {
+  background: var(--rgl-accent-soft);
+  border-color: var(--rgl-accent);
+}
+.rgl-choice--off {
+  cursor: not-allowed;
+  color: var(--rgl-muted);
+}
+.rgl-choice input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.rgl-choice:has(input:focus-visible) {
+  outline: 2px solid var(--rgl-focus);
+  outline-offset: 2px;
+}
+.rgl-choice__icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: 2.25rem;
+  block-size: 2.25rem;
+  border-radius: 50%;
+  background: var(--rgl-surface);
+  color: var(--rgl-accent);
+}
+.rgl-choice--on .rgl-choice__icon {
+  background: var(--rgl-bg);
+}
+.rgl-choice--off .rgl-choice__icon {
+  color: var(--rgl-muted);
+}
+.rgl-choice__text {
+  display: grid;
+  gap: 0.25rem;
+}
+.rgl-choice__label {
+  font-weight: 600;
+}
+.rgl-choice__hint {
+  color: var(--rgl-muted);
+  font-size: var(--rgl-font-sm);
+  line-height: 1.35;
+}
+@media (forced-colors: active) {
+  .rgl-choice--on {
+    outline: 2px solid Highlight;
+  }
+}
+.rgl-picklist {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--rgl-border);
+  border-radius: var(--rgl-radius);
+}
+.rgl-picklist__row {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.25rem 0.25rem 0.25rem 0.75rem;
+}
+.rgl-picklist__row + .rgl-picklist__row {
+  border-top: 1px solid var(--rgl-border);
+}
+.rgl-picklist__name {
+  flex: 1;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+.rgl-mdedit {
+  display: grid;
+  gap: 0.35rem;
+  font-family: var(--rgl-font);
+}
+.rgl-mdedit__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.rgl-mdedit__box {
+  border: 1px solid var(--rgl-border);
+  border-radius: calc(var(--rgl-radius) - 2px);
+  background: var(--rgl-bg);
+  overflow: hidden;
+}
+.rgl-mdedit__box:focus-within {
+  border-color: var(--rgl-focus);
+  box-shadow: 0 0 0 1px var(--rgl-focus);
+}
+.rgl-mdedit__tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.125rem;
+  padding: 0.25rem;
+  border-block-end: 1px solid var(--rgl-border);
+  background: var(--rgl-surface);
+}
+.rgl-mdedit__tool--gap {
+  margin-inline-start: 0.5rem;
+}
+.rgl-mdedit__tools .rgl-icon-button {
+  inline-size: 2.25rem;
+  block-size: 2.25rem;
+}
+.rgl-mdedit__text {
+  display: block;
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-block-size: 8rem;
+  padding: 0.6rem 0.7rem;
+  border: 0;
+  outline: 0;
+  resize: vertical;
+  background: transparent;
+  color: var(--rgl-text);
+  font: inherit;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: var(--rgl-font-md);
+  line-height: 1.5;
+}
+.rgl-mdedit__preview {
+  min-block-size: 8rem;
+  padding: 0.6rem 0.7rem;
+  border: 1px solid var(--rgl-border);
+  border-radius: calc(var(--rgl-radius) - 2px);
+  background: var(--rgl-bg);
+}
+
+/* Field sizes and the controls built on the field frame (TextField, Select, ColorInput). */
+.rgl-textfield--sm {
+  gap: 0.25rem;
+}
+/* The message's live region stays in the page (so screen readers hear a new message) but takes no room while empty. */
+.rgl-textfield > [aria-live]:empty {
+  position: absolute;
+}
+.rgl-textfield--sm .rgl-textfield__label {
+  font-weight: 400;
+  color: var(--rgl-muted);
+  font-size: var(--rgl-font-sm);
+}
+.rgl-textfield--sm .rgl-textfield__box {
+  min-block-size: 2rem;
+  padding-inline: 0.45rem;
+}
+.rgl-textfield--sm .rgl-textfield__box input {
+  block-size: calc(2rem - 2px);
+}
+.rgl-textfield__box--multiline {
+  align-items: stretch;
+  padding: 0;
+}
+.rgl-textfield__box textarea {
+  flex: 1;
+  min-inline-size: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font: inherit;
+  color: inherit;
+  padding: 0.45rem 0.6rem;
+  resize: vertical;
+}
+.rgl-textfield__box--select {
+  position: relative;
+  padding: 0;
+}
+.rgl-textfield__box select {
+  flex: 1;
+  min-inline-size: 0;
+  block-size: calc(2.25rem - 2px);
+  appearance: none;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font: inherit;
+  color: inherit;
+  padding-inline: 0.6rem 2rem;
+  cursor: pointer;
+}
+.rgl-textfield--sm .rgl-textfield__box select {
+  block-size: calc(2rem - 2px);
+  padding-inline: 0.45rem 1.75rem;
+}
+.rgl-textfield__chevron {
+  position: absolute;
+  inset-inline-end: 0.55rem;
+  inset-block-start: 50%;
+  translate: 0 -50%;
+  color: var(--rgl-muted);
+  pointer-events: none;
+}
+.rgl-textfield__box--color {
+  align-items: center;
+  gap: 0.5rem;
+  padding-inline: 0.35rem 0.6rem;
+}
+.rgl-textfield__box input[type="color"] {
+  flex: none;
+  inline-size: 1.75rem;
+  block-size: 1.5rem;
+  padding: 0;
+  border: 1px solid var(--rgl-border);
+  border-radius: 4px;
+  background: none;
+  cursor: pointer;
+}
+.rgl-textfield--sm .rgl-textfield__box input[type="color"] {
+  block-size: 1.35rem;
+}
+.rgl-textfield__colorvalue {
+  font-variant-numeric: tabular-nums;
+  color: var(--rgl-muted);
+  font-size: var(--rgl-font-sm);
+}
+@media (forced-colors: active) {
+  .rgl-textfield__chevron {
+    color: CanvasText;
+  }
+}
+
+/* Checkbox and RadioGroup */
+.rgl-check {
+  align-items: flex-start;
+  cursor: pointer;
+}
+.rgl-check input {
+  flex: none;
+  margin: 0.15em 0 0;
+  inline-size: 1rem;
+  block-size: 1rem;
+}
+.rgl-check--off {
+  cursor: not-allowed;
+  color: var(--rgl-muted);
+}
+.rgl-check__text {
+  display: grid;
+  gap: 0.15rem;
+}
+.rgl-check__description {
+  color: var(--rgl-muted);
+  font-size: var(--rgl-font-sm);
+}
+.rgl-radiogroup {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-inline-size: 0;
+}
+.rgl-radiogroup__legend {
+  padding: 0;
+  margin-block-end: 0.5rem;
+  font-weight: 600;
+  font-size: var(--rgl-font-md);
+}
+.rgl-radiogroup__options {
+  display: grid;
+  gap: 0.5rem;
+}
+.rgl-radiogroup--inline .rgl-radiogroup__options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+}
+.rgl-radiogroup--cards.rgl-radiogroup--inline .rgl-radiogroup__options {
+  gap: 0.5rem;
+}
+
+/* Slider: label, track and value on one row. */
+.rgl-slider {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--rgl-font);
+  font-size: var(--rgl-font-sm);
+}
+.rgl-slider--nolabel {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.rgl-slider__label {
+  color: var(--rgl-muted);
+}
+.rgl-slider input {
+  accent-color: var(--rgl-accent);
+  inline-size: 100%;
+  margin: 0;
+}
+.rgl-slider__value {
+  min-inline-size: 2.5rem;
+  text-align: end;
+  color: var(--rgl-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* SwatchPicker: radio buttons drawn as swatches. One selected look (a ring in the accent) and one focus ring for all shapes. */
+.rgl-swatches {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-inline-size: 0;
+  font-family: var(--rgl-font);
+}
+.rgl-swatches__legend {
+  padding: 0;
+  margin-block-end: 0.4rem;
+  font-weight: 500;
+  font-size: var(--rgl-font-md);
+}
+.rgl-swatches__hint {
+  margin: -0.2rem 0 0.5rem;
+  color: var(--rgl-muted);
+  font-size: var(--rgl-font-sm);
+}
+.rgl-swatches__grid {
+  display: grid;
+  gap: 0.5rem;
+}
+.rgl-swatches--tile .rgl-swatches__grid {
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+}
+.rgl-swatches--bar .rgl-swatches__grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.4rem;
+}
+.rgl-swatches--circle .rgl-swatches__grid {
+  display: flex;
+  flex-wrap: wrap;
+}
+.rgl-swatches__option {
+  position: relative;
+  display: grid;
+  gap: 0.3rem;
+  cursor: pointer;
+  font-size: var(--rgl-font-sm);
+}
+.rgl-swatches__option input {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.rgl-swatches__swatch {
+  display: grid;
+  place-items: center;
+  border-radius: calc(var(--rgl-radius) - 2px);
+  box-shadow: inset 0 0 0 1px rgb(15 23 42 / 0.15);
+  color: #ffffff;
+}
+.rgl-swatches--tile .rgl-swatches__swatch {
+  block-size: 64px;
+}
+.rgl-swatches--bar .rgl-swatches__swatch {
+  block-size: 1rem;
+  border-radius: 3px;
+}
+.rgl-swatches--circle .rgl-swatches__swatch {
+  inline-size: 2.25rem;
+  block-size: 2.25rem;
+  border-radius: 50%;
+}
+.rgl-swatches__option[data-on] .rgl-swatches__swatch {
+  box-shadow:
+    0 0 0 2px var(--rgl-bg),
+    0 0 0 4px var(--rgl-accent);
+}
+.rgl-swatches__option[data-on] .rgl-swatches__label {
+  font-weight: 600;
+}
+.rgl-swatches__option:has(input:focus-visible) .rgl-swatches__swatch {
+  outline: 2px solid var(--rgl-focus);
+  outline-offset: 5px;
+}
+.rgl-swatches__option--any .rgl-swatches__swatch {
+  background: conic-gradient(#d33, #d9a521, #3a3, #2aa, #36c, #a3c, #d33);
+}
+@media (forced-colors: active) {
+  .rgl-swatches__option[data-on] .rgl-swatches__swatch {
+    outline: 3px solid Highlight;
+    outline-offset: 2px;
+  }
+}
+.rgl-colorswatch {
+  flex: none;
+  inline-size: 1.75rem;
+  block-size: 1.5rem;
+  padding: 0;
+  border: 1px solid var(--rgl-border);
+  border-radius: 4px;
+  background: none;
+  cursor: pointer;
+}
+.rgl-colorswatch:focus-visible {
+  outline: 2px solid var(--rgl-focus);
+  outline-offset: 2px;
+}
+.rgl-textfield--lg .rgl-textfield__box {
+  min-block-size: 2.5rem;
+}
+.rgl-textfield--lg .rgl-textfield__box :where(input, select) {
+  block-size: calc(2.5rem - 2px);
+}
+/* SearchBox variant="hero": the large round search on a dark band. */
+.rgl-search--hero .rgl-textfield__box {
+  min-block-size: 3.25rem;
+  padding-inline: 1rem;
+  gap: 0.6rem;
+  border-color: transparent;
+  border-radius: 999px;
+  background: #ffffff;
+  color: var(--rgl-text);
+  font-size: 1rem;
+  box-shadow: 0 10px 30px rgb(2 8 23 / 0.35);
+}
+.rgl-search--hero .rgl-textfield__box:hover {
+  border-color: transparent;
+}
+.rgl-search--hero .rgl-textfield__box:focus-within {
+  border-color: transparent;
+  box-shadow: 0 10px 30px rgb(2 8 23 / 0.35);
+  outline: 3px solid #93c5fd;
+  outline-offset: 2px;
+}
+.rgl-search--hero .rgl-textfield__box input {
+  block-size: calc(3.25rem - 2px);
+}
+.rgl-search--hero {
+  margin: 0;
+}
+.rgl-radiogroup__options--list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}

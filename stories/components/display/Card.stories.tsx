@@ -93,3 +93,25 @@ export const Grid: Story = {
     </div>
   ),
 };
+
+/** `media` takes any element in the picture's place, such as a live map preview or a chart; `CardLink` makes the whole card open something. */
+export const WithMedia: Story = {
+  render: () => (
+    <div style={{ maxInlineSize: 300 }}>
+      <Card
+        title="Air temperature"
+        eyebrow="Raster"
+        media={
+          <div
+            aria-hidden="true"
+            style={{ inlineSize: "100%", blockSize: "100%", background: "linear-gradient(90deg, #313695, #74add1, #fee090, #f46d43, #a50026)" }}
+          />
+        }
+        footer="Updated hourly"
+        onClick={() => undefined}
+      >
+        2 m air temperature for the lower 48 states.
+      </Card>
+    </div>
+  ),
+};

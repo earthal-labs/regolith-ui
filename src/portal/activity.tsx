@@ -1,3 +1,4 @@
+import { Select } from "../ui/Select";
 import { History } from "lucide-react";
 import { useMemo, useState, type ReactElement } from "react";
 import { useOptionalPortolan } from "../context/PortolanContext";
@@ -130,21 +131,18 @@ export function ActivityLog({ headingLevel = 2, className }: ActivityLogProps): 
         </H>
       </div>
       <div className="rgl-orgmembers__toolbar">
-        <select
-          className="rgl-orgmembers__role"
-          aria-label="Period"
-          value={days}
-          onChange={(e) => {
-            setDays(Number(e.target.value));
+        <Select
+          className="rgl-activity__period"
+          size="lg"
+          hideLabel
+          label="Period"
+          value={String(days)}
+          onChange={(v) => {
+            setDays(Number(v));
             setPage(0);
           }}
-        >
-          {PERIODS.map((p) => (
-            <option key={p.days} value={p.days}>
-              {p.label}
-            </option>
-          ))}
-        </select>
+          options={PERIODS.map((p) => ({ value: String(p.days), label: p.label }))}
+        />
         <SearchBox
           label="Search activity"
           value={text}

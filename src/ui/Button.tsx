@@ -2,12 +2,12 @@ import { forwardRef, type AnchorHTMLAttributes, type ButtonHTMLAttributes, type 
 import { CapIcon } from "./CapIcon";
 import { Spinner } from "./Spinner";
 
-export type ButtonVariant = "secondary" | "primary" | "quiet" | "danger";
+export type ButtonVariant = "secondary" | "primary" | "quiet" | "danger" | "link";
 export type ButtonSize = "sm" | "md" | "lg";
 
 /** The look shared by `Button`, `ButtonLink` and anything you style as a button yourself (a router's link). */
 export interface ButtonLook {
-  /** `secondary` (default) for most actions, `primary` for the one main action, `quiet` for low-key ones, `danger` to delete. */
+  /** `secondary` (default) for most actions, `primary` for the one main action, `quiet` for low-key ones, `danger` to delete, `link` for an action that reads as a link inside text or a list. */
   variant?: ButtonVariant;
   /** `sm` 1.75rem, `md` 2rem (default), `lg` 2.5rem tall. */
   size?: ButtonSize;
@@ -65,11 +65,13 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement>, Bu
   iconEnd?: ReactNode;
   /** Busy: a spinner takes the icon's place, the button is marked `aria-busy` and ignores clicks. */
   loading?: boolean;
+  /** In a site or map bar on a phone, show only the icon (the label stays for screen readers). */
+  collapse?: boolean;
 }
 
-/** The library's button: four variants, three sizes, optional icons and a loading state. A square icon button when it has an icon and no label. */
+/** The library's button: five variants (`link` is an inline text action), three sizes, optional icons and a loading state. A square icon button when it has an icon and no label. */
 export const Button = /* @__PURE__ */ forwardRef<HTMLButtonElement, ButtonProps>(function Button(
-  { variant, size, fullWidth, icon, iconEnd, loading, className, children, type = "button", onClick, ...rest },
+  { variant, size, fullWidth, icon, iconEnd, loading, collapse, className, children, type = "button", onClick, ...rest },
   ref,
 ) {
   const iconOnly = !!icon && isEmpty(children) && isEmpty(iconEnd);
@@ -83,7 +85,7 @@ export const Button = /* @__PURE__ */ forwardRef<HTMLButtonElement, ButtonProps>
       {...rest}
     >
       <ButtonContent icon={icon} iconEnd={iconEnd} loading={loading}>
-        {children}
+        {collapse && !isEmpty(children) ? <span className="rgl-button__text">{children}</span> : children}
       </ButtonContent>
     </button>
   );

@@ -1,3 +1,4 @@
+import { PanelBox } from "../layout/Panel";
 import { LayoutList } from "lucide-react";
 import { useMemo, type ElementType, type ReactNode } from "react";
 import { rampLegend, type RasterRamp } from "../catalog/colormap";
@@ -114,15 +115,15 @@ export function Legend({ collectionIds, maxEntries, headingLevel = 3, empty, cla
   if (blocks.length === 0) {
     if (empty !== undefined) return <>{empty}</>;
     return (
-      <div className={["rgl-panel rgl-legend", className].filter(Boolean).join(" ")}>
+      <PanelBox className={["rgl-legend", className].filter(Boolean).join(" ")}>
         <EmptyState compact icon={<LayoutList size={22} />} heading="No legend yet" headingLevel={Math.min(headingLevel, 4) as 2 | 3 | 4}>
           <p>Turn on a layer to see its key.</p>
         </EmptyState>
-      </div>
+      </PanelBox>
     );
   }
   return (
-    <div className={["rgl-panel rgl-legend", className].filter(Boolean).join(" ")}>
+    <PanelBox className={["rgl-legend", className].filter(Boolean).join(" ")}>
       {blocks.map((b) => (
         <section key={b.id} className="rgl-legend__block">
           <Heading className="rgl-legend__title">{b.title}</Heading>
@@ -133,6 +134,6 @@ export function Legend({ collectionIds, maxEntries, headingLevel = 3, empty, cla
           ))}
         </section>
       ))}
-    </div>
+    </PanelBox>
   );
 }

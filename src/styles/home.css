@@ -1,0 +1,719 @@
+.rgl-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--rgl-hero-bg);
+  color: var(--rgl-hero-text);
+  font-family: var(--rgl-font);
+}
+/* A faint graticule, drawn only as decoration (forced-colors drops it). */
+.rgl-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image:
+    linear-gradient(rgb(255 255 255 / 0.06) 1px, transparent 1px), linear-gradient(90deg, rgb(255 255 255 / 0.06) 1px, transparent 1px),
+    radial-gradient(60% 80% at 90% 110%, rgb(45 212 191 / 0.28), transparent 70%);
+  background-size:
+    48px 48px,
+    48px 48px,
+    100% 100%;
+  mask-image: linear-gradient(180deg, transparent, #000 30%, #000);
+}
+/* Contour lines of a made-up terrain (HeroBackdrop): a quiet topographic texture, every fifth line stronger. */
+.rgl-hero__contours {
+  position: absolute;
+  /* A fixed corner, so the lines don't count as moving when the band grows as the catalog loads. */
+  inset-block-start: -2rem;
+  inset-inline-start: -2rem;
+  z-index: -1;
+  inline-size: calc(100% + 4rem);
+  block-size: calc(100% + 4rem);
+  fill: none;
+  stroke: rgb(255 255 255 / 0.09);
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+.rgl-hero__contours path {
+  vector-effect: non-scaling-stroke;
+}
+.rgl-hero__contours .rgl-hero__contour--index {
+  stroke: rgb(94 234 212 / 0.2);
+  stroke-width: 1.4;
+}
+@media (forced-colors: active) {
+  .rgl-hero__contours {
+    display: none;
+  }
+}
+.rgl-hero__inner {
+  max-inline-size: 80rem;
+  margin-inline: auto;
+  padding: 3rem 1.25rem 2.25rem;
+  display: grid;
+  justify-items: start;
+  gap: 0.9rem;
+}
+/* One title and one line of text for both heroes (Home and Datasets), so they read as the same place. */
+.rgl-hero__title {
+  margin: 0;
+  max-inline-size: 48rem;
+  font-size: clamp(1.9rem, 4vw, 2.9rem);
+  line-height: 1.1;
+  letter-spacing: -0.015em;
+  font-weight: 700;
+}
+.rgl-hero__text {
+  margin: 0;
+  max-inline-size: 42rem;
+  color: var(--rgl-hero-muted);
+  font-size: clamp(1rem, 1.5vw, 1.15rem);
+  line-height: 1.5;
+}
+/* The catalog's band keeps two lines for its text, loading or not, so the search under it never moves: a long
+   description is cut at two lines (the whole of it is on the item pages), a short one leaves the line free. */
+.rgl-hero__text--catalog {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  line-height: 1.5;
+  min-block-size: 3em;
+}
+.rgl-hero__text--catalog.rgl-hero__pending {
+  display: block;
+  block-size: 3em;
+}
+.rgl-hero__search {
+  position: relative;
+  inline-size: min(44rem, 100%);
+  margin-block-start: 0.4rem;
+}
+.rgl-hero__topics {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.rgl-hero .rgl-tag {
+  background: rgb(255 255 255 / 0.1);
+  border-color: rgb(255 255 255 / 0.28);
+  color: #fff;
+  backdrop-filter: blur(4px);
+}
+.rgl-hero .rgl-tag--toggle:hover {
+  background: rgb(255 255 255 / 0.18);
+  border-color: rgb(255 255 255 / 0.6);
+}
+.rgl-hero .rgl-tag[data-selected] {
+  background: #fff;
+  color: #0b1f3a;
+  border-color: #fff;
+}
+.rgl-hero .rgl-tag__button:focus-visible {
+  outline-color: #93c5fd;
+}
+.rgl-hero__stats {
+  display: flex;
+  gap: 2rem;
+  margin: 0.6rem 0 0;
+}
+/* Loading: a faint bar the height of the line it stands for (title, text, a row of tags, the numbers). */
+.rgl-hero__pending {
+  display: block;
+  border-radius: 6px;
+  /* The same shimmer as every other placeholder (Skeleton), in light-on-dark. */
+  background: linear-gradient(90deg, rgb(255 255 255 / 0.08) 0%, rgb(255 255 255 / 0.18) 40%, rgb(255 255 255 / 0.08) 80%) 0 0 / 300% 100%;
+  animation: rgl-shimmer 1.4s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rgl-hero__pending {
+    animation: none;
+  }
+}
+.rgl-hero__pending::before {
+  content: "\00a0";
+}
+.rgl-hero__pending--topics {
+  inline-size: min(20rem, 80%);
+  block-size: 1.6rem;
+}
+.rgl-hero__pending--stats {
+  inline-size: 10rem;
+  /* A number over its label, as measured. */
+  block-size: 2.75rem;
+}
+@media (max-width: 720px) {
+  /* Phones wrap the one-line text onto two lines. */
+  .rgl-hero__text.rgl-hero__pending:not(.rgl-hero__text--catalog) {
+    block-size: 2.5rem;
+  }
+  /* Phones show three tags, one row (both heroes), so the row's height is known before the catalog arrives. */
+  .rgl-hero__pending--topics {
+    block-size: 1.6rem;
+  }
+}
+@media (max-width: 420px) {
+  /* Small phones: a headline in the band's large type takes two lines, so its placeholder does too. */
+  .rgl-hero__title.rgl-hero__pending {
+    block-size: 2.2em;
+  }
+}
+.rgl-hero__pending--topics::before,
+.rgl-hero__pending--stats::before {
+  content: none;
+}
+.rgl-hero__stats > div {
+  display: flex;
+  flex-direction: column-reverse;
+}
+.rgl-hero__stats dt {
+  color: var(--rgl-hero-muted);
+  font-size: var(--rgl-font-sm);
+}
+.rgl-hero__stats dd {
+  margin: 0;
+  font-size: 1.5rem;
+  line-height: 1.2;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+/* A word among the numbers ("yesterday"): smaller, on the numbers' baseline. */
+.rgl-hero__stat--text dd {
+  font-size: 1.05rem;
+  line-height: calc(1.5rem * 1.2);
+  font-weight: 600;
+}
+@media (max-width: 720px) {
+  .rgl-hero__inner {
+    padding: 1.75rem 0.75rem 1.5rem;
+  }
+  .rgl-hero__stats {
+    gap: 1.5rem;
+  }
+}
+
+/* Item page header (v0.20): the heroes' dark contour band as a rounded panel, the picture framed on the right, and a row
+   of fact tiles under it, so an item page looks like part of the same site as Home and Datasets. */
+.rgl-item__header.rgl-hero {
+  margin-block: 1rem 0;
+  padding: 2rem 2rem 2.25rem;
+  border-radius: calc(var(--rgl-radius) + 8px);
+}
+.rgl-item__header.rgl-hero .rgl-item__head {
+  position: relative;
+}
+.rgl-item__header.rgl-hero .rgl-item__title {
+  font-size: clamp(1.6rem, 3vw, 2.4rem);
+  color: var(--rgl-hero-text);
+}
+.rgl-item__header.rgl-hero :is(.rgl-item__kind, .rgl-item__byline) {
+  color: var(--rgl-hero-muted);
+}
+.rgl-item__header.rgl-hero .rgl-item__publisher {
+  color: var(--rgl-hero-text);
+}
+.rgl-item__header.rgl-hero .rgl-item__kindpill {
+  background: rgb(255 255 255 / 0.14);
+  color: #fff;
+  border: 1px solid rgb(255 255 255 / 0.25);
+}
+.rgl-item__header.rgl-hero .rgl-badge:not(.rgl-dialog *) {
+  background: rgb(255 255 255 / 0.94);
+  color: #0b1f3a;
+  border-color: transparent;
+}
+.rgl-item__header.rgl-hero .rgl-item__thumb {
+  border: 4px solid rgb(255 255 255 / 0.9);
+  box-shadow: 0 18px 40px rgb(2 8 23 / 0.45);
+}
+.rgl-item__header.rgl-hero .rgl-button:not(.rgl-button--primary):not(.rgl-dialog *) {
+  background: rgb(255 255 255 / 0.1);
+  border-color: rgb(255 255 255 / 0.35);
+  color: #fff;
+}
+.rgl-item__header.rgl-hero .rgl-button:not(.rgl-button--primary):not(.rgl-dialog *):hover {
+  background: rgb(255 255 255 / 0.18);
+}
+.rgl-item__header.rgl-hero .rgl-button--primary:not(.rgl-dialog *) {
+  background: #fff;
+  border-color: #fff;
+  color: #0b1f3a;
+}
+.rgl-item__header.rgl-hero .rgl-button--primary:not(.rgl-dialog *):hover {
+  background: #e2e8f0;
+}
+.rgl-item__header.rgl-hero .rgl-button:not(.rgl-dialog *):focus-visible {
+  outline: 3px solid #93c5fd;
+  outline-offset: 2px;
+}
+@media (max-width: 800px) {
+  .rgl-item__header.rgl-hero {
+    padding: 1rem 1rem 1.25rem;
+  }
+}
+@media (max-width: 720px) {
+  .rgl-hero__topics > li:nth-child(n + 4) {
+    display: none;
+  }
+}
+
+/* Every item page (datasets, web maps): the same gap between the hero and the tabbed panel. */
+.rgl-item__header.rgl-hero + .rgl-item__body {
+  margin-block-start: 1rem;
+}
+
+/* Datasets on one screen (v0.23): a shorter band and wider card pictures, so the toolbar and both rows of six results fit
+   a laptop-sized window under the bar. */
+.rgl-discover .rgl-hero__inner {
+  padding-block: 1.75rem 1.25rem;
+  gap: 0.75rem;
+}
+/* The item band's menus (More) open past its foot: the band keeps its corners without clipping. */
+.rgl-item__header.rgl-hero {
+  overflow: visible;
+  z-index: 2;
+}
+.rgl-item__header.rgl-hero::before {
+  border-radius: inherit;
+}
+.rgl-item__header.rgl-hero .rgl-hero__contours {
+  clip-path: inset(2rem round calc(var(--rgl-radius) + 8px));
+}
+@media (max-width: 720px) {
+  .rgl-item__header.rgl-hero .rgl-hero__contours {
+    clip-path: inset(2rem);
+  }
+}
+.rgl-home {
+  display: flex;
+  flex-direction: column;
+  /* The organization's banner, when one shows, sits between the bar and Home (SiteBanner publishes its height). */
+  block-size: calc(100dvh - var(--rgl-sitebar-h, 3.5rem) - var(--rgl-sitebanner-h, 0px));
+  min-block-size: 22rem;
+  overflow: hidden;
+  font-family: var(--rgl-font);
+}
+.rgl-home__hero {
+  position: relative;
+  isolation: isolate;
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  min-block-size: 0;
+  overflow: hidden;
+  background: var(--rgl-hero-bg);
+  color: var(--rgl-hero-text);
+}
+@media (max-width: 720px) {
+  /* Phones: the band starts at the top, so its text stays put when the featured row arrives below it. */
+  .rgl-home__hero {
+    align-items: flex-start;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* The home band's contour lines drift, slowly; the catalog's shorter band keeps them still. */
+  .rgl-home__hero .rgl-hero__contours {
+    animation: rgl-home-drift 90s ease-in-out infinite alternate;
+  }
+}
+.rgl-home--center :is(.rgl-hero__topics, .rgl-hero__stats) {
+  justify-content: center;
+}
+.rgl-home--center .rgl-hero__pending {
+  margin-inline: auto;
+}
+.rgl-home--image .rgl-hero__stats dt {
+  color: #e2e8f0;
+}
+.rgl-home__image {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+/* A picture gets a dark wash so white text stays readable on any photo. */
+.rgl-home--image .rgl-home__hero::before {
+  mask-image: none;
+  background: linear-gradient(90deg, rgb(2 8 23 / 0.78), rgb(2 8 23 / 0.45));
+}
+.rgl-home--image.rgl-home--center .rgl-home__hero::before {
+  background: rgb(2 8 23 / 0.6);
+}
+/* Same 80rem column as the site bar, so the title lines up under the site's name. */
+.rgl-home__inner {
+  display: grid;
+  justify-items: start;
+  align-content: center;
+  gap: 0.75rem;
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  max-inline-size: 80rem;
+  margin-inline: auto;
+  padding: 2rem 1.25rem;
+}
+.rgl-home--center .rgl-home__inner {
+  justify-items: center;
+  text-align: center;
+}
+.rgl-home--image .rgl-hero__text {
+  color: #e2e8f0;
+}
+.rgl-home__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-block-start: 0.25rem;
+}
+.rgl-home__buttons .rgl-button {
+  white-space: nowrap;
+  block-size: 2.75rem;
+  padding-inline: 1.1rem;
+  font-size: var(--rgl-font-md);
+}
+.rgl-home__buttons .rgl-button:focus-visible {
+  outline: 3px solid #93c5fd;
+  outline-offset: 2px;
+}
+.rgl-home__featured {
+  flex: none;
+  background: var(--rgl-bg);
+  border-block-start: 1px solid var(--rgl-border);
+}
+.rgl-home__featuredinner {
+  max-inline-size: 80rem;
+  margin-inline: auto;
+  padding: 1rem 1.25rem 1.25rem;
+}
+.rgl-home__featuredtitle {
+  margin: 0 0 0.75rem;
+  font-size: var(--rgl-font-md);
+  font-weight: 650;
+  color: var(--rgl-muted);
+}
+.rgl-home__tiles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rgl-home__tile {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem;
+  border: 1px solid var(--rgl-border);
+  border-radius: var(--rgl-radius);
+  background: var(--rgl-bg);
+  color: var(--rgl-text);
+  text-decoration: none;
+}
+.rgl-home__tile:hover {
+  background: var(--rgl-accent-soft);
+}
+.rgl-home__tile:focus-visible {
+  outline: 2px solid var(--rgl-focus);
+  outline-offset: 2px;
+}
+.rgl-home__thumb {
+  flex: none;
+  inline-size: 3.5rem;
+  block-size: 3.5rem;
+  border-radius: 4px;
+  object-fit: cover;
+  background: var(--rgl-surface);
+}
+.rgl-home__tiletext {
+  display: grid;
+  gap: 0.15rem;
+  min-inline-size: 0;
+}
+.rgl-home__tiletitle {
+  overflow-wrap: anywhere;
+  font-weight: 600;
+  font-size: var(--rgl-font-md);
+  line-height: 1.25;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.rgl-home__tilekind {
+  color: var(--rgl-muted);
+  font-size: var(--rgl-font-sm);
+}
+@media (max-width: 960px) {
+  .rgl-home__tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .rgl-home__tiles li:nth-child(n + 3) {
+    display: none;
+  }
+}
+@media (max-width: 720px) {
+  /* Phones: the band is as tall as its words, and the featured list below takes the rest of the screen, rather than
+     a tall empty band over a short list. */
+  .rgl-home__hero {
+    flex: none;
+  }
+  .rgl-home__featured {
+    flex: 1 1 auto;
+    min-block-size: 0;
+    overflow: hidden;
+  }
+  .rgl-home__tiles li:nth-child(n + 3) {
+    display: list-item;
+  }
+  /* Same insets and spacing as the Datasets band, so moving between the two pages moves nothing. */
+  .rgl-home__inner {
+    padding: 1.75rem 0.75rem 2.25rem;
+    gap: 0.75rem;
+  }
+  .rgl-home__featuredinner {
+    padding: 1rem;
+  }
+  .rgl-home__tiles {
+    gap: 0.5rem;
+  }
+  .rgl-home__thumb {
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+  }
+  /* Two equal buttons side by side, not two ragged ones stacked. */
+  .rgl-home__buttons {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+    inline-size: 100%;
+    max-inline-size: 26rem;
+  }
+}
+@media (max-width: 420px) {
+  /* A small phone: one featured item per row, so titles get the width to be read. */
+  .rgl-home__tiles {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-height: 760px) {
+  /* Shorter screens drop the extras first, the numbers and then the tags, so Home still fits one screen. */
+  .rgl-home__hero :is(.rgl-hero__stats, .rgl-hero__pending--stats) {
+    display: none;
+  }
+}
+@media (max-height: 640px) {
+  .rgl-home__hero :is(.rgl-hero__topics, .rgl-hero__pending--topics) {
+    display: none;
+  }
+}
+@media (max-height: 560px) {
+  /* Short screens (a phone on its side): the featured row goes first, so the page still never scrolls. */
+  .rgl-home__featured {
+    display: none;
+  }
+}
+.rgl-home--center .rgl-homestats {
+  justify-content: center;
+}
+.rgl-home--image .rgl-homestats__label {
+  color: #e2e8f0;
+}
+
+/* Recently updated, beside the title on wide screens: the newest three items on a glass panel, each with its picture,
+   title, a line of summary, and its kind and age. */
+.rgl-home__recent {
+  display: none;
+}
+@media (min-width: 1100px) {
+  .rgl-home__hero:has(.rgl-home__recent) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 28rem;
+    align-items: center;
+    column-gap: 3rem;
+    padding-inline: max(1.25rem, calc((100% - 80rem) / 2));
+  }
+  .rgl-home__hero:has(.rgl-home__recent) .rgl-home__inner {
+    max-inline-size: none;
+    margin-inline: 0;
+    padding-inline: 0;
+  }
+  .rgl-home__recent {
+    display: block;
+    padding: 1.1rem 0.75rem 0.5rem;
+    border: 1px solid rgb(255 255 255 / 0.18);
+    border-radius: calc(var(--rgl-radius) + 8px);
+    background: rgb(255 255 255 / 0.08);
+    backdrop-filter: blur(8px);
+    box-shadow: 0 12px 32px rgb(0 0 0 / 0.18);
+    color: var(--rgl-hero-text);
+  }
+}
+.rgl-home__recenttitle {
+  margin: 0 0.5rem 0.4rem;
+  font-size: var(--rgl-font-sm);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--rgl-hero-muted);
+}
+.rgl-home__recentlist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.rgl-home__recentlist li + li {
+  border-block-start: 1px solid rgb(255 255 255 / 0.12);
+}
+.rgl-home__recentrow {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.7rem 0.5rem;
+  border-radius: var(--rgl-radius);
+  color: inherit;
+  text-decoration: none;
+}
+.rgl-home__recentrow:hover {
+  background: rgb(255 255 255 / 0.1);
+}
+.rgl-home__recentthumb {
+  flex: none;
+  inline-size: 6.5rem;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--rgl-radius);
+  object-fit: cover;
+  background: rgb(255 255 255 / 0.1);
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.14);
+}
+.rgl-home__recenttext {
+  display: grid;
+  gap: 0.2rem;
+  min-inline-size: 0;
+}
+.rgl-home__recentname {
+  font-weight: 600;
+  line-height: 1.3;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rgl-home__recentsummary {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  color: var(--rgl-hero-text);
+  font-size: var(--rgl-font-sm);
+  line-height: 1.4;
+}
+.rgl-home__recentwhen {
+  color: var(--rgl-hero-muted);
+  font-size: var(--rgl-font-xs);
+}
+
+/* Home's tagline keeps two lines like the catalog's band, so the search sits at the same height on both pages. */
+.rgl-home .rgl-hero__text {
+  min-block-size: 3em;
+}
+@keyframes rgl-home-drift {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(-1.5%, 1%, 0) scale(1.02);
+  }
+}
+.rgl-homefields {
+  display: grid;
+  gap: 0.9rem;
+  max-inline-size: 36rem;
+}
+
+/* Home's numbers as tiles (v0.24): glass panels on the band, an icon, a large figure and its label. */
+.rgl-homestats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: 0.75rem 0 0;
+}
+.rgl-homestats__tile {
+  display: grid;
+  grid-template-columns: auto auto;
+  grid-template-areas: "icon value" "icon label";
+  align-items: center;
+  column-gap: 0.75rem;
+  min-inline-size: 9.5rem;
+  padding: 0.85rem 1.1rem;
+  border: 1px solid rgb(255 255 255 / 0.16);
+  border-radius: calc(var(--rgl-radius) + 6px);
+  background: rgb(255 255 255 / 0.08);
+  backdrop-filter: blur(6px);
+}
+.rgl-homestats dt {
+  display: contents;
+}
+.rgl-homestats__icon {
+  grid-area: icon;
+  display: grid;
+  place-items: center;
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  border-radius: 999px;
+  background: rgb(94 234 212 / 0.16);
+  color: #99f6e4;
+}
+.rgl-homestats__label {
+  grid-area: label;
+  color: var(--rgl-hero-muted);
+  font-size: var(--rgl-font-sm);
+}
+.rgl-homestats dd {
+  grid-area: value;
+  margin: 0;
+  font-size: 1.75rem;
+  line-height: 1.15;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.rgl-homestats__tile--text dd {
+  font-size: 1.2rem;
+  line-height: calc(1.75rem * 1.15);
+}
+@media (forced-colors: active) {
+  .rgl-homestats__tile {
+    border-color: CanvasText;
+  }
+}
+@media (max-width: 720px) {
+  /* Phones: the tiles share one row, figures over labels, without their icons. */
+  .rgl-homestats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+    inline-size: 100%;
+    gap: 0.5rem;
+  }
+  .rgl-homestats__tile {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "value" "label";
+    min-inline-size: 0;
+    padding: 0.6rem 0.7rem;
+  }
+  .rgl-homestats__icon {
+    display: none;
+  }
+  .rgl-homestats dd {
+    font-size: 1.3rem;
+  }
+  .rgl-homestats__tile--text dd {
+    font-size: 1rem;
+    line-height: calc(1.3rem * 1.15);
+  }
+}

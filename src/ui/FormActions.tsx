@@ -3,8 +3,9 @@ import { ActionButton } from "./ActionButton";
 import { Button } from "./Button";
 
 export interface FormActionsProps {
-  /** Saves the form. Return a promise: the button spins while it runs, then says Saved or Couldn't save. */
-  onSave: () => void | Promise<unknown>;
+  /** Saves the form. Return a promise: the button spins while it runs, then says Saved or Couldn't save. Leave out for a
+   * read-only form, whose footer is then just the Cancel button (labelled "Close" with `cancelLabel`). */
+  onSave?: () => void | Promise<unknown>;
   /** Leaves without saving (closes a dialog, or puts the form back as it was). Leave out for no Cancel button. */
   onCancel?: () => void;
   /** Default "Save". */
@@ -35,12 +36,14 @@ export function FormActions({
     <div className={["rgl-formactions", className].filter(Boolean).join(" ")}>
       {onCancel ? (
         <Button onClick={onCancel} disabled={cancelDisabled}>
-          <span className="rgl-trim">{cancelLabel}</span>
+          {cancelLabel}
         </Button>
       ) : null}
-      <ActionButton kind="primary" onClick={onSave} disabled={disabled} busyLabel="Saving" successLabel="Saved" errorLabel="Couldn't save">
-        {saveLabel}
-      </ActionButton>
+      {onSave ? (
+        <ActionButton variant="primary" onClick={onSave} disabled={disabled} busyLabel="Saving" successLabel="Saved" errorLabel="Couldn't save">
+          {saveLabel}
+        </ActionButton>
+      ) : null}
     </div>
   );
 }

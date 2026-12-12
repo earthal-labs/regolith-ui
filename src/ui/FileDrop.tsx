@@ -1,7 +1,35 @@
 import { FileUp, X } from "lucide-react";
-import { useId, useRef, useState, type ReactNode } from "react";
+import { forwardRef, useId, useRef, useState, type ReactNode } from "react";
 import { formatBytes } from "../catalog/render";
 import { Button, IconButton } from "./Button";
+
+export interface FilePickerProps {
+  /** File types the picker offers, as for <input accept>. */
+  accept?: string;
+  multiple?: boolean;
+  onFiles: (files: FileList | null) => void;
+}
+
+/**
+ * The system file picker, with no look of its own: open it from your own button with `ref.current?.click()`. FileDrop
+ * uses it; use it for an Upload button beside a field.
+ */
+export const FilePicker = /* @__PURE__ */ forwardRef<HTMLInputElement, FilePickerProps>(function FilePicker({ accept, multiple, onFiles }, ref) {
+  return (
+    <input
+      ref={ref}
+      type="file"
+      multiple={multiple}
+      accept={accept}
+      hidden
+      tabIndex={-1}
+      onChange={(e) => {
+        onFiles(e.target.files);
+        e.target.value = "";
+      }}
+    />
+  );
+});
 
 export interface FileDropProps {
   files: File[];
@@ -103,18 +131,7 @@ export function FileDrop({
         >
           {multiple ? "Choose files" : "Choose a file"}
         </Button>
-        <input
-          ref={input}
-          type="file"
-          multiple={multiple}
-          accept={accept}
-          hidden
-          tabIndex={-1}
-          onChange={(e) => {
-            add(e.target.files);
-            e.target.value = "";
-          }}
-        />
+        <FilePicker ref={input} multiple={multiple} accept={accept} onFiles={add} />
         {hint ? (
           <p id={hintId} className="rgl-filedrop__hint">
             {hint}

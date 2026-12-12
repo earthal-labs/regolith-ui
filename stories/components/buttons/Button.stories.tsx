@@ -12,7 +12,7 @@ const meta = {
   args: { children: "Add data", variant: "secondary", size: "md", loading: false, fullWidth: false, disabled: false },
   argTypes: {
     children: { control: "text", description: "The button's text." },
-    variant: { control: "inline-radio", options: ["secondary", "primary", "quiet", "danger"] },
+    variant: { control: "inline-radio", options: ["secondary", "primary", "quiet", "danger", "link"] },
     size: { control: "inline-radio", options: ["sm", "md", "lg"] },
     icon: iconArg(),
     iconEnd: iconArg("Icon shown after the text."),
@@ -105,4 +105,16 @@ export const States: Story = {
       </Stack>
     );
   },
+};
+
+/** `link`: an action inside text or a list, such as "Clear all" in a filter or a date to jump to. It is still a button. */
+export const Link: Story = {
+  render: () => (
+    <p style={{ margin: 0 }}>
+      3 filters on.{" "}
+      <Button variant="link" size="sm">
+        Clear all
+      </Button>
+    </p>
+  ),
 };

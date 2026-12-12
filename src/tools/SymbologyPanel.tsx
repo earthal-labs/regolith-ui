@@ -1,4 +1,7 @@
-import { useEffect, useId, useMemo, useState, type ReactElement } from "react";
+import { NumberField } from "../ui/NumberField";
+import { Slider } from "../ui/Slider";
+import { SwatchPicker } from "../ui/SwatchPicker";
+import { useEffect, useMemo, useState, type ReactElement } from "react";
 import { formatNumber } from "../catalog/legend";
 import {
   classBreaks,
@@ -37,6 +40,8 @@ import { styleFromMap } from "../catalog/saveStyle";
 import { Dialog } from "../ui/Dialog";
 import { FormActions } from "../ui/FormActions";
 import { TextField } from "../ui/TextField";
+import { Select } from "../ui/Select";
+import { ColorInput } from "../ui/ColorInput";
 import { Notice } from "../layout/feedback";
 import { Button } from "../ui/Button";
 
@@ -140,59 +145,8 @@ function Footer({ id, sym, changed, copy, onReset }: { id: string; sym: Symbolog
 // ---------------------------------------------------------------------------------------------------------------------
 // Shared controls
 
-/** A number box that applies on Enter or leaving it, so half-typed numbers ("-", "1.") never reach the map. */
-function NumberField({ label, value, onCommit, invalid }: { label: string; value: number | undefined; onCommit: (v: number) => void; invalid?: string }) {
-  const id = useId();
-  const [text, setText] = useState(value === undefined ? "" : String(value));
-  useEffect(() => setText(value === undefined ? "" : String(value)), [value]);
-  const commit = () => {
-    const n = Number(text);
-    if (text.trim() !== "" && Number.isFinite(n) && n !== value) onCommit(n);
-    else setText(value === undefined ? "" : String(value));
-  };
-  return (
-    <span className="rgl-field rgl-field--block rgl-symbology__number">
-      <label htmlFor={id}>{label}</label>
-      <input
-        id={id}
-        type="text"
-        inputMode="decimal"
-        value={text}
-        aria-invalid={invalid ? true : undefined}
-        onChange={(e) => setText(e.target.value)}
-        onBlur={commit}
-        onKeyDown={(e) => {
-          if (e.key === "Enter") commit();
-        }}
-      />
-    </span>
-  );
-}
-
-function Select<T extends string>({
-  label,
-  value,
-  options,
-  onChange,
-}: {
-  label: string;
-  value: T;
-  options: { value: T; label: string }[];
-  onChange: (v: T) => void;
-}) {
-  const id = useId();
-  return (
-    <span className="rgl-field rgl-field--block">
-      <label htmlFor={id}>{label}</label>
-      <select id={id} value={value} onChange={(e) => onChange(e.target.value as T)}>
-        {options.map((o) => (
-          <option key={o.value} value={o.value}>
-            {o.label}
-          </option>
-        ))}
-      </select>
-    </span>
-  );
+function NumberFieldSm({ label, value, onCommit, invalid }: { label: string; value: number | undefined; onCommit: (v: number) => void; invalid?: string }) {
+  return <NumberField size="sm" className="rgl-symbology__number" label={label} value={value} status={invalid ? "invalid" : "idle"} onCommit={onCommit} />;
 }
 
 /** Colour ramps as a radio group of swatches, with Reverse. */
@@ -205,22 +159,18 @@ function RampPicker({
   reverse: boolean | undefined;
   onChange: (c: string, r: boolean) => void;
 }) {
-  const name = useId();
   const ramps = colormap && !PANEL_RAMPS.includes(colormap) ? [colormap, ...PANEL_RAMPS] : PANEL_RAMPS;
   return (
-    <fieldset className="rgl-symbology__ramps">
-      <legend className="rgl-segmented__legend">Colours</legend>
-      <div className="rgl-symbology__rampgrid">
-        {ramps.map((r) => (
-          <label key={r} className="rgl-symbology__ramp" title={RAMP_LABELS[r] ?? r}>
-            <input type="radio" name={name} value={r} checked={(colormap ?? "viridis") === r} onChange={() => onChange(r, !!reverse)} />
-            <span className="rgl-symbology__swatch" style={{ background: rampGradient(r, reverse) }} aria-hidden="true" />
-            <span className="rgl-visually-hidden">{RAMP_LABELS[r] ?? r}</span>
-          </label>
-        ))}
-      </div>
+    <SwatchPicker
+      className="rgl-symbology__ramps"
+      shape="bar"
+      label="Colours"
+      value={colormap ?? "viridis"}
+      onChange={(r) => onChange(r, !!reverse)}
+      options={ramps.map((r) => ({ value: r, label: RAMP_LABELS[r] ?? r, swatch: rampGradient(r, reverse) }))}
+    >
       <Switch label="Reverse" checked={!!reverse} onChange={(v) => onChange(colormap ?? "viridis", v)} className="rgl-symbology__reverse" />
-    </fieldset>
+    </SwatchPicker>
   );
 }
 
@@ -302,12 +252,7 @@ function ClassTable({
           {colors.map((c, i) => (
             <tr key={i}>
               <td>
-                <input
-                  type="color"
-                  value={c}
-                  aria-label={`Colour of class ${i + 1}`}
-                  onChange={(e) => onColors(colors.map((x, j) => (j === i ? e.target.value : x)))}
-                />
+                <ColorInput swatchOnly label={`Colour of class ${i + 1}`} value={c} onChange={(v) => onColors(colors.map((x, j) => (j === i ? v : x)))} />
               </td>
               <td className="rgl-symbology__from">{i === 0 ? (stats ? formatNumber(stats.min) : "Lowest") : formatNumber(breaks[i - 1])}</td>
               <td>
@@ -331,27 +276,7 @@ function ClassTable({
 }
 
 function BreakInput({ value, label, onCommit }: { value: number; label: string; onCommit: (v: number) => void }) {
-  const [text, setText] = useState(String(value));
-  useEffect(() => setText(String(value)), [value]);
-  const commit = () => {
-    const n = Number(text);
-    if (text.trim() !== "" && Number.isFinite(n) && n !== value) onCommit(n);
-    else setText(String(value));
-  };
-  return (
-    <input
-      className="rgl-symbology__break"
-      type="text"
-      inputMode="decimal"
-      aria-label={label}
-      value={text}
-      onChange={(e) => setText(e.target.value)}
-      onBlur={commit}
-      onKeyDown={(e) => {
-        if (e.key === "Enter") commit();
-      }}
-    />
-  );
+  return <NumberField size="sm" hideLabel className="rgl-symbology__break" label={label} value={value} onCommit={onCommit} />;
 }
 
 /** Method and class count, then the class table. */
@@ -369,12 +294,14 @@ function ClassifiedControls({ sym, stats, set, methods }: { sym: Symbology; stat
     <>
       <div className="rgl-symbology__row">
         <Select
+          size="sm"
           label="Method"
           value={method}
           options={methods.map((m) => ({ value: m, label: METHOD_LABELS[m] }))}
           onChange={(m) => (m === "manual" ? set({ ...sym, method: m }) : reclass(m, k))}
         />
         <Select
+          size="sm"
           label="Classes"
           value={String(k)}
           options={Array.from({ length: MAX_CLASSES - MIN_CLASSES + 1 }, (_, i) => ({ value: String(i + MIN_CLASSES), label: String(i + MIN_CLASSES) }))}
@@ -455,8 +382,6 @@ function VectorOptions({
   const stale = saved && saved.type !== "single" && saved.field && !target.fields.some((f) => f.name === saved.field) ? saved.field : undefined;
   const sym = stale ? undefined : saved;
   const [nonce, setNonce] = useState(0);
-  const fieldId = useId();
-  const colorId = useId();
   const field = sym && sym.type !== "single" ? target.fields.find((f) => f.name === sym.field) : undefined;
   const loaded = useValues(target, field?.name, nonce);
   const [pending, setPending] = useState<string | null>(null);
@@ -486,30 +411,20 @@ function VectorOptions({
 
   return (
     <>
-      <span className="rgl-field rgl-field--block">
-        <label htmlFor={fieldId}>Colour by</label>
-        <select
-          id={fieldId}
-          value={by}
-          onChange={(e) => {
-            const v = e.target.value;
-            if (v === "@single") set({ type: "single", color: sym?.color ?? DEFAULT_COLOR, size: sym?.size });
-            else if (v) setPending(v);
-          }}
-        >
-          {sym === undefined ? <option value="">The layer&rsquo;s own style</option> : null}
-          <option value="@single">One colour</option>
-          {target.fields.length ? (
-            <optgroup label="Fields">
-              {target.fields.map((f) => (
-                <option key={f.name} value={f.name}>
-                  {fieldLabel(f)}
-                </option>
-              ))}
-            </optgroup>
-          ) : null}
-        </select>
-      </span>
+      <Select
+        size="sm"
+        label="Colour by"
+        value={by}
+        onChange={(v) => {
+          if (v === "@single") set({ type: "single", color: sym?.color ?? DEFAULT_COLOR, size: sym?.size });
+          else if (v) setPending(v);
+        }}
+        options={[
+          ...(sym === undefined ? [{ value: "", label: "The layer\u2019s own style" }] : []),
+          { value: "@single", label: "One colour" },
+          ...(target.fields.length ? [{ group: "Fields", options: target.fields.map((f) => ({ value: f.name, label: fieldLabel(f) })) }] : []),
+        ]}
+      />
 
       {stale ? (
         <p className="rgl-muted">The saved style colours by &ldquo;{stale}&rdquo;, a field this layer no longer has, so its own style is shown.</p>
@@ -525,12 +440,7 @@ function VectorOptions({
         </p>
       ) : null}
 
-      {sym?.type === "single" ? (
-        <span className="rgl-field rgl-field--block">
-          <label htmlFor={colorId}>Colour</label>
-          <input id={colorId} type="color" value={sym.color ?? DEFAULT_COLOR} onChange={(e) => set({ ...sym, color: e.target.value })} />
-        </span>
-      ) : null}
+      {sym?.type === "single" ? <ColorInput size="sm" label="Colour" value={sym.color ?? DEFAULT_COLOR} onChange={(color) => set({ ...sym, color })} /> : null}
 
       {sym && field && !pending && loaded.state === "ready" ? (
         <>
@@ -566,8 +476,8 @@ function VectorOptions({
           {sym.type === "continuous" && stats ? (
             <>
               <div className="rgl-symbology__row">
-                <NumberField label="From" value={sym.min} onCommit={(v) => set({ ...sym, min: v, max: Math.max(sym.max ?? v + 1, v + Number.EPSILON) })} />
-                <NumberField label="To" value={sym.max} onCommit={(v) => v > (sym.min ?? -Infinity) && set({ ...sym, max: v })} />
+                <NumberFieldSm label="From" value={sym.min} onCommit={(v) => set({ ...sym, min: v, max: Math.max(sym.max ?? v + 1, v + Number.EPSILON) })} />
+                <NumberFieldSm label="To" value={sym.max} onCommit={(v) => v > (sym.min ?? -Infinity) && set({ ...sym, max: v })} />
               </div>
               <RampPicker colormap={sym.colormap} reverse={sym.reverse} onChange={(c, r) => set({ ...sym, colormap: c, reverse: r })} />
             </>
@@ -596,17 +506,17 @@ function UniqueControls({ sym, values, set }: { sym: Symbology; values: unknown[
       <ul>
         {cats.map((c, i) => (
           <li key={c.value}>
-            <input
-              type="color"
+            <ColorInput
+              swatchOnly
+              label={`Colour for ${c.label ?? c.value}`}
               value={c.color}
-              aria-label={`Colour for ${c.label ?? c.value}`}
-              onChange={(e) => set({ ...sym, categories: cats.map((x, j) => (j === i ? { ...x, color: e.target.value } : x)) })}
+              onChange={(v) => set({ ...sym, categories: cats.map((x, j) => (j === i ? { ...x, color: v } : x)) })}
             />
             <span>{c.label ?? c.value}</span>
           </li>
         ))}
         <li>
-          <input type="color" value={sym.other ?? OTHER_COLOR} aria-label="Colour for other values" onChange={(e) => set({ ...sym, other: e.target.value })} />
+          <ColorInput swatchOnly label="Colour for other values" value={sym.other ?? OTHER_COLOR} onChange={(other) => set({ ...sym, other })} />
           <span>
             Other{rest > 0 ? ` (${rest} more value${rest === 1 ? "" : "s"})` : ""}
             {cats.length >= MAX_CATEGORIES ? <span className="rgl-muted"> · the {MAX_CATEGORIES} most common are listed</span> : null}
@@ -618,23 +528,7 @@ function UniqueControls({ sym, values, set }: { sym: Symbology; values: unknown[
 }
 
 function SizeSlider({ label, value, onChange }: { label: string; value: number; onChange: (v: number) => void }) {
-  const id = useId();
-  return (
-    <div className="rgl-layerrow__opacity rgl-symbology__size">
-      <label htmlFor={id}>{label}</label>
-      <input
-        id={id}
-        type="range"
-        min={0.5}
-        max={16}
-        step={0.5}
-        value={value}
-        aria-valuetext={`${value} pixels`}
-        onChange={(e) => onChange(Number(e.target.value))}
-      />
-      <span className="rgl-muted">{value} px</span>
-    </div>
-  );
+  return <Slider className="rgl-symbology__size" label={label} min={0.5} max={16} step={0.5} value={value} format={(v) => `${v} px`} onChange={onChange} />;
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -709,24 +603,25 @@ function RasterControls({
       {current.type === "stretch" ? (
         <>
           <Select
+            size="sm"
             label="Stretch"
             value={current.stretch ?? "custom"}
             options={methods.stretch.map((m) => ({ value: m, label: STRETCH_LABELS[m] }))}
             onChange={(m) => setStretch(m)}
           />
           {current.stretch === "percent" ? (
-            <NumberField
+            <NumberFieldSm
               label="Percent clipped at each end"
               value={current.percent ?? 2}
               onCommit={(v) => setStretch("percent", { percent: Math.max(0, Math.min(49, v)) })}
             />
           ) : null}
           {current.stretch === "stddev" ? (
-            <NumberField label="Standard deviations" value={current.stddevs ?? 2} onCommit={(v) => setStretch("stddev", { stddevs: Math.max(0.1, v) })} />
+            <NumberFieldSm label="Standard deviations" value={current.stddevs ?? 2} onCommit={(v) => setStretch("stddev", { stddevs: Math.max(0.1, v) })} />
           ) : null}
           <div className="rgl-symbology__row">
-            <NumberField label="From" value={current.min} onCommit={(v) => v < (current.max ?? Infinity) && set({ ...current, stretch: "custom", min: v })} />
-            <NumberField label="To" value={current.max} onCommit={(v) => v > (current.min ?? -Infinity) && set({ ...current, stretch: "custom", max: v })} />
+            <NumberFieldSm label="From" value={current.min} onCommit={(v) => v < (current.max ?? Infinity) && set({ ...current, stretch: "custom", min: v })} />
+            <NumberFieldSm label="To" value={current.max} onCommit={(v) => v > (current.min ?? -Infinity) && set({ ...current, stretch: "custom", max: v })} />
           </div>
           <RampPicker
             colormap={current.colormap ?? base.colormap}
@@ -833,6 +728,7 @@ function WindOptions({
         layers.length ? (
           <>
             <Select
+              size="sm"
               label="Colour streaks by"
               value={streakLayer ?? ""}
               options={layers.map((l) => ({ value: l, label: titleOf(l) }))}

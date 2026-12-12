@@ -1,3 +1,4 @@
+import { Button } from "../ui/Button";
 import { useEffect, useId, useMemo, useRef, type ReactElement } from "react";
 import { shortTime, stepIndexAt, timeScale } from "../catalog/time";
 import { formatFigure } from "../data/SummaryStats";
@@ -89,9 +90,9 @@ export function FeatureTimeline({ collectionId, featureKey, column, unit, format
             {series.map((s, i) => (
               <tr key={s.time} aria-current={i === current ? "true" : undefined} className={i === current ? "rgl-timeline__current" : undefined}>
                 <th scope="row" className="rgl-chart__label">
-                  <button type="button" className="rgl-timeline__pick" onClick={() => pick(s.time)} aria-label={`Show ${label(s.time)} on the map`}>
+                  <Button variant="link" size="sm" className="rgl-timeline__pick" onClick={() => pick(s.time)} aria-label={`Show ${label(s.time)} on the map`}>
                     {label(s.time)}
-                  </button>
+                  </Button>
                 </th>
                 <td className="rgl-chart__cell">
                   <span className="rgl-chart__track" aria-hidden="true">

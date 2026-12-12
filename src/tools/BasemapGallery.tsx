@@ -1,5 +1,7 @@
+import type { ReactElement } from "react";
+import { PanelBox } from "../layout/Panel";
+import { SwatchPicker } from "../ui/SwatchPicker";
 import type { StyleSpecification } from "maplibre-gl";
-import { useId } from "react";
 import { usePortolan } from "../context/PortolanContext";
 
 export interface BasemapOption {
@@ -37,26 +39,25 @@ export interface BasemapGalleryProps {
 }
 
 /** Choose the basemap under the data. Data layers, filters and opacity carry over. */
-export function BasemapGallery({ options = DEFAULT_BASEMAPS, defaultValue, className }: BasemapGalleryProps) {
+export function BasemapGallery({ options = DEFAULT_BASEMAPS, defaultValue, className }: BasemapGalleryProps): ReactElement {
   const { basemap, setBasemap } = usePortolan();
-  const name = useId();
   const current = options.find((o) => o.style === basemap)?.id ?? defaultValue ?? options[0]?.id;
   return (
-    <fieldset className={["rgl-panel rgl-basemaps", className].filter(Boolean).join(" ")}>
-      <legend className="rgl-visually-hidden">Basemap</legend>
-      <div className="rgl-basemaps__grid">
-        {options.map((o) => (
-          <label key={o.id} className="rgl-basemap">
-            <input type="radio" name={name} value={o.id} checked={current === o.id} onChange={() => setBasemap(o.style)} />
-            <span
-              className="rgl-basemap__preview"
-              style={{ background: o.preview?.includes("://") ? `center / cover url(${o.preview})` : o.preview }}
-              aria-hidden="true"
-            />
-            <span className="rgl-basemap__title">{o.title}</span>
-          </label>
-        ))}
-      </div>
-    </fieldset>
+    <PanelBox className={["rgl-basemaps", className].filter(Boolean).join(" ")}>
+      <SwatchPicker
+        label="Basemap"
+        hideLabel
+        value={current}
+        onChange={(id) => {
+          const o = options.find((x) => x.id === id);
+          if (o) setBasemap(o.style);
+        }}
+        options={options.map((o) => ({
+          value: o.id,
+          label: o.title,
+          swatch: (o.preview?.includes("://") ? `center / cover url(${o.preview})` : o.preview) ?? "var(--rgl-surface)",
+        }))}
+      />
+    </PanelBox>
   );
 }

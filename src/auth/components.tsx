@@ -87,6 +87,7 @@ export function UserMenu({ items = [], signOut = true }: UserMenuProps) {
     <>
       <Dropdown
         label={`Account: ${name}`}
+        triggerVariant="none"
         triggerClassName="rgl-avatar-button"
         labelAsText
         trigger={<Avatar name={name} src={picture} decorative />}

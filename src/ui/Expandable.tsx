@@ -1,3 +1,4 @@
+import { Button } from "./Button";
 import { ChevronDown, ChevronUp } from "lucide-react";
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactElement, type ReactNode } from "react";
 
@@ -93,10 +94,16 @@ export function Expandable({
         {children}
       </div>
       {overflows || open ? (
-        <button type="button" className="rgl-linkbutton rgl-expandable__toggle" aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}>
+        <Button
+          variant="link"
+          className="rgl-expandable__toggle"
+          aria-expanded={open}
+          aria-controls={id}
+          onClick={() => setOpen(!open)}
+          iconEnd={open ? <ChevronUp size={16} aria-hidden="true" /> : <ChevronDown size={16} aria-hidden="true" />}
+        >
           {open ? "View less" : "View more"}
-          {open ? <ChevronUp size={16} aria-hidden="true" /> : <ChevronDown size={16} aria-hidden="true" />}
-        </button>
+        </Button>
       ) : null}
     </div>
   );

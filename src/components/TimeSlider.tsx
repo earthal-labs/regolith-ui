@@ -1,4 +1,5 @@
-import { Pause, Play } from "lucide-react";
+import { PanelBox } from "../layout/Panel";
+import { PlayButton } from "../ui/PlayButton";
 import type { Map as MapLibreMap } from "maplibre-gl";
 import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type ReactElement } from "react";
 import { prefersReducedMotion } from "../ui/media";
@@ -142,30 +143,30 @@ export function TimeSlider({
     }
   };
 
-  const classes = ["rgl-panel rgl-time", className].filter(Boolean).join(" ");
+  const classes = ["rgl-time", className].filter(Boolean).join(" ");
   if (loading) {
     return (
-      <div className={classes} aria-busy="true">
+      <PanelBox className={classes} aria-busy="true">
         <p className="rgl-muted" role="status">
           Loading dates&hellip;
         </p>
-      </div>
+      </PanelBox>
     );
   }
   if (times.length === 0) {
     return (
-      <div className={classes}>
+      <PanelBox className={classes}>
         <p className="rgl-muted">No dates to step through.</p>
-      </div>
+      </PanelBox>
     );
   }
 
   if (times.length === 1) {
     // One date: nothing to step through, so show it plainly.
     return (
-      <div className={classes}>
+      <PanelBox className={classes}>
         <span className="rgl-time__value">{format(times[0]!)}</span>
-      </div>
+      </PanelBox>
     );
   }
 
@@ -192,21 +193,13 @@ export function TimeSlider({
     End: () => times.length - 1,
   };
   return (
-    <div className={classes} data-playing={playing || undefined}>
-      <button
-        type="button"
-        className="rgl-time__play"
-        aria-pressed={playing}
-        aria-label={playing ? "Pause" : "Play"}
-        title={playing ? "Pause" : "Play"}
-        onClick={() => setPlaying(!playing)}
-      >
-        {playing ? <Pause size={18} aria-hidden="true" fill="currentColor" /> : <Play size={18} aria-hidden="true" fill="currentColor" />}
-      </button>
+    <PanelBox className={classes} data-playing={playing || undefined}>
+      <PlayButton playing={playing} onToggle={() => setPlaying(!playing)} />
       <div className="rgl-time__track" style={{ "--rgl-time-at": `${at(index)}%` } as CSSProperties}>
         <output htmlFor={id} className="rgl-time__value" aria-live={playing ? "off" : "polite"}>
           {current ? format(current) : ""}
         </output>
+        {/* base-components: the time track is this component's own control (ticks, playback); PeriodTimeSlider shares its styles. */}
         <input
           id={id}
           className="rgl-time__range"
@@ -227,7 +220,7 @@ export function TimeSlider({
         />
         <TimeTicks ticks={ticks} steps={positions} current={index} />
       </div>
-    </div>
+    </PanelBox>
   );
 }
 

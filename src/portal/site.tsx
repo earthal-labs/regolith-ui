@@ -1,5 +1,8 @@
-import { Check, Eye, ImageUp, Plus, X } from "lucide-react";
-import { useEffect, useId, useRef, useState, type ReactElement, type ReactNode } from "react";
+import { FilePicker } from "../ui/FileDrop";
+import { Select } from "../ui/Select";
+import { SwatchPicker } from "../ui/SwatchPicker";
+import { Eye, ImageUp, Plus, X } from "lucide-react";
+import { useEffect, useId, useRef, useState, type ReactElement } from "react";
 import { usePortolan } from "../context/PortolanContext";
 import { Notice } from "../layout/feedback";
 import { Skeleton } from "../ui/Skeleton";
@@ -95,18 +98,7 @@ export function BrandImageField({ label, hint, value, onChange, shape = "logo" }
         message={!inline && bad ? "Use an https:// address or a path such as /images/logo.svg." : undefined}
         suffix={tools}
       />
-      <input
-        ref={fileRef}
-        type="file"
-        accept="image/png,image/jpeg,image/gif,image/webp,image/svg+xml"
-        className="rgl-visually-hidden"
-        tabIndex={-1}
-        aria-hidden="true"
-        onChange={(e) => {
-          pick(e.target.files?.[0]);
-          e.target.value = "";
-        }}
-      />
+      <FilePicker ref={fileRef} accept="image/png,image/jpeg,image/gif,image/webp,image/svg+xml" onFiles={(files) => pick(files?.[0])} />
       {fileError ? <InputMessage status="invalid">{fileError}</InputMessage> : null}
     </div>
   );
@@ -128,32 +120,17 @@ export function AccentPicker({ value, onChange, hex: hexField = true, hint = nul
   const [hex, setHex] = useState(current);
   useEffect(() => setHex(current), [current]);
   const shown = readableAccent(current);
-  const custom = !BRAND_SWATCHES.some((s) => s.value === current);
   return (
-    <fieldset className="rgl-accent">
-      <legend className="rgl-textfield__label">Accent colour</legend>
-      {hint ? <span className="rgl-textfield__hint">{hint}</span> : null}
-      <div className="rgl-accent__swatches">
-        {BRAND_SWATCHES.map((s) => {
-          const on = s.value === current;
-          return (
-            <label key={s.value} className="rgl-accent__swatch" style={{ background: s.value }} title={s.label}>
-              <input
-                type="radio"
-                name={`${id}-swatch`}
-                className="rgl-visually-hidden"
-                checked={on}
-                onChange={() => onChange(s.value === DEFAULT_ACCENT ? undefined : s.value)}
-                aria-label={s.label}
-              />
-              {on ? <Check size={16} aria-hidden="true" /> : null}
-            </label>
-          );
-        })}
-        <label className={["rgl-accent__custom", custom ? "rgl-accent__custom--on" : ""].filter(Boolean).join(" ")} title="Any colour">
-          <input type="color" value={current} onChange={(e) => onChange(e.target.value.toLowerCase())} aria-label="Any colour" />
-        </label>
-      </div>
+    <SwatchPicker
+      className="rgl-accent"
+      shape="circle"
+      label="Accent colour"
+      hint={hint}
+      value={current}
+      onChange={(v) => onChange(v === DEFAULT_ACCENT ? undefined : v)}
+      options={BRAND_SWATCHES.map((sw) => ({ value: sw.value, label: sw.label, swatch: sw.value }))}
+      anyColor={{ value: current, onChange: (v) => onChange(v) }}
+    >
       {hexField ? (
         <div className="rgl-accent__hex">
           <TextField
@@ -176,7 +153,7 @@ export function AccentPicker({ value, onChange, hex: hexField = true, hint = nul
           Shown as {shown}, a little darker, so white text on it and links in it stay readable ({contrastRatio(shown, "#ffffff").toFixed(1)}:1).
         </InputMessage>
       ) : null}
-    </fieldset>
+    </SwatchPicker>
   );
 }
 
@@ -488,26 +465,22 @@ export function SiteSettings({ homeDefaults, headingLevel = 2, basemaps = DEFAUL
       preview: [basemapTitle, mapDefs.units === "imperial" ? "Imperial" : "Metric"].filter(Boolean).join(" · "),
       children: (
         <div className="rgl-sitesettings__grid">
-          <SelectField label="Basemap" value={mapDefs.basemap ?? basemaps[0]?.id ?? ""} onChange={(basemap) => setMap({ basemap })}>
-            {basemaps.map((b) => (
-              <option key={b.id} value={b.id}>
-                {b.title}
-              </option>
-            ))}
-          </SelectField>
-          <SelectField
+          <Select
+            label="Basemap"
+            value={mapDefs.basemap ?? basemaps[0]?.id ?? ""}
+            onChange={(basemap) => setMap({ basemap })}
+            options={basemaps.map((b) => ({ value: b.id, label: b.title }))}
+          />
+          <Select
             label="Opens on"
             value={startAt}
             onChange={(id) => setMap({ bbox: id ? (placed.find((c) => c.id === id)?.bbox as MapDefaults["bbox"]) : undefined })}
-          >
-            <option value="">All the data</option>
-            {startAt === "custom" ? <option value="custom">The area set before</option> : null}
-            {placed.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.title}
-              </option>
-            ))}
-          </SelectField>
+            options={[
+              { value: "", label: "All the data" },
+              ...(startAt === "custom" ? [{ value: "custom", label: "The area set before" }] : []),
+              ...placed.map((c) => ({ value: c.id, label: c.title })),
+            ]}
+          />
           <SegmentedControl
             label="Units"
             options={[
@@ -604,19 +577,6 @@ export function SiteSettings({ homeDefaults, headingLevel = 2, basemaps = DEFAUL
           <HomePreview home={home} defaults={homeDefaults} />
         </Dialog>
       ) : null}
-    </div>
-  );
-}
-
-/** A labelled native select, styled like the other fields. */
-function SelectField({ label, value, onChange, children }: { label: string; value: string; onChange: (value: string) => void; children: ReactNode }) {
-  const id = useId();
-  return (
-    <div className="rgl-field rgl-field--block rgl-selectfield">
-      <label htmlFor={id}>{label}</label>
-      <select id={id} value={value} onChange={(e) => onChange(e.target.value)}>
-        {children}
-      </select>
     </div>
   );
 }

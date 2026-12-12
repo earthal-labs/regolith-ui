@@ -120,8 +120,8 @@ export interface ShareButtonProps {
  */
 export function ShareButton({ label = "Copy link to this view", className }: ShareButtonProps) {
   return (
-    <CopyButton value={() => window.location.href} what="Link" icon={<Link2 size={16} aria-hidden="true" />} className={className}>
-      <span className="rgl-button__text">{label}</span>
+    <CopyButton value={() => window.location.href} what="Link" icon={<Link2 size={16} aria-hidden="true" />} collapse className={className}>
+      {label}
     </CopyButton>
   );
 }

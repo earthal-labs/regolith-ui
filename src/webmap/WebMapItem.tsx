@@ -9,7 +9,7 @@ import { HeroBackdrop } from "../discovery/HeroParts";
 import { Avatar } from "../ui/Avatar";
 import { ConfirmDialog } from "../ui/ConfirmDialog";
 import { CollectionThumbnail } from "../ui/CollectionThumbnail";
-import { CopyRow } from "../data/DataUrls";
+import { CopyList, CopyRow } from "../data/DataUrls";
 import { Expandable } from "../ui/Expandable";
 import { firstSentence, ItemFacts, ItemOverview, ItemTags, ItemTerms, itemSideColumn, textField } from "../data/itemSections";
 import { Tabs } from "../layout/Tabs";
@@ -67,7 +67,6 @@ export function WebMapItem({
   if (!c || !record) return null;
   const { map } = record;
   const Heading = `h${headingLevel}` as ElementType;
-  const Sub = `h${headingLevel + 1}` as ElementType;
   const info = datasetFacts(c);
   const freshness = freshnessLabel(info);
   const who = byline ?? info.publisher;
@@ -109,9 +108,9 @@ export function WebMapItem({
             />
             <span className="rgl-mapitem__layertext">
               {dataset && onOpenLayer ? (
-                <button type="button" className="rgl-linkbutton" onClick={() => onOpenLayer(l.collection)}>
+                <Button variant="link" onClick={() => onOpenLayer(l.collection)}>
                   {name}
-                </button>
+                </Button>
               ) : (
                 <span>{name}</span>
               )}
@@ -201,7 +200,8 @@ export function WebMapItem({
             {menu.length ? (
               <Dropdown
                 label="More actions"
-                triggerClassName="rgl-button rgl-item__more"
+                triggerVariant="secondary"
+                triggerClassName="rgl-item__more"
                 trigger={<MoreHorizontal size={18} aria-hidden="true" />}
                 items={menu}
               />
@@ -218,12 +218,9 @@ export function WebMapItem({
           <ItemFacts rows={facts} headingLevel={(headingLevel + 1) as 2 | 3 | 4} />
           <ItemTags tags={map.tags ?? []} headingLevel={(headingLevel + 1) as 2 | 3 | 4} />
           {link ? (
-            <section className="rgl-item__card rgl-urls">
-              <Sub className="rgl-item__subtitle">Share</Sub>
-              <ul className="rgl-urls__list">
-                <CopyRow name="Map link" url={link} />
-              </ul>
-            </section>
+            <CopyList className="rgl-item__card" heading="Share" headingLevel={(headingLevel + 1) as 2 | 3 | 4}>
+              <CopyRow name="Map link" url={link} />
+            </CopyList>
           ) : null}
         </aside>
       </div>

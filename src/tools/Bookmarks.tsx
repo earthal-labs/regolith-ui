@@ -1,5 +1,7 @@
+import { PanelBox } from "../layout/Panel";
+import { TextField } from "../ui/TextField";
 import { BookmarkPlus, Bookmark as BookmarkIcon, Trash2 } from "lucide-react";
-import { useEffect, useId, useState } from "react";
+import { useEffect, useState } from "react";
 import type { BBox } from "../catalog/types";
 import { zoomToBBox } from "../catalog/geo";
 import { usePortolan } from "../context/PortolanContext";
@@ -37,7 +39,6 @@ export function Bookmarks({ bookmarks = [], allowAdd = true, storageKey, classNa
   const [name, setName] = useState("");
   // Saving a view is an action: a button first, then the name field once it is pressed.
   const [adding, setAdding] = useState(false);
-  const inputId = useId();
 
   useEffect(() => {
     if (storageKey && typeof localStorage !== "undefined") localStorage.setItem(storageKey, JSON.stringify(saved));
@@ -57,7 +58,7 @@ export function Bookmarks({ bookmarks = [], allowAdd = true, storageKey, classNa
     setName("");
   };
   return (
-    <div className={["rgl-panel rgl-bookmarks", className].filter(Boolean).join(" ")}>
+    <PanelBox className={["rgl-bookmarks", className].filter(Boolean).join(" ")}>
       {all.length === 0 && !adding ? (
         <EmptyState compact icon={<BookmarkIcon size={22} />} heading="No bookmarks yet" headingLevel={3} action={addButton}>
           <p>Save a view to come back to it.</p>
@@ -67,10 +68,9 @@ export function Bookmarks({ bookmarks = [], allowAdd = true, storageKey, classNa
         <ul className="rgl-bookmarks__list">
           {all.map((b, i) => (
             <li key={`${b.name}-${i}`}>
-              <button type="button" className="rgl-bookmarks__go" onClick={() => go(b)} disabled={!map}>
-                <BookmarkIcon size={16} aria-hidden="true" />
+              <Button variant="quiet" className="rgl-bookmarks__go" onClick={() => go(b)} disabled={!map} icon={<BookmarkIcon size={16} aria-hidden="true" />}>
                 {b.name}
-              </button>
+              </Button>
               {!b.fixed ? (
                 <IconButton
                   label={`Delete ${b.name}`}
@@ -99,10 +99,7 @@ export function Bookmarks({ bookmarks = [], allowAdd = true, storageKey, classNa
             }
           }}
         >
-          <div className="rgl-field rgl-field--block">
-            <label htmlFor={inputId}>Name for this view</label>
-            <input id={inputId} value={name} onChange={(e) => setName(e.target.value)} autoFocus />
-          </div>
+          <TextField size="sm" label="Name for this view" value={name} onChange={setName} autoFocus />
           <div className="rgl-bookmarks__formactions">
             <Button onClick={close}>Cancel</Button>
             <Button variant="primary" type="submit" disabled={!viewBBox || !name.trim()}>
@@ -111,6 +108,6 @@ export function Bookmarks({ bookmarks = [], allowAdd = true, storageKey, classNa
           </div>
         </form>
       ) : null}
-    </div>
+    </PanelBox>
   );
 }

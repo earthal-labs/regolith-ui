@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ActionButton } from "./ActionButton";
 import { Avatar, avatarColor, initialsOf } from "./Avatar";
 import { Chip } from "./Chip";
+import { ConfirmDialog } from "./ConfirmDialog";
 import { ProgressBar } from "./ProgressBar";
 import { TextField } from "./TextField";
 import { ToastProvider, useToast, type ToastApi } from "./Toast";
@@ -210,5 +211,40 @@ describe("Dropdown", () => {
     const settings = await screen.findByRole("menuitem", { name: "Settings" });
     expect(settings.getAttribute("aria-current")).toBe("page");
     expect(document.activeElement).toBe(settings);
+  });
+});
+
+describe("ConfirmDialog", () => {
+  // jsdom has <dialog> but not showModal(): open it the way a browser would.
+  HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
+    this.setAttribute("open", "");
+  };
+  HTMLDialogElement.prototype.close ??= function (this: HTMLDialogElement) {
+    this.removeAttribute("open");
+  };
+
+  it("keeps confirm off until the confirm text is typed", () => {
+    const onConfirm = vi.fn();
+    render(
+      <ConfirmDialog
+        open
+        onClose={() => {}}
+        heading="Delete this site?"
+        kind="danger"
+        confirmLabel="Delete site"
+        confirmText="weather-prod"
+        onConfirm={onConfirm}
+      >
+        <p>Gone for good.</p>
+      </ConfirmDialog>,
+    );
+    const confirm = screen.getByRole("button", { name: "Delete site" }) as HTMLButtonElement;
+    expect(confirm.disabled).toBe(true);
+    fireEvent.change(screen.getByLabelText("Type weather-prod to confirm"), { target: { value: "weather" } });
+    expect(confirm.disabled).toBe(true);
+    fireEvent.change(screen.getByLabelText("Type weather-prod to confirm"), { target: { value: "weather-prod" } });
+    expect(confirm.disabled).toBe(false);
+    fireEvent.click(confirm);
+    expect(onConfirm).toHaveBeenCalledTimes(1);
   });
 });

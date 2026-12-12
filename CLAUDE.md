@@ -1,7 +1,7 @@
 # regolith-ui
 
-Generic React components for [Portolan](https://github.com/portolan-sdi/portolan-spec) catalogs. Apache-2.0. Setup, commands and
-the component list are in [README.md](README.md); history is in [CHANGELOG.md](CHANGELOG.md). Every catalog field the
+Generic React components for [Portolan](https://github.com/portolan-sdi/portolan-spec) catalogs. Apache-2.0. Setup and commands are in
+[README.md](README.md), the component list in the gallery; history is in [CHANGELOG.md](CHANGELOG.md). Every catalog field the
 library reads beyond plain STAC (`regolith:join`, `regolith:viewer`, ...) is in
 [docs/catalog-conventions.md](docs/catalog-conventions.md): add a new one there, in the same change, and agree it with the
 repository that writes it.
@@ -21,6 +21,8 @@ the tag. Never copy library code into another repository, and never put app-spec
 ## Conventions (shared with `earthal-labs/regolith`)
 
 - Node 22 (`.nvmrc`), pnpm pinned by `packageManager`, LF line endings, Prettier (`printWidth` 160), ESLint flat config.
+- Styles live in `src/styles/<area>.css` (tokens first), imported in order by `src/styles.css`. A component's rules go in
+  its area's file, never in another component's.
 - `pnpm check` (typecheck, lint, format check, tests, build) is the single "is it OK?" command, and the CI job `check` runs it.
 - Work on a branch and open a pull request; `main` is the only long-lived branch. Delete a branch once its PR has merged.
   `main` requires the `check` job; a thread may merge (or set auto-merge on) its own PR once that passes.
@@ -30,6 +32,11 @@ the tag. Never copy library code into another repository, and never put app-spec
 
 ## Rules that have already cost us something
 
+- **Never hand-make a copy of a base component.** Compound components, templates and gallery stories use the library's
+  own `Button`, `IconButton`, `TextField`, `Select`, `Checkbox`, `RadioGroup`, `Slider`, `SwatchPicker`, `Chip`, `Card`,
+  `PanelBox`, `Pagination` and so on. If one lacks something, add it to the base component. About 110 hand-made buttons
+  and a dozen private selects and pickers shipped before v0.57.0; `src/base-components.test.ts` now fails on raw
+  controls and copied base class names outside `src/ui` and `src/layout`.
 - Exported components need declarations that don't point into `node_modules`: give an export an explicit return type when its
   file doesn't import from `react` (issue #7).
 - MapLibre 6 needs `setWorkerUrl` under bundlers. The browser COG plugin only draws EPSG:3857.

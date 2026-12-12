@@ -1,5 +1,6 @@
+import { Select } from "../ui/Select";
 import { LayoutGrid, List, SearchX, SlidersHorizontal } from "lucide-react";
-import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { discover, isListed, facetOptions, FACET_TITLES, toggleFacet, type CatalogSort, type FacetKey, type FacetSelection } from "../catalog/discovery";
 import type { PortolanCollection } from "../catalog/types";
 import { usePortolan } from "../context/PortolanContext";
@@ -87,7 +88,6 @@ export function DataCatalog({
   const [sort, setSort] = useState<CatalogSort>(defaultSort);
   const [layout, setLayout] = useState(defaultLayout);
   const [filtersOpen, setFiltersOpen] = useState(false);
-  const sortId = useId();
   const [page, setPage] = useState(0);
 
   const collections = useMemo(
@@ -153,14 +153,16 @@ export function DataCatalog({
     );
   const loading = status === "loading";
 
-  const sortSelect = (id?: string) => (
-    <select id={id} value={sort} onChange={(e) => setSort(e.target.value as CatalogSort)}>
-      {SORTS.map((s) => (
-        <option key={s.value} value={s.value}>
-          {s.label}
-        </option>
-      ))}
-    </select>
+  const sortSelect = (inDialog: boolean) => (
+    <Select
+      className={inDialog ? "rgl-discover__dialogsort" : "rgl-discover__sort"}
+      size={inDialog ? "md" : "sm"}
+      hideLabel={!inDialog}
+      label="Sort by"
+      value={sort}
+      onChange={setSort}
+      options={SORTS}
+    />
   );
   const filterPanel = (
     <div className="rgl-discover__facets">
@@ -200,9 +202,9 @@ export function DataCatalog({
           <div className="rgl-discover__sidehead">
             <h2 className="rgl-discover__sidetitle">Filters</h2>
             {active.length ? (
-              <button type="button" className="rgl-facet__more" onClick={() => setSelection({})}>
+              <Button variant="link" size="sm" onClick={() => setSelection({})}>
                 Clear
-              </button>
+              </Button>
             ) : null}
           </div>
           {loading ? <Skeleton lines={8} /> : filterPanel}
@@ -227,10 +229,7 @@ export function DataCatalog({
                   </span>
                 ) : null}
               </Button>
-              <label className="rgl-discover__sort">
-                <span className="rgl-visually-hidden">Sort by</span>
-                {sortSelect()}
-              </label>
+              {sortSelect(false)}
               <div className="rgl-discover__layoutbtns" role="group" aria-label="Layout">
                 <IconButton
                   label="Grid"
@@ -252,9 +251,9 @@ export function DataCatalog({
                 </li>
               ))}
               <li>
-                <button type="button" className="rgl-facet__more" onClick={() => setSelection({})}>
+                <Button variant="link" size="sm" onClick={() => setSelection({})}>
                   Clear all
-                </button>
+                </Button>
               </li>
             </ul>
           ) : null}
@@ -321,10 +320,7 @@ export function DataCatalog({
           }
         >
           {/* On phones the sort lives here, with the filters, so the tool bar is just Add data and Filters. */}
-          <div className="rgl-field rgl-discover__dialogsort">
-            <label htmlFor={sortId}>Sort by</label>
-            {sortSelect(sortId)}
-          </div>
+          {sortSelect(true)}
           {filterPanel}
         </Dialog>
       ) : null}

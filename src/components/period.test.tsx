@@ -52,7 +52,7 @@ describe("PeriodTimeSlider", () => {
     expect(allDay.getAttribute("aria-pressed")).toBe("true");
     expect(ctx.timeSummary).toEqual({ period: "day", timeZone: "UTC" });
 
-    const days = screen.getAllByRole("button", { pressed: false }).filter((b) => b.className.includes("rgl-ptime__period"));
+    const days = screen.getAllByRole("button", { pressed: false }).filter((b) => b.closest(".rgl-ptime__period"));
     expect(days).toHaveLength(1);
     act(() => fireEvent.click(allDay));
     expect(ctx.timeSummary).toBeNull();

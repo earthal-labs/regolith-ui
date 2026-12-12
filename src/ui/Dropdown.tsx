@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { safeHref } from "../catalog/url";
+import { buttonClassName, type ButtonVariant } from "./Button";
 
 export interface MenuItem {
   label: string;
@@ -22,6 +23,12 @@ export interface DropdownProps {
   /** Items, or groups of items with a heading. */
   items: (MenuItem | { group: string; items: MenuItem[] })[];
   align?: "start" | "end";
+  /**
+   * The trigger's look: `ghost` (default) a borderless icon button, a `Button` variant for a bordered one, or `none` for a
+   * trigger you style yourself (an avatar).
+   */
+  triggerVariant?: "ghost" | "none" | ButtonVariant;
+  /** Classes added to the trigger, for its place in your layout. */
   triggerClassName?: string;
   /**
    * Name the trigger with visually hidden text instead of `aria-label`. Use it when the trigger shows something that
@@ -31,7 +38,13 @@ export interface DropdownProps {
 }
 
 /** A menu button (WAI-ARIA menu pattern): arrow keys move, Enter picks, Escape closes and returns focus. */
-export function Dropdown({ trigger, label, items, align = "end", triggerClassName = "rgl-icon-button", labelAsText = false }: DropdownProps) {
+export function Dropdown({ trigger, label, items, align = "end", triggerVariant = "ghost", triggerClassName, labelAsText = false }: DropdownProps) {
+  const triggerClasses =
+    triggerVariant === "none"
+      ? triggerClassName
+      : triggerVariant === "ghost"
+        ? ["rgl-icon-button", triggerClassName].filter(Boolean).join(" ")
+        : buttonClassName({ variant: triggerVariant, className: triggerClassName });
   const [open, setOpen] = useState(false);
   const id = useId();
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -132,7 +145,7 @@ export function Dropdown({ trigger, label, items, align = "end", triggerClassNam
       <button
         ref={triggerRef}
         type="button"
-        className={triggerClassName}
+        className={triggerClasses}
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={open ? id : undefined}

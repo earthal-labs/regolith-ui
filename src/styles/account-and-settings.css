@@ -1,0 +1,661 @@
+/* Organization: section tabs under the heading, on the page's own background, with room for more sections. */
+.rgl-org__tabs > .rgl-tabs__list {
+  position: static;
+  padding: 0;
+  margin-block-end: 1.25rem;
+  background: transparent;
+}
+.rgl-org__tabs > .rgl-tabs__panel {
+  padding: 0;
+}
+
+/* Organization > Site (v0.31): the site's brand, then its Home page, one section under the other. */
+@media (max-width: 420px) {
+  .rgl-org__tabs > .rgl-tabs__list {
+    gap: 0;
+  }
+}
+.rgl-featured {
+  display: grid;
+  gap: 1.75rem;
+}
+.rgl-featured__row {
+  display: grid;
+  gap: 0.75rem;
+}
+.rgl-featured__title {
+  margin: 0;
+  font-size: var(--rgl-font-lg);
+}
+.rgl-featured__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(16.5rem, 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rgl-featured__grid > li {
+  display: grid;
+}
+@media (min-width: 721px) {
+  /* Cards in a row share one height for each part: the pictures match, the titles start on one line and the footers line up,
+   however long each description is. Each card spans three rows of the grid (picture, text, footer) through subgrid.
+   Phones show one card per row, so they keep their own layout. */
+  :is(.rgl-discover__grid--grid, .rgl-groups__grid, .rgl-featured__grid) > li {
+    display: grid;
+    grid-row: span 3;
+    grid-template-rows: subgrid;
+    row-gap: 0;
+  }
+  :is(.rgl-discover__grid--grid, .rgl-groups__grid, .rgl-featured__grid) > li > .rgl-dcard {
+    display: grid;
+    grid-row: span 3;
+    grid-template-rows: subgrid;
+    row-gap: 0;
+    min-block-size: 0;
+  }
+  :is(.rgl-discover__grid--grid, .rgl-groups__grid, .rgl-featured__grid) .rgl-dcard__main {
+    display: contents;
+  }
+  :is(.rgl-discover__grid--grid, .rgl-groups__grid, .rgl-featured__grid) .rgl-dcard__footer {
+    margin-block-start: 0;
+  }
+}
+.rgl-featurededit {
+  display: grid;
+  gap: 1rem;
+  font-family: var(--rgl-font);
+}
+.rgl-featurededit__title {
+  margin: 0;
+  font-size: var(--rgl-font-lg);
+}
+.rgl-featurededit > .rgl-muted {
+  margin: 0;
+}
+.rgl-featurededit__col {
+  display: grid;
+  gap: 0.75rem;
+  align-content: start;
+}
+.rgl-featurededit__subtitle {
+  margin: 0;
+  font-size: var(--rgl-font-md);
+}
+.rgl-featurededit__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+.rgl-featurededit {
+  color: var(--rgl-text);
+  font-size: var(--rgl-font-md);
+}
+.rgl-settings {
+  display: grid;
+  gap: 1rem;
+  font-family: var(--rgl-font);
+  color: var(--rgl-text);
+  font-size: var(--rgl-font-md);
+}
+.rgl-settings__rolepill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  block-size: 1.6rem;
+  padding-inline: 0.6rem;
+  border-radius: 999px;
+  background: var(--rgl-accent-soft);
+  color: var(--rgl-accent-hover);
+  font-weight: 600;
+  font-size: var(--rgl-font-sm);
+}
+.rgl-acct {
+  display: grid;
+  gap: 1.75rem;
+  max-inline-size: 48rem;
+}
+.rgl-acct > .rgl-pagehead {
+  margin-block-end: -0.5rem;
+}
+.rgl-acct__section {
+  display: grid;
+  gap: 0.6rem;
+}
+.rgl-acct__title {
+  margin: 0;
+  font-size: 1.05rem;
+}
+.rgl-acct__card {
+  margin: 0;
+  border: 1px solid var(--rgl-border);
+  border-radius: calc(var(--rgl-radius) + 4px);
+  background: var(--rgl-bg);
+  box-shadow: var(--rgl-shadow-sm);
+}
+.rgl-acct__person {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.25rem 1.5rem;
+  border-block-end: 1px solid var(--rgl-border);
+}
+.rgl-acct__identity {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  display: grid;
+  gap: 0.15rem;
+}
+.rgl-acct__name {
+  margin: 0;
+  font-weight: 600;
+  font-size: 1.2rem;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.rgl-acct__email {
+  margin: 0;
+  color: var(--rgl-muted);
+  overflow-wrap: anywhere;
+}
+/* Phones turn addresses into links of their own; this one is plain text. */
+.rgl-acct a[x-apple-data-detectors] {
+  color: inherit;
+  text-decoration: none;
+}
+.rgl-acct__buttons {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.rgl-acct__rows {
+  margin: 0;
+}
+.rgl-acct__rows > div {
+  display: grid;
+  grid-template-columns: 11rem minmax(0, 1fr);
+  align-items: center;
+  gap: 0.25rem 1rem;
+  padding: 0.85rem 1.5rem;
+}
+.rgl-acct__rows > div + div {
+  border-block-start: 1px solid var(--rgl-border);
+}
+.rgl-acct__rows dt {
+  color: var(--rgl-muted);
+  font-size: var(--rgl-font-sm);
+}
+.rgl-acct__rows dd {
+  margin: 0;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+.rgl-acct__rows .rgl-settings__rolepill {
+  margin: 0;
+}
+.rgl-acct__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+/* An action row: what it is at the left, its button at the right. */
+.rgl-acct__action {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.25rem;
+  padding: 0.85rem 1.5rem;
+}
+.rgl-acct__action + .rgl-acct__action {
+  border-block-start: 1px solid var(--rgl-border);
+}
+.rgl-acct__action > .rgl-button {
+  flex: none;
+}
+.rgl-acct__card--danger {
+  border-color: color-mix(in srgb, var(--rgl-danger) 40%, var(--rgl-border));
+}
+@media (max-width: 480px) {
+  .rgl-acct {
+    gap: 1.25rem;
+  }
+  .rgl-acct__person {
+    flex-wrap: wrap;
+    padding: 1rem;
+  }
+  .rgl-acct__identity {
+    flex-basis: calc(100% - 5rem);
+  }
+  .rgl-acct__buttons {
+    inline-size: 100%;
+  }
+  .rgl-acct__buttons > .rgl-button {
+    flex: 1 1 0;
+    justify-content: center;
+  }
+  .rgl-acct__rows > div {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 0.6rem 1rem;
+  }
+  .rgl-acct__action {
+    padding: 0.75rem 1rem;
+  }
+}
+.rgl-siteedit__cols,
+.rgl-homeedit__cols {
+  display: grid;
+  grid-template-columns: minmax(0, 30rem) minmax(0, 1fr);
+  gap: 2rem;
+  align-items: start;
+}
+@media (max-width: 720px) {
+  .rgl-siteedit__cols,
+  .rgl-homeedit__cols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.rgl-brandpreview {
+  margin: 0;
+  display: grid;
+  gap: 0;
+  border: 1px solid var(--rgl-border);
+  border-radius: var(--rgl-radius);
+  overflow: hidden;
+  background: var(--rgl-bg);
+  font-family: var(--rgl-font);
+}
+.rgl-brandpreview__tab {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  max-inline-size: 16rem;
+  margin: 0.5rem 0 0 0.5rem;
+  padding: 0.375rem 0.75rem;
+  border-radius: 8px 8px 0 0;
+  background: var(--rgl-bg);
+  box-shadow: 0 0 0 1px var(--rgl-border);
+  font-size: var(--rgl-font-sm);
+}
+.rgl-brandpreview__favicon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: 1rem;
+  block-size: 1rem;
+  border-radius: 3px;
+  background: var(--rgl-surface);
+}
+.rgl-brandpreview__favicon img {
+  inline-size: 1rem;
+  block-size: 1rem;
+  object-fit: contain;
+}
+.rgl-brandpreview__bar {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  border-block: 1px solid var(--rgl-border);
+  background: var(--rgl-bg);
+}
+.rgl-brandpreview__logo {
+  block-size: 1.5rem;
+  max-inline-size: 8rem;
+  object-fit: contain;
+}
+.rgl-brandpreview__name {
+  font-weight: 600;
+}
+.rgl-brandpreview__tabitem {
+  padding: 0.25rem 0.625rem;
+  border-radius: var(--rgl-radius);
+  font-size: var(--rgl-font-sm);
+}
+.rgl-brandpreview__body {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.25rem 1rem;
+  background: var(--rgl-surface);
+}
+.rgl-brandpreview__button {
+  padding: 0.5rem 0.875rem;
+  border-radius: var(--rgl-radius);
+  color: #ffffff;
+  font-size: var(--rgl-font-sm);
+}
+.rgl-brandpreview__link {
+  text-decoration: underline;
+  font-size: var(--rgl-font-sm);
+}
+.rgl-brandpreview > figcaption {
+  padding: 0.625rem 1rem;
+  font-size: var(--rgl-font-sm);
+}
+.rgl-homepreview {
+  margin: 0;
+  display: grid;
+  gap: 0.5rem;
+  position: sticky;
+  inset-block-start: calc(var(--rgl-sitebar-h, 3.5rem) + 1rem);
+}
+.rgl-homepreview__frame {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--rgl-border);
+  border-radius: var(--rgl-radius);
+  background: var(--rgl-bg);
+  box-shadow: var(--rgl-shadow-sm);
+}
+.rgl-homepreview__page {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  display: flex;
+  flex-direction: column;
+  transform-origin: 0 0;
+  pointer-events: none;
+  user-select: none;
+}
+.rgl-homepreview__bar {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex: none;
+  block-size: 3.5rem;
+  padding-inline: 1.5rem;
+  border-block-end: 1px solid var(--rgl-border);
+  background: var(--rgl-bg);
+  color: var(--rgl-text);
+  font-family: var(--rgl-font);
+}
+.rgl-homepreview__name {
+  font-weight: 600;
+  font-size: 1.05rem;
+}
+.rgl-homepreview__tab {
+  color: var(--rgl-muted);
+  font-size: var(--rgl-font-md);
+}
+/* Inside the preview's frame: the bar, then Home filling the rest of the laptop-sized screen. */
+.rgl-homepreview__doc {
+  display: flex;
+  flex-direction: column;
+  block-size: 100vh;
+  overflow: hidden;
+  background: var(--rgl-bg);
+  font-family: var(--rgl-font);
+  color: var(--rgl-text);
+}
+.rgl-homepreview__doc .rgl-homepreview__home {
+  flex: 1;
+  block-size: auto;
+  min-block-size: 0;
+}
+.rgl-homepreview > figcaption {
+  font-size: var(--rgl-font-sm);
+}
+.rgl-profileedit {
+  display: grid;
+  gap: 1rem;
+}
+.rgl-profileedit__who {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.rgl-profileedit__who p {
+  margin: 0;
+}
+
+/* Organization > Site (v0.32): one short form. Three plain sections (Brand, Home page, Featured) divided by rules,
+   fields in two columns on wide screens and one on phones, and one Save bar that stays in view while there are
+   changes. */
+.rgl-sitesettings {
+  display: grid;
+  font-family: var(--rgl-font);
+}
+.rgl-sitesettings__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem 1.5rem;
+  align-items: start;
+}
+.rgl-sitesettings__grid > * {
+  min-inline-size: 0;
+  margin: 0;
+}
+.rgl-sitesettings__grid .rgl-textfield,
+.rgl-sitesettings__grid .rgl-accent {
+  margin: 0;
+}
+.rgl-sitesettings__switches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 2rem;
+}
+.rgl-sitesettings {
+  gap: 1rem;
+}
+.rgl-sitesettings__switches {
+  margin-block-start: 0.25rem;
+}
+.rgl-sitesettings__preview .rgl-homepreview {
+  margin: 0;
+}
+@media (max-width: 720px) {
+  .rgl-sitesettings__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* A switch beside text fields in a settings form gets the same label as they do. */
+.rgl-sitesettings__grid .rgl-segmented__legend {
+  margin-block-end: 0.3rem;
+  font-size: var(--rgl-font-md);
+  font-weight: 500;
+  color: var(--rgl-text);
+}
+.rgl-sitesettings__grid .rgl-segmented__options {
+  box-sizing: border-box;
+  block-size: calc(2.25rem + 2px);
+  align-items: stretch;
+}
+.rgl-sitesettings__grid .rgl-segmented__option span {
+  display: flex;
+  align-items: center;
+  block-size: 100%;
+  box-sizing: border-box;
+  padding-block: 0;
+}
+
+/* Every form ends the same way (v0.33): grey Cancel, then blue Save at the right. Save keeps one width while it
+   says Saving, Saved or Couldn't save, so nothing beside it moves. */
+.rgl-formactions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0.5rem;
+}
+.rgl-dialog__footer > .rgl-formactions {
+  flex: 1;
+}
+.rgl-formactions > .rgl-actionbtn {
+  min-inline-size: 8.5rem;
+}
+
+/* A long form in sections, one open at a time (v0.33): a row per section with its name and what it holds now. */
+.rgl-formsections {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-inline-size: 0;
+  border: 1px solid var(--rgl-border);
+  border-radius: var(--rgl-radius);
+  background: var(--rgl-bg);
+}
+.rgl-formsections__item + .rgl-formsections__item {
+  border-block-start: 1px solid var(--rgl-border);
+}
+.rgl-formsections__heading {
+  margin: 0;
+  font-size: inherit;
+}
+.rgl-formsections__button {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  inline-size: 100%;
+  min-block-size: 3rem;
+  padding: 0.5rem 1rem;
+  font: inherit;
+  color: var(--rgl-text);
+  text-align: start;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.rgl-formsections__button:hover {
+  background: var(--rgl-surface);
+}
+.rgl-formsections__button:focus-visible {
+  outline: 2px solid var(--rgl-focus);
+  outline-offset: -2px;
+}
+.rgl-formsections__icon {
+  flex: none;
+  display: inline-flex;
+}
+.rgl-formsections__title {
+  flex: none;
+  font-weight: 600;
+}
+.rgl-formsections__preview {
+  flex: 1;
+  min-inline-size: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.3rem;
+  color: var(--rgl-muted);
+  font-size: var(--rgl-font-sm);
+  font-weight: 400;
+}
+.rgl-formsections__previewtext {
+  min-inline-size: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.rgl-formsections__item[data-invalid] .rgl-formsections__preview {
+  color: var(--rgl-error);
+}
+.rgl-formsections__item[data-open] .rgl-formsections__title {
+  flex: 1;
+}
+.rgl-formsections__chevron {
+  flex: none;
+  color: var(--rgl-muted);
+  transition: transform 120ms ease;
+}
+.rgl-formsections__item[data-open] .rgl-formsections__chevron {
+  transform: rotate(180deg);
+}
+.rgl-formsections__panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  padding: 0.5rem 1rem 1.25rem;
+}
+.rgl-formsections__panel[hidden] {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rgl-formsections__chevron {
+    transition: none;
+  }
+}
+
+/* Organization > Site > Footer links: label and address side by side, remove at the end; stacked on phones. */
+.rgl-footeredit {
+  display: grid;
+  gap: 0.75rem;
+}
+.rgl-footeredit__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) auto;
+  align-items: end;
+  gap: 0.75rem;
+}
+.rgl-footeredit__remove {
+  margin-block-end: 0.25rem;
+}
+@media (max-width: 600px) {
+  .rgl-footeredit__row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .rgl-footeredit__row > :nth-child(2) {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .rgl-footeredit__row + .rgl-footeredit__row {
+    padding-block-start: 0.75rem;
+    border-block-start: 1px solid var(--rgl-border);
+  }
+}
+.rgl-health__summary {
+  margin: 0;
+  color: var(--rgl-muted);
+}
+.rgl-health__icon--error {
+  color: var(--rgl-error);
+}
+.rgl-health__icon--warning {
+  color: var(--rgl-warning);
+}
+.rgl-health__icon--info {
+  color: var(--rgl-accent);
+}
+.rgl-health .rgl-rows__title {
+  font-weight: 500;
+}
+.rgl-health__accept {
+  display: flex;
+  justify-content: flex-end;
+}
+.rgl-health__fix {
+  margin: 0;
+  color: var(--rgl-muted);
+  font-size: var(--rgl-font-sm);
+  overflow-wrap: anywhere;
+}
+/* Organization > Site > Banner. */
+.rgl-banneredit {
+  display: grid;
+  gap: 1rem;
+}
+/* The message and the type read like the text fields around them. */
+.rgl-banneredit .rgl-segmented__legend {
+  margin-block-end: 0.3rem;
+  font-size: var(--rgl-font-md);
+  font-weight: 500;
+  color: var(--rgl-text);
+}
+.rgl-banneredit__preview {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0;
+}
+.rgl-banneredit__preview figcaption {
+  font-size: var(--rgl-font-sm);
+}
+.rgl-banneredit__preview .rgl-banner {
+  border: 1px solid var(--rgl-info-line);
+  border-radius: var(--rgl-radius);
+}
+.rgl-banneredit__preview .rgl-banner--warning {
+  border-color: var(--rgl-warning-line);
+}
+.rgl-banneredit__preview .rgl-banner--critical {
+  border-color: var(--rgl-error-line);
+}

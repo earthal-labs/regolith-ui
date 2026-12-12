@@ -1,3 +1,4 @@
+import { PanelBox } from "../layout/Panel";
 import { Download } from "lucide-react";
 import { useMemo, type ElementType } from "react";
 import { bboxIntersects, downloadableAssets, formatBytes, formatLabel } from "../catalog/render";
@@ -81,7 +82,7 @@ export function DownloadPanel({
   }, [which, collections, visible, getCollection, inView, viewBBox]);
 
   return (
-    <div className={["rgl-panel rgl-downloads", className].filter(Boolean).join(" ")}>
+    <PanelBox className={["rgl-downloads", className].filter(Boolean).join(" ")}>
       {list.length === 0 ? (
         <EmptyState
           compact
@@ -101,6 +102,6 @@ export function DownloadPanel({
           </section>
         ))
       )}
-    </div>
+    </PanelBox>
   );
 }

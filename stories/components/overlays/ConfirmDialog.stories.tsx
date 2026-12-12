@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { Trash2 } from "lucide-react";
-import { Button, ConfirmDialog, Stack, Switch } from "../../../src";
+import { Button, Checkbox, ConfirmDialog, Stack, Switch } from "../../../src";
 import { hidden, storyArg } from "../../support/controls";
 
 type Args = Parameters<typeof ConfirmDialog>[0] & { text: string; fail: boolean };
@@ -26,6 +26,7 @@ const meta = {
     kind: { control: "inline-radio", options: ["default", "danger"] },
     heading: { control: "text" },
     confirmLabel: { control: "text" },
+    confirmText: { control: "text" },
     cancelLabel: { control: "text" },
     text: storyArg("The dialog's text (children).", "text"),
     fail: storyArg("Make the confirm action fail, to see the error.", "boolean"),
@@ -84,6 +85,33 @@ export const WhenItFails: Story = {
           <p>Air temperature and its 1,204 files go for good. Maps using it will show a gap.</p>
         </ConfirmDialog>
       </Stack>
+    );
+  },
+};
+
+/** `confirmText`: for the biggest steps, the reader types a word (the site's name) before the confirm button turns on. */
+export const TypeToConfirm: Story = {
+  render: function Render() {
+    const [open, setOpen] = useState(false);
+    const [data, setData] = useState(false);
+    return (
+      <>
+        <Button variant="danger" onClick={() => setOpen(true)} icon={<Trash2 size={16} aria-hidden="true" />}>
+          Delete site
+        </Button>
+        <ConfirmDialog
+          open={open}
+          onClose={() => setOpen(false)}
+          kind="danger"
+          heading="Delete this site?"
+          confirmLabel="Delete site"
+          confirmText="weather-prod"
+          onConfirm={() => new Promise((r) => setTimeout(r, 800))}
+        >
+          <p>Everyone loses access, and every resource of weather-prod is removed. This can&rsquo;t be undone.</p>
+          <Checkbox label="Also delete the catalog and its data" checked={data} onChange={setData} />
+        </ConfirmDialog>
+      </>
     );
   },
 };

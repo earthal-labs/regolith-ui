@@ -1,8 +1,8 @@
-import { useId, type ReactElement } from "react";
+import { type ReactElement } from "react";
 import { Banner } from "../ui/Banner";
 import { SegmentedControl } from "../ui/SegmentedControl";
 import { Switch } from "../ui/Switch";
-import { InputMessage, TextField } from "../ui/TextField";
+import { TextField } from "../ui/TextField";
 import type { BannerContent, BannerTone } from "./types";
 
 /** The longest banner message (the engine's BANNER_MAX; kept here so the editor needs no engine import). */
@@ -83,8 +83,6 @@ export interface BannerFieldsProps {
  * link, set when it shows, and whether people may close it. A preview shows it as everyone will see it.
  */
 export function BannerFields({ value, onChange }: BannerFieldsProps): ReactElement {
-  const msgId = useId();
-  const countId = useId();
   const set = (patch: Partial<BannerContent>) => onChange({ ...value, ...patch });
   const setLink = (patch: Partial<{ label: string; href: string }>) => set({ link: { label: "", href: "", ...value.link, ...patch } });
   const bad = bannerProblems(value);
@@ -92,27 +90,17 @@ export function BannerFields({ value, onChange }: BannerFieldsProps): ReactEleme
   return (
     <div className="rgl-banneredit">
       <Switch label="Show the banner" checked={!!value.enabled} onChange={(enabled) => set({ enabled })} />
-      <div className="rgl-field rgl-field--block">
-        <label htmlFor={msgId}>Message</label>
-        <textarea
-          id={msgId}
-          className="rgl-textarea"
-          rows={2}
-          maxLength={MAX}
-          value={value.message}
-          placeholder="Scheduled maintenance on Saturday from 8 to 10 PM. Sign-in and uploads will be unavailable."
-          aria-invalid={bad.message ? true : undefined}
-          aria-describedby={countId}
-          onChange={(e) => set({ message: e.target.value })}
-        />
-        {bad.message ? (
-          <InputMessage status="invalid">{bad.message}</InputMessage>
-        ) : (
-          <p id={countId} className="rgl-banneredit__count rgl-muted">
-            {left} characters left
-          </p>
-        )}
-      </div>
+      <TextField
+        label="Message"
+        multiline
+        rows={2}
+        maxLength={MAX}
+        value={value.message}
+        placeholder="Scheduled maintenance on Saturday from 8 to 10 PM. Sign-in and uploads will be unavailable."
+        status={bad.message ? "invalid" : "idle"}
+        message={bad.message ?? `${left} characters left`}
+        onChange={(message) => set({ message })}
+      />
       <SegmentedControl label="Type" options={TONES} value={value.tone ?? "info"} onChange={(tone) => set({ tone })} />
       <div className="rgl-sitesettings__grid">
         <TextField label="Link label" value={value.link?.label ?? ""} onChange={(label) => setLink({ label })} placeholder="Details" />

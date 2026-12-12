@@ -1,4 +1,4 @@
-import { useMemo, useState, type ElementType } from "react";
+import { useMemo, useState } from "react";
 import { isListed } from "../catalog/discovery";
 import { isWebMap } from "../catalog/webmap";
 import type { PortolanCollection } from "../catalog/types";
@@ -7,6 +7,7 @@ import { Loader, Notice } from "../layout/feedback";
 import { AccessBadge } from "../auth/components";
 import { SearchBox } from "../ui/SearchBox";
 import { CollectionThumbnail } from "../ui/CollectionThumbnail";
+import { Card } from "../ui/Card";
 
 export interface CollectionGalleryProps {
   /** Called when a card is opened (go to its item page, add it to a map…). */
@@ -28,7 +29,6 @@ function firstSentence(text: string | undefined): string | undefined {
 export function CollectionGallery({ onOpen, headingLevel = 3, searchable = true, collectionIds, className }: CollectionGalleryProps) {
   const { collections, status, error, getCollection } = usePortolan();
   const [query, setQuery] = useState("");
-  const Title = `h${headingLevel}` as ElementType;
   // Datasets only: web maps open in a map viewer, not as a dataset.
   const datasets = useMemo(() => collections.filter((c) => isListed(c) && !isWebMap(c)), [collections]);
   const list = useMemo(() => {
@@ -59,18 +59,17 @@ export function CollectionGallery({ onOpen, headingLevel = 3, searchable = true,
       {list.length === 0 ? <p className="rgl-muted">No datasets match &ldquo;{query}&rdquo;.</p> : null}
       <ul className="rgl-gallery__grid">
         {list.map((c) => (
-          <li key={c.id} className="rgl-card">
-            <CollectionThumbnail className="rgl-card__thumb" collection={c} loading="lazy" />
-            <div className="rgl-card__body">
-              <Title className="rgl-card__title">
-                <button type="button" className="rgl-card__link" onClick={() => onOpen(c)}>
-                  {c.title}
-                </button>
-              </Title>
-              <AccessBadge collection={c} />
-              {c.description ? <p className="rgl-card__text">{firstSentence(c.description)}</p> : null}
-            </div>
-          </li>
+          <Card
+            key={c.id}
+            as="li"
+            headingLevel={headingLevel}
+            title={c.title}
+            onClick={() => onOpen(c)}
+            media={<CollectionThumbnail collection={c} loading="lazy" />}
+          >
+            <AccessBadge collection={c} />
+            {c.description ? <p>{firstSentence(c.description)}</p> : null}
+          </Card>
         ))}
       </ul>
     </div>

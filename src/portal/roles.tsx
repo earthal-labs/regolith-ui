@@ -122,7 +122,6 @@ export function RolesPanel({ headingLevel = 2, className }: RolesPanelProps): Re
                   {adapter.deleteRole ? (
                     <Dropdown
                       label={`More for ${r.title}`}
-                      triggerClassName="rgl-icon-button"
                       trigger={<MoreHorizontal size={18} aria-hidden="true" />}
                       items={[{ label: "Delete", onSelect: () => setDeleting(r) }]}
                     />
@@ -185,9 +184,7 @@ function RoleDialog({
       heading={readOnly ? role.title : role.id ? `Edit ${role.title}` : "New role"}
       footer={
         readOnly ? (
-          <div className="rgl-formactions">
-            <Button onClick={onClose}>Close</Button>
-          </div>
+          <FormActions onCancel={onClose} cancelLabel="Close" />
         ) : (
           <FormActions
             onCancel={onClose}

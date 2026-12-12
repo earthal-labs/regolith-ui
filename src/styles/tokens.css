@@ -1,0 +1,55 @@
+/*
+ * regolith-ui styles. Everything is prefixed rgl- and themed through the custom properties below:
+ * override them on .rgl-root, :root or any ancestor to match your site.
+ */
+:root {
+  --rgl-font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --rgl-text: #1c2430;
+  --rgl-muted: #5a6573;
+  --rgl-bg: #ffffff;
+  --rgl-surface: #f5f7fa;
+  --rgl-border: #d5dbe3;
+  --rgl-accent: #1d5fb8;
+  --rgl-accent-text: #ffffff;
+  --rgl-accent-soft: #e8eff8;
+  --rgl-accent-hover: #174d96;
+  --rgl-error: #a4262c;
+  --rgl-success: #1e7b34;
+  --rgl-warning: #b45309;
+  --rgl-focus: #1d5fb8;
+  /* Soft fills for notices */
+  --rgl-info-soft: #e8eff8;
+  --rgl-info-line: #c9d8ec;
+  --rgl-success-soft: #eaf4ec;
+  --rgl-success-line: #c4dfca;
+  --rgl-warning-soft: #fbf1e4;
+  --rgl-warning-line: #ecd3b0;
+  --rgl-error-soft: #f9eaea;
+  --rgl-error-line: #e8c3c5;
+  --rgl-control-off: #c3cad4;
+  --rgl-tooltip-bg: #1c2430;
+  --rgl-tooltip-text: #ffffff;
+  --rgl-shadow-sm: 0 1px 2px rgb(15 23 42 / 0.12);
+  --rgl-shadow-md: 0 4px 16px rgb(15 23 42 / 0.12);
+  --rgl-shadow-lg: 0 20px 50px rgb(15 23 42 / 0.25);
+  --rgl-backdrop: rgb(15 23 42 / 0.45);
+  /* Type scale */
+  --rgl-font-xs: 0.75rem;
+  --rgl-font-sm: 0.8rem;
+  --rgl-font-md: 0.875rem;
+  --rgl-font-lg: 1.05rem;
+  --rgl-radius: 6px;
+  --rgl-gap: 0.75rem;
+  /* Spacing scale (Stack, Group and the components' own gaps). */
+  --rgl-space-xs: 0.25rem;
+  --rgl-space-sm: 0.5rem;
+  --rgl-space-md: 0.75rem;
+  --rgl-space-lg: 1rem;
+  --rgl-space-xl: 1.5rem;
+  /* Danger actions and the dark hero band */
+  --rgl-danger: #b42318;
+  --rgl-danger-hover: #912018;
+  --rgl-hero-bg: radial-gradient(120% 140% at 85% 0%, #2a6fd1 0%, #134080 38%, #0b1f3a 78%);
+  --rgl-hero-text: #ffffff;
+  --rgl-hero-muted: #c9d6ea;
+}

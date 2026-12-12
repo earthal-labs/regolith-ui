@@ -1,0 +1,223 @@
+.rgl-attrtable__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin-bottom: 0.5rem;
+}
+.rgl-attrtable__scroll {
+  overflow: auto;
+  max-height: 360px;
+  border: 1px solid var(--rgl-border);
+  border-radius: calc(var(--rgl-radius) - 2px);
+}
+/* One line per row, like a spreadsheet: wrapped names made each row three lines tall on phones. */
+.rgl-attrtable__scroll td {
+  max-inline-size: 18rem;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.rgl-attrtable__scroll td:first-child {
+  padding: 0 0.15rem;
+  width: 1%;
+}
+.rgl-filter__target {
+  margin: 0 0 0.5rem;
+  font-weight: 600;
+}
+.rgl-filter__form {
+  display: grid;
+  gap: 0.75rem;
+  justify-items: stretch;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--rgl-border);
+  margin-bottom: 0.5rem;
+}
+.rgl-filter__form > .rgl-button {
+  justify-self: start;
+}
+.rgl-filter__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0.5rem;
+}
+.rgl-filter__match {
+  border: 0;
+  padding: 0;
+  margin: 0.25rem 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  font-size: var(--rgl-font-md);
+}
+.rgl-filter__match legend {
+  color: var(--rgl-muted);
+  padding: 0;
+  margin-bottom: 0.25rem;
+  width: 100%;
+}
+.rgl-table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: var(--rgl-font-sm);
+  font-variant-numeric: tabular-nums;
+}
+.rgl-table th,
+.rgl-table td {
+  text-align: left;
+  padding: 0.3rem 0.6rem;
+  border-bottom: 1px solid var(--rgl-border);
+  vertical-align: top;
+}
+.rgl-table thead th {
+  position: sticky;
+  top: 0;
+  background: var(--rgl-surface);
+  font-weight: 600;
+  white-space: nowrap;
+  z-index: 1;
+}
+.rgl-table--compact td,
+.rgl-table--compact th {
+  padding: 0.2rem 0.4rem;
+}
+.rgl-table tbody th {
+  font-weight: 400;
+}
+
+/* Chart: a table with bars */
+.rgl-chart {
+  margin: 0;
+}
+.rgl-chart__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--rgl-gap);
+  margin-bottom: 0.5rem;
+}
+.rgl-chart__title {
+  font-weight: 600;
+}
+.rgl-chart__table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+.rgl-chart__label {
+  inline-size: 40%;
+  padding: 0.2rem 0.5rem 0.2rem 0;
+  font-weight: 400;
+  font-size: var(--rgl-font-md);
+  text-align: start;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rgl-chart__cell {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding-block: 0.2rem;
+}
+.rgl-chart__bar {
+  display: block;
+  block-size: 0.9rem;
+  min-inline-size: 2px;
+  background: var(--rgl-accent);
+  border-radius: 2px;
+  flex: none;
+  max-inline-size: calc(100% - 3.5rem);
+}
+.rgl-chart__track {
+  display: block;
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+.rgl-chart__track .rgl-chart__bar {
+  max-inline-size: 100%;
+}
+.rgl-chart__unit {
+  font-weight: 400;
+  color: var(--rgl-muted);
+}
+.rgl-chart__value {
+  flex: none;
+  text-align: end;
+  font-size: var(--rgl-font-sm);
+  color: var(--rgl-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.rgl-chart__foot {
+  font-size: var(--rgl-font-sm);
+  margin-top: 0.5rem;
+}
+.rgl-dashboard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rgl-gap);
+}
+.rgl-urls {
+  display: flex;
+  flex-direction: column;
+}
+.rgl-urls__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.rgl-urls__row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding-block: 0.4rem;
+  border-bottom: 1px solid var(--rgl-border);
+}
+.rgl-urls__row:first-child {
+  padding-top: 0;
+}
+.rgl-urls__name {
+  flex: 1;
+  min-width: 0;
+}
+.rgl-urls__row .rgl-button {
+  font-size: var(--rgl-font-sm);
+  min-height: 1.75rem;
+  padding: 0.15rem 0.55rem;
+}
+
+/* "Use in your GIS": the copy action is an icon; the row's name says what it copies. */
+.rgl-urls__copy {
+  color: var(--rgl-muted);
+  margin-block: -0.25rem;
+}
+.rgl-urls__copy:hover:not(:disabled) {
+  color: var(--rgl-text);
+}
+.rgl-urls__copy:focus-visible {
+  outline: 2px solid var(--rgl-focus);
+  outline-offset: 1px;
+}
+/* The copy button sits at the card's right edge: open its tooltip leftwards so it stays inside. */
+.rgl-urls__row .rgl-tooltip {
+  left: auto;
+  right: 0;
+  transform: none;
+}
+
+.rgl-attrtable__sort {
+  all: unset;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  /* WCAG 2.2 target size: at least 24 px, even for a short column name like "id". */
+  min-block-size: 1.5rem;
+  min-inline-size: 1.5rem;
+  cursor: pointer;
+}
+.rgl-attrtable__sort:focus-visible {
+  outline: 2px solid var(--rgl-focus);
+  outline-offset: 2px;
+}

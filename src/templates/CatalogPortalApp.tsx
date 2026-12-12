@@ -507,7 +507,8 @@ function DatasetPage({
             {more.length ? (
               <Dropdown
                 label="More actions"
-                triggerClassName="rgl-button rgl-item__more"
+                triggerVariant="secondary"
+                triggerClassName="rgl-item__more"
                 trigger={<MoreHorizontal size={18} aria-hidden="true" />}
                 items={more}
               />

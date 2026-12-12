@@ -1,6 +1,7 @@
 import { Code2 } from "lucide-react";
-import { useId, useMemo, useState, type ReactElement } from "react";
+import { useMemo, useState, type ReactElement } from "react";
 import { usePortolan } from "../context/PortolanContext";
+import { TextField } from "../ui/TextField";
 import { Dialog } from "../ui/Dialog";
 import { SegmentedControl } from "../ui/SegmentedControl";
 import { Switch } from "../ui/Switch";
@@ -36,8 +37,6 @@ export function EmbedButton({ embedUrl: base, title, label = "Embed", className 
   const [legend, setLegend] = useState(true);
   const [name, setName] = useState("");
   const [view, setView] = useState<{ zoom?: number; lat?: number; lng?: number }>({});
-  const nameId = useId();
-  const codeId = useId();
 
   const openDialog = () => {
     const c = map?.getCenter();
@@ -54,8 +53,8 @@ export function EmbedButton({ embedUrl: base, title, label = "Embed", className 
 
   return (
     <>
-      <Button className={className} onClick={openDialog} icon={<Code2 size={16} aria-hidden="true" />}>
-        <span className="rgl-button__text">{label}</span>
+      <Button collapse className={className} onClick={openDialog} icon={<Code2 size={16} aria-hidden="true" />}>
+        {label}
       </Button>
       <Dialog
         open={open}
@@ -81,14 +80,8 @@ export function EmbedButton({ embedUrl: base, title, label = "Embed", className 
             onChange={setSizeKey}
           />
           <Switch checked={legend} onChange={setLegend} label="Show the legend" />
-          <div className="rgl-field rgl-field--block">
-            <label htmlFor={nameId}>Name for screen readers</label>
-            <input id={nameId} type="text" value={name} onChange={(e) => setName(e.target.value)} />
-          </div>
-          <div className="rgl-field rgl-field--block">
-            <label htmlFor={codeId}>Code</label>
-            <textarea id={codeId} className="rgl-embed-form__code" readOnly rows={4} value={code} onFocus={(e) => e.currentTarget.select()} />
-          </div>
+          <TextField label="Name for screen readers" value={name} onChange={setName} />
+          <TextField label="Code" multiline rows={4} readOnly selectOnFocus className="rgl-embed-form__code" value={code} onChange={() => undefined} />
         </div>
       </Dialog>
     </>

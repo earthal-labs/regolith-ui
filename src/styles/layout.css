@@ -1,0 +1,478 @@
+.rgl-panel,
+.rgl-feature {
+  font-family: var(--rgl-font);
+  color: var(--rgl-text);
+  font-size: var(--rgl-font-md);
+  line-height: 1.45;
+}
+
+.rgl-panel {
+  background: var(--rgl-bg);
+  border: 1px solid var(--rgl-border);
+  border-radius: var(--rgl-radius);
+  padding: var(--rgl-gap);
+}
+
+.rgl-panel :where(h2, h3, h4, h5, h6) {
+  margin: 0 0 0.5rem;
+  line-height: 1.25;
+}
+.rgl-panel__title {
+  font-size: var(--rgl-font-lg);
+}
+
+.rgl-panel :where(button, input, select, a, summary):focus-visible {
+  outline: 2px solid var(--rgl-focus);
+  outline-offset: 2px;
+}
+.rgl-panel--framed {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 0;
+}
+.rgl-panel__header {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 0.75rem 0.75rem 0.5rem;
+  border-bottom: 1px solid var(--rgl-border);
+}
+.rgl-panel__heading {
+  flex: 1;
+  min-width: 0;
+}
+.rgl-panel__header .rgl-panel__title {
+  margin: 0;
+  font-size: 1rem;
+}
+.rgl-panel__description {
+  margin: 0.15rem 0 0;
+  font-size: var(--rgl-font-sm);
+}
+.rgl-panel__toggle {
+  all: unset;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  cursor: pointer;
+}
+.rgl-panel__toggle:focus-visible {
+  outline: 2px solid var(--rgl-focus);
+  outline-offset: 2px;
+}
+.rgl-panel__toggle[aria-expanded="false"] .rgl-panel__chevron {
+  transform: rotate(-90deg);
+}
+.rgl-panel__body {
+  padding: 0.75rem;
+  overflow: auto;
+  min-height: 0;
+  flex: 1;
+}
+.rgl-panel__body:focus-visible {
+  outline: 2px solid var(--rgl-focus);
+  outline-offset: -2px;
+}
+.rgl-panel__footer {
+  padding: 0.5rem 0.75rem;
+  border-top: 1px solid var(--rgl-border);
+}
+.rgl-panel--framed[data-collapsed] .rgl-panel__header {
+  border-bottom: 0;
+}
+.rgl-stack {
+  display: grid;
+  gap: var(--rgl-gap);
+}
+.rgl-stack > .rgl-panel + .rgl-panel {
+  border-top: 1px solid var(--rgl-border);
+  padding-top: var(--rgl-gap);
+}
+/* Stack and Group (v0.56): layout for any children. */
+.rgl-vstack {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+.rgl-group {
+  display: flex;
+  min-inline-size: 0;
+}
+.rgl-shell {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  grid-template-columns: minmax(0, 1fr);
+  font-family: var(--rgl-font);
+  color: var(--rgl-text);
+  background: var(--rgl-surface);
+}
+.rgl-shell--viewport {
+  height: 100vh;
+  height: 100dvh;
+  /* A full-screen app never scrolls as a page: nothing inside may push the document past the screen. */
+  position: relative;
+  overflow: clip;
+}
+.rgl-shell--parent {
+  height: 100%;
+}
+.rgl-shell__header {
+  grid-row: 1;
+  background: var(--rgl-bg);
+  border-bottom: 1px solid var(--rgl-border);
+}
+.rgl-shell__body {
+  grid-row: 2;
+  display: flex;
+  min-height: 0;
+}
+.rgl-shell__start,
+.rgl-shell__end {
+  display: flex;
+  min-height: 0;
+  background: var(--rgl-bg);
+}
+.rgl-shell__start {
+  border-right: 1px solid var(--rgl-border);
+}
+.rgl-shell__end {
+  border-left: 1px solid var(--rgl-border);
+  width: min(340px, 35vw);
+}
+.rgl-shell__start > .rgl-panel--framed,
+.rgl-shell__end > .rgl-panel--framed {
+  border: 0;
+  border-radius: 0;
+  width: 100%;
+}
+.rgl-shell__start > .rgl-panel--framed {
+  width: min(340px, 35vw);
+}
+.rgl-shell__center {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.rgl-shell__main {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+}
+.rgl-shell__bottom {
+  max-height: 45%;
+  overflow: auto;
+  background: var(--rgl-bg);
+  border-top: 1px solid var(--rgl-border);
+}
+.rgl-shell__bottom:empty {
+  display: none;
+}
+/* A table docked under the map keeps one height from the first frame (loading, then rows): nothing pushes the map up. */
+.rgl-shell__bottom:has(.rgl-attrtable) {
+  block-size: min(22rem, 45%);
+}
+.rgl-shell__bottom > .rgl-panel {
+  border: 0;
+  border-radius: 0;
+}
+.rgl-shell__footer {
+  grid-row: 3;
+  background: var(--rgl-bg);
+  border-top: 1px solid var(--rgl-border);
+  padding: 0.4rem 0.75rem;
+  font-size: var(--rgl-font-sm);
+}
+@media (max-width: 720px) {
+  .rgl-shell__body {
+    flex-direction: column;
+  }
+  .rgl-shell__center {
+    order: -1;
+  }
+  .rgl-shell__main {
+    height: 60vh;
+    flex: none;
+  }
+  /* Stacked on a phone, the strip takes its content's height; letting it shrink squeezed it to nothing. The fixed
+     height a docked table gets on wider screens would let the table spill over the panel below it. */
+  .rgl-shell__bottom,
+  .rgl-shell__bottom:has(.rgl-attrtable) {
+    flex: none;
+    block-size: auto;
+    max-height: none;
+    overflow: visible;
+  }
+  .rgl-shell__start,
+  .rgl-shell__end {
+    width: auto;
+    border: 0;
+    border-top: 1px solid var(--rgl-border);
+  }
+  .rgl-shell__start > .rgl-panel--framed,
+  .rgl-shell__end > .rgl-panel--framed {
+    width: 100%;
+  }
+  .rgl-shell__start,
+  .rgl-shell__end {
+    flex-direction: column;
+  }
+
+  .rgl-shell--viewport {
+    height: 100dvh;
+    min-height: 0;
+  }
+  .rgl-shell--viewport .rgl-shell__body {
+    min-height: 0;
+  }
+  .rgl-shell--viewport .rgl-shell__center {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+  .rgl-shell--viewport .rgl-shell__main {
+    flex: 1 1 auto;
+    height: auto;
+    min-height: 12rem;
+  }
+  .rgl-shell--viewport .rgl-shell__start {
+    flex: none;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .rgl-shell--viewport .rgl-actionpanels {
+    position: static;
+  }
+  .rgl-shell--viewport .rgl-actionpanels__panel {
+    position: fixed;
+    z-index: 20;
+    left: 0;
+    right: 0;
+    bottom: calc(3.6rem + env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    max-height: 60dvh;
+    border: 1px solid var(--rgl-border);
+    border-bottom: 0;
+    border-radius: 12px 12px 0 0;
+    box-shadow: var(--rgl-shadow-lg);
+  }
+  .rgl-shell--viewport .rgl-actionpanels__panel > .rgl-panel__body {
+    overflow-y: auto;
+    min-height: 0;
+  }
+}
+
+.rgl-headerbar {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0.9rem;
+  min-height: 3rem;
+}
+.rgl-headerbar__text {
+  flex: 1;
+  min-width: 0;
+}
+.rgl-headerbar__title {
+  margin: 0;
+  font-size: var(--rgl-font-lg);
+  line-height: 1.2;
+}
+.rgl-headerbar__subtitle {
+  margin: 0.1rem 0 0;
+  color: var(--rgl-muted);
+  font-size: var(--rgl-font-sm);
+}
+.rgl-headerbar__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+  font-size: var(--rgl-font-md);
+}
+.rgl-headerbar__search {
+  inline-size: min(20rem, 100%);
+}
+@media (max-width: 720px) {
+  .rgl-headerbar__actions:has(.rgl-headerbar__search) {
+    flex-basis: 100%;
+  }
+  .rgl-headerbar__search {
+    inline-size: 100%;
+  }
+
+  .rgl-headerbar {
+    flex-wrap: nowrap;
+    gap: 0.5rem;
+    padding: 0.4rem 0.75rem;
+    min-height: 2.75rem;
+  }
+  .rgl-headerbar__title {
+    font-size: 1rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .rgl-headerbar__subtitle {
+    font-size: var(--rgl-font-xs);
+  }
+  .rgl-headerbar__actions {
+    flex-wrap: nowrap;
+    gap: 0.25rem;
+  }
+  /* A feature search takes its own row under the title, or it squeezes the title into a sliver. */
+  .rgl-headerbar:has(.rgl-headerbar__search) {
+    flex-wrap: wrap;
+  }
+}
+.rgl-actionpanels {
+  display: flex;
+  min-height: 0;
+  height: 100%;
+}
+.rgl-actionpanels__panel {
+  border: 0;
+  border-left: 1px solid var(--rgl-border);
+  border-radius: 0;
+  width: min(340px, 35vw);
+}
+/* While the tools load: the bar's own size (an action's width; the bar's padding adds the rest), empty. */
+.rgl-actionpanels--pending .rgl-actionbar {
+  min-width: 2.75rem;
+}
+@media (max-width: 720px) {
+  .rgl-actionpanels {
+    flex-direction: column;
+    height: auto;
+  }
+  .rgl-actionpanels__panel {
+    width: 100%;
+    border-left: 0;
+    border-top: 1px solid var(--rgl-border);
+  }
+  .rgl-actionpanels--pending .rgl-actionbar {
+    min-height: 3.6rem;
+  }
+}
+.rgl-actionbar {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: var(--rgl-bg);
+  padding: 0.25rem;
+  gap: 0.25rem;
+  overflow-y: auto;
+}
+.rgl-actionbar--horizontal {
+  flex-direction: row;
+}
+.rgl-actionbar__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+.rgl-actionbar--horizontal .rgl-actionbar__list {
+  flex-direction: row;
+  flex-wrap: wrap;
+}
+/* Groups of tools: a thin line between them, and the last group (Download, Save) at the bottom of the bar. */
+.rgl-actionbar--vertical .rgl-actionbar__list {
+  flex: 1 1 auto;
+}
+.rgl-actionbar__sep {
+  block-size: 1px;
+  margin: 0.35rem 0.4rem;
+  background: var(--rgl-border);
+}
+.rgl-actionbar--vertical .rgl-actionbar__end {
+  margin-block-start: auto;
+  padding-block-start: 0.5rem;
+}
+.rgl-actionbar--horizontal .rgl-actionbar__sep {
+  display: none;
+}
+@media (max-width: 720px) {
+  .rgl-actionbar .rgl-actionbar__sep {
+    display: none;
+  }
+  .rgl-actionbar--vertical .rgl-actionbar__end {
+    margin-block-start: 0;
+    padding-block-start: 0;
+  }
+  .rgl-actionbar {
+    flex-direction: row;
+    overflow-x: auto;
+  }
+  .rgl-actionbar__list {
+    flex-direction: row;
+  }
+}
+.rgl-actionbar__more {
+  display: none;
+}
+@media (max-width: 720px) {
+  .rgl-actionbar__extra {
+    display: none;
+  }
+  .rgl-actionbar__more {
+    display: block;
+  }
+  .rgl-actionbar__list {
+    flex: 1;
+    justify-content: space-around;
+  }
+}
+.rgl-overlay {
+  font-family: var(--rgl-font);
+  color: var(--rgl-text);
+  font-size: var(--rgl-font-sm);
+  max-width: min(320px, 70vw);
+}
+.rgl-overlay:empty {
+  display: none;
+}
+.rgl-overlay--card {
+  background: var(--rgl-bg);
+  border-radius: var(--rgl-radius);
+  box-shadow: 0 0 0 2px rgb(0 0 0 / 0.1);
+  padding: 0.5rem 0.65rem;
+  max-height: 50vh;
+  overflow: auto;
+}
+.rgl-overlay--card:focus-visible {
+  outline: 2px solid var(--rgl-focus);
+  outline-offset: 2px;
+}
+.rgl-pagehead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  /* The pages are grids with a 1rem gap; the header adds only its space above. */
+  margin-block: 0.75rem 0.25rem;
+  min-block-size: 2.5rem;
+}
+.rgl-pagehead__title {
+  margin: 0;
+  font-size: 1.6rem;
+  line-height: 1.2;
+}
+.rgl-pagehead__count {
+  color: var(--rgl-muted);
+  font-weight: 400;
+}
+.rgl-pagehead__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+@media (max-width: 720px) {
+  /* Under the header, every page's toolbar (search, filters, bulk actions) sits 1rem above its content. */
+  .rgl-pagehead__title {
+    font-size: 1.35rem;
+  }
+}
