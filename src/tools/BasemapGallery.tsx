@@ -1,3 +1,4 @@
+import type { ReactElement } from "react";
 import { PanelBox } from "../layout/Panel";
 import { SwatchPicker } from "../ui/SwatchPicker";
 import type { StyleSpecification } from "maplibre-gl";
@@ -38,7 +39,7 @@ export interface BasemapGalleryProps {
 }
 
 /** Choose the basemap under the data. Data layers, filters and opacity carry over. */
-export function BasemapGallery({ options = DEFAULT_BASEMAPS, defaultValue, className }: BasemapGalleryProps) {
+export function BasemapGallery({ options = DEFAULT_BASEMAPS, defaultValue, className }: BasemapGalleryProps): ReactElement {
   const { basemap, setBasemap } = usePortolan();
   const current = options.find((o) => o.style === basemap)?.id ?? defaultValue ?? options[0]?.id;
   return (
