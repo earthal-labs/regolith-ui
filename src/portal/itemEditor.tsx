@@ -11,7 +11,9 @@ import { itemDetailsFields, parseTags, SUMMARY_MAX } from "./itemDetails";
 import type { ItemDetailsEdit, ThumbnailUpload } from "./types";
 
 export interface ItemDetailsEditorProps {
+  /** Show the dialog. */
   open: boolean;
+  /** Called when the dialog asks to close: Esc, the close button or Cancel. Set `open` to false in response. */
   onClose: () => void;
   /** What the item says now. */
   value: ItemDetailsEdit;

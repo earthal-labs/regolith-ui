@@ -5,12 +5,17 @@ import { Markdown } from "./Markdown";
 import { SegmentedControl } from "./SegmentedControl";
 
 export interface MarkdownEditorProps {
+  /** Visible label. */
   label: string;
   /** Keep the label for screen readers only (a section heading already says it). */
   hideLabel?: boolean;
+  /** The Markdown text. */
   value: string;
+  /** Called with the new text on every edit. */
   onChange: (value: string) => void;
+  /** Help text under the label. */
   hint?: ReactNode;
+  /** Hint text in the empty box. */
   placeholder?: string;
   /** Visible rows of the text box. Default 12. */
   rows?: number;
@@ -18,6 +23,7 @@ export interface MarkdownEditorProps {
   maxLength?: number;
   /** Heading level of a "#" heading in the preview. Default 3. */
   headingBase?: 2 | 3 | 4;
+  /** Extra class names on the outer element, for your own styles. */
   className?: string;
 }
 

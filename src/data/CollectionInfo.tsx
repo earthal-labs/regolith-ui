@@ -10,10 +10,13 @@ import { resolveHref, safeHref } from "../catalog/url";
 import { Thumbnail } from "../ui/Thumbnail";
 
 export interface CollectionInfoProps {
+  /** The id of the catalog collection to use. */
   collectionId: string;
+  /** Heading level for its title (2 to 6), to fit the outline of the page around it. */
   headingLevel?: 2 | 3 | 4 | 5;
   /** Show the table of columns. Default true. */
   showColumns?: boolean;
+  /** Extra class names on the outer element, for your own styles. */
   className?: string;
 }
 

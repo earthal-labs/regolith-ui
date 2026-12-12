@@ -14,6 +14,7 @@ export interface PlaceSearchProps {
   bounds?: BBox;
   /** Visible label. Default "Find a place". */
   label?: string;
+  /** Hint text in the empty box. Default "Address or place". */
   placeholder?: string;
   /** Characters typed before searching. Default 3. */
   minLength?: number;
@@ -23,7 +24,9 @@ export interface PlaceSearchProps {
   debounce?: number;
   /** Move the map to the chosen place. Default true. */
   zoomOnSelect?: boolean;
+  /** Called with the chosen place (the map goes there first, unless `zoomOnSelect` is false). */
   onSelect?: (place: PlaceResult) => void;
+  /** Extra class names on the outer element, for your own styles. */
   className?: string;
 }
 

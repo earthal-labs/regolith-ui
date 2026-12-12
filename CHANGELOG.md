@@ -6,6 +6,33 @@ All notable changes to this project are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.61.0] - 2026-12-12
+
+A documentation pass: every prop of every component now says what it does, and the gallery has a reference of the whole
+package.
+
+### Added
+
+- **Reference** in the gallery (and `docs/reference.md`): all 207 exported components and hooks in the package's groups,
+  each with one line on what it is and a link to the gallery page that shows it. `pnpm reference` rewrites it from
+  `src/index.ts` and the doc comments; the tests fail while it is out of date.
+- Gallery pages for `FormSections`, `FormActions`, `ErrorBoundary`, `Expandable` and `Thumbnail`, and stories for
+  `FilePicker` (an Upload button of your own) and `InputMessage` on its own.
+- A test (`src/docs.test.ts`) that fails on an exported component or prop without a doc comment.
+
+### Changed
+
+- About 300 props that had no description now have one, so the gallery's props tables and editors' hover text explain
+  them (defaults included).
+- Doc comments no longer write tags such as `<Map>` bare, which broke the text on some gallery pages; `CopyButton`'s
+  page logged an error for it.
+
+### Fixed
+
+- A primary `CopyButton` kept its blue hover fill under the green tick and text after a click until the pointer moved
+  away, which made it hard to read. The copied state now wins over every variant's hover. `pnpm smoke` checks the
+  contrast of a copied button with the pointer still on it.
+
 ## [0.60.1] - 2026-12-12
 
 ### Fixed

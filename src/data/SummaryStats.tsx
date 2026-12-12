@@ -6,6 +6,7 @@ import { numericValues, useFeatureRows } from "./useFeatureRows";
 export type Statistic = "count" | "sum" | "mean" | "min" | "max";
 
 export interface SummaryStatsProps {
+  /** The id of the catalog collection to use. */
   collectionId: string;
   /** A number column to summarise; leave out to show only the feature count. */
   column?: string;
@@ -17,6 +18,7 @@ export interface SummaryStatsProps {
   unit?: string;
   /** How to name the column in labels ("Total area"); default the column name. */
   columnLabel?: string;
+  /** Extra class names on the outer element, for your own styles. */
   className?: string;
 }
 

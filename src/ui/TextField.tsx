@@ -6,9 +6,13 @@ import { Spinner } from "./Spinner";
 export type FieldStatus = "idle" | "invalid" | "valid" | "warning";
 
 export interface InputMessageProps {
+  /** Its colour and icon: an error, a warning or a success. */
   status?: FieldStatus;
+  /** The message. */
   children: ReactNode;
+  /** An id, so the field can point `aria-describedby` at it. */
   id?: string;
+  /** Extra class names on the outer element, for your own styles. */
   className?: string;
 }
 
@@ -30,6 +34,7 @@ export function InputMessage({ status = "idle", children, id, className }: Input
 export type FieldSize = "sm" | "md" | "lg";
 
 export interface FieldProps {
+  /** Visible label. Required: hide it with `hideLabel` rather than leaving it out. */
   label: string;
   /** Help under the label, always shown. */
   hint?: ReactNode;
@@ -37,20 +42,30 @@ export interface FieldProps {
   status?: FieldStatus;
   /** Shown under the field with the status's icon. */
   message?: ReactNode;
+  /** Mark the field required, with an asterisk on the label. */
   required?: boolean;
+  /** Turn the control off. */
   disabled?: boolean;
+  /** Hide the label visually; screen readers still announce it. */
   hideLabel?: boolean;
   /** `md` (default, 2.25rem) for forms; `sm` (2rem, smaller label) for tool panels; `lg` (2.5rem) for page toolbars. */
   size?: FieldSize;
+  /** The control's id. Default: a generated one. */
   id?: string;
+  /** Extra class names on the outer element, for your own styles. */
   className?: string;
 }
 
 export interface FieldControlProps {
+  /** Put this on the control, so the label points at it. */
   id: string;
+  /** Put this on the control: the ids of the hint and the message. */
   "aria-describedby"?: string;
+  /** Put this on the control: set when the message is an error. */
   "aria-invalid"?: true;
+  /** Put this on the control. */
   required?: boolean;
+  /** Turn the control off. */
   disabled?: boolean;
 }
 
@@ -121,9 +136,13 @@ export function Field({
 }
 
 export interface TextFieldProps extends FieldProps {
+  /** The text in the box. */
   value: string;
+  /** Called with the new text on every keystroke. */
   onChange: (value: string) => void;
+  /** The input's type: "text" (default), "email", "url", "password", "number" and so on. */
   type?: HTMLInputTypeAttribute;
+  /** Hint text in the empty box. Not a replacement for the label. */
   placeholder?: string;
   /** A check is running (a name being looked up, a URL being tried): a spinner shows in the field. */
   loading?: boolean;
@@ -131,21 +150,33 @@ export interface TextFieldProps extends FieldProps {
   prefix?: ReactNode;
   /** Icon, unit or button inside the field, after the value. */
   suffix?: ReactNode;
+  /** Show the value without letting it change; it can still be selected and copied. */
   readOnly?: boolean;
   /** Several lines: a text area this many rows tall that the reader can make taller. */
   multiline?: boolean;
+  /** Make it a multi-line text area this many rows tall. */
   rows?: number;
   /** Select the whole value when the field gets focus (a code snippet to copy). */
   selectOnFocus?: boolean;
+  /** Most characters allowed. */
   maxLength?: number;
+  /** Form field name, for a native form submit. */
   name?: string;
+  /** The browser's autofill hint, such as "email" or "off". */
   autoComplete?: string;
+  /** Focus it when it appears. Use only where it is plainly the next thing to do (a dialog's first field). */
   autoFocus?: boolean;
+  /** Which phone keyboard to show. */
   inputMode?: "text" | "url" | "email" | "numeric" | "decimal" | "search" | "tel";
+  /** Lowest value, for number and date types. */
   min?: number | string;
+  /** Highest value, for number and date types. */
   max?: number | string;
+  /** Step size, for number types. */
   step?: number | string;
+  /** Called when focus leaves the box. */
   onBlur?: () => void;
+  /** Called on each key press, such as to apply on Enter. */
   onKeyDown?: (event: KeyboardEvent<HTMLInputElement | HTMLTextAreaElement>) => void;
   /** The input (or text area) element, to focus it yourself. */
   inputRef?: Ref<HTMLInputElement & HTMLTextAreaElement>;

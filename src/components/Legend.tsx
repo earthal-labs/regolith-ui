@@ -14,9 +14,11 @@ export interface LegendProps {
   collectionIds?: string[];
   /** Most entries per section before "and N more". Default 12. */
   maxEntries?: number;
+  /** Heading level for its title (2 to 6), to fit the outline of the page around it. */
   headingLevel?: 2 | 3 | 4 | 5;
   /** What shows when no layer is on: a short empty state by default; `null` shows nothing (a legend over the map). */
   empty?: ReactNode;
+  /** Extra class names on the outer element, for your own styles. */
   className?: string;
 }
 

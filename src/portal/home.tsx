@@ -111,6 +111,7 @@ export interface HomePageProps {
   content?: HomeContent;
   /** What a fresh install says until an administrator designs the page (title, tagline). Default: the catalog's own. */
   defaults?: HomeContent;
+  /** Extra class names on the outer element, for your own styles. */
   className?: string;
 }
 
@@ -315,7 +316,9 @@ export function HomeStats({ collections }: { collections: PortolanCollection[] }
 }
 
 export interface HomeFieldsProps {
+  /** The home page being edited. */
   value: HomeContent;
+  /** Called with the whole home page after each edit. */
   onChange: (value: HomeContent) => void;
   /** Level of the fields' heading. Default 3. */
   headingLevel?: 3 | 4;

@@ -1,16 +1,25 @@
 import { useId, type ReactElement } from "react";
 
 export interface SliderProps {
+  /** Visible label. */
   label: string;
+  /** The current value. */
   value: number;
+  /** Called with the new value while dragging and on arrow keys. */
   onChange: (value: number) => void;
+  /** Lowest value. Default 0. */
   min?: number;
+  /** Highest value. Default 100. */
   max?: number;
+  /** Size of one step. Default 1. */
   step?: number;
   /** The value as words, shown beside the slider and read by screen readers: `(v) => \`${v}%\``. */
   format?: (value: number) => string;
+  /** Turn the control off. */
   disabled?: boolean;
+  /** Hide the label visually; screen readers still announce it. */
   hideLabel?: boolean;
+  /** Extra class names on the outer element, for your own styles. */
   className?: string;
 }
 

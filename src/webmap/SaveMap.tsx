@@ -11,7 +11,9 @@ import { EmptyState } from "../ui/Skeleton";
 import { Button } from "../ui/Button";
 
 export interface SaveMapDialogProps {
+  /** Show the dialog. */
   open: boolean;
+  /** Called when the dialog asks to close: Esc, the close button or Cancel. Set `open` to false in response. */
   onClose: () => void;
   /** "save" names a new map; "copy" saves a copy; "details" edits the open map's title and summary. */
   mode: "save" | "copy" | "details";

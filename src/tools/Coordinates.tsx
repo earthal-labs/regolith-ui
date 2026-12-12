@@ -3,9 +3,11 @@ import { formatLngLat } from "../catalog/geo";
 import { usePortolan } from "../context/PortolanContext";
 
 export interface CoordinatesProps {
+  /** Decimal places shown. Default 4. */
   digits?: number;
   /** Show the zoom level too. Default true. */
   showZoom?: boolean;
+  /** Extra class names on the outer element, for your own styles. */
   className?: string;
 }
 

@@ -5,7 +5,9 @@ export interface CardLinkProps {
   href?: string;
   /** What opening the card does (a button when there is no `href`). */
   onOpen?: () => void;
+  /** Extra class names on the outer element, for your own styles. */
   className?: string;
+  /** The card's content. */
   children: ReactNode;
 }
 
@@ -40,6 +42,7 @@ export function CardLink({ href, onOpen, className = "rgl-card__link", children 
 }
 
 export interface CardProps {
+  /** The card's heading. */
   title: ReactNode;
   /** Makes the whole card a link. */
   href?: string;
@@ -59,6 +62,7 @@ export interface CardProps {
   headingLevel?: 2 | 3 | 4;
   /** Element for the card: `article` (default) or `li` when it sits in a list. */
   as?: "article" | "li" | "div";
+  /** Extra class names on the outer element, for your own styles. */
   className?: string;
   /** The card's body. Text (or paragraphs) is cut to three lines; anything else, such as a row of chips, shows whole. */
   children?: ReactNode;

@@ -74,7 +74,9 @@ export function bannerSummary(b: BannerContent | undefined): string {
 }
 
 export interface BannerFieldsProps {
+  /** The banner being edited. */
   value: BannerContent;
+  /** Called with the whole banner after each edit. */
   onChange: (value: BannerContent) => void;
 }
 

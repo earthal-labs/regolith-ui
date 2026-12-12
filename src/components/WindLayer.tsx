@@ -33,6 +33,7 @@ function useTintSource(collectionId: string | undefined, period: TimePeriod) {
 }
 
 export interface WindLayerProps {
+  /** The id of the catalog collection to use. */
   collectionId: string;
   /** Drawn instead when the collection has no usable `regolith:wind` or a step can't be decoded. */
   fallback?: ReactNode;

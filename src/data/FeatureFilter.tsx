@@ -15,6 +15,7 @@ import { TextField } from "../ui/TextField";
 export interface FeatureFilterProps {
   /** Filter this collection. Without it, the person picks one of the visible vector collections. */
   collectionId?: string;
+  /** Extra class names on the outer element, for your own styles. */
   className?: string;
 }
 

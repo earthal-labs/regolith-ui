@@ -34,6 +34,7 @@ export interface OrganizationPageProps {
   domainJoin?: boolean;
   /** The basemaps the map viewer offers, for Site > Maps. */
   basemaps?: BasemapOption[];
+  /** Extra class names on the outer element, for your own styles. */
   className?: string;
 }
 

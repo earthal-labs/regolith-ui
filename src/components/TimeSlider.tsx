@@ -42,6 +42,7 @@ export interface TimeSliderProps {
   start?: "first" | "latest";
   /** Start playing (looping) as soon as there are steps, unless the viewer prefers reduced motion. */
   autoplay?: boolean;
+  /** Extra class names on the outer element, for your own styles. */
   className?: string;
 }
 

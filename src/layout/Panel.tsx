@@ -4,6 +4,7 @@ import { IconButton } from "../ui/Button";
 import { SheetContext, useSheetClose } from "./sheet";
 
 export interface PanelProps {
+  /** The panel's title. With a heading the panel can fold. */
   heading?: ReactNode;
   /** Heading level. Default 2. */
   headingLevel?: 2 | 3 | 4 | 5;
@@ -15,10 +16,13 @@ export interface PanelProps {
   onClose?: () => void;
   /** Let the reader fold the body away. */
   collapsible?: boolean;
+  /** Start folded. Default false. */
   defaultCollapsed?: boolean;
   /** Pinned below the scrolling body. */
   footer?: ReactNode;
+  /** Extra class names on the outer element, for your own styles. */
   className?: string;
+  /** The panel's content. */
   children?: ReactNode;
 }
 

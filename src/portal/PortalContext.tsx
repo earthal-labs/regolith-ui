@@ -22,12 +22,14 @@ export interface PortalContextValue {
 const PortalContext = /* @__PURE__ */ createContext<PortalContextValue | null>(null);
 
 export interface PortalProviderProps {
+  /** The portal backend, such as `createHttpPortal(...)` or the in-memory demo. */
   adapter: PortalAdapter;
+  /** The app; any part of it can then call `usePortal`. */
   children?: ReactNode;
 }
 
 /**
- * Gives portal components (sharing, groups, members, featured content) their backend. Inside an <AuthProvider>, it
+ * Gives portal components (sharing, groups, members, featured content) their backend. Inside an `<AuthProvider>`, it
  * reloads the member whenever someone signs in or out.
  */
 export function PortalProvider({ adapter, children }: PortalProviderProps) {
@@ -92,14 +94,14 @@ export function PortalProvider({ adapter, children }: PortalProviderProps) {
   );
 }
 
-/** The portal, or throws outside a <PortalProvider>. */
+/** The portal, or throws outside a `<PortalProvider>`. */
 export function usePortal(): PortalContextValue {
   const v = useContext(PortalContext);
   if (!v) throw new Error("Portal components need a <PortalProvider>.");
   return v;
 }
 
-/** The portal, or null outside a <PortalProvider> (for components that also work without one). */
+/** The portal, or null outside a `<PortalProvider>` (for components that also work without one). */
 export function useOptionalPortal(): PortalContextValue | null {
   return useContext(PortalContext);
 }

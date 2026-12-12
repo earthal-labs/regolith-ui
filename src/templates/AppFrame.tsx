@@ -23,6 +23,7 @@ export interface AppBaseProps {
   catalogUrl: string;
   /** App title; defaults to the catalog's (or the collection's) title. */
   title?: ReactNode;
+  /** A short line beside the title. */
   subtitle?: ReactNode;
   /** Logo or icon before the title. */
   logo?: ReactNode;

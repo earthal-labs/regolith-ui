@@ -36,6 +36,7 @@ const ToastContext = /* @__PURE__ */ createContext<ToastApi | null>(null);
 const ICONS = { info: Info, success: CheckCircle2, warning: AlertTriangle, error: XCircle };
 
 export interface ToastProviderProps {
+  /** The app; any part of it can then call `useToast`. */
   children?: ReactNode;
   /** Where toasts appear. Default "bottom" (centred; full width on phones). */
   placement?: "bottom" | "bottom-end" | "top-end";
@@ -88,7 +89,9 @@ export function useToast(): ToastApi {
 }
 
 export interface ToastProps extends ToastOptions {
+  /** Called by the close button and when the toast times out. */
   onDismiss: () => void;
+  /** Extra class names on the outer element, for your own styles. */
   className?: string;
 }
 

@@ -13,11 +13,13 @@ import { accessLabel, canManageGroup } from "./privileges";
 import { Button } from "../ui/Button";
 
 export interface GroupPageProps {
+  /** The group to show. */
   groupId: string;
   /** Opens one of the group's datasets. */
   onOpenItem: (collection: PortolanCollection) => void;
   /** Heading level of the group's name. Use 1 when this is the page. Default 1. */
   headingLevel?: 1 | 2;
+  /** Extra class names on the outer element, for your own styles. */
   className?: string;
 }
 

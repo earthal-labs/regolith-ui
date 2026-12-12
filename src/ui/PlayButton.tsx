@@ -2,9 +2,13 @@ import { Pause, Play } from "lucide-react";
 import type { ReactElement } from "react";
 
 export interface PlayButtonProps {
+  /** Whether playback is running: the button shows Pause while true. */
   playing: boolean;
+  /** Called on each press; flip `playing` in response. */
   onToggle: () => void;
+  /** Turn the control off. */
   disabled?: boolean;
+  /** Extra class names on the outer element, for your own styles. */
   className?: string;
 }
 

@@ -23,16 +23,21 @@ export interface ActionItem {
 }
 
 export interface ActionBarProps {
+  /** The actions, top to bottom (or left to right): an id, a label and an icon each. */
   items: ActionItem[];
   /** Id of the active action. */
   active?: string | null;
+  /** Called with the chosen action's id, or null when the active one is pressed again to close it. */
   onChange?: (id: string | null) => void;
   /** Show text labels next to icons. */
   expanded?: boolean;
   /** Show a button that toggles `expanded`. Default true. */
   expandToggle?: boolean;
+  /** Called when the expand button is pressed; keep `expanded` in your state. */
   onExpandedChange?: (expanded: boolean) => void;
+  /** The bar's name for screen readers. Default "Tools". */
   label?: string;
+  /** A vertical rail beside the map (default) or a horizontal strip. */
   orientation?: "vertical" | "horizontal";
   /**
    * On narrow screens, show only the first `primary` actions in the bar and put the rest behind a "More" button.
@@ -120,12 +125,15 @@ export function ActionBar({
 }
 
 export interface ActionPanelsProps {
+  /** The actions and the panel each opens. */
   items: ActionItem[];
   /** Action open at start. Default: the first. Pass null for none. */
   defaultActive?: string | null;
+  /** The bar's name for screen readers. Default "Tools". */
   label?: string;
   /** Actions shown in the bar on narrow screens; the rest go behind "More". Default 4. */
   primary?: number;
+  /** Extra class names on the outer element, for your own styles. */
   className?: string;
 }
 

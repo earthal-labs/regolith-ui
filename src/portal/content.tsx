@@ -39,6 +39,7 @@ export interface MyContentProps {
   addHref?: string;
   /** 1 when My content is the page itself (the portal's own page). Default 2. */
   headingLevel?: 1 | 2 | 3;
+  /** Extra class names on the outer element, for your own styles. */
   className?: string;
 }
 
@@ -203,11 +204,15 @@ export function MyContent({ onOpen, itemHref, addHref, headingLevel = 2, classNa
 }
 
 export interface BulkShareDialogProps {
+  /** Show the dialog. */
   open: boolean;
+  /** Called when the dialog asks to close: Esc, the close button or Cancel. Set `open` to false in response. */
   onClose: () => void;
+  /** The items to share. */
   itemIds: string[];
   /** Let the person pick the items in the dialog, from these. `itemIds` are then the ones ticked at the start. */
   choices?: { id: string; title: string }[];
+  /** Called after the new sharing is saved. */
   onDone?: () => void;
 }
 

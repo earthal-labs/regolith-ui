@@ -23,6 +23,7 @@ import { useReadme } from "./readme";
 import { Button } from "../ui/Button";
 
 export interface ItemDetailsProps {
+  /** The id of the catalog collection to use. */
   collectionId: string;
   /** Heading level of the title. Use 1 when this is the page. Default 2. */
   headingLevel?: 1 | 2 | 3;
@@ -36,6 +37,7 @@ export interface ItemDetailsProps {
   showData?: boolean;
   /** Restores one of the dataset's versions (History tab). Without it, History only lists them. */
   onRestoreVersion?: (version: string) => Promise<void>;
+  /** Extra class names on the outer element, for your own styles. */
   className?: string;
 }
 

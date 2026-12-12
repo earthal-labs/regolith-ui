@@ -9,7 +9,9 @@ import { EmptyState } from "../ui/Skeleton";
 import { Button } from "../ui/Button";
 
 export interface MeasureProps {
+  /** Units at start; the person can switch. Default "metric". */
   units?: "metric" | "imperial";
+  /** Extra class names on the outer element, for your own styles. */
   className?: string;
 }
 

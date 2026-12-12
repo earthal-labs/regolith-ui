@@ -26,7 +26,7 @@ Pre-release (v0): the API may change before 1.0. Not on npm yet: install a relea
 ```json
 {
   "dependencies": {
-    "@earthal-labs/regolith-ui": "git+https://github.com/earthal-labs/regolith-ui.git#v0.60.1",
+    "@earthal-labs/regolith-ui": "git+https://github.com/earthal-labs/regolith-ui.git#v0.61.0",
     "maplibre-gl": "^6",
     "react": "^19",
     "react-dom": "^19"
@@ -65,6 +65,8 @@ headless helpers (catalog loading, styles, legends, filters, time, the portal's 
 
 Reference:
 
+- [Component reference](docs/reference.md): every component and hook, one line each, with a link to its gallery page
+  (also in the gallery as **Reference**).
 - [Catalog conventions](docs/catalog-conventions.md): every `regolith:` field the library reads beyond plain STAC.
 - [Portal API](docs/portal-api.md) and [web map API](docs/webmap-api.md): the REST routes `createHttpPortal` and
   `createHttpWebMaps` speak, and the rules a backend must keep.
@@ -84,6 +86,7 @@ Reference:
 | `pnpm layout`            | Every story at 320 to 1280 px: sideways scroll, stray scrollbars, layout shift, tap targets    |
 | `pnpm align`             | Icons and labels on their optical middle, within 0.75 px                                       |
 | `pnpm check:git-install` | Install the current commit from git as a consumer would                                        |
+| `pnpm reference`         | Rewrite the component reference from `src/index.ts` and the doc comments                       |
 
 The browser checks run against a built gallery: build it, serve it with `node scripts/serve-static.mjs storybook-static 6006`,
 then run them (`SMOKE_ONLY=components-buttons,map` and the like pick stories). They need Playwright with Chromium.
@@ -93,6 +96,10 @@ spec's repository) and writes a made-up dated weather catalog beside it, so ever
 Code is in `src/ui` (the base components), `src/layout`, `src/catalog` (headless: loading, render paths, styles, time,
 joins), `src/context` (the shared state), `src/components` (map and layers), `src/tools`, `src/data`, `src/discovery`,
 `src/portal`, `src/webmap`, `src/auth` and `src/templates`. Gallery stories mirror that under `stories/`.
+
+Every exported component and every prop has a doc comment (`src/docs.test.ts` fails on one without): the gallery's
+props tables and editors' hover text come from them. Add or change one, then run `pnpm reference`; the tests fail
+while the reference is out of date.
 
 `pnpm size` holds the library's own code (minified and gzipped) in four small apps to a budget: one `Button` about 2 kB,
 a map with catalog layers about 62 kB, the explorer template about 112 kB. Bundlers drop unused components, and the

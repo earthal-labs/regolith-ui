@@ -40,6 +40,7 @@ export interface PeriodTimeSliderProps {
   interval?: number;
   /** Where to start when the shared time isn't a step: the latest period (default) or the first. */
   start?: "first" | "latest";
+  /** Extra class names on the outer element, for your own styles. */
   className?: string;
 }
 

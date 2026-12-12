@@ -5,6 +5,7 @@ export interface SpinnerProps {
   size?: "sm" | "md" | "lg";
   /** Read to screen readers. Without one the spinner is decorative: put the words next to it yourself. */
   label?: string;
+  /** Extra class names on the outer element, for your own styles. */
   className?: string;
 }
 

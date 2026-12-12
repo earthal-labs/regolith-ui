@@ -69,7 +69,30 @@ for (const story of stories) {
       }
       return bad;
     });
-    const problems = [...errors, ...violations, ...dialogButtons];
+    // Copy buttons change colour after a click while the pointer still rests on them, a state axe never sees. A primary
+    // button once kept its blue hover fill under the green tick and text (v0.60.2): read it hovered, after the click.
+    const copyButtons = [];
+    if (vp.name === "desktop" && story.id.startsWith("components-buttons-copybutton")) {
+      await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+      for (const btn of await page.locator("#storybook-root button:visible").all()) {
+        await btn.hover();
+        await btn.click();
+        await page.waitForTimeout(150);
+        const ratio = await btn.evaluate((el) => {
+          const rgb = (c) => (c.match(/[\d.]+/g) ?? []).map(Number);
+          const lum = ([r, g, b]) => {
+            const f = (v) => ((v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+            return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+          };
+          const s = getComputedStyle(el);
+          const [l1, l2] = [lum(rgb(s.color)), lum(rgb(s.backgroundColor))].sort((x, y) => y - x);
+          return (l1 + 0.05) / (l2 + 0.05);
+        });
+        if (ratio < 4.5)
+          copyButtons.push(`copied button "${(await btn.getAttribute("aria-label")) ?? (await btn.textContent())}" hovered contrast ${ratio.toFixed(2)}`);
+      }
+    }
+    const problems = [...errors, ...violations, ...dialogButtons, ...copyButtons];
     console.log(`${problems.length ? "FAIL" : "ok  "} ${story.id} [${vp.name}${theme ? `, ${theme}` : ""}]${problems.map((p) => `\n     ${p}`).join("")}`);
     if (problems.length) failures++;
     await page.close();

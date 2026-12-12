@@ -12,7 +12,9 @@ import { PortalError, type Invitation, type InviteOutcome, type PortalAdapter, t
 import { Button } from "../ui/Button";
 
 export interface BulkInviteDialogProps {
+  /** Show the dialog. */
   open: boolean;
+  /** Called when the dialog asks to close: Esc, the close button or Cancel. Set `open` to false in response. */
   onClose: () => void;
   /** After sending, with what became of each invitation. */
   onInvited?: (outcomes: InviteOutcome[]) => void;

@@ -6,7 +6,9 @@ import { Button } from "../ui/Button";
 export interface ExportImageProps {
   /** File name without extension. Default "map". */
   fileName?: string;
+  /** The button's text. Default "Download map image". */
   label?: string;
+  /** Extra class names on the outer element, for your own styles. */
   className?: string;
 }
 

@@ -7,6 +7,7 @@ import { IconButton } from "./Button";
 export interface BannerProps {
   /** "info" (default), "warning" or "critical": the colour and the icon. */
   tone?: "info" | "warning" | "critical";
+  /** The message: plain text or a short line with a link. */
   children: ReactNode;
   /** A link after the message. The address goes through safeHref. */
   link?: { label: string; href: string };
@@ -16,6 +17,7 @@ export interface BannerProps {
   label?: string;
   /** Run the text the full width of the window (a full-screen map) instead of the site's 80rem column. */
   fluid?: boolean;
+  /** Extra class names on the outer element, for your own styles. */
   className?: string;
 }
 

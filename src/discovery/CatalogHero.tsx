@@ -2,12 +2,15 @@ import { type ReactNode } from "react";
 import { HeroBackdrop, HeroSearch, HeroStats, HeroTopics, type HeroStat } from "./HeroParts";
 
 export interface CatalogHeroProps {
+  /** The big heading, such as the catalog's title. */
   title?: ReactNode;
   /** 1 (default) when the hero opens the page; 2 under an app header that has the h1. */
   headingLevel?: 1 | 2;
   /** One line under the title. */
   text?: ReactNode;
+  /** The text in the search box. */
   query: string;
+  /** Called on every keystroke in the search box. */
   onQuery: (query: string) => void;
   /** Placeholder for the search. Default "Search datasets, places, variables". */
   placeholder?: string;
@@ -15,13 +18,16 @@ export interface CatalogHeroProps {
   stats?: HeroStat[];
   /** Shortcut tags under the search; they toggle like filters. */
   topics?: string[];
+  /** Topics that are on, drawn as pressed chips. */
   selectedTopics?: string[];
+  /** Called with a topic when its chip is pressed. Without it no topic chips show. */
   onTopic?: (topic: string) => void;
   /**
    * The catalog is still loading: hold the place of a missing title, text, topics and stats with quiet bars of the same
    * height, so the search box and everything under the hero don't jump down when they arrive.
    */
   loading?: boolean;
+  /** Extra class names on the outer element, for your own styles. */
   className?: string;
 }
 

@@ -3,7 +3,7 @@ import { useArgs } from "storybook/preview-api";
 import { fn } from "storybook/test";
 import { Globe, Link2, Search } from "lucide-react";
 import { useState } from "react";
-import { Field, Stack, TextField } from "../../../src";
+import { Field, InputMessage, Stack, TextField } from "../../../src";
 import { Frame, frameWidthArg, hidden, iconArg } from "../../support/controls";
 
 type Args = Parameters<typeof TextField>[0] & { width: number };
@@ -129,4 +129,16 @@ export const CustomControl: Story = {
       </div>
     );
   },
+};
+
+/** `InputMessage` is the line under a field on its own, for a message that belongs to a whole form or a custom control. */
+export const Messages: Story = {
+  render: () => (
+    <Stack gap="xs">
+      <InputMessage>Changes apply to new uploads only.</InputMessage>
+      <InputMessage status="valid">The address is reachable.</InputMessage>
+      <InputMessage status="warning">This file is larger than most browsers draw smoothly.</InputMessage>
+      <InputMessage status="invalid">Enter a whole email address.</InputMessage>
+    </Stack>
+  ),
 };

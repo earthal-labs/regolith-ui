@@ -96,7 +96,9 @@ function groupFindings(findings: HealthFinding[]): FindingGroup[] {
 }
 
 export interface CatalogPanelProps {
+  /** Heading level for its title (2 to 6), to fit the outline of the page around it. */
   headingLevel?: 2 | 3;
+  /** Extra class names on the outer element, for your own styles. */
   className?: string;
 }
 

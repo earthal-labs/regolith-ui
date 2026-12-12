@@ -11,6 +11,7 @@ export interface AvatarProps {
   shape?: "circle" | "square";
   /** Hide from screen readers when the name is written next to it. */
   decorative?: boolean;
+  /** Extra class names on the outer element, for your own styles. */
   className?: string;
 }
 
@@ -58,11 +59,15 @@ export function Avatar({ name, src, size = "md", shape = "circle", decorative, c
 }
 
 export interface AvatarGroupProps {
+  /** The people to show, first ones first. */
   people: { name: string; src?: string | null }[];
   /** Show at most this many, then "+N". Default 4. */
   max?: number;
+  /** Size of each avatar. Default "sm". */
   size?: AvatarProps["size"];
+  /** Circles or rounded squares, as on `Avatar`. */
   shape?: AvatarProps["shape"];
+  /** Extra class names on the outer element, for your own styles. */
   className?: string;
 }
 

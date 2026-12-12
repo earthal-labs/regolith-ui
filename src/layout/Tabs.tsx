@@ -10,10 +10,13 @@ export interface TabItem {
 }
 
 export interface TabsProps {
+  /** The tabs: an id, a label and the content each shows. */
   tabs: TabItem[];
+  /** The id of the tab open at start. Default: the first. */
   defaultTab?: string;
   /** Accessible name for the tab list. */
   label: string;
+  /** Extra class names on the outer element, for your own styles. */
   className?: string;
 }
 

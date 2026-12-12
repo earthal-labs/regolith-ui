@@ -55,6 +55,7 @@ const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayout
 export interface SiteBannerProps {
   /** Run the text the full width of the window (a full-screen map). */
   fluid?: boolean;
+  /** Extra class names on the outer element, for your own styles. */
   className?: string;
 }
 

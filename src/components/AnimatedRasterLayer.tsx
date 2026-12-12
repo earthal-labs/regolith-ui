@@ -15,6 +15,7 @@ import { firstBasemapSymbol } from "./useMapLayers";
 import { useFramePlayer } from "./useFramePlayer";
 
 export interface AnimatedRasterLayerProps {
+  /** The id of the catalog collection to use. */
   collectionId: string;
   /** Drawn instead when the items aren't single-band Web Mercator COGs with a value range. */
   fallback?: ReactNode;

@@ -1,13 +1,19 @@
 import { useId, type ReactElement, type ReactNode } from "react";
 
 export interface CheckboxProps {
+  /** The text beside the box. Clicking it toggles the box too. */
   label: ReactNode;
+  /** Whether it is ticked. */
   checked: boolean;
+  /** Called with the new state. */
   onChange: (checked: boolean) => void;
   /** A line under the label. */
   description?: ReactNode;
+  /** Turn the control off. */
   disabled?: boolean;
+  /** Form field name, for a native form submit. */
   name?: string;
+  /** Extra class names on the outer element, for your own styles. */
   className?: string;
 }
 
@@ -47,10 +53,13 @@ export interface RadioOption<T extends string = string> {
 }
 
 export interface RadioGroupProps<T extends string = string> {
+  /** The group's legend. */
   label: ReactNode;
   /** The chosen value; undefined while it is not known yet (nothing is checked). */
   value: T | undefined;
+  /** Called with the chosen option's value. */
   onChange: (value: T) => void;
+  /** The choices: a value and a label each, with an optional description. */
   options: readonly RadioOption<T>[];
   /** Switch the whole group off (while its value loads, or when the reader may not change it). */
   disabled?: boolean;
@@ -60,7 +69,9 @@ export interface RadioGroupProps<T extends string = string> {
   size?: "sm" | "md";
   /** Lay the options out in a row (they wrap). */
   inline?: boolean;
+  /** Hide the label visually; screen readers still announce it. */
   hideLabel?: boolean;
+  /** Extra class names on the outer element, for your own styles. */
   className?: string;
 }
 
@@ -122,13 +133,19 @@ export function RadioGroup<T extends string = string>({
 }
 
 export interface CheckboxGroupProps<T extends string = string> {
+  /** The group's legend. */
   label: ReactNode;
   /** The checked values. */
   value: readonly T[];
+  /** Called with every ticked value, in the options' order. */
   onChange: (value: T[]) => void;
+  /** The choices: a value and a label each. */
   options: readonly { value: T; label: ReactNode; disabled?: boolean }[];
+  /** Turn the control off. */
   disabled?: boolean;
+  /** Hide the label visually; screen readers still announce it. */
   hideLabel?: boolean;
+  /** Extra class names on the outer element, for your own styles. */
   className?: string;
 }
 

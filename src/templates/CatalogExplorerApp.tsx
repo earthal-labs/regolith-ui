@@ -41,6 +41,7 @@ import { MapLayersPanel } from "../webmap/AddData";
 export interface CatalogExplorerAppProps extends AppBaseProps {
   /** Collections shown at start, in draw order (bottom first). Default: the catalog's `"regolith:viewer".visible`. */
   initialVisible?: string[];
+  /** Basemaps offered in the gallery. Default `DEFAULT_BASEMAPS`. */
   basemaps?: BasemapOption[];
   /** Fixed places in the Bookmarks panel. Default: the catalog's `"regolith:viewer".bookmarks`. */
   bookmarks?: BookmarkT[];

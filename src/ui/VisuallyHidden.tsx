@@ -1,7 +1,9 @@
 import type { ReactElement, ReactNode } from "react";
 
 export interface VisuallyHiddenProps {
+  /** Text for screen readers only. */
   children: ReactNode;
+  /** An id, so `aria-describedby` can point at it. */
   id?: string;
 }
 

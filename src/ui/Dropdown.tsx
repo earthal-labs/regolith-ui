@@ -22,6 +22,7 @@ export interface DropdownProps {
   label: string;
   /** Items, or groups of items with a heading. */
   items: (MenuItem | { group: string; items: MenuItem[] })[];
+  /** Which edge of the trigger the menu lines up with. Default "end". */
   align?: "start" | "end";
   /**
    * The trigger's look: `ghost` (default) a borderless icon button, a `Button` variant for a bordered one, or `none` for a

@@ -25,6 +25,7 @@ export interface PointForecastProps {
   marker?: boolean;
   /** Heading. Default "Forecast here". */
   heading?: string;
+  /** Extra class names on the outer element, for your own styles. */
   className?: string;
 }
 

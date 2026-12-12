@@ -22,6 +22,7 @@ import { Button, ButtonLink } from "../ui/Button";
 export interface WebMapItemProps {
   /** The web map's id (as listed in the catalog's collections). */
   mapId: string;
+  /** Heading level for its title (2 to 6), to fit the outline of the page around it. */
   headingLevel?: 1 | 2 | 3;
   /** Where "View" goes, e.g. `./?webmap=<id>`. */
   openHref?: string;
@@ -37,6 +38,7 @@ export interface WebMapItemProps {
   more?: MenuItem[];
   /** The map's owner as people know them (a portal's sharing owner). Without it, whoever saved the map or the catalog's publisher. */
   owner?: string;
+  /** Extra class names on the outer element, for your own styles. */
   className?: string;
 }
 

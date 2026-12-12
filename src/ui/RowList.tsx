@@ -14,9 +14,11 @@ export interface RowListItem {
 }
 
 export interface RowListProps {
+  /** The rows, top to bottom. */
   items: RowListItem[];
   /** Accessible name for the list. */
   label: string;
+  /** Extra class names on the outer element, for your own styles. */
   className?: string;
 }
 

@@ -9,6 +9,7 @@ import { PHONE_SHEET_EVENT } from "../ui/phoneSheet";
 export type OverlayPosition = "top-left" | "top-right" | "bottom-left" | "bottom-right";
 
 export interface MapOverlayProps {
+  /** The corner of the map it sits in. Default "top-left". */
   position?: OverlayPosition;
   /** Draw the default card background. Default true. */
   card?: boolean;
@@ -21,14 +22,16 @@ export interface MapOverlayProps {
   icon?: ReactNode;
   /** Start open. Default: open on screens wider than a phone, folded on phones. Needs `label`. */
   defaultOpen?: boolean;
+  /** Extra class names on the outer element, for your own styles. */
   className?: string;
+  /** What the card holds. */
   children?: ReactNode;
 }
 
 /**
  * Places content in a corner of the map, stacked with MapLibre's own controls so nothing overlaps.
  * Give it a `label` and the card folds to a button: phones start folded, so a legend or a panel never covers the map.
- * Must be inside a <PortolanProvider> with a loaded <Map>.
+ * Must be inside a `<PortolanProvider>` with a loaded `<Map>`.
  */
 export function MapOverlay({ position = "top-left", card = true, label, icon, defaultOpen, className, children }: MapOverlayProps) {
   const { map } = usePortolan();

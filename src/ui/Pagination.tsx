@@ -7,9 +7,11 @@ export interface PaginationProps {
   page: number;
   /** How many pages there are. Nothing is drawn for one page or none. */
   pages: number;
+  /** Called with the page chosen, from 0. */
   onPage: (page: number) => void;
   /** What the pages hold, for the control's name: "Dataset pages". */
   label?: string;
+  /** Extra class names on the outer element, for your own styles. */
   className?: string;
 }
 

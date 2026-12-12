@@ -11,7 +11,9 @@ import { accessLabel, can, canEditItem, shareLevels } from "./privileges";
 import type { Access } from "./types";
 
 export interface ShareDialogProps {
+  /** Show the dialog. */
   open: boolean;
+  /** Called when the dialog asks to close: Esc, the close button or Cancel. Set `open` to false in response. */
   onClose: () => void;
   /** The item (collection) id. */
   itemId: string;

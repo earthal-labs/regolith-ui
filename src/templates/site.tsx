@@ -112,6 +112,7 @@ export interface SitePageProps extends AppBaseProps, Omit<SiteNavOptions, "onNav
   portal?: PortalAdapter;
   /** Buttons on the right of the bar, before the user menu. */
   actions?: ReactNode;
+  /** The page's content. */
   children: ReactNode;
 }
 

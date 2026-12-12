@@ -9,8 +9,11 @@ export interface FlowProps {
   detail?: ReactNode;
   /** Title of the drilled-in view, shown beside Back. */
   detailTitle?: ReactNode;
+  /** Called by the back button at the top. */
   onBack: () => void;
+  /** Text of the back button. Default "Back". */
   backLabel?: string;
+  /** Extra class names on the outer element, for your own styles. */
   className?: string;
 }
 

@@ -3,11 +3,13 @@ import { useState, type ReactNode } from "react";
 export interface ThumbnailProps {
   /** Image URL. With none, or when it fails to load, the fallback shows instead. */
   src?: string | null;
+  /** Extra class names on the outer element, for your own styles. */
   className?: string;
   /** Alternative text. Defaults to "" (decorative), since thumbnails sit next to a title. */
   alt?: string;
   /** What to show without an image. Defaults to an empty, styled placeholder. Pass null to show nothing. */
   fallback?: ReactNode;
+  /** Browser image loading: "lazy" for long lists. Default: the browser's. */
   loading?: "lazy" | "eager";
   /** An animated version (GIF, animated WebP), shown instead of `src` unless the person prefers reduced motion. */
   animatedSrc?: string | null;

@@ -7,6 +7,7 @@ export interface StepperStep {
 }
 
 export interface StepperProps {
+  /** The steps in order, with an id and a label each. */
   steps: StepperStep[];
   /** Index of the current step. */
   current: number;
@@ -16,6 +17,7 @@ export interface StepperProps {
   onStepClick?: (index: number) => void;
   /** Accessible name for the list. Default "Steps". */
   label?: string;
+  /** Extra class names on the outer element, for your own styles. */
   className?: string;
 }
 

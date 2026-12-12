@@ -5,6 +5,7 @@ import { Button, type ButtonSize, type ButtonVariant } from "./Button";
 export type ActionStatus = "idle" | "busy" | "success" | "error";
 
 export interface ActionButtonProps {
+  /** The button's label. */
   children: ReactNode;
   /** Return a promise and the button shows busy, then success or failure, by itself. */
   onClick?: (event: MouseEvent<HTMLButtonElement>) => void | Promise<unknown>;
@@ -14,6 +15,7 @@ export interface ActionButtonProps {
   variant?: ButtonVariant;
   /** @deprecated Use `variant`. */
   kind?: ButtonVariant;
+  /** "sm", "md" (default) or "lg". */
   size?: ButtonSize;
   /** Icon before the label while idle. */
   icon?: ReactNode;
@@ -25,8 +27,11 @@ export interface ActionButtonProps {
   errorLabel?: ReactNode;
   /** Milliseconds a success or failure shows before going back to idle. Default 2500. 0 keeps it. */
   resetAfter?: number;
+  /** Turn the control off. */
   disabled?: boolean;
+  /** "button" (default) or "submit" for a form's main action. */
   type?: "button" | "submit";
+  /** Extra class names on the outer element, for your own styles. */
   className?: string;
 }
 

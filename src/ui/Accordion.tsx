@@ -2,11 +2,15 @@ import { ChevronRight } from "lucide-react";
 import { useId, useState, type ElementType, type ReactNode } from "react";
 
 export interface AccordionItemProps {
+  /** The text of the button that opens and closes the section. */
   heading: ReactNode;
   /** Small text at the right of the heading, e.g. a count. */
   meta?: ReactNode;
+  /** Start open. Default true. */
   defaultOpen?: boolean;
+  /** Heading level of the button's heading (2 to 6). Default 3. */
   headingLevel?: 2 | 3 | 4 | 5 | 6;
+  /** The section's content. */
   children?: ReactNode;
 }
 
@@ -31,6 +35,7 @@ export function AccordionItem({ heading, meta, defaultOpen = true, headingLevel 
   );
 }
 
+/** A list of `AccordionItem`s that reads as one group, with a rule between items. Each item opens on its own. */
 export function Accordion({ children, className }: { children?: ReactNode; className?: string }) {
   return <div className={["rgl-accordion", className].filter(Boolean).join(" ")}>{children}</div>;
 }

@@ -6,8 +6,11 @@ import { usePortolan } from "../context/PortolanContext";
 import { Thumbnail } from "./Thumbnail";
 
 export interface CollectionThumbnailProps {
+  /** The collection to picture: its thumbnail asset, or one drawn from its data (see `auto`). */
   collection: PortolanCollection;
+  /** Extra class names on the outer element, for your own styles. */
   className?: string;
+  /** Browser image loading: "lazy" for long lists. Default: the browser's. */
   loading?: "lazy" | "eager";
   /** Draw a thumbnail from the data when the catalog gives none. Default true. */
   auto?: boolean;

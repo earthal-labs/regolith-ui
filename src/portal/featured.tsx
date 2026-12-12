@@ -21,6 +21,7 @@ export interface FeaturedContentProps {
   onOpenGroup?: (group: PortalGroup) => void;
   /** Heading level of the row titles; cards go one below. Default 2. */
   headingLevel?: 2 | 3;
+  /** Extra class names on the outer element, for your own styles. */
   className?: string;
 }
 
@@ -74,9 +75,11 @@ export function FeaturedContent({ onOpenItem, onOpenGroup, headingLevel = 2, cla
 }
 
 export interface FeaturedEditorProps {
+  /** Heading level for its title (2 to 6), to fit the outline of the page around it. */
   headingLevel?: 2 | 3;
   /** What Home says until an administrator writes their own, for the preview (CatalogPortalApp `homeDefaults`). */
   homeDefaults?: HomeContent;
+  /** Extra class names on the outer element, for your own styles. */
   className?: string;
 }
 
@@ -135,7 +138,9 @@ export function FeaturedEditor({ headingLevel = 2, homeDefaults, className }: Fe
 }
 
 export interface FeaturedPicksProps {
+  /** The featured items and groups being edited. */
   value: Featured;
+  /** Called with the new picks, or a function from the old ones to the new. */
   onChange: (next: Featured | ((d: Featured) => Featured)) => void;
   /** Heading level of "Featured datasets" and "Featured groups". Default 3. */
   headingLevel?: 3 | 4;
