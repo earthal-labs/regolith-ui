@@ -16,8 +16,9 @@ export interface FeatureTimelineProps {
   unit?: string;
   /** Format a time label. Default the time slider's short form: "Wed 10", or "Wed 10, 3 PM" for hourly values. */
   format?: (iso: string) => string;
-  /** Heading. Default "<column> over time". */
+  /** Heading. Default "`<column>` over time". */
   heading?: string;
+  /** Extra class names on the outer element, for your own styles. */
   className?: string;
 }
 

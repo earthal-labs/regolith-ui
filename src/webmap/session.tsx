@@ -98,6 +98,7 @@ export interface WebMapSessionProviderProps {
   id?: string | null;
   /** Called after a save, with the saved record: e.g. put its id in the URL. */
   onSaved?: (record: WebMapRecord, created: boolean) => void;
+  /** The map app; any part of it can then use the open web map. */
   children?: ReactNode;
 }
 

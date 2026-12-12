@@ -110,12 +110,14 @@ export function UrlStateSync() {
 const URL_WRITE_INTERVAL = 1000;
 
 export interface ShareButtonProps {
+  /** The button's text. Default "Copy link to this view". */
   label?: string;
+  /** Extra class names on the outer element, for your own styles. */
   className?: string;
 }
 
 /**
- * Copy a link to the current view. Pair it with <UrlStateSync /> so the link restores the view. On success the button
+ * Copy a link to the current view. Pair it with `<UrlStateSync />` so the link restores the view. On success the button
  * itself shows it (a tick, a success colour) for a moment: no text appears beside it, so nothing moves.
  */
 export function ShareButton({ label = "Copy link to this view", className }: ShareButtonProps) {

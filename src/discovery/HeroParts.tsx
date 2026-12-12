@@ -11,7 +11,9 @@ import { Chip } from "../ui/Chip";
  */
 
 export interface HeroSearchProps {
+  /** The text in the search box. */
   value: string;
+  /** Called on every keystroke. */
   onChange: (value: string) => void;
   /** Enter in the box. Leave out when the results follow the typing. */
   onSubmit?: (value: string) => void;
@@ -44,7 +46,9 @@ export function HeroSearch({
 }
 
 export interface HeroTopicsProps {
+  /** The topics to offer as chips. */
   topics: string[];
+  /** Called with a topic when its chip is pressed. */
   onTopic: (topic: string) => void;
   /** Topics that are on (the catalog's filters). */
   selected?: string[];

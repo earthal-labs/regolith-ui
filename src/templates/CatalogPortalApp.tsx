@@ -40,7 +40,7 @@ export interface CatalogPortalAppProps extends AppBaseProps {
   /** Open on this collection's item page instead of the gallery. */
   initialItem?: string;
   /**
-   * Keep the page in the URL hash (#item=<id>, #map=<id>) so links work and the browser's Back button
+   * Keep the page in the URL hash (`#item=<id>`, `#map=<id>`) so links work and the browser's Back button
    * moves between pages. Default true.
    */
   syncUrl?: boolean;

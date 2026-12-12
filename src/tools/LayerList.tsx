@@ -30,6 +30,7 @@ export interface LayerListProps {
    * to the ⋯ menu beside the switch. Without `choices`, Remove just switches the layer off.
    */
   onRemove?: (id: string) => void;
+  /** Extra class names on the outer element, for your own styles. */
   className?: string;
 }
 

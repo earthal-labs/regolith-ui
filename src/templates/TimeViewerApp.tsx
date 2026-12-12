@@ -13,10 +13,13 @@ import { Shell } from "../layout/Shell";
 import { AppHeader, AppProviders, type AppBaseProps } from "./AppFrame";
 
 export interface TimeViewerAppProps extends AppBaseProps {
+  /** The id of the time-enabled collection to play. */
   collectionId: string;
   /** Time steps; default the collection's item times. */
   times?: string[];
+  /** The slider's label. Default "Time". */
   timeLabel?: string;
+  /** Where the map opens, as [west, south, east, north]. Default: the collection's extent. */
   bounds?: BBox;
   /** Draw something per time step yourself (e.g. one layer per hour); defaults to the collection's layer. */
   children?: ReactNode;

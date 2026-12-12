@@ -16,6 +16,7 @@ export interface FormActionsProps {
   disabled?: boolean;
   /** Cancel can be off while there is nothing to cancel (a page form with no changes). */
   cancelDisabled?: boolean;
+  /** Extra class names on the outer element, for your own styles. */
   className?: string;
 }
 

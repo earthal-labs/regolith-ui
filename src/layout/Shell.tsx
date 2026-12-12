@@ -24,6 +24,7 @@ export interface ShellProps {
   end?: ReactNode;
   /** Name of the right column: on phones it opens as a sheet (see `startLabel`). */
   endLabel?: string;
+  /** Icon of the right column's tab on phones. */
   endIcon?: Icon;
   /** Strip under the main area (a TimeSlider, an AttributeTable...). */
   bottom?: ReactNode;
@@ -32,13 +33,17 @@ export interface ShellProps {
    * belongs with the map, such as a time slider.
    */
   bottomLabel?: string;
+  /** Icon of the bottom strip's tab on phones. */
   bottomIcon?: Icon;
+  /** A strip at the very bottom of the page, under everything else. */
   footer?: ReactNode;
   /** Fill the viewport (default) or the parent's height. */
   fill?: "viewport" | "parent";
+  /** Extra class names on the outer element, for your own styles. */
   className?: string;
+  /** Inline styles on the outer element. */
   style?: CSSProperties;
-  /** The main area, usually a <Map>. */
+  /** The main area, usually a `<Map>`. */
   children?: ReactNode;
 }
 
@@ -216,12 +221,15 @@ function SheetRegion({
 }
 
 export interface HeaderBarProps {
+  /** The app's name, drawn as the page's `h1`. */
   title: ReactNode;
+  /** A short line beside the title. */
   subtitle?: ReactNode;
   /** Logo or icon before the title. */
   logo?: ReactNode;
   /** Controls at the right end. */
   actions?: ReactNode;
+  /** Extra class names on the outer element, for your own styles. */
   className?: string;
 }
 

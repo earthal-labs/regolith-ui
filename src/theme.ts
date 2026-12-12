@@ -105,7 +105,7 @@ export function themeStyle(theme: RegolithTheme): Record<`--rgl-${string}`, stri
 }
 
 /**
- * A theme as a stylesheet rule, for a CSS file or a <style> tag rendered on the server:
+ * A theme as a stylesheet rule, for a CSS file or a `<style>` tag rendered on the server:
  * `themeCss(theme, ".my-site")` gives `.my-site { --rgl-accent: ...; }`. The selector defaults to `:root`.
  */
 export function themeCss(theme: RegolithTheme, selector = ":root"): string {

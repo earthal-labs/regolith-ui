@@ -10,11 +10,15 @@ export interface ComboboxOption {
 export interface ComboboxProps {
   /** Visible label. */
   label: string;
+  /** Hint text in the empty box. */
   placeholder?: string;
+  /** Turn the control off. */
   disabled?: boolean;
   /** The text in the box. */
   query: string;
+  /** Called on every keystroke; look up options for the new text. */
   onQueryChange: (query: string) => void;
+  /** The matches to list under the box. */
   options: ComboboxOption[];
   /** Called with the index of the chosen option. */
   onChoose: (index: number) => void;
@@ -24,6 +28,7 @@ export interface ComboboxProps {
   statusText?: string;
   /** A quiet line under the options, e.g. data attribution. */
   footer?: ReactNode;
+  /** Extra class names on the outer element, for your own styles. */
   className?: string;
 }
 

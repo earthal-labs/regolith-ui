@@ -7,8 +7,11 @@ import { Button } from "./Button";
 import { TextField } from "./TextField";
 
 export interface ConfirmDialogProps {
+  /** Show the dialog. */
   open: boolean;
+  /** Called when the dialog asks to close: Esc, the close button or Cancel. Set `open` to false in response. */
   onClose: () => void;
+  /** The question, such as "Delete Counties?". */
   heading: ReactNode;
   /** What will happen, in a sentence or two. */
   children?: ReactNode;
@@ -18,6 +21,7 @@ export interface ConfirmDialogProps {
   kind?: "default" | "danger";
   /** Default "Confirm" ("Delete" for danger). Name the action: "Remove layer", not "OK". */
   confirmLabel?: ReactNode;
+  /** Text of the button that backs out. Default "Cancel". */
   cancelLabel?: ReactNode;
   /** For a step that can't be undone (deleting a site): the reader types this word, such as the site's name, before
    * the confirm button turns on. */

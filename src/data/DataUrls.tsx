@@ -5,10 +5,13 @@ import type { PortolanAsset, PortolanCollection } from "../catalog/types";
 import { useCollection } from "../context/PortolanContext";
 
 export interface DataUrlsProps {
+  /** The id of the catalog collection to use. */
   collectionId: string;
+  /** Heading level for its title (2 to 6), to fit the outline of the page around it. */
   headingLevel?: 2 | 3 | 4 | 5;
   /** Heading text. Default "Use in your GIS". */
   heading?: string;
+  /** Extra class names on the outer element, for your own styles. */
   className?: string;
 }
 
@@ -31,10 +34,13 @@ export function CopyRow({ name, url }: { name: string; url: string }) {
 }
 
 export interface CopyListProps {
+  /** The list's heading. */
   heading: string;
+  /** Heading level for its title (2 to 6), to fit the outline of the page around it. */
   headingLevel?: 2 | 3 | 4 | 5;
   /** `CopyRow`s. */
   children: ReactNode;
+  /** Extra class names on the outer element, for your own styles. */
   className?: string;
 }
 

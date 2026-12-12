@@ -4,6 +4,7 @@ import { Field, type FieldProps } from "./TextField";
 export interface ColorInputProps extends FieldProps {
   /** A hex colour, `#rrggbb`. */
   value: string;
+  /** Called with the new colour as `#rrggbb`. */
   onChange: (value: string) => void;
   /** Only the swatch, its label kept for screen readers: for a colour in a table row or a legend list. */
   swatchOnly?: boolean;

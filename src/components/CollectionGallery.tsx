@@ -18,6 +18,7 @@ export interface CollectionGalleryProps {
   searchable?: boolean;
   /** Only these collections, in this order. Default every collection. */
   collectionIds?: string[];
+  /** Extra class names on the outer element, for your own styles. */
   className?: string;
 }
 

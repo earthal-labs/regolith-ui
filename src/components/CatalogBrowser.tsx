@@ -29,6 +29,7 @@ export interface CatalogBrowserProps {
   showKind?: boolean;
   /** Called for "Details"; by default the browser drills in to the collection's metadata itself. */
   onShowDetails?: (collection: PortolanCollection) => void;
+  /** Extra class names on the outer element, for your own styles. */
   className?: string;
 }
 

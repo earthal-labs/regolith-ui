@@ -20,6 +20,7 @@ export interface BookmarksProps {
   allowAdd?: boolean;
   /** Keep saved views in localStorage under this key. Off by default. */
   storageKey?: string;
+  /** Extra class names on the outer element, for your own styles. */
   className?: string;
 }
 

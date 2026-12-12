@@ -78,9 +78,14 @@ a.rgl-button {
   text-decoration: none;
   box-sizing: border-box;
 }
-/* A button that just did its job (copied): a tick and the success colour for a moment, in place of any text beside it. */
-.rgl-button--done,
-.rgl-button--done:hover {
+/* A button that just did its job (copied): a tick and the success colour for a moment, in place of any text beside it.
+   The doubled class outranks the primary, danger and pressed hover rules, so a pointer still resting on the button
+   after the click sees green, not the variant's hover fill. */
+.rgl-button.rgl-button--done,
+.rgl-button.rgl-button--done:hover:not(:disabled),
+.rgl-button.rgl-button--done[aria-pressed="true"],
+.rgl-icon-button.rgl-button--done,
+.rgl-icon-button.rgl-button--done:hover:not(:disabled) {
   color: var(--rgl-success);
   border-color: var(--rgl-success-line);
   background: var(--rgl-success-soft);

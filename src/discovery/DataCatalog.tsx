@@ -24,13 +24,14 @@ export interface DataCatalogProps {
   facets?: FacetKey[];
   /** Default "grid". */
   defaultLayout?: "grid" | "list";
+  /** The order at start. Default "relevance". */
   defaultSort?: CatalogSort;
   /** Only these collections. Default every collection. */
   collectionIds?: string[];
   /** Heading level of the card titles. Default 3 (2 when there's no hero and the page has its own h1). */
   headingLevel?: 2 | 3 | 4;
   /**
-   * Shown between the hero and the results while nobody is searching or filtering, e.g. <FeaturedContent />. It
+   * Shown between the hero and the results while nobody is searching or filtering, e.g. `<FeaturedContent />`. It
    * goes away once someone searches, so results come first.
    */
   featured?: ReactNode;
@@ -47,6 +48,7 @@ export interface DataCatalogProps {
    * a sensible minimum, past which the page scrolls). For a page that is the whole screen, like the portal's Datasets.
    */
   fill?: boolean;
+  /** Extra class names on the outer element, for your own styles. */
   className?: string;
 }
 

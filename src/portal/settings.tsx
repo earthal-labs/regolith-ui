@@ -27,6 +27,7 @@ export interface AccountSettingsProps {
   headingLevel?: 2 | 3;
   /** The page's own title ("Account"), shown as its heading (h1) like the other portal pages. */
   title?: string;
+  /** Extra class names on the outer element, for your own styles. */
   className?: string;
 }
 

@@ -30,6 +30,7 @@ export interface StoryChapter {
 }
 
 export interface StoryMapAppProps extends AppBaseProps {
+  /** The chapters in reading order, each with its text and the map view, layers and time it sets. */
   chapters: StoryChapter[];
   /** Text above the first chapter. */
   intro?: ReactNode;

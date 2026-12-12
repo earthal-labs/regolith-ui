@@ -1,14 +1,21 @@
 import type { ReactNode } from "react";
 
 export interface SwitchProps {
+  /** Whether it is on. */
   checked: boolean;
+  /** Called with the new state. */
   onChange: (checked: boolean) => void;
   /** Visible label. Use `aria-label` instead when the label is elsewhere. */
   label?: ReactNode;
+  /** Its name for screen readers when no visible label sits beside it. */
   "aria-label"?: string;
+  /** The id of text that explains it further. */
   "aria-describedby"?: string;
+  /** Turn the control off. */
   disabled?: boolean;
+  /** An id, so a `<label htmlFor>` beside it can name it. */
   id?: string;
+  /** Extra class names on the outer element, for your own styles. */
   className?: string;
 }
 

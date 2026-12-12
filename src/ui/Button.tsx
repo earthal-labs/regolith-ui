@@ -92,8 +92,11 @@ export const Button = /* @__PURE__ */ forwardRef<HTMLButtonElement, ButtonProps>
 });
 
 export interface ButtonLinkProps extends AnchorHTMLAttributes<HTMLAnchorElement>, ButtonLook {
+  /** Where it goes. */
   href?: string;
+  /** An icon before the text. Give it `aria-hidden`. */
   icon?: ReactNode;
+  /** An icon after the text. Give it `aria-hidden`. */
   iconEnd?: ReactNode;
   /** Opens in a new tab, safely (`noopener noreferrer`), and says so to screen readers. */
   external?: boolean;
@@ -123,6 +126,7 @@ export const ButtonLink = /* @__PURE__ */ forwardRef<HTMLAnchorElement, ButtonLi
 export interface IconButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children"> {
   /** What the button does, for screen readers. Required: the button has no visible text. Wrap it in a `Tooltip` to show it on hover. */
   label: string;
+  /** The icon. Give it `aria-hidden`; `label` is what screen readers hear. */
   icon: ReactNode;
   /** `ghost` (default): no frame until hovered, for toolbars, close buttons and row actions. `outline`: framed like `Button`. */
   variant?: "ghost" | "outline";

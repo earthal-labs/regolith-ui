@@ -37,9 +37,13 @@ export const BRAND_SWATCHES: { value: string; label: string }[] = [
 const DEFAULT_ACCENT = BRAND_SWATCHES[0]!.value;
 
 export interface BrandImageFieldProps {
+  /** Visible label. */
   label: string;
+  /** Help text under the label, such as the size that works best. */
   hint?: string;
+  /** The image as a URL or data URL, or "" for none. */
   value: string;
+  /** Called with the new image, or "" when it is removed. */
   onChange: (value: string) => void;
   /** How the picture is previewed: a wide logo or a square tab icon. */
   shape?: "logo" | "icon";
@@ -105,7 +109,9 @@ export function BrandImageField({ label, hint, value, onChange, shape = "logo" }
 }
 
 export interface AccentPickerProps {
+  /** The accent colour as `#rrggbb`, or undefined for the default. */
   value: string | undefined;
+  /** Called with the new colour, or undefined to go back to the default. */
   onChange: (value: string | undefined) => void;
   /** Also a hex text field (default). The colour well beside the swatches takes any colour either way. */
   hex?: boolean;
@@ -189,7 +195,9 @@ function BrandPreview({ brand, fallbackName }: { brand: SiteBrand; fallbackName:
 }
 
 export interface SiteEditorProps {
+  /** Heading level for its title (2 to 6), to fit the outline of the page around it. */
   headingLevel?: 2 | 3;
+  /** Extra class names on the outer element, for your own styles. */
   className?: string;
 }
 
@@ -267,6 +275,7 @@ export interface SiteSettingsProps {
   headingLevel?: 2 | 3;
   /** The basemaps maps can open on (the map viewer's own list), for Maps. Default DEFAULT_BASEMAPS. */
   basemaps?: BasemapOption[];
+  /** Extra class names on the outer element, for your own styles. */
   className?: string;
 }
 

@@ -18,7 +18,9 @@ export interface CompareSideOptions {
 }
 
 export interface CompareMapsProps {
+  /** The left (or "before") side: its layers and label. */
   left?: CompareSideOptions;
+  /** The right (or "after") side: its layers and label. */
   right?: CompareSideOptions;
   /**
    * Collections offered in each side's picker. Default: every collection with data. Pass `[]` for no pickers, to compare
@@ -31,9 +33,13 @@ export interface CompareMapsProps {
   showModeSwitch?: boolean;
   /** Where the divider starts, 0 (far left) to 100. Default 50. */
   position?: number;
+  /** A MapLibre style URL or object under both sides, or null for none. */
   basemap?: string | StyleSpecification | null;
+  /** Where the maps open, as [west, south, east, north]. */
   bounds?: BBox;
+  /** Where the maps open, as [longitude, latitude], with `zoom`. */
   center?: [number, number];
+  /** The opening zoom, with `center`. */
   zoom?: number;
   /** Accessible name for the whole comparison. Default "Compare maps". */
   label?: string;
@@ -44,6 +50,7 @@ export interface CompareMapsProps {
   syncVisible?: boolean;
   /** Extra things for each map, rendered inside it (a `MapOverlay` with a `Legend`, `HoverInfo`, ...). */
   overlay?: (side: CompareSide) => ReactNode;
+  /** Extra class names on the outer element, for your own styles. */
   className?: string;
 }
 

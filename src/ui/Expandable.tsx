@@ -2,6 +2,9 @@ import { Button } from "./Button";
 import { ChevronDown, ChevronUp } from "lucide-react";
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactElement, type ReactNode } from "react";
 
+/** Room the View more button takes under the box: its height and the gap above it. */
+const TOGGLE = 40;
+
 export interface ExpandableProps {
   /** The height the content keeps while collapsed, e.g. "12rem". With `fill` this is the least it gets. */
   height?: string;
@@ -22,7 +25,9 @@ export interface ExpandableProps {
   fillTo?: (box: HTMLElement) => HTMLElement | null | undefined;
   /** With `fillTo`: pixels between the box and the foot of its card (padding and border). Default 25. */
   fillToReserve?: number;
+  /** The content to fold. */
   children: ReactNode;
+  /** Extra class names on the outer element, for your own styles. */
   className?: string;
 }
 
@@ -30,9 +35,6 @@ export interface ExpandableProps {
  * A box of a set height: longer content fades out at the bottom with a View more button that opens it fully. Shorter
  * content keeps the same height, so a page laid out around it doesn't jump from one item to the next.
  */
-/** Room the View more button takes under the box: its height and the gap above it. */
-const TOGGLE = 40;
-
 export function Expandable({
   height = "12rem",
   fit = "fixed",

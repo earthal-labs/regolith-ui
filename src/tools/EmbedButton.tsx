@@ -22,7 +22,9 @@ export interface EmbedButtonProps {
   embedUrl: string;
   /** The frame's accessible name to start with; people can change it. Default: the visible layers' names. */
   title?: string;
+  /** The button's text. Default "Embed". */
   label?: string;
+  /** Extra class names on the outer element, for your own styles. */
   className?: string;
 }
 

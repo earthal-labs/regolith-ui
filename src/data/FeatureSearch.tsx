@@ -4,6 +4,7 @@ import { Combobox } from "../ui/Combobox";
 import { useFeatureRows, zoomToRow, type FeatureRow } from "./useFeatureRows";
 
 export interface FeatureSearchProps {
+  /** The id of the catalog collection to use. */
   collectionId: string;
   /** Columns to match against. Default: the column that names a feature (NAME, title…). */
   searchColumns?: string[];
@@ -13,12 +14,15 @@ export interface FeatureSearchProps {
   detailColumn?: string;
   /** Visible label. Default "Find a feature". */
   label?: string;
+  /** Hint text in the empty box. */
   placeholder?: string;
   /** Most results listed at once. Default 8. */
   maxResults?: number;
   /** Zoom the map to the chosen feature. Default true. */
   zoomOnSelect?: boolean;
+  /** Called with the chosen feature's row (the map zooms to it first, unless `zoomOnSelect` is false). */
   onSelect?: (row: FeatureRow) => void;
+  /** Extra class names on the outer element, for your own styles. */
   className?: string;
 }
 

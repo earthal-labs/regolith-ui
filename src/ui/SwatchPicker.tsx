@@ -9,9 +9,13 @@ export interface Swatch<T extends string = string> {
 }
 
 export interface SwatchPickerProps<T extends string = string> {
+  /** The group's legend. */
   label: string;
+  /** The selected swatch's value, or undefined for none. */
   value: T | undefined;
+  /** Called with the chosen swatch's value. */
   onChange: (value: T) => void;
+  /** The swatches: a value, a name for screen readers and the colours to draw. */
   options: readonly Swatch<T>[];
   /** `tile` a picture with its name under it (basemaps), `bar` a wide strip (colour ramps), `circle` a round colour. */
   shape?: "tile" | "bar" | "circle";
@@ -19,11 +23,13 @@ export interface SwatchPickerProps<T extends string = string> {
   showLabels?: boolean;
   /** Add an "any colour" swatch that opens the system colour picker (`circle` only). */
   anyColor?: { value: string; onChange: (hex: string) => void; label?: string };
+  /** Hide the label visually; screen readers still announce it. */
   hideLabel?: boolean;
   /** Help under the legend. */
   hint?: ReactNode;
   /** Shown after the swatches, such as a Reverse switch. */
   children?: ReactNode;
+  /** Extra class names on the outer element, for your own styles. */
   className?: string;
 }
 

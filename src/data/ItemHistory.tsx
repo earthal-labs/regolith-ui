@@ -82,12 +82,15 @@ function formatWhen(iso: string): string {
 }
 
 export interface ItemHistoryProps {
+  /** The item's versions, newest first, or null while they load. */
   versions: ItemVersion[] | null;
+  /** Show placeholders while the versions load. */
   loading?: boolean;
   /** Restores a version. Without it, the list has no Restore buttons. */
   onRestore?: (version: string) => Promise<void>;
   /** The dataset's title, for the confirmation. */
   title?: string;
+  /** Heading level for its title (2 to 6), to fit the outline of the page around it. */
   headingLevel?: 2 | 3 | 4;
 }
 

@@ -3,17 +3,23 @@ import { useEffect, useId, useRef, type ReactNode } from "react";
 import { IconButton } from "./Button";
 
 export interface DialogProps {
+  /** Show the dialog. */
   open: boolean;
+  /** Called when the dialog asks to close: Esc, the close button or Cancel. Set `open` to false in response. */
   onClose: () => void;
+  /** The dialog's title, which also names it for screen readers. */
   heading: ReactNode;
+  /** Buttons along the bottom, usually a `FormActions`. */
   footer?: ReactNode;
   /** "sm" 24rem, "md" 36rem (default), "lg" 56rem. */
   size?: "sm" | "md" | "lg";
+  /** The dialog's content. */
   children?: ReactNode;
+  /** Extra class names on the outer element, for your own styles. */
   className?: string;
 }
 
-/** A modal dialog on the native <dialog> element: focus is trapped, Escape closes, focus returns afterwards. */
+/** A modal dialog on the native `<dialog>` element: focus is trapped, Escape closes, focus returns afterwards. */
 export function Dialog({ open, onClose, heading, footer, size = "md", children, className }: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const headingId = useId();

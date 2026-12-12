@@ -23,13 +23,17 @@ export interface MapProps {
    * Changing it after mount is not supported in v0.
    */
   basemap?: string | StyleSpecification | null;
+  /** Where the map opens, as [longitude, latitude]. Default [-98, 39]. `bounds` wins when given. */
   center?: LngLatLike;
+  /** The opening zoom. Default 3. */
   zoom?: number;
   /** Fit to these bounds at start; takes precedence over center/zoom. */
   bounds?: BBox;
   /** Accessible name for the map region. */
   label?: string;
+  /** Extra class names on the outer element, for your own styles. */
   className?: string;
+  /** Inline styles on the outer element. */
   style?: CSSProperties;
   /** Built-in map controls. Zoom and scale are on by default; fullscreen and "my location" are opt-in. */
   controls?: {
@@ -53,7 +57,7 @@ function readBounds(map: maplibregl.Map): BBox {
   return [b.getWest(), b.getSouth(), b.getEast(), b.getNorth()];
 }
 
-/** A MapLibre map wired to the surrounding <PortolanProvider>. */
+/** A MapLibre map wired to the surrounding `<PortolanProvider>`. */
 export function Map({
   basemap = DEFAULT_BASEMAP,
   center = [-98, 39],

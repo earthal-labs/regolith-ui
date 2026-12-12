@@ -172,6 +172,7 @@ export interface MarkdownProps {
   children: string | undefined;
   /** The heading level a "#" heading becomes, so the text fits under the page's own headings. Default 3. */
   headingBase?: 2 | 3 | 4;
+  /** Extra class names on the outer element, for your own styles. */
   className?: string;
 }
 

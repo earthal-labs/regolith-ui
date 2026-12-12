@@ -5,8 +5,11 @@ export interface SkeletonProps {
   shape?: "text" | "rect" | "circle";
   /** For text: how many lines; the last is shorter. Default 1. */
   lines?: number;
+  /** Any CSS width. Default: the full line, or a square for "circle". */
   width?: CSSProperties["width"];
+  /** Any CSS height, for "rect" and "circle". */
   height?: CSSProperties["height"];
+  /** Extra class names on the outer element, for your own styles. */
   className?: string;
 }
 
@@ -29,13 +32,17 @@ export function Skeleton({ shape = "text", lines = 1, width, height, className }
 export interface EmptyStateProps {
   /** A large icon above the heading. */
   icon?: ReactNode;
+  /** One short line on what is empty: "No datasets yet". */
   heading: ReactNode;
+  /** Heading level for its title (2 to 6), to fit the outline of the page around it. */
   headingLevel?: 2 | 3 | 4;
+  /** What to do about it: a sentence, a button or both. */
   children?: ReactNode;
   /** A button or link that gets the person out of the empty state ("Clear filters"). */
   action?: ReactNode;
   /** The small form, for a tool panel beside the map: less padding, a smaller icon and heading. */
   compact?: boolean;
+  /** Extra class names on the outer element, for your own styles. */
   className?: string;
 }
 

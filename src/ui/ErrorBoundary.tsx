@@ -7,6 +7,7 @@ export interface ErrorBoundaryProps {
   onError?: (error: Error, info: ErrorInfo) => void;
   /** Change this (e.g. to the current time or layer list) to clear the error and try the children again. */
   resetKey?: unknown;
+  /** The part of the app to guard. */
   children?: ReactNode;
 }
 

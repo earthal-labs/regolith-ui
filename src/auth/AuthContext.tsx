@@ -14,7 +14,7 @@ export interface AuthUser {
 
 /**
  * What regolith-ui needs from an auth provider (Clerk, Auth0, Cognito, your own). Build one with a few lines
- * from your provider's hooks and pass it to <AuthProvider>.
+ * from your provider's hooks and pass it to `<AuthProvider>`.
  */
 export interface AuthAdapter {
   status: "loading" | "signed-in" | "signed-out";
@@ -28,7 +28,9 @@ export interface AuthAdapter {
 const AuthContext = /* @__PURE__ */ createContext<AuthAdapter | null>(null);
 
 export interface AuthProviderProps {
+  /** The sign-in provider, such as `createOidcAuth(...)` or `createClerkAuth(...)`. */
   adapter: AuthAdapter;
+  /** The app; any part of it can then call `useAuth`. */
   children?: ReactNode;
 }
 
@@ -37,7 +39,7 @@ export function AuthProvider({ adapter, children }: AuthProviderProps) {
   return <AuthContext.Provider value={adapter}>{children}</AuthContext.Provider>;
 }
 
-/** The current auth state, or null outside an <AuthProvider> (everything then behaves as public). */
+/** The current auth state, or null outside an `<AuthProvider>` (everything then behaves as public). */
 export function useAuth(): AuthAdapter | null {
   return useContext(AuthContext);
 }
@@ -90,7 +92,7 @@ function sendsToken(url: string, extra: string[]): boolean {
 }
 
 /**
- * A fetch for <PortolanProvider fetch={...}> that sends the user's session with catalog requests:
+ * A fetch for `<PortolanProvider fetch={...}>` that sends the user's session with catalog requests:
  * cookies (for signed-cookie backends such as CloudFront) and, if the adapter has getToken, a bearer token.
  */
 export function useAuthFetch({ credentials = "same-origin", tokenOrigins = [] }: AuthFetchOptions = {}): FetchLike {

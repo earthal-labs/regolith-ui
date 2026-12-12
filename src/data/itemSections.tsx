@@ -5,7 +5,7 @@ import { Chip } from "../ui/Chip";
 import { Markdown } from "../ui/Markdown";
 
 /**
- * The standard sections of an item page (v0.29), shared by datasets and web maps so every item reads the same way:
+ * The standard sections of an item page, shared by datasets and web maps so every item reads the same way:
  * the Overview tab holds Summary, Description, the item's own section (Layers for a map), Terms of use and
  * Acknowledgements; the side column holds Details (always the same rows, "Not given" when unknown), Tags and how to
  * use the item. Fields are in docs/catalog-conventions.md (`regolith:summary`, `regolith:terms`,
@@ -42,14 +42,17 @@ export interface OverviewProps {
   extra?: { title: string; content: ReactNode };
   /** The licence id or name, and the link to its text. */
   licence?: string;
+  /** Link to the licence's text. */
   licenceHref?: string;
   /** Extra conditions beyond the licence. */
   terms?: string;
   /** Credit for the data: the item's own text and its providers. */
   acknowledgements?: string;
+  /** Organisations credited for the data, each linked when it has a URL. */
   providers?: { name: string; url?: string }[];
   /** Links to more (documentation, the original source). */
   links?: { label: string; href: string }[];
+  /** Heading level of its section titles. */
   headingLevel: 2 | 3 | 4;
 }
 

@@ -50,6 +50,7 @@ export interface SymbologyPanelProps {
   collectionId: string;
   /** Show "Copy style" for publishing the result as the collection's `regolith:symbology`. Default true. */
   copy?: boolean;
+  /** Extra class names on the outer element, for your own styles. */
   className?: string;
 }
 

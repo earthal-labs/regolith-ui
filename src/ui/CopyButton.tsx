@@ -23,7 +23,7 @@ export interface CopyButtonProps extends Omit<ButtonProps, "onClick" | "children
 
 /**
  * Copies text to the clipboard. Success shows on the button itself (a tick and the success colour, for two seconds), so
- * no words appear beside it and nothing moves; screen readers hear "<what> copied".
+ * no words appear beside it and nothing moves; screen readers hear "`<what>` copied".
  */
 export function CopyButton({ value, children = "Copy", what = "Text", iconOnly, tooltip, icon, onCopied, className, ...rest }: CopyButtonProps): ReactElement {
   const { copy, copied } = useCopy();

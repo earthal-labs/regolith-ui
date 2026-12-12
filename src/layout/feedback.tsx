@@ -5,12 +5,17 @@ import { Skeleton } from "../ui/Skeleton";
 import { Button } from "../ui/Button";
 
 export interface NoticeProps {
+  /** Its colour and icon. Default "info". */
   kind?: "info" | "success" | "warning" | "error";
+  /** A bold first line. */
   title?: ReactNode;
   /** Announce to screen readers when it appears. Default: errors assertively, others politely. */
   announce?: boolean;
+  /** Show a close button that calls this. */
   onDismiss?: () => void;
+  /** The message. */
   children?: ReactNode;
+  /** Extra class names on the outer element, for your own styles. */
   className?: string;
 }
 
@@ -39,6 +44,7 @@ export function Notice({ kind = "info", title, announce = true, onDismiss, child
 }
 
 export interface LoaderProps {
+  /** What screen readers hear, without the dots. Default "Loading". */
   label?: string;
   /**
    * "block" (default) for a panel or page whose content is on its way: placeholder lines in the shape of text, the
@@ -48,11 +54,12 @@ export interface LoaderProps {
   variant?: "inline" | "block";
   /** Placeholder lines for "block". Default 4. */
   lines?: number;
+  /** Extra class names on the outer element, for your own styles. */
   className?: string;
 }
 
 /**
- * The library's one loading pattern (v0.24): content on its way shows placeholders in its own shape (Skeleton), and a
+ * The library's one loading pattern: content on its way shows placeholders in its own shape (Skeleton), and a
  * spinner appears only inside a control (a button, a field) or as a short note over a map. Either way the label is
  * announced to screen readers.
  */

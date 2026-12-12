@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { useState } from "react";
-import { FileDrop } from "../../../src";
+import { Upload } from "lucide-react";
+import { useRef, useState } from "react";
+import { Button, FileDrop, FilePicker, Group, InputMessage } from "../../../src";
 
 const meta = {
   title: "Components/Inputs/FileDrop",
@@ -26,6 +27,24 @@ export const Playground: Story = {
           hint="GeoJSON, CSV, GeoParquet or GeoTIFF, up to 50 MB"
         />
       </div>
+    );
+  },
+};
+
+/** `FilePicker` is the system file dialog with no look of its own: open it from your own button, such as an Upload button beside a field. */
+export const PickerButton: Story = {
+  args: { files: [], onChange: () => {} },
+  render: function Render() {
+    const picker = useRef<HTMLInputElement>(null);
+    const [name, setName] = useState<string | null>(null);
+    return (
+      <Group gap="sm">
+        <Button icon={<Upload size={16} aria-hidden="true" />} onClick={() => picker.current?.click()}>
+          Upload a logo
+        </Button>
+        <FilePicker ref={picker} accept="image/png,image/svg+xml" onFiles={(files) => setName(files?.[0]?.name ?? null)} />
+        <InputMessage>{name ?? "No file chosen"}</InputMessage>
+      </Group>
     );
   },
 };

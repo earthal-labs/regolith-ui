@@ -17,7 +17,9 @@ export interface DownloadPanelProps {
   includeItems?: boolean;
   /** Most items listed per collection. Default 25. */
   maxItems?: number;
+  /** Heading level for its title (2 to 6), to fit the outline of the page around it. */
   headingLevel?: 2 | 3 | 4 | 5;
+  /** Extra class names on the outer element, for your own styles. */
   className?: string;
 }
 

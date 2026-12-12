@@ -32,9 +32,11 @@ export const DEFAULT_BASEMAPS: BasemapOption[] = [
 ];
 
 export interface BasemapGalleryProps {
+  /** Basemaps to offer. Default `DEFAULT_BASEMAPS`. */
   options?: BasemapOption[];
   /** Id of the option selected at start. Default: the first. */
   defaultValue?: string;
+  /** Extra class names on the outer element, for your own styles. */
   className?: string;
 }
 

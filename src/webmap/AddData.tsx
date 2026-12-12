@@ -52,7 +52,9 @@ function Row({ c, added, onAdd }: { c: PortolanCollection; added: boolean; onAdd
 }
 
 export interface AddDataDialogProps {
+  /** Show the dialog. */
   open: boolean;
+  /** Called when the dialog asks to close: Esc, the close button or Cancel. Set `open` to false in response. */
   onClose: () => void;
   /** Offer "From a URL" (a STAC collection or catalog). Default true. */
   fromUrl?: boolean;

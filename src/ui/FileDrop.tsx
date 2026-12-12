@@ -4,9 +4,11 @@ import { formatBytes } from "../catalog/render";
 import { Button, IconButton } from "./Button";
 
 export interface FilePickerProps {
-  /** File types the picker offers, as for <input accept>. */
+  /** File types the picker offers, as for `<input accept>`. */
   accept?: string;
+  /** Allow choosing more than one file. */
   multiple?: boolean;
+  /** Called with the files chosen in the system dialog. */
   onFiles: (files: FileList | null) => void;
 }
 
@@ -32,9 +34,11 @@ export const FilePicker = /* @__PURE__ */ forwardRef<HTMLInputElement, FilePicke
 });
 
 export interface FileDropProps {
+  /** The files chosen so far, listed with remove buttons. */
   files: File[];
+  /** Called with the new list after a drop, a pick or a removal. */
   onChange: (files: File[]) => void;
-  /** File types the picker offers, as for <input accept>, e.g. ".zip,.parquet,.tif". Dropped files are filtered too. */
+  /** File types the picker offers, as for `<input accept>`, e.g. ".zip,.parquet,.tif". Dropped files are filtered too. */
   accept?: string;
   /** Allow several files. Default true. */
   multiple?: boolean;
@@ -48,6 +52,7 @@ export interface FileDropProps {
   disabled?: boolean;
   /** Accessible name of the list of chosen files. Default "Chosen files". */
   listLabel?: string;
+  /** Extra class names on the outer element, for your own styles. */
   className?: string;
 }
 

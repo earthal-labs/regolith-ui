@@ -9,6 +9,7 @@ export interface CatalogUpdateNoticeProps {
   message?: ReactNode;
   /** Format the update time. Default: local hours and minutes. */
   formatTime?: (date: Date) => string;
+  /** Extra class names on the outer element, for your own styles. */
   className?: string;
 }
 

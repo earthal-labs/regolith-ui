@@ -29,6 +29,7 @@ export interface DashboardAppProps extends AppBaseProps {
   searchDetailColumn?: string;
   /** Figures follow the map view (default) or the whole dataset. */
   followMap?: boolean;
+  /** Where the map opens, as [west, south, east, north]. Default: the collection's extent. */
   bounds?: BBox;
 }
 

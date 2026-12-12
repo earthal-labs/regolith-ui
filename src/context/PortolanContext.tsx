@@ -52,7 +52,7 @@ export interface PortolanContextValue {
   filters: Record<string, FilterSpecification | undefined>;
   setFilter: (id: string, filter: FilterSpecification | undefined) => void;
 
-  /** Basemap chosen at run time (BasemapGallery); undefined means the <Map>'s own `basemap` prop. */
+  /** Basemap chosen at run time (BasemapGallery); undefined means the `<Map>`'s own `basemap` prop. */
   basemap: string | StyleSpecification | null | undefined;
   setBasemap: (basemap: string | StyleSpecification | null) => void;
 
@@ -98,7 +98,7 @@ export interface PortolanContextValue {
   playInterval: number;
   setPlayInterval: (ms: number) => void;
 
-  /** The live MapLibre map, once a <Map> inside the provider has loaded. */
+  /** The live MapLibre map, once a `<Map>` inside the provider has loaded. */
   map: MapLibreMap | null;
   setMap: (map: MapLibreMap | null) => void;
   /** Current map view as [west, south, east, north]. */
@@ -175,6 +175,7 @@ export interface PortolanProviderProps {
   catalogUrl: string;
   /** Collection ids to show at start. Without it, the catalog's `"regolith:viewer".visible` is used. */
   initialVisible?: string[];
+  /** The instant the time slider starts at (ISO 8601). Leave it out to start where each time layer would anyway. */
   initialTime?: string | null;
   /** Custom fetch for catalog JSON, e.g. to sign URLs for a private catalog. */
   fetch?: FetchLike;
@@ -191,6 +192,7 @@ export interface PortolanProviderProps {
   onRefresh?: (catalog: PortolanCatalog) => void;
   /** Saved web maps (createHttpWebMaps, or your own). They are listed beside the catalog's datasets. */
   webMaps?: WebMapAdapter;
+  /** The app; any part of it can then call `usePortolan`. */
   children?: ReactNode;
 }
 
@@ -640,14 +642,14 @@ export function MapScope({ children }: { children?: ReactNode }): ReactElement {
   return <PortolanContext.Provider value={value}>{children}</PortolanContext.Provider>;
 }
 
-/** Everything the provider holds. Throws outside a <PortolanProvider>. */
+/** Everything the provider holds. Throws outside a `<PortolanProvider>`. */
 export function usePortolan(): PortolanContextValue {
   const ctx = useContext(PortolanContext);
   if (!ctx) throw new Error("regolith-ui: this component must be inside a <PortolanProvider>.");
   return ctx;
 }
 
-/** Everything the provider holds, or null outside a <PortolanProvider> (for components that also work without one). */
+/** Everything the provider holds, or null outside a `<PortolanProvider>` (for components that also work without one). */
 export function useOptionalPortolan(): PortolanContextValue | null {
   return useContext(PortolanContext);
 }
@@ -658,7 +660,7 @@ export function useCollection(id: string | undefined): PortolanCollection | unde
   return id ? getCollection(id) : undefined;
 }
 
-/** The live MapLibre map, or null before a <Map> has loaded. */
+/** The live MapLibre map, or null before a `<Map>` has loaded. */
 export function useMap(): MapLibreMap | null {
   return usePortolan().map;
 }

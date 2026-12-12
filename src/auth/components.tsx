@@ -23,12 +23,13 @@ export interface CanProps {
   /** One role, or any of several, from the sign-in provider. */
   role?: string | string[];
   /**
-   * One portal privilege, or any of several (e.g. "members:manage"), from the <PortalProvider>'s member. When both
+   * One portal privilege, or any of several (e.g. "members:manage"), from the `<PortalProvider>`'s member. When both
    * role and privilege are given, either is enough.
    */
   privilege?: Privilege | Privilege[];
   /** Shown instead when the user lacks the role. */
   fallback?: ReactNode;
+  /** Shown only when the signed-in person has the permission. */
   children?: ReactNode;
 }
 
@@ -62,7 +63,7 @@ export interface UserMenuProps {
 
 /**
  * A Sign in button, or the signed-in user's avatar with a menu (their name, your entries, Sign out). Without a sign-in
- * provider, the portal's member (a <PortalProvider>) is shown with your entries and no Sign out.
+ * provider, the portal's member (a `<PortalProvider>`) is shown with your entries and no Sign out.
  */
 export function UserMenu({ items = [], signOut = true }: UserMenuProps) {
   const auth = useAuth();
@@ -103,6 +104,7 @@ export function UserMenu({ items = [], signOut = true }: UserMenuProps) {
 }
 
 export interface AccessBadgeProps {
+  /** The collection whose `regolith:access` decides the badge. */
   collection: Pick<PortolanCollection, "raw">;
 }
 

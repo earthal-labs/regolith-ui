@@ -12,6 +12,7 @@ import { Pagination } from "../ui/Pagination";
 import { SearchBox } from "../ui/SearchBox";
 
 export interface AttributeTableProps {
+  /** The id of the catalog collection to use. */
   collectionId: string;
   /** Rows per page. Default 25. */
   pageSize?: number;
@@ -21,6 +22,7 @@ export interface AttributeTableProps {
   defaultInView?: boolean;
   /** Largest file (bytes) to read in the browser. Default 25 MB. */
   maxBytes?: number;
+  /** Extra class names on the outer element, for your own styles. */
   className?: string;
 }
 

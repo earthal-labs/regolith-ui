@@ -1,12 +1,17 @@
 import { useId } from "react";
 
 export interface SegmentedControlProps<T extends string> {
+  /** The group's name for screen readers. */
   label: string;
+  /** The segments, left to right. Keep them to a few short words. */
   options: { value: T; label: string }[];
+  /** The selected segment's value. */
   value: T;
+  /** Called with the newly selected value. */
   onChange: (value: T) => void;
   /** Hide the visible label (it stays for screen readers). */
   hideLabel?: boolean;
+  /** Extra class names on the outer element, for your own styles. */
   className?: string;
 }
 

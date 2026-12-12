@@ -9,10 +9,13 @@ export interface SelectOption<T extends string = string> {
 }
 
 export interface SelectProps<T extends string = string> extends FieldProps {
+  /** The selected option's value. */
   value: T;
+  /** Called with the newly selected value. */
   onChange: (value: T) => void;
   /** The choices, or groups of them (`{ group: "Vector", options: [...] }`). */
   options: readonly (SelectOption<T> | { group: string; options: readonly SelectOption<T>[] })[];
+  /** Form field name, for a native form submit. */
   name?: string;
 }
 

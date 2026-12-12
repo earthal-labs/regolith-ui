@@ -2,10 +2,13 @@ import { useId } from "react";
 import { CopyButton } from "./CopyButton";
 
 export interface CopyFieldProps {
+  /** Visible label. */
   label: string;
+  /** The text shown, read-only, and copied by the button. */
   value: string;
   /** Hide the visible label (it stays for screen readers). */
   hideLabel?: boolean;
+  /** Extra class names on the outer element, for your own styles. */
   className?: string;
 }
 

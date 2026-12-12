@@ -14,11 +14,13 @@ export interface FormSection {
 }
 
 export interface FormSectionsProps {
+  /** The sections, each with a title, a short preview of its value and its fields. */
   sections: FormSection[];
   /** The section open at first. Default none: every section starts closed. */
   defaultOpen?: string | null;
   /** Level of the section headings. Default 3. */
   headingLevel?: 2 | 3 | 4;
+  /** Extra class names on the outer element, for your own styles. */
   className?: string;
 }
 

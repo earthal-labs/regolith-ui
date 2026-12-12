@@ -20,15 +20,21 @@ import type { PortalRole, PortalUser } from "./types";
 import { Button } from "../ui/Button";
 
 export interface RoleSelectProps {
+  /** The selected role's id. */
   value: string;
+  /** Called with the newly selected role's id. */
   onChange: (roleId: string) => void;
+  /** The roles to offer. */
   roles: PortalRole[];
+  /** Visible label. Default "Role". */
   label?: string;
   /** Hide the visible label (screen readers keep it). */
   hideLabel?: boolean;
+  /** Turn the control off. */
   disabled?: boolean;
   /** Show the chosen role's description under the select. Default true when the label shows. */
   describe?: boolean;
+  /** Extra class names on the outer element, for your own styles. */
   className?: string;
 }
 
@@ -50,6 +56,7 @@ export function RoleSelect({ value, onChange, roles, label = "Role", hideLabel, 
 }
 
 export interface MembersTableProps {
+  /** Heading level for its title (2 to 6), to fit the outline of the page around it. */
   headingLevel?: 2 | 3 | 4;
   /**
    * Make it a page: this title (with the member count and Invite members) as the page heading, laid out like the
@@ -58,6 +65,7 @@ export interface MembersTableProps {
   pageTitle?: string;
   /** Something before the search box on the tool row, e.g. the Organization page's section toggle. */
   toolbarStart?: ReactNode;
+  /** Extra class names on the outer element, for your own styles. */
   className?: string;
 }
 
@@ -268,8 +276,11 @@ export function MembersTable({ headingLevel = 2, pageTitle, toolbarStart, classN
 }
 
 export interface InviteDialogProps {
+  /** Show the dialog. */
   open: boolean;
+  /** Called when the dialog asks to close: Esc, the close button or Cancel. Set `open` to false in response. */
   onClose: () => void;
+  /** Called with the new member once the invitation is sent. */
   onInvited?: (user: PortalUser) => void;
   /** Shown above the fields (InviteMembersDialog's one/many switch). */
   lead?: ReactNode;

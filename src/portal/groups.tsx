@@ -25,10 +25,15 @@ import { Button } from "../ui/Button";
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
 export interface GroupCardProps {
+  /** The group to show. */
   group: PortalGroup;
+  /** Where the card goes. Checked with `safeHref`. */
   href?: string;
+  /** Called when the card is opened. */
   onOpen?: () => void;
+  /** A card in a grid (default) or a row in a list. */
   layout?: "grid" | "list";
+  /** Heading level for its title (2 to 6), to fit the outline of the page around it. */
   headingLevel?: 2 | 3 | 4;
 }
 
@@ -64,12 +69,15 @@ function GroupPicture({ group }: { group: Pick<PortalGroup, "title"> }) {
 export interface GroupsBrowserProps {
   /** Where a group's page is, e.g. (g) => `#/groups/${g.id}`. */
   groupHref?: (group: PortalGroup) => string;
+  /** Called with a group when its card is opened. */
   onOpenGroup?: (group: PortalGroup) => void;
   /** Called with a group made with the Create group button. */
   onCreated?: (group: PortalGroup) => void;
+  /** Heading level for its title (2 to 6), to fit the outline of the page around it. */
   headingLevel?: 2 | 3 | 4;
   /** The page's own title ("Groups"): shown as the page heading (h1), with the count and Create group beside it. */
   title?: string;
+  /** Extra class names on the outer element, for your own styles. */
   className?: string;
 }
 
@@ -172,10 +180,13 @@ export function GroupsBrowser({ groupHref, onOpenGroup, onCreated, headingLevel 
 }
 
 export interface GroupFormDialogProps {
+  /** Show the dialog. */
   open: boolean;
+  /** Called when the dialog asks to close: Esc, the close button or Cancel. Set `open` to false in response. */
   onClose: () => void;
   /** Edit this group; leave out to create one. */
   group?: PortalGroup;
+  /** Called with the group once it is saved. */
   onSaved?: (group: PortalGroup) => void;
 }
 
@@ -282,8 +293,11 @@ export function GroupFormDialog({ open, onClose, group, onSaved }: GroupFormDial
 }
 
 export interface GroupMembersProps {
+  /** The group whose members to list. */
   groupId: string;
+  /** Heading level for its title (2 to 6), to fit the outline of the page around it. */
   headingLevel?: 2 | 3 | 4;
+  /** Extra class names on the outer element, for your own styles. */
   className?: string;
 }
 

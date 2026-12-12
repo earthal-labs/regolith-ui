@@ -14,10 +14,13 @@ import { firstSentence, textField } from "../data/itemSections";
 import { useItemByline } from "./itemOwners";
 
 export interface DatasetCardProps {
+  /** The dataset's name. */
   title: string;
   /** Where the card goes. Checked with `safeHref`. With `onOpen` too, a plain click calls `onOpen` and the link serves new tabs. */
   href?: string;
+  /** Called when the card is opened (a click, or Enter). */
   onOpen?: () => void;
+  /** A short description; long text is cut to a few lines. */
   description?: string;
   /** Image URL, or your own element (a live map, a CollectionThumbnail). */
   thumbnail?: string | ReactNode;
@@ -27,6 +30,7 @@ export interface DatasetCardProps {
   kind?: string;
   /** The first `maxTags` show; the rest are on the item page. */
   tags?: string[];
+  /** Keywords shown as chips before the rest are counted. Default 3. */
   maxTags?: number;
   /** Short facts along the bottom, e.g. "Updated yesterday". Keep it to one or two. */
   meta?: ReactNode[];
@@ -34,7 +38,9 @@ export interface DatasetCardProps {
   badge?: ReactNode;
   /** "grid" (image on top, default) or "list" (a row, image on the left). */
   layout?: "grid" | "list";
+  /** Heading level for its title (2 to 6), to fit the outline of the page around it. */
   headingLevel?: 2 | 3 | 4;
+  /** Extra class names on the outer element, for your own styles. */
   className?: string;
 }
 
@@ -147,6 +153,7 @@ export function cardSummary(c: PortolanCollection): string | undefined {
 }
 
 export interface CollectionCardProps extends Partial<DatasetCardProps> {
+  /** The collection to show: its title, description, keywords and thumbnail. */
   collection: PortolanCollection;
 }
 

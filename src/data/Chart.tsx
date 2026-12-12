@@ -9,6 +9,7 @@ import { Select } from "../ui/Select";
 export type ChartAggregate = "count" | "sum" | "mean";
 
 export interface ChartProps {
+  /** The id of the catalog collection to use. */
   collectionId: string;
   /** Column to chart. Text columns are counted by value; number columns are binned into a histogram. */
   column: string;
@@ -16,6 +17,7 @@ export interface ChartProps {
   kind?: "auto" | "category" | "histogram";
   /** For a category chart: a number column to add up or average per category, instead of counting rows. */
   valueColumn?: string;
+  /** With `valueColumn`: add the values up per category ("sum", the default) or average them ("mean"). */
   aggregate?: ChartAggregate;
   /** Histogram bins. Default 8. */
   bins?: number;
@@ -27,6 +29,7 @@ export interface ChartProps {
   columnPicker?: boolean;
   /** Heading above the chart; default names the column. */
   title?: string;
+  /** Extra class names on the outer element, for your own styles. */
   className?: string;
 }
 

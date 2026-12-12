@@ -9,9 +9,11 @@ export interface ProgressBarProps {
   text?: ReactNode;
   /** Colour for how it ended. Default "progress". */
   status?: "progress" | "success" | "error";
+  /** Hide the label visually; screen readers still announce it. */
   hideLabel?: boolean;
   /** "sm" is a hairline for inside cards and headers. Default "md". */
   size?: "sm" | "md";
+  /** Extra class names on the outer element, for your own styles. */
   className?: string;
 }
 

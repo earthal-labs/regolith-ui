@@ -1,6 +1,7 @@
 import type { ReactElement, ReactNode } from "react";
 
 export interface PageHeaderProps {
+  /** The page title, drawn as its one `h1`. */
   title: ReactNode;
   /** A count after the title, e.g. the number of items: "My content (3)". */
   count?: number;
@@ -8,7 +9,9 @@ export interface PageHeaderProps {
   actions?: ReactNode;
   /** Default 1: the page's own heading. */
   level?: 1 | 2 | 3;
+  /** An id for the heading, to point `aria-labelledby` or a skip link at it. */
   id?: string;
+  /** Extra class names on the outer element, for your own styles. */
   className?: string;
 }
 

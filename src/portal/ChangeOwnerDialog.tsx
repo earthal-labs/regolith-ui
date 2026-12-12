@@ -7,8 +7,11 @@ import { Skeleton } from "../ui/Skeleton";
 import { usePortal, usePortalQuery } from "./PortalContext";
 
 export interface ChangeOwnerDialogProps {
+  /** Show the dialog. */
   open: boolean;
+  /** Called when the dialog asks to close: Esc, the close button or Cancel. Set `open` to false in response. */
   onClose: () => void;
+  /** The item whose owner changes. */
   itemId: string;
   /** Shown in the heading. */
   itemTitle?: string;

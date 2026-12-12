@@ -2,7 +2,9 @@ import type { ReactElement } from "react";
 import type { TableColumn } from "../catalog/types";
 
 export interface FieldsTableProps {
+  /** The table's columns: name, type and description each. */
   columns: TableColumn[];
+  /** Extra class names on the outer element, for your own styles. */
   className?: string;
 }
 

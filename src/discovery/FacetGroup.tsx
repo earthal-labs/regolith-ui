@@ -3,14 +3,19 @@ import { Checkbox } from "../ui/Choice";
 import { useId, useState, type ReactNode } from "react";
 
 export interface FacetGroupProps {
+  /** The group's heading, such as "Topics". */
   title: string;
+  /** The values to filter by, with how many datasets have each. */
   options: { value: string; count: number }[];
+  /** The values that are on. */
   selected: string[];
+  /** Called with a value when it is ticked or unticked. */
   onToggle: (value: string) => void;
   /** Show this many, then a "Show all" button. Default 6. Chosen options always show. */
   limit?: number;
   /** How a value reads, e.g. a licence id as its name. */
   format?: (value: string) => ReactNode;
+  /** Extra class names on the outer element, for your own styles. */
   className?: string;
 }
 

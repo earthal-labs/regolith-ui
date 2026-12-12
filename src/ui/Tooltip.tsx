@@ -1,9 +1,11 @@
 import { cloneElement, useId, useState, type ReactElement } from "react";
 
 export interface TooltipProps {
+  /** The tip. Keep it to a few words; it repeats or adds to the element's name. */
   text: string;
   /** One focusable element (a button, a link). */
   children: ReactElement<Record<string, unknown>>;
+  /** Above (default) or below the element. */
   placement?: "top" | "bottom";
 }
 
