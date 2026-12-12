@@ -110,7 +110,7 @@ export const States: Story = {
 /** `link`: an action inside text or a list, such as "Clear all" in a filter or a date to jump to. It is still a button. */
 export const Link: Story = {
   render: () => (
-    <p style={{ margin: 0 }}>
+    <p style={{ margin: 0, fontFamily: "var(--rgl-font)" }}>
       3 filters on.{" "}
       <Button variant="link" size="sm">
         Clear all
