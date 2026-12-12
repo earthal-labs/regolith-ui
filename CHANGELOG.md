@@ -33,6 +33,8 @@ boxes; those copies are gone, and a test stops them coming back.
 - The stylesheet is split by component into `src/styles/*.css` (tokens, base, layout, buttons, inputs, feedback,
   overlays, navigation, display, map, data, catalog, portal and so on). The package still ships one `styles.css`.
   A computed-style comparison of every gallery story at desktop and phone widths checked the split.
+- Field boxes are sized by their border edge, so a `md` field is 2.25rem tall like a `md` button (it was 2px taller), and
+  an empty status message no longer leaves a gap under every field.
 - `Dropdown` `triggerClassName` now adds to the trigger's classes instead of replacing them; `triggerVariant` picks the
   button look.
 - Tool panels (symbology, measure, bookmarks, basemaps, layer list), the feature filter, attribute table, chart, time
