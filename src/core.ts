@@ -4,7 +4,7 @@ export type { FetchLike, LoadOptions } from "./catalog/load";
 export { renderPath, downloadableAssets, bboxIntersects, formatBytes, formatLabel, isPMTiles, isCOG, isGeoParquet, isWebMercator } from "./catalog/render";
 export { prepareStyle, fallbackVectorLayers, namespaceFor, LAYER_META_KEY } from "./catalog/style";
 export type { PreparedStyle } from "./catalog/style";
-export { legendFromLayers, legendFromColor, legendFromClasses } from "./catalog/legend";
+export { legendFromLayers, legendFromColor, legendFromClasses, formatValue } from "./catalog/legend";
 export type { LegendEntry, LegendSection, LegendSymbol } from "./catalog/legend";
 export {
   toInstant,

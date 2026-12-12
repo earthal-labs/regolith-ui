@@ -15,6 +15,7 @@ export const FeatureFilterStory: Story = {
   name: "FeatureFilter",
   render: () => (
     <WithMap
+      label="Filter"
       visible={["boundaries/us-counties"]}
       side={
         <>
@@ -35,6 +36,7 @@ export const FeatureSearchStory: Story = {
   name: "FeatureSearch",
   render: () => (
     <WithMap
+      label="Search"
       visible={[openSpace]}
       bounds={boston}
       side={
@@ -51,12 +53,14 @@ export const AttributeTableStory: Story = {
   name: "AttributeTable",
   render: () => (
     <WithMap
+      label="Filter"
       visible={["reference/natural-earth-populated-places"]}
       side={
         <Panel heading="Filter">
           <FeatureFilter />
         </Panel>
       }
+      bottomLabel="Table"
       bottom={<AttributeTable collectionId="reference/natural-earth-populated-places" pageSize={10} />}
     />
   ),
@@ -67,6 +71,7 @@ export const SummaryStatsStory: Story = {
   name: "SummaryStats",
   render: () => (
     <WithMap
+      label="Stats"
       visible={[openSpace]}
       bounds={boston}
       side={
@@ -86,6 +91,7 @@ export const ChartStory: Story = {
   name: "Chart",
   render: () => (
     <WithMap
+      label="Charts"
       visible={[openSpace]}
       bounds={boston}
       side={
@@ -104,6 +110,7 @@ export const CollectionInfoStory: Story = {
   name: "CollectionInfo",
   render: () => (
     <WithMap
+      label="Details"
       visible={["boundaries/us-counties"]}
       side={
         <Panel heading="Details">

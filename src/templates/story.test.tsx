@@ -46,7 +46,7 @@ vi.mock("../components/layers", async () => {
     },
   };
 });
-vi.mock("../components/Legend", () => ({ Legend: () => null }));
+vi.mock("../components/Legend", () => ({ Legend: () => null, MapLegend: () => null }));
 
 const { StoryMapApp, activeChapterIndex } = await import("./StoryMapApp");
 

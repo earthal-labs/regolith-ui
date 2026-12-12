@@ -6,6 +6,37 @@ All notable changes to this project are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.58.0] - 2026-12-12
+
+Maps keep the screen on phones. Legends and map cards fold out of the way, and an app's side panels and tables open as
+sheets over a full-screen map instead of stacking under a small one, with no extra work from the app.
+
+### Added
+
+- `MapOverlay` takes a `label` (and `icon`, `defaultOpen`): the card then folds to a small button. Phones start folded,
+  larger screens open; Escape folds it, and an open card folds when a panel or the feature sheet opens on a phone.
+- `MapLegend`: the legend as a foldable card over the map, hidden while no layer is on.
+- `Shell` takes `startLabel`, `endLabel` and `bottomLabel` (and icons). On phones a named column or strip opens as a
+  sheet from a tab bar under the map, one at a time, instead of stacking under the map.
+- `formatValue` in `/core`: one attribute value as text, as the table and the feature details show it.
+
+### Changed
+
+- `DataViewerApp`, `DashboardApp`, `TimeViewerApp`, `CatalogPortalApp`, `EmbedMapApp` and `StoryMapApp` use
+  `MapLegend` and named Shell regions: on a phone the map fills the screen and Filter, Data, Summary and Files open as
+  sheets. `StoryMapApp` now shows its legend on phones too, folded.
+- Gallery examples are built the same way (full-screen map, tools as panels or phone sheets).
+
+### Fixed
+
+- GeoParquet and Parquet tables failed with "footer != PAR1" on hosts that compress files on the fly (GitHub Pages,
+  where the public gallery lives): the file is now read whole when ranged reads can't be trusted.
+- Tables and feature details no longer print ids, codes and years with thousands separators ("1,074", "2,023"), and show
+  decimals exactly instead of abbreviating them ("12.3k").
+- On phones, panels stacked under a map in a full-screen `Shell` were cut off and out of reach; they now scroll.
+- `CompareMaps` layer pickers shorten long names instead of running off a phone's screen.
+- The demo catalog opens with layers in the "catalog chosen" viewer, and its all-day loop item draws where the map looks.
+
 ## [0.57.1] - 2026-12-12
 
 ### Fixed

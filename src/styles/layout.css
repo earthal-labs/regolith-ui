@@ -55,6 +55,8 @@
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
+  /* A tap target of at least 24 px (WCAG 2.5.8) without changing the heading's line. */
+  min-block-size: 24px;
   cursor: pointer;
 }
 .rgl-panel__toggle:focus-visible {
@@ -177,6 +179,55 @@
   border: 0;
   border-radius: 0;
 }
+/* Named columns and strips become sheets on phones (ShellProps startLabel/endLabel/bottomLabel): a tab bar under the
+   map opens one at a time over the map, which keeps the whole screen. On larger screens they are plain columns. */
+.rgl-shell .rgl-shell__sheetbar,
+.rgl-shell .rgl-shell__sheetclose {
+  display: none;
+}
+@media (max-width: 720px) {
+  .rgl-shell .rgl-shell__sheetbar {
+    display: block;
+    flex: none;
+    order: 2;
+    background: var(--rgl-bg);
+    border-top: 1px solid var(--rgl-border);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .rgl-shell .rgl-shell__sheet {
+    display: none;
+  }
+  .rgl-shell .rgl-shell__sheet[data-open] {
+    display: block;
+    position: fixed;
+    z-index: 20;
+    inset-inline: 0;
+    inset-block-end: calc(3.6rem + env(safe-area-inset-bottom));
+    inline-size: auto;
+    block-size: auto;
+    max-height: 60dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: var(--rgl-bg);
+    border: 1px solid var(--rgl-border);
+    border-bottom: 0;
+    border-radius: 12px 12px 0 0;
+    box-shadow: var(--rgl-shadow-lg);
+  }
+  /* The close button sits in the sheet's top corner, beside the panel's own heading. */
+  .rgl-shell .rgl-shell__sheet[data-open] > .rgl-shell__sheetclose {
+    display: inline-flex;
+    position: absolute;
+    inset-block-start: 0.45rem;
+    inset-inline-end: 0.45rem;
+    z-index: 2;
+    background: var(--rgl-bg);
+  }
+  .rgl-shell__sheet[data-open] > .rgl-panel > .rgl-panel__header,
+  .rgl-shell__sheet[data-open] > .rgl-tabs > [role="tablist"] {
+    padding-inline-end: 2.75rem;
+  }
+}
 .rgl-shell__footer {
   grid-row: 3;
   background: var(--rgl-bg);
@@ -223,17 +274,22 @@
     height: 100dvh;
     min-height: 0;
   }
+  /* Stacked on a phone, the map keeps at least half the screen and what's under it (a table, a filter panel) scrolls
+     up from below, the body scrolling as one. Squeezing the map to fit clipped the panels under it out of reach. When
+     everything fits (a map with a time slider and a tab bar), the map fills the rest and nothing scrolls. */
   .rgl-shell--viewport .rgl-shell__body {
     min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
   }
   .rgl-shell--viewport .rgl-shell__center {
-    flex: 1 1 auto;
+    flex: 1 0 auto;
     min-height: 0;
   }
   .rgl-shell--viewport .rgl-shell__main {
     flex: 1 1 auto;
     height: auto;
-    min-height: 12rem;
+    min-height: max(12rem, 50dvh);
   }
   .rgl-shell--viewport .rgl-shell__start {
     flex: none;
@@ -445,6 +501,31 @@
 .rgl-overlay--card:focus-visible {
   outline: 2px solid var(--rgl-focus);
   outline-offset: 2px;
+}
+/* A foldable card: the fold button rides in its top corner while the content scrolls under it; folded, only a small
+   button is left on the map. */
+.rgl-overlay__fold {
+  float: inline-end;
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
+  margin-inline-start: 0.25rem;
+  background: var(--rgl-bg);
+}
+.rgl-overlay--card:has(> .rgl-overlay__fold:only-child) {
+  display: none;
+}
+.rgl-overlay--folded .rgl-overlay__open {
+  box-shadow: 0 0 0 2px rgb(0 0 0 / 0.1);
+}
+@media (max-width: 720px) {
+  /* A phone's map is small: a card leaves room beside the map's buttons and most of the map in view. */
+  .rgl-overlay {
+    max-width: min(320px, calc(100vw - 4.5rem));
+  }
+  .rgl-overlay--card {
+    max-height: 40vh;
+  }
 }
 .rgl-pagehead {
   display: flex;

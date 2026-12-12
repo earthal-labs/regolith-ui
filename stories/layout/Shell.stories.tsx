@@ -6,13 +6,18 @@ const meta = { title: "Layout/Shell", component: Shell, tags: ["autodocs"], para
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Shell frames a map app: header, start and end columns, a bottom strip. Columns stack under the map on phones. */
+/**
+ * Shell frames a map app: header, start and end columns, a bottom strip. Name a column or strip (`startLabel`...) and a
+ * phone keeps the map full screen, opening it as a sheet from a tab bar under the map.
+ */
 export const Playground: Story = {
   args: { children: null },
   render: () => (
     <PortolanProvider catalogUrl={CATALOG_URL} initialVisible={["boundaries/us-counties"]}>
       <Shell
         header={<HeaderBar title="County explorer" subtitle="Built from Shell, HeaderBar and Panel" />}
+        startLabel="Catalog"
+        endLabel="Legend"
         start={
           <Panel heading="Catalog">
             <CatalogBrowser headingLevel={3} />

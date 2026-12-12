@@ -1,3 +1,4 @@
+import { ChartColumn, ListFilter } from "lucide-react";
 import type { ReactElement } from "react";
 import { FeatureInfo } from "../components/FeatureInfo";
 import { CollectionLayer } from "../components/layers";
@@ -73,6 +74,10 @@ export function DashboardApp({
     <AppProviders {...data} initialVisible={[collectionId]}>
       <Shell
         header={<Header collectionId={collectionId} title={title} subtitle={subtitle} logo={logo} searchDetailColumn={searchDetailColumn} />}
+        startLabel="Filter"
+        startIcon={ListFilter}
+        endLabel={followMap ? "In view" : "Summary"}
+        endIcon={ChartColumn}
         start={
           <Panel heading="Filter">
             <FeatureFilter collectionId={collectionId} />

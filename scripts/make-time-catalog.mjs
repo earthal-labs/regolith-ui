@@ -306,7 +306,7 @@ if (reference) {
     assets: { visual: { href: `../ref/boundaries/${tile}.pmtiles`, type: "application/vnd.pmtiles", roles: ["visual"] } },
   });
   loopTimes.forEach((t, k) => json(`loop/h${k}.json`, item(`h${k}`, { datetime: iso(t) }, tiles[k])));
-  json("loop/day.json", item("day", { datetime: null, start_datetime: iso(dayStart), end_datetime: iso(dayStart + 24 * HOUR - 1000) }, tiles[1]));
+  json("loop/day.json", item("day", { datetime: null, start_datetime: iso(dayStart), end_datetime: iso(dayStart + 24 * HOUR - 1000) }, tiles[0]));
   json("loop/collection.json", {
     type: "Collection",
     stac_version: "1.1.0",
@@ -328,5 +328,11 @@ json("catalog.json", {
   title: "Demo weather",
   description: "Made-up hourly weather for trying the time slider, animated rasters and wind. Not real data.",
   links: children.map((href) => ({ rel: "child", href })),
+  // How the stock explorer opens this catalog with no props (docs/catalog-conventions.md): temperature with wind on top.
+  "regolith:viewer": {
+    visible: ["grid-temp", "wind"],
+    tools: ["catalog", "layers", "legend", "bookmarks", "measure", "downloads"],
+    bookmarks: [{ name: "Front Range", bbox: [-106, 38.5, -104, 40.6] }],
+  },
 });
 console.log(`Wrote ${out}/catalog.json${reference ? "" : " (grid only: pass a Portolan reference catalog path for the joined forecast and loop)"}`);

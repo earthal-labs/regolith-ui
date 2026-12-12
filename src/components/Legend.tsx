@@ -1,6 +1,7 @@
+import { MapOverlay, type OverlayPosition } from "../layout/MapOverlay";
 import { PanelBox } from "../layout/Panel";
 import { LayoutList } from "lucide-react";
-import { useMemo, type ElementType, type ReactNode } from "react";
+import { useMemo, type ElementType, type ReactElement, type ReactNode } from "react";
 import { rampLegend, type RasterRamp } from "../catalog/colormap";
 import { formatNumber, legendFromClasses, legendFromLayers, type LegendSection } from "../catalog/legend";
 import { renderPath } from "../catalog/render";
@@ -135,5 +136,28 @@ export function Legend({ collectionIds, maxEntries, headingLevel = 3, empty, cla
         </section>
       ))}
     </PanelBox>
+  );
+}
+
+export interface MapLegendProps extends Omit<LegendProps, "empty"> {
+  /** The map corner. Default top-left. */
+  position?: OverlayPosition;
+  /** The folded button's text. Default "Legend". */
+  label?: string;
+  /** Start open. Default: open on screens wider than a phone, folded on phones. */
+  defaultOpen?: boolean;
+}
+
+/**
+ * The legend as a card over the map that folds to a small "Legend" button: folded on phones from the start, so it
+ * never covers the map, and hidden while no layer is on. Put it inside a `<Map>`.
+ */
+export function MapLegend({ position = "top-left", label = "Legend", defaultOpen, headingLevel = 2, ...rest }: MapLegendProps): ReactElement | null {
+  const { visible } = usePortolan();
+  if ((rest.collectionIds ?? visible).length === 0) return null;
+  return (
+    <MapOverlay position={position} label={label} icon={<LayoutList size={16} aria-hidden="true" />} defaultOpen={defaultOpen} className="rgl-maplegend">
+      <Legend headingLevel={headingLevel} empty={null} {...rest} />
+    </MapOverlay>
   );
 }

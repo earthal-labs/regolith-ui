@@ -1,13 +1,13 @@
+import { Download } from "lucide-react";
 import type { ReactNode } from "react";
 import type { BBox } from "../catalog/types";
 import { DownloadPanel } from "../components/DownloadPanel";
 import { FeatureInfo } from "../components/FeatureInfo";
 import { CollectionLayer } from "../components/layers";
-import { Legend } from "../components/Legend";
+import { MapLegend } from "../components/Legend";
 import { Map } from "../components/Map";
 import { TimeSlider } from "../components/TimeSlider";
 import { useCollection } from "../context/PortolanContext";
-import { MapOverlay } from "../layout/MapOverlay";
 import { Panel } from "../layout/Panel";
 import { Shell } from "../layout/Shell";
 import { AppHeader, AppProviders, type AppBaseProps } from "./AppFrame";
@@ -33,6 +33,8 @@ export function TimeViewerApp({ collectionId, times, timeLabel = "Time", title, 
     <AppProviders {...data} initialVisible={[collectionId]}>
       <Shell
         header={<Header collectionId={collectionId} title={title} subtitle={subtitle} logo={logo} />}
+        endLabel="Files"
+        endIcon={Download}
         end={
           <Panel heading="Files at this time" headingLevel={2}>
             <DownloadPanel collectionIds={[collectionId]} headingLevel={3} />
@@ -43,9 +45,7 @@ export function TimeViewerApp({ collectionId, times, timeLabel = "Time", title, 
         <Map label="Time map" bounds={bounds}>
           {children ?? <CollectionLayer collectionId={collectionId} />}
           <FeatureInfo />
-          <MapOverlay position="top-left">
-            <Legend headingLevel={2} />
-          </MapOverlay>
+          <MapLegend />
         </Map>
       </Shell>
     </AppProviders>

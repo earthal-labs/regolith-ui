@@ -1,38 +1,49 @@
-import type { ReactNode } from "react";
-import { CatalogLayers, FeatureInfo, Map, PortolanProvider } from "../../src";
+import type { ComponentType, ReactNode } from "react";
+import { CatalogLayers, FeatureInfo, Map, PortolanProvider, Shell } from "../../src";
 import { CATALOG_URL } from "../catalog";
 
-/** A tool panel beside a live map, so each story shows the tool doing its job. */
+/**
+ * A tool panel beside a live map, so each story shows the tool doing its job. Built from `Shell`, like the templates:
+ * on a phone the map keeps the screen and the tool opens as a sheet from the tab bar under it.
+ */
 export function WithMap({
   visible,
   side,
+  label = "Tools",
+  icon,
   bottom,
+  bottomLabel,
   bounds,
+  catalogUrl = CATALOG_URL,
+  children,
 }: {
   visible: string[];
   side: ReactNode;
+  /** The tool's name, on its phone tab. */
+  label?: string;
+  icon?: ComponentType<{ size?: number; "aria-hidden"?: boolean | "true" }>;
   bottom?: ReactNode;
+  /** Name of the bottom strip: a phone opens it as a sheet. Leave it out for a time slider, which stays under the map. */
+  bottomLabel?: string;
   bounds?: [number, number, number, number];
+  /** Another catalog than the reference one, such as the dated demo catalog. */
+  catalogUrl?: string;
+  /** Extra pieces inside the provider, outside the layout (start-up settings and the like). */
+  children?: ReactNode;
 }) {
   return (
-    <PortolanProvider catalogUrl={CATALOG_URL} initialVisible={visible}>
+    <PortolanProvider catalogUrl={catalogUrl} initialVisible={visible}>
+      {children}
       <style>{`
-        .tool-demo { display: grid; grid-template-columns: minmax(260px, 340px) 1fr; grid-template-rows: 1fr auto; height: 100vh; font-family: system-ui, sans-serif; }
-        .tool-demo > aside { grid-row: 1 / span 2; overflow: auto; padding: 12px; background: #e4e8ee; display: grid; grid-auto-rows: max-content; gap: 12px; align-content: start; }
-        .tool-demo > main { position: relative; min-height: 300px; }
-        .tool-demo > .tool-demo__bottom { max-height: 45vh; overflow: auto; }
-        @media (max-width: 700px) { .tool-demo { grid-template-columns: 1fr; grid-template-rows: 55vh auto auto; height: auto; } .tool-demo > aside { grid-row: 2; } .tool-demo > main { grid-row: 1; } }
+        .tool-demo__side { inline-size: min(340px, 35vw); overflow: auto; padding: 12px; display: grid; grid-auto-rows: max-content; gap: 12px; align-content: start; background: var(--rgl-surface); }
+        @media (max-width: 720px) { .tool-demo__side { inline-size: auto; overflow: visible; padding-block-start: 2.75rem; } }
       `}</style>
-      <div className="tool-demo">
-        <aside>{side}</aside>
-        <main>
-          <Map label="Map" bounds={bounds}>
-            <CatalogLayers />
-            <FeatureInfo />
-          </Map>
-        </main>
-        {bottom ? <div className="tool-demo__bottom">{bottom}</div> : null}
-      </div>
+      <Shell start={<div className="tool-demo__side">{side}</div>} startLabel={label} startIcon={icon} bottom={bottom} bottomLabel={bottomLabel}>
+        <Map label="Map" bounds={bounds}>
+          <CatalogLayers />
+          <FeatureInfo />
+        </Map>
+      </Shell>
     </PortolanProvider>
   );
 }

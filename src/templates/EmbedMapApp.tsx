@@ -4,7 +4,7 @@ import type { BBox } from "../catalog/types";
 import { safeHref } from "../catalog/url";
 import { FeatureInfo } from "../components/FeatureInfo";
 import { CatalogLayers } from "../components/layers";
-import { Legend } from "../components/Legend";
+import { MapLegend } from "../components/Legend";
 import { Map } from "../components/Map";
 import { usePortolan } from "../context/PortolanContext";
 import { MapOverlay } from "../layout/MapOverlay";
@@ -45,11 +45,7 @@ function Inner({ bounds, legend, openUrl, featureInfo, title }: Pick<EmbedMapApp
       >
         <CatalogLayers />
         {featureInfo !== false ? <FeatureInfo /> : null}
-        {showLegend ? (
-          <MapOverlay position="top-left">
-            <Legend headingLevel={2} />
-          </MapOverlay>
-        ) : null}
+        {showLegend ? <MapLegend /> : null}
         {href ? (
           <MapOverlay position="bottom-right" card={false}>
             <ButtonLink className="rgl-embed__open" href={href} external icon={<ExternalLink size={16} aria-hidden="true" />}>

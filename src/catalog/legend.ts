@@ -44,6 +44,45 @@ export function formatNumber(value: unknown): string {
   return String(+value.toPrecision(4));
 }
 
+/** Columns whose numbers are labels, not amounts: ids, codes and years read wrong with thousands separators ("2,023"). */
+const LABEL_NUMBER =
+  /(^|[_\s-])(id|fid|gid|oid|objectid|code|fips|geoid|zip|zipcode|postcode|year|yr|rank)$|(?<=[a-z])(Id|ID|Code|FIPS|Year)$|^(fid|gid|ogc_fid|objectid|geoid|fips|year)$/i;
+
+/** Whether a column's numbers are labels (ids, codes, years) rather than amounts. */
+export function isLabelNumberColumn(column: string | undefined): boolean {
+  return !!column && LABEL_NUMBER.test(column);
+}
+
+/**
+ * One attribute value as text for a table cell or a feature's details: exact where `formatNumber` abbreviates (a table
+ * shows 12,345.68, not 12.3k), ids, codes and years without thousands separators, dates as dates, empty values as a dash.
+ */
+export function formatValue(value: unknown, column?: string): string {
+  if (value === null || value === undefined || value === "") return "\u2014";
+  if (typeof value === "bigint") return value.toString();
+  if (typeof value === "number") {
+    if (!Number.isFinite(value)) return String(value);
+    if (isLabelNumberColumn(column) && Number.isInteger(value)) return String(value);
+    if (Number.isInteger(value)) return value.toLocaleString();
+    const abs = Math.abs(value);
+    return abs !== 0 && abs < 0.01 ? String(+value.toPrecision(3)) : value.toLocaleString(undefined, { maximumFractionDigits: abs < 1 ? 4 : 2 });
+  }
+  if (typeof value === "boolean") return value ? "Yes" : "No";
+  if (value instanceof Date) {
+    if (Number.isNaN(value.getTime())) return "\u2014";
+    const iso = value.toISOString();
+    return iso.endsWith("T00:00:00.000Z") ? iso.slice(0, 10) : iso.slice(0, 16).replace("T", " ") + " UTC";
+  }
+  if (typeof value === "object") {
+    try {
+      return JSON.stringify(value, (_k, v) => (typeof v === "bigint" ? v.toString() : v));
+    } catch {
+      return String(value);
+    }
+  }
+  return String(value);
+}
+
 function propertyOf(input: unknown): string | undefined {
   if (Array.isArray(input) && (input[0] === "get" || input[0] === "feature-state") && typeof input[1] === "string") return input[1];
   if (Array.isArray(input) && (input[0] === "to-number" || input[0] === "to-string")) return propertyOf(input[1]);

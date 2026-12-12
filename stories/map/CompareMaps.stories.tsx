@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { CompareMaps, PortolanProvider, CatalogTimeSlider, HoverInfo, Legend, MapOverlay, Shell } from "../../src";
+import { CompareMaps, PortolanProvider, CatalogTimeSlider, HoverInfo, MapLegend, Shell } from "../../src";
 import { CATALOG_URL, TS_CATALOG_URL } from "../catalog";
 import { hidden, LAYERS, storyArg, looseArgTypes, asStoryComponent } from "../support/controls";
 import { needsCatalog } from "../support/needsCatalog";
@@ -72,13 +72,7 @@ export const CoarseAndSharpened: Story = {
             right={{ layers: ["grid-temp"], label: "Sharpened" }}
             choices={[]}
             bounds={US}
-            overlay={(side) =>
-              side === "right" ? (
-                <MapOverlay position="bottom-right">
-                  <Legend />
-                </MapOverlay>
-              ) : null
-            }
+            overlay={(side) => (side === "right" ? <MapLegend position="bottom-right" /> : null)}
           />
         </Shell>
       </PortolanProvider>

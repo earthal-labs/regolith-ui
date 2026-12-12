@@ -1,15 +1,15 @@
+import { ListFilter, Table2 } from "lucide-react";
 import type { ReactElement } from "react";
 import type { BBox } from "../catalog/types";
 import { DownloadPanel } from "../components/DownloadPanel";
 import { FeatureInfo } from "../components/FeatureInfo";
 import { CollectionLayer } from "../components/layers";
-import { Legend } from "../components/Legend";
+import { MapLegend } from "../components/Legend";
 import { Map } from "../components/Map";
 import { useCollection } from "../context/PortolanContext";
 import { AttributeTable } from "../data/AttributeTable";
 import { CollectionInfo } from "../data/CollectionInfo";
 import { FeatureFilter } from "../data/FeatureFilter";
-import { MapOverlay } from "../layout/MapOverlay";
 import { Panel } from "../layout/Panel";
 import { Shell } from "../layout/Shell";
 import { AppHeader, AppProviders, type AppBaseProps } from "./AppFrame";
@@ -36,6 +36,10 @@ export function DataViewerApp({ collectionId, title, subtitle, logo, bounds, ...
     <AppProviders {...data} initialVisible={[collectionId]}>
       <Shell
         header={<Header collectionId={collectionId} title={title} subtitle={subtitle} logo={logo} />}
+        startLabel="Filter"
+        startIcon={ListFilter}
+        bottomLabel="Data"
+        bottomIcon={Table2}
         start={
           <Panel heading="Filter" description="Narrow the map and the table together.">
             <FeatureFilter collectionId={collectionId} />
@@ -55,9 +59,7 @@ export function DataViewerApp({ collectionId, title, subtitle, logo, bounds, ...
         <Map label="Data map" bounds={bounds}>
           <CollectionLayer collectionId={collectionId} />
           <FeatureInfo />
-          <MapOverlay position="top-left">
-            <Legend headingLevel={2} />
-          </MapOverlay>
+          <MapLegend />
         </Map>
       </Shell>
     </AppProviders>

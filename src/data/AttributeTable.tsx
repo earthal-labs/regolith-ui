@@ -2,7 +2,7 @@ import { PanelBox } from "../layout/Panel";
 import { ArrowDown, ArrowUp, Crosshair } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { isGeoParquet } from "../catalog/render";
-import { formatNumber } from "../catalog/legend";
+import { formatValue } from "../catalog/legend";
 import { usePortolan } from "../context/PortolanContext";
 import { Loader, Notice } from "../layout/feedback";
 import { guessLabelColumn, useFeatureRows, zoomToRow } from "./useFeatureRows";
@@ -24,15 +24,11 @@ export interface AttributeTableProps {
   className?: string;
 }
 
-function cell(value: unknown): string {
-  if (value === null || value === undefined || value === "") return "—";
-  if (typeof value === "number") return Number.isInteger(value) ? value.toLocaleString() : formatNumber(value);
-  return String(value);
-}
+const cell = formatValue;
 
 /** The whole value as a tooltip, only for one long enough to be cut. */
-function long(value: unknown): string | undefined {
-  const text = cell(value);
+function long(value: unknown, column?: string): string | undefined {
+  const text = cell(value, column);
   return text.length > 32 ? text : undefined;
 }
 
@@ -156,7 +152,7 @@ export function AttributeTable({ collectionId, pageSize = 25, columns: only, def
               <tr key={r.id}>
                 <td>
                   <IconButton
-                    label={`Zoom to ${labelColumn ? cell(r.props[labelColumn]) : `row ${r.id + 1}`}`}
+                    label={`Zoom to ${labelColumn ? cell(r.props[labelColumn], labelColumn) : `row ${r.id + 1}`}`}
                     icon={<Crosshair size={16} aria-hidden="true" />}
                     disabled={!map || !r.bbox}
                     onClick={() => zoomToRow(map, r)}
@@ -164,8 +160,8 @@ export function AttributeTable({ collectionId, pageSize = 25, columns: only, def
                 </td>
                 {columns.map((c) => (
                   // One line per row: a long value is cut with an ellipsis and shown whole on hover.
-                  <td key={c} title={long(r.props[c])}>
-                    {cell(r.props[c])}
+                  <td key={c} title={long(r.props[c], c)}>
+                    {cell(r.props[c], c)}
                   </td>
                 ))}
               </tr>

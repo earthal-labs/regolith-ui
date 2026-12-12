@@ -37,6 +37,7 @@ export const LayerListStory: Story = {
   name: "LayerList",
   render: () => (
     <WithMap
+      label="Layers"
       visible={counties}
       side={
         <Panel heading="Layers">
@@ -52,6 +53,7 @@ export const BasemapGalleryStory: Story = {
   name: "BasemapGallery",
   render: () => (
     <WithMap
+      label="Basemap"
       visible={["boundaries/us-counties"]}
       side={
         <Panel heading="Basemap">
@@ -66,6 +68,7 @@ export const BasemapGalleryStory: Story = {
 export const MapTools: Story = {
   render: () => (
     <WithMap
+      label="Tools"
       visible={["boundaries/us-counties"]}
       side={
         <>
@@ -93,6 +96,7 @@ export const EmptyWidgets: Story = {
   name: "Empty states",
   render: () => (
     <WithMap
+      label="Widgets"
       visible={[]}
       side={
         <>
