@@ -6,6 +6,11 @@ All notable changes to this project are listed here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `pnpm size` (part of `pnpm check`): builds small apps against `dist/` and fails when one outgrows its gzipped budget, so
+  a page with one Button stays at about 1 kB of library code.
+
 ## [0.53.0] - 2026-12-11
 
 ### Added
