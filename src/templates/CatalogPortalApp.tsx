@@ -2,13 +2,12 @@ import { MoreHorizontal, Plus, Share2 } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { FeatureInfo } from "../components/FeatureInfo";
 import { CollectionLayer } from "../components/layers";
-import { Legend } from "../components/Legend";
+import { MapLegend } from "../components/Legend";
 import { CatalogTimeSlider } from "../components/TimeSlider";
 import { Map } from "../components/Map";
 import { usePortolan } from "../context/PortolanContext";
 import { DataCatalog } from "../discovery/DataCatalog";
 import { ItemDetails, ItemSkeleton } from "../data/ItemDetails";
-import { MapOverlay } from "../layout/MapOverlay";
 import { Shell } from "../layout/Shell";
 import { EmptyState } from "../ui/Skeleton";
 import { ConfirmDialog } from "../ui/ConfirmDialog";
@@ -284,9 +283,7 @@ function Portal({
           <Map label={getCollection(page.id)?.title ?? "Web map"}>
             <CatalogLayers />
             <FeatureInfo />
-            <MapOverlay position="top-left">
-              <Legend headingLevel={2} />
-            </MapOverlay>
+            <MapLegend />
           </Map>
         </WebMapSessionProvider>
       </Shell>
@@ -299,9 +296,7 @@ function Portal({
         <Map label="Dataset map" bounds={getCollection(page.id)?.bbox}>
           <CollectionLayer collectionId={page.id} />
           <FeatureInfo />
-          <MapOverlay position="top-left">
-            <Legend headingLevel={2} />
-          </MapOverlay>
+          <MapLegend />
         </Map>
       </Shell>
     );

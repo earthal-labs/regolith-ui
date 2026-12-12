@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { CatalogLayers, FeatureInfo, Legend, Map, MapOverlay, PlaceSearch, PortolanProvider, Shell, type Geocoder } from "../../src";
+import { CatalogLayers, FeatureInfo, Map, MapLegend, PlaceSearch, PortolanProvider, Shell, type Geocoder } from "../../src";
 import { CATALOG_URL } from "../catalog";
 
 const meta = { title: "Map/PlaceSearch", parameters: { layout: "fullscreen" } } satisfies Meta;
@@ -41,9 +41,7 @@ export const PlaceSearchStory: Story = {
         <Map label="Map">
           <CatalogLayers />
           <FeatureInfo />
-          <MapOverlay position="top-right">
-            <Legend headingLevel={2} />
-          </MapOverlay>
+          <MapLegend position="top-right" />
         </Map>
       </Shell>
     </PortolanProvider>

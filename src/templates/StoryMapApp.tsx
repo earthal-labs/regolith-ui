@@ -1,11 +1,10 @@
 import { useCallback, useEffect, useId, useRef, useState, type ReactElement, type ReactNode } from "react";
 import type { BBox } from "../catalog/types";
 import { CatalogLayers } from "../components/layers";
-import { Legend } from "../components/Legend";
+import { MapLegend } from "../components/Legend";
 import { Map } from "../components/Map";
 import { usePortolan } from "../context/PortolanContext";
-import { MapOverlay } from "../layout/MapOverlay";
-import { NARROW_SCREEN, prefersReducedMotion, useMediaQuery } from "../ui/media";
+import { prefersReducedMotion } from "../ui/media";
 import { AppHeader, AppProviders, type AppBaseProps } from "./AppFrame";
 import { Button } from "../ui/Button";
 
@@ -107,7 +106,6 @@ function Story({ chapters, intro, outro, legend }: Pick<StoryMapAppProps, "chapt
   const scroller = useRef<HTMLDivElement>(null);
   const sections = useRef<(HTMLElement | null)[]>([]);
   const [active, setActive] = useState(0);
-  const narrow = useMediaQuery(NARROW_SCREEN);
   const baseId = useId();
   useChapterEffect(chapters[active]);
 
@@ -153,11 +151,7 @@ function Story({ chapters, intro, outro, legend }: Pick<StoryMapAppProps, "chapt
       <div className="rgl-story__map">
         <Map label="Story map" bounds={first?.bounds} center={first?.center} zoom={first?.zoom}>
           <CatalogLayers />
-          {legend && !narrow ? (
-            <MapOverlay position="top-left">
-              <Legend headingLevel={2} />
-            </MapOverlay>
-          ) : null}
+          {legend ? <MapLegend /> : null}
         </Map>
       </div>
       {/* Focusable so the keyboard can scroll it; each chapter also has a button to the next. */}

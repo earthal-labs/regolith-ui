@@ -1,19 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import {
-  CatalogExplorerApp,
-  CatalogLayers,
-  CatalogTimeSlider,
-  Legend,
-  Map,
-  MapOverlay,
-  PortolanProvider,
-  LayerList,
-  usePortolan,
-  type Symbology,
-} from "../../src";
+import { CatalogExplorerApp, CatalogTimeSlider, Legend, LayerList, usePortolan, type Symbology } from "../../src";
 import { useEffect } from "react";
 import { TS_CATALOG_URL } from "../catalog";
 import { needsCatalog } from "../support/needsCatalog";
+import { WithMap } from "../support/WithMap";
 
 const meta = { title: "Map/Animated and wind layers", parameters: { layout: "fullscreen" } } satisfies Meta;
 export default meta;
@@ -70,22 +60,20 @@ export const WindOverGusts: Story = {
 export const WindColouredByTemperature: Story = {
   render: () =>
     needsCatalog(() => (
-      <PortolanProvider catalogUrl={TS_CATALOG_URL!} initialVisible={["wind"]}>
-        <StartWith styles={windByTemperature} />
-        <div style={{ display: "grid", gridTemplateColumns: "320px 1fr", height: "100vh", fontFamily: "system-ui, sans-serif" }}>
-          <aside style={{ overflow: "auto", padding: 12, background: "#e4e8ee", display: "grid", gap: 12, alignContent: "start" }}>
+      <WithMap
+        label="Layers"
+        catalogUrl={TS_CATALOG_URL!}
+        visible={["wind"]}
+        bounds={[-125, 24, -66, 50]}
+        side={
+          <>
             <LayerList />
             <Legend />
-          </aside>
-          <main style={{ position: "relative" }}>
-            <Map bounds={[-125, 24, -66, 50]}>
-              <CatalogLayers />
-            </Map>
-            <MapOverlay position="bottom-left">
-              <CatalogTimeSlider />
-            </MapOverlay>
-          </main>
-        </div>
-      </PortolanProvider>
+          </>
+        }
+        bottom={<CatalogTimeSlider />}
+      >
+        <StartWith styles={windByTemperature} />
+      </WithMap>
     )),
 };

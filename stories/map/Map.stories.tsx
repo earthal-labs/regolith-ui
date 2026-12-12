@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { CatalogLayers, DEFAULT_BASEMAPS, FeatureInfo, Legend, Map, MapOverlay, PortolanProvider } from "../../src";
+import { CatalogLayers, DEFAULT_BASEMAPS, FeatureInfo, Map, MapLegend, PortolanProvider } from "../../src";
 import { CATALOG_URL } from "../catalog";
 import { hidden, LAYERS, storyArg, looseArgTypes, asStoryComponent } from "../support/controls";
 
@@ -74,11 +74,7 @@ const meta = {
           >
             <CatalogLayers />
             <FeatureInfo />
-            {args.legend ? (
-              <MapOverlay position="top-left">
-                <Legend />
-              </MapOverlay>
-            ) : null}
+            {args.legend ? <MapLegend /> : null}
           </Map>
         </div>
       </PortolanProvider>

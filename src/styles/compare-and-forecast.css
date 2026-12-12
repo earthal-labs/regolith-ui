@@ -11,7 +11,7 @@
 }
 .rgl-compare__bar {
   display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
   gap: 0.5rem;
   padding: 0.5rem 0.75rem;
@@ -26,6 +26,11 @@
 }
 .rgl-compare__pick {
   display: flex;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+/* A long layer name shortens with an ellipsis instead of pushing the picker past the screen. */
+.rgl-compare__pick > * {
   min-inline-size: 0;
   max-inline-size: 100%;
 }
@@ -139,7 +144,7 @@
 }
 @media (max-width: 720px) {
   .rgl-compare__bar {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
   .rgl-compare__bar > .rgl-segmented {
     grid-column: 1 / -1;

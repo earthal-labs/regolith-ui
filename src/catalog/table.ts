@@ -1,3 +1,4 @@
+import { openParquet } from "./parquetFile";
 import type { ExpressionSpecification } from "maplibre-gl";
 import { toInstant } from "./time";
 import type { PortolanCollection } from "./types";
@@ -103,12 +104,11 @@ function plain(value: unknown): unknown {
 
 /** Read a Parquet table in the browser: only the named columns are fetched (Parquet is columnar), or all of them. */
 export async function readTable(url: string, columns?: string[], requestInit?: RequestInit): Promise<TableRow[]> {
-  const [{ asyncBufferFromUrl, parquetMetadataAsync, parquetReadObjects }, { compressors }] = await Promise.all([
+  const [{ parquetReadObjects }, { compressors }, { file, metadata }] = await Promise.all([
     import("hyparquet"),
     import("hyparquet-compressors"),
+    openParquet(url, requestInit),
   ]);
-  const file = await asyncBufferFromUrl({ url, requestInit });
-  const metadata = await parquetMetadataAsync(file);
   const rows = await parquetReadObjects({ file, metadata, compressors, columns });
   return rows.map((r) => Object.fromEntries(Object.entries(r).map(([k, v]) => [k, plain(v)])));
 }

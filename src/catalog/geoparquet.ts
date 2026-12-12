@@ -1,3 +1,4 @@
+import { openParquet } from "./parquetFile";
 import type { FeatureCollection, Feature, Geometry } from "geojson";
 
 export interface ReadGeoParquetOptions {
@@ -24,12 +25,11 @@ function plain(value: unknown): unknown {
  */
 export async function readGeoParquet(url: string, options: ReadGeoParquetOptions = {}): Promise<FeatureCollection> {
   // Loaded on first use, so apps that never read GeoParquet don't ship the decoders.
-  const [{ asyncBufferFromUrl, parquetMetadataAsync, parquetReadObjects }, { compressors }] = await Promise.all([
+  const [{ parquetReadObjects }, { compressors }, { file, metadata }] = await Promise.all([
     import("hyparquet"),
     import("hyparquet-compressors"),
+    openParquet(url, options.requestInit),
   ]);
-  const file = await asyncBufferFromUrl({ url, requestInit: options.requestInit });
-  const metadata = await parquetMetadataAsync(file);
   const geoKv = metadata.key_value_metadata?.find((kv) => kv.key === "geo")?.value;
   const geo = geoKv ? (JSON.parse(geoKv) as { primary_column?: string; columns?: Record<string, unknown> }) : undefined;
   const geometryColumn = geo?.primary_column ?? Object.keys(geo?.columns ?? {})[0];

@@ -1,33 +1,32 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { CatalogBrowser, CatalogLayers, DownloadPanel, FeatureInfo, Legend, Map, PortolanProvider } from "../../src";
+import { Download, Layers } from "lucide-react";
+import { ActionPanels, CatalogBrowser, CatalogLayers, DownloadPanel, FeatureInfo, Map, MapLegend, PortolanProvider, Shell } from "../../src";
 import { CATALOG_URL } from "../catalog";
 
-/** Every component together: the "catalog URL in, map out" case, in about ten lines of JSX. */
+/**
+ * Every component together: the "catalog URL in, map out" case, in a few lines of JSX. `Shell` and `ActionPanels` keep
+ * the map full screen; the catalog and downloads open as panels beside it (sheets on a phone), and the legend folds into the map.
+ */
 function Explorer({ catalogUrl, initialVisible, bounds }: { catalogUrl: string; initialVisible: string[]; bounds?: [number, number, number, number] }) {
   return (
     <PortolanProvider catalogUrl={catalogUrl} initialVisible={initialVisible}>
-      <style>{`
-        .explorer { display: grid; grid-template-columns: minmax(260px, 340px) 1fr; height: 100vh; }
-        .explorer aside { overflow: auto; padding: 12px; display: grid; gap: 12px; align-content: start; background: #e4e8ee; }
-        .explorer main { position: relative; }
-        @media (max-width: 700px) {
-          .explorer { grid-template-columns: 1fr; grid-template-rows: 55vh auto; height: auto; }
-          .explorer main { grid-row: 1; }
+      <Shell
+        start={
+          <ActionPanels
+            label="Map tools"
+            items={[
+              { id: "data", label: "Data", icon: Layers, content: <CatalogBrowser headingLevel={3} /> },
+              { id: "downloads", label: "Downloads", icon: Download, content: <DownloadPanel /> },
+            ]}
+          />
         }
-      `}</style>
-      <div className="explorer">
-        <aside>
-          <CatalogBrowser />
-          <Legend />
-          <DownloadPanel />
-        </aside>
-        <main>
-          <Map label="Catalog map" bounds={bounds}>
-            <CatalogLayers />
-            <FeatureInfo />
-          </Map>
-        </main>
-      </div>
+      >
+        <Map label="Catalog map" bounds={bounds}>
+          <CatalogLayers />
+          <FeatureInfo />
+          <MapLegend />
+        </Map>
+      </Shell>
     </PortolanProvider>
   );
 }
@@ -35,6 +34,7 @@ function Explorer({ catalogUrl, initialVisible, bounds }: { catalogUrl: string; 
 const meta = {
   title: "Map/Layers",
   component: Explorer,
+  parameters: { layout: "fullscreen" },
   args: { catalogUrl: CATALOG_URL, initialVisible: ["boundaries/us-counties"] },
 } satisfies Meta<typeof Explorer>;
 export default meta;

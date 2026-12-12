@@ -3,7 +3,7 @@ import type { MapGeoJSONFeature, MapMouseEvent } from "maplibre-gl";
 import { X } from "lucide-react";
 import { useEffect, useId, useMemo, useState, type ReactElement, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { formatNumber } from "../catalog/legend";
+import { formatValue } from "../catalog/legend";
 import { LAYER_META_KEY } from "../catalog/style";
 import type { TableJoin } from "../catalog/table";
 import { columnLabel, type PortolanCollection } from "../catalog/types";
@@ -50,12 +50,6 @@ export function featureSummary(
     featureKey: typeof key === "string" || typeof key === "number" ? key : undefined,
     rows: [...Object.entries(state), ...own].slice(0, maxRows),
   };
-}
-
-function display(value: unknown): string {
-  if (value === null || value === undefined || value === "") return "—";
-  if (typeof value === "number") return Number.isInteger(value) ? value.toLocaleString() : formatNumber(value);
-  return String(value);
 }
 
 /**
@@ -175,7 +169,7 @@ export function FeatureInfo({ maxRows = 20, render, timeline = true }: FeatureIn
                     {columnLabel(column, key)}
                   </th>
                   <td>
-                    {display(value)}
+                    {formatValue(value, key)}
                     {unit}
                   </td>
                 </tr>
