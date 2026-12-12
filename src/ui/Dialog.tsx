@@ -1,5 +1,6 @@
 import { X } from "lucide-react";
 import { useEffect, useId, useRef, type ReactNode } from "react";
+import { IconButton } from "./Button";
 
 export interface DialogProps {
   open: boolean;
@@ -37,9 +38,7 @@ export function Dialog({ open, onClose, heading, footer, size = "md", children, 
           <h2 id={headingId} className="rgl-dialog__title">
             {heading}
           </h2>
-          <button type="button" className="rgl-icon-button" aria-label="Close" onClick={onClose}>
-            <X size={18} aria-hidden="true" />
-          </button>
+          <IconButton label="Close" icon={<X size={18} aria-hidden="true" />} onClick={onClose} />
         </header>
         <div className="rgl-dialog__body">{children}</div>
         {footer ? <footer className="rgl-dialog__footer">{footer}</footer> : null}

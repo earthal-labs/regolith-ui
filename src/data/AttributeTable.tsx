@@ -5,6 +5,7 @@ import { formatNumber } from "../catalog/legend";
 import { usePortolan } from "../context/PortolanContext";
 import { Loader, Notice } from "../layout/feedback";
 import { guessLabelColumn, useFeatureRows, zoomToRow } from "./useFeatureRows";
+import { Button, IconButton } from "../ui/Button";
 
 export interface AttributeTableProps {
   collectionId: string;
@@ -155,15 +156,12 @@ export function AttributeTable({ collectionId, pageSize = 25, columns: only, def
             {current.map((r) => (
               <tr key={r.id}>
                 <td>
-                  <button
-                    type="button"
-                    className="rgl-icon-button"
-                    aria-label={`Zoom to ${labelColumn ? cell(r.props[labelColumn]) : `row ${r.id + 1}`}`}
+                  <IconButton
+                    label={`Zoom to ${labelColumn ? cell(r.props[labelColumn]) : `row ${r.id + 1}`}`}
+                    icon={<Crosshair size={16} aria-hidden="true" />}
                     disabled={!map || !r.bbox}
                     onClick={() => zoomToRow(map, r)}
-                  >
-                    <Crosshair size={16} aria-hidden="true" />
-                  </button>
+                  />
                 </td>
                 {columns.map((c) => (
                   // One line per row: a long value is cut with an ellipsis and shown whole on hover.
@@ -177,15 +175,15 @@ export function AttributeTable({ collectionId, pageSize = 25, columns: only, def
         </table>
       </div>
       <nav className="rgl-pager" aria-label="Table pages">
-        <button type="button" className="rgl-button" onClick={() => setPage((p) => p - 1)} disabled={page === 0}>
-          <span className="rgl-trim">Previous</span>
-        </button>
+        <Button onClick={() => setPage((p) => p - 1)} disabled={page === 0}>
+          Previous
+        </Button>
         <span className="rgl-muted">
           Page {page + 1} of {pages}
         </span>
-        <button type="button" className="rgl-button" onClick={() => setPage((p) => p + 1)} disabled={page >= pages - 1}>
+        <Button onClick={() => setPage((p) => p + 1)} disabled={page >= pages - 1}>
           <span className="rgl-trim">Next</span>
-        </button>
+        </Button>
       </nav>
     </div>
   );

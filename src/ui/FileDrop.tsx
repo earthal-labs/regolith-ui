@@ -1,6 +1,7 @@
 import { FileUp, X } from "lucide-react";
 import { useId, useRef, useState, type ReactNode } from "react";
 import { formatBytes } from "../catalog/render";
+import { Button, IconButton } from "./Button";
 
 export interface FileDropProps {
   files: File[];
@@ -95,15 +96,13 @@ export function FileDrop({
       >
         <FileUp size={28} aria-hidden="true" className="rgl-filedrop__icon" />
         <p className="rgl-filedrop__text">{multiple ? "Drag files here" : "Drag a file here"}</p>
-        <button
-          type="button"
-          className="rgl-button"
+        <Button
           disabled={disabled}
           aria-describedby={[hint ? hintId : "", problem ? problemId : ""].filter(Boolean).join(" ") || undefined}
           onClick={() => input.current?.click()}
         >
           {multiple ? "Choose files" : "Choose a file"}
-        </button>
+        </Button>
         <input
           ref={input}
           type="file"
@@ -134,15 +133,12 @@ export function FileDrop({
                 <span className="rgl-filedrop__name">{f.name}</span>
                 <span className="rgl-filedrop__size">{formatBytes(f.size)}</span>
                 {status !== undefined && status !== null && status !== false ? <span className="rgl-filedrop__status">{status}</span> : null}
-                <button
-                  type="button"
-                  className="rgl-icon-button"
-                  aria-label={`Remove ${f.name}`}
+                <IconButton
+                  label={`Remove ${f.name}`}
+                  icon={<X size={16} aria-hidden="true" />}
                   disabled={disabled}
                   onClick={() => onChange(files.filter((x) => x !== f))}
-                >
-                  <X size={16} aria-hidden="true" />
-                </button>
+                />
               </li>
             );
           })}

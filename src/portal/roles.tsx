@@ -1,7 +1,6 @@
 import { Check, MoreHorizontal, Plus, ShieldCheck } from "lucide-react";
 import { useState, type ReactElement } from "react";
 import { Notice } from "../layout/feedback";
-import { CapIcon } from "../ui/CapIcon";
 import { Chip } from "../ui/Chip";
 import { ConfirmDialog } from "../ui/ConfirmDialog";
 import { Dialog } from "../ui/Dialog";
@@ -14,6 +13,7 @@ import { TextField } from "../ui/TextField";
 import { usePortal } from "./PortalContext";
 import { BUILT_IN_ROLES } from "./privileges";
 import type { PortalRole, Privilege } from "./types";
+import { Button } from "../ui/Button";
 
 /** Every built-in privilege, grouped and named for people. */
 export const PRIVILEGE_GROUPS: { title: string; privileges: { id: Privilege; label: string }[] }[] = [
@@ -90,16 +90,13 @@ export function RolesPanel({ headingLevel = 2, className }: RolesPanelProps): Re
           Roles<span className="rgl-members__count"> ({roles.length})</span>
         </H>
         {editable ? (
-          <button
-            type="button"
-            className="rgl-button rgl-button--primary"
+          <Button
+            variant="primary"
             onClick={() => setEditing({ id: "", title: "", privileges: ["groups:join", "members:view"] })}
+            icon={<Plus size={16} aria-hidden="true" />}
           >
-            <CapIcon>
-              <Plus size={16} aria-hidden="true" />
-            </CapIcon>
-            <span className="rgl-trim">New role</span>
-          </button>
+            New role
+          </Button>
         ) : null}
       </div>
       <RowList
@@ -118,14 +115,10 @@ export function RolesPanel({ headingLevel = 2, className }: RolesPanelProps): Re
             meta: r.description ?? allows(r),
             action:
               builtIn || !editable ? (
-                <button type="button" className="rgl-button" onClick={() => setEditing(r)}>
-                  <span className="rgl-trim">View</span>
-                </button>
+                <Button onClick={() => setEditing(r)}>View</Button>
               ) : (
                 <>
-                  <button type="button" className="rgl-button" onClick={() => setEditing(r)}>
-                    <span className="rgl-trim">Edit</span>
-                  </button>
+                  <Button onClick={() => setEditing(r)}>Edit</Button>
                   {adapter.deleteRole ? (
                     <Dropdown
                       label={`More for ${r.title}`}
@@ -193,9 +186,7 @@ function RoleDialog({
       footer={
         readOnly ? (
           <div className="rgl-formactions">
-            <button type="button" className="rgl-button" onClick={onClose}>
-              <span className="rgl-trim">Close</span>
-            </button>
+            <Button onClick={onClose}>Close</Button>
           </div>
         ) : (
           <FormActions

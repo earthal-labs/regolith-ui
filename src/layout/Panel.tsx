@@ -1,5 +1,6 @@
 import { ChevronDown, X } from "lucide-react";
 import { useId, useState, type ElementType, type ReactNode } from "react";
+import { IconButton } from "../ui/Button";
 
 export interface PanelProps {
   heading?: ReactNode;
@@ -58,11 +59,7 @@ export function Panel({
             {description && !collapsed ? <p className="rgl-muted rgl-panel__description">{description}</p> : null}
           </div>
           {actions}
-          {onClose ? (
-            <button type="button" className="rgl-icon-button" onClick={onClose} aria-label="Close panel">
-              <X aria-hidden="true" size={18} />
-            </button>
-          ) : null}
+          {onClose ? <IconButton label="Close panel" icon={<X aria-hidden="true" size={18} />} onClick={onClose} /> : null}
         </header>
       ) : null}
       {/* Focusable so keyboard users can scroll a long panel. */}

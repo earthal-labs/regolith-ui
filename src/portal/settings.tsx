@@ -14,6 +14,7 @@ import { ConfirmDialog } from "../ui/ConfirmDialog";
 import { EmptyState, Skeleton } from "../ui/Skeleton";
 import { usePortal, usePortalQuery } from "./PortalContext";
 import type { PortalGroup, PortalSelf, ProfileEdit } from "./types";
+import { Button, ButtonLink } from "../ui/Button";
 
 export interface AccountSettingsProps {
   /** Where people change their name, password or sign-in (your identity provider's account page). */
@@ -96,26 +97,19 @@ export function AccountSettings({ accountHref, headingLevel = 2, title, classNam
             </div>
             <div className="rgl-acct__buttons">
               {adapter.updateMe ? (
-                <button type="button" className="rgl-button" onClick={() => setAsk("profile")}>
-                  <CapIcon>
-                    <Pencil size={16} aria-hidden="true" />
-                  </CapIcon>
-                  <span className="rgl-trim">Edit profile</span>
-                </button>
+                <Button onClick={() => setAsk("profile")} icon={<Pencil size={16} aria-hidden="true" />}>
+                  Edit profile
+                </Button>
               ) : null}
               {accountHref ? (
-                <a href={safeHref(accountHref)} target="_blank" rel="noreferrer" className="rgl-button rgl-acct__link">
-                  <span className="rgl-trim">Change password</span>
-                  <ExternalLink size={14} aria-hidden="true" />
-                </a>
+                <ButtonLink href={safeHref(accountHref)} external className="rgl-acct__link" iconEnd={<ExternalLink size={14} aria-hidden="true" />}>
+                  Change password
+                </ButtonLink>
               ) : null}
               {signedIn ? (
-                <button type="button" className="rgl-button" onClick={() => setAsk("signout")}>
-                  <CapIcon>
-                    <LogOut size={16} aria-hidden="true" />
-                  </CapIcon>
-                  <span className="rgl-trim">Sign out</span>
-                </button>
+                <Button onClick={() => setAsk("signout")} icon={<LogOut size={16} aria-hidden="true" />}>
+                  Sign out
+                </Button>
               ) : null}
             </div>
           </div>
@@ -157,12 +151,9 @@ export function AccountSettings({ accountHref, headingLevel = 2, title, classNam
           <div className="rgl-acct__card rgl-acct__card--danger">
             <div className="rgl-acct__action">
               <span>Leave this site and delete your sign-in</span>
-              <button type="button" className="rgl-button rgl-button--danger" onClick={() => setAsk("delete")}>
-                <CapIcon>
-                  <Trash2 size={16} aria-hidden="true" />
-                </CapIcon>
-                <span className="rgl-trim">Delete account</span>
-              </button>
+              <Button variant="danger" onClick={() => setAsk("delete")} icon={<Trash2 size={16} aria-hidden="true" />}>
+                Delete account
+              </Button>
             </div>
           </div>
         </section>

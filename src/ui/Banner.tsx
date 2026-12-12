@@ -2,6 +2,7 @@ import { AlertTriangle, Info, OctagonAlert, X } from "lucide-react";
 import type { ReactElement, ReactNode } from "react";
 import { safeHref } from "../catalog/url";
 import { CapIcon } from "./CapIcon";
+import { IconButton } from "./Button";
 
 export interface BannerProps {
   /** "info" (default), "warning" or "critical": the colour and the icon. */
@@ -51,9 +52,7 @@ export function Banner({ tone = "info", children, link, onDismiss, label = "Anno
           ) : null}
         </p>
         {onDismiss ? (
-          <button type="button" className="rgl-icon-button rgl-banner__close" aria-label="Dismiss announcement" onClick={onDismiss}>
-            <X size={16} aria-hidden="true" />
-          </button>
+          <IconButton label="Dismiss announcement" icon={<X size={16} aria-hidden="true" />} className="rgl-banner__close" onClick={onDismiss} />
         ) : null}
       </div>
     </div>

@@ -12,6 +12,7 @@ import { NARROW_SCREEN, useMediaQuery } from "../ui/media";
 import { PHONE_SHEET_EVENT } from "../ui/phoneSheet";
 import { FeatureTimeline } from "./FeatureTimeline";
 import { joinedValuesAt, useJoinTable } from "./useTableJoin";
+import { IconButton } from "../ui/Button";
 
 export interface FeatureInfoProps {
   /** Most attributes to list. Default 20. */
@@ -160,9 +161,7 @@ export function FeatureInfo({ maxRows = 20, render, timeline = true }: FeatureIn
           </p>
           {name !== undefined && collection ? <p className="rgl-feature__sub">{collection.title}</p> : null}
         </div>
-        <button type="button" className="rgl-icon-button rgl-feature__close" onClick={close} aria-label="Close">
-          <X size={18} aria-hidden="true" />
-        </button>
+        <IconButton label="Close" icon={<X size={18} aria-hidden="true" />} className="rgl-feature__close" onClick={close} />
       </div>
       <div className="rgl-feature__body">
         <table className="rgl-feature__table">

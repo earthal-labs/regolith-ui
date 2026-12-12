@@ -5,6 +5,7 @@ import { conditionsToFilter, filterableColumns, isNumericColumn, type FilterCond
 import { renderPath } from "../catalog/render";
 import { usePortolan } from "../context/PortolanContext";
 import { EmptyState } from "../ui/Skeleton";
+import { Button } from "../ui/Button";
 
 export interface FeatureFilterProps {
   /** Filter this collection. Without it, the person picks one of the visible vector collections. */
@@ -137,9 +138,9 @@ export function FeatureFilter({ collectionId, className }: FeatureFilterProps) {
             />
           </div>
         </div>
-        <button type="submit" className="rgl-button" disabled={!col || value.trim() === ""}>
-          <span className="rgl-trim">Add condition</span>
-        </button>
+        <Button type="submit" disabled={!col || value.trim() === ""}>
+          Add condition
+        </Button>
       </form>
 
       {state.conditions.length > 0 ? (
@@ -173,9 +174,9 @@ export function FeatureFilter({ collectionId, className }: FeatureFilterProps) {
               );
             })}
           </ul>
-          <button type="button" className="rgl-button rgl-button--quiet" onClick={() => update({ conditions: [], match: state.match })}>
+          <Button variant="quiet" onClick={() => update({ conditions: [], match: state.match })}>
             Clear all
-          </button>
+          </Button>
         </>
       ) : filters[collection.id] ? null : (
         <p className="rgl-muted">Showing every feature.</p>

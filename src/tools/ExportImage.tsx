@@ -1,6 +1,7 @@
 import { ImageDown } from "lucide-react";
 import { useState } from "react";
 import { usePortolan } from "../context/PortolanContext";
+import { Button } from "../ui/Button";
 
 export interface ExportImageProps {
   /** File name without extension. Default "map". */
@@ -34,10 +35,9 @@ export function ExportImage({ fileName = "map", label = "Download map image", cl
 
   return (
     <>
-      <button type="button" className={["rgl-button", className].filter(Boolean).join(" ")} onClick={run} disabled={!map}>
-        <ImageDown size={16} aria-hidden="true" />
+      <Button className={className} onClick={run} disabled={!map} icon={<ImageDown size={16} aria-hidden="true" />}>
         <span className="rgl-button__text">{label}</span>
-      </button>
+      </Button>
       <span className="rgl-visually-hidden" role="status">
         {status}
       </span>

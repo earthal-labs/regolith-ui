@@ -1,6 +1,6 @@
-import { Check, Link2 } from "lucide-react";
+import { Link2 } from "lucide-react";
 import { useEffect, useRef } from "react";
-import { useCopy } from "../ui/useCopy";
+import { CopyButton } from "../ui/CopyButton";
 import { usePortolan } from "../context/PortolanContext";
 
 interface UrlState {
@@ -119,20 +119,9 @@ export interface ShareButtonProps {
  * itself shows it (a tick, a success colour) for a moment: no text appears beside it, so nothing moves.
  */
 export function ShareButton({ label = "Copy link to this view", className }: ShareButtonProps) {
-  const { copy, copied } = useCopy();
   return (
-    <>
-      <button
-        type="button"
-        className={["rgl-button", copied ? "rgl-button--done" : "", className].filter(Boolean).join(" ")}
-        onClick={() => void copy(window.location.href, "Link to this view")}
-      >
-        {copied ? <Check size={16} aria-hidden="true" /> : <Link2 size={16} aria-hidden="true" />}
-        <span className="rgl-button__text">{label}</span>
-      </button>
-      <span className="rgl-visually-hidden" role="status">
-        {copied ? "Link copied" : ""}
-      </span>
-    </>
+    <CopyButton value={() => window.location.href} what="Link" icon={<Link2 size={16} aria-hidden="true" />} className={className}>
+      <span className="rgl-button__text">{label}</span>
+    </CopyButton>
   );
 }

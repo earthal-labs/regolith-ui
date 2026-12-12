@@ -1,5 +1,6 @@
 import type { ReactElement } from "react";
 import { ActionButton } from "./ActionButton";
+import { Button } from "./Button";
 
 export interface FormActionsProps {
   /** Saves the form. Return a promise: the button spins while it runs, then says Saved or Couldn't save. */
@@ -33,9 +34,9 @@ export function FormActions({
   return (
     <div className={["rgl-formactions", className].filter(Boolean).join(" ")}>
       {onCancel ? (
-        <button type="button" className="rgl-button" onClick={onCancel} disabled={cancelDisabled}>
+        <Button onClick={onCancel} disabled={cancelDisabled}>
           <span className="rgl-trim">{cancelLabel}</span>
-        </button>
+        </Button>
       ) : null}
       <ActionButton kind="primary" onClick={onSave} disabled={disabled} busyLabel="Saving" successLabel="Saved" errorLabel="Couldn't save">
         {saveLabel}

@@ -8,6 +8,7 @@ import { TextField } from "../ui/TextField";
 import { useWebMapSession, type WebMapMeta } from "./session";
 import { useAuth } from "../auth/AuthContext";
 import { EmptyState } from "../ui/Skeleton";
+import { Button } from "../ui/Button";
 
 export interface SaveMapDialogProps {
   open: boolean;
@@ -183,9 +184,9 @@ export function WebMapSavePanel({ newMapHref }: { newMapHref?: string }): ReactE
         heading={signedOut ? "Sign in to save" : "Saving is off"}
         action={
           signedOut && auth ? (
-            <button type="button" className="rgl-button rgl-button--primary" onClick={() => auth.signIn()}>
-              <span className="rgl-trim">Sign in</span>
-            </button>
+            <Button variant="primary" onClick={() => auth.signIn()}>
+              Sign in
+            </Button>
           ) : undefined
         }
       >
@@ -209,9 +210,9 @@ export function WebMapSavePanel({ newMapHref }: { newMapHref?: string }): ReactE
         <ul className="rgl-savepanel__more">
           {more.map((m) => (
             <li key={m.label}>
-              <button type="button" className="rgl-button" onClick={m.onSelect}>
+              <Button onClick={m.onSelect}>
                 <span className="rgl-trim">{m.label}</span>
-              </button>
+              </Button>
             </li>
           ))}
         </ul>

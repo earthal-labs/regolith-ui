@@ -10,6 +10,7 @@ import { RoleSelect } from "./members";
 import { usePortal } from "./PortalContext";
 import { rolesWithin } from "./privileges";
 import { PortalError, type Invitation, type InviteOutcome, type PortalAdapter, type PortalUser } from "./types";
+import { Button } from "../ui/Button";
 
 export interface BulkInviteDialogProps {
   open: boolean;
@@ -205,12 +206,10 @@ export function BulkInviteDialog({ open, onClose, onInvited, lead, heading = "In
     );
     footer = (
       <>
-        <button type="button" className="rgl-button" onClick={close}>
-          Cancel
-        </button>
-        <button type="button" className="rgl-button rgl-button--primary" disabled={!files[0] || !!error} onClick={() => files[0] && void read(files[0], role)}>
+        <Button onClick={close}>Cancel</Button>
+        <Button variant="primary" disabled={!files[0] || !!error} onClick={() => files[0] && void read(files[0], role)}>
           Review
-        </button>
+        </Button>
       </>
     );
   } else if (step.at === "review") {
@@ -274,19 +273,17 @@ export function BulkInviteDialog({ open, onClose, onInvited, lead, heading = "In
     );
     footer = (
       <>
-        <button
-          type="button"
-          className="rgl-button"
+        <Button
           onClick={() => {
             setFiles([]);
             setStep({ at: "choose" });
           }}
         >
           Choose another file
-        </button>
-        <button type="button" className="rgl-button rgl-button--primary" disabled={!c.ready} onClick={() => void send(plan)}>
+        </Button>
+        <Button variant="primary" disabled={!c.ready} onClick={() => void send(plan)}>
           {c.ready ? `Invite ${plural(c.ready, "person", "people")}` : "Nobody to invite"}
-        </button>
+        </Button>
       </>
     );
   } else if (step.at === "sending") {
@@ -300,11 +297,7 @@ export function BulkInviteDialog({ open, onClose, onInvited, lead, heading = "In
         <p className="rgl-muted">Closing this doesn't stop it: the rest are still sent.</p>
       </div>
     );
-    footer = (
-      <button type="button" className="rgl-button" onClick={close}>
-        Close
-      </button>
-    );
+    footer = <Button onClick={close}>Close</Button>;
   } else {
     const ok = step.outcomes.filter((o) => o.ok).length;
     const failed = step.outcomes.filter((o): o is Extract<Outcome, { ok: false }> => !o.ok);
@@ -336,9 +329,7 @@ export function BulkInviteDialog({ open, onClose, onInvited, lead, heading = "In
     footer = (
       <>
         {failed.length ? (
-          <button
-            type="button"
-            className="rgl-button"
+          <Button
             onClick={() =>
               download(
                 "members-not-invited.csv",
@@ -348,16 +339,14 @@ export function BulkInviteDialog({ open, onClose, onInvited, lead, heading = "In
                 ]),
               )
             }
+            icon={<Download size={16} aria-hidden="true" />}
           >
-            <CapIcon>
-              <Download size={16} aria-hidden="true" />
-            </CapIcon>
-            <span className="rgl-trim">Download rows to fix</span>
-          </button>
+            Download rows to fix
+          </Button>
         ) : null}
-        <button type="button" className="rgl-button rgl-button--primary" onClick={close}>
+        <Button variant="primary" onClick={close}>
           Done
-        </button>
+        </Button>
       </>
     );
   }

@@ -4,6 +4,7 @@ import { useEffect, useId, useMemo, useState } from "react";
 import { formatArea, formatDistance, pathLength, ringArea } from "../catalog/geo";
 import { usePortolan } from "../context/PortolanContext";
 import { EmptyState } from "../ui/Skeleton";
+import { Button } from "../ui/Button";
 
 export interface MeasureProps {
   units?: "metric" | "imperial";
@@ -104,15 +105,14 @@ export function Measure({ units: initialUnits = "metric", className }: MeasurePr
     setMode(null);
   };
   const modeButton = (m: "distance" | "area", primary: boolean) => (
-    <button
-      type="button"
-      className={["rgl-button", primary ? "rgl-button--primary" : ""].filter(Boolean).join(" ")}
+    <Button
+      variant={primary ? "primary" : "secondary"}
       aria-pressed={primary ? undefined : mode === m}
       onClick={() => start(m)}
+      icon={m === "distance" ? <Spline size={16} aria-hidden="true" /> : <SquareDashed size={16} aria-hidden="true" />}
     >
-      {m === "distance" ? <Spline size={16} aria-hidden="true" /> : <SquareDashed size={16} aria-hidden="true" />}
-      <span className="rgl-trim">{m === "distance" ? "Distance" : "Area"}</span>
-    </button>
+      {m === "distance" ? "Distance" : "Area"}
+    </Button>
   );
 
   // Measuring is an action: buttons first, then the readout and its settings once one is pressed.
@@ -154,12 +154,10 @@ export function Measure({ units: initialUnits = "metric", className }: MeasurePr
         </select>
       </div>
       <div className="rgl-measure__actions">
-        <button type="button" className="rgl-button rgl-button--quiet" onClick={() => setPoints([])} disabled={points.length === 0}>
-          <span className="rgl-trim">Clear</span>
-        </button>
-        <button type="button" className="rgl-button" onClick={done}>
-          <span className="rgl-trim">Done</span>
-        </button>
+        <Button variant="quiet" onClick={() => setPoints([])} disabled={points.length === 0}>
+          Clear
+        </Button>
+        <Button onClick={done}>Done</Button>
       </div>
     </div>
   );

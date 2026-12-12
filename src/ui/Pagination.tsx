@@ -1,5 +1,6 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useState, type ReactElement } from "react";
+import { IconButton } from "./Button";
 
 export interface PaginationProps {
   /** The page shown, from 0. */
@@ -30,9 +31,13 @@ export function Pagination({ page, pages, onPage, label = "Pages", className }: 
   if (pages <= 1) return null;
   return (
     <nav className={["rgl-pagination", className].filter(Boolean).join(" ")} aria-label={label}>
-      <button type="button" className="rgl-icon-button rgl-pagination__step" aria-label="Previous page" onClick={() => onPage(page - 1)} disabled={page <= 0}>
-        <ChevronLeft size={18} aria-hidden="true" />
-      </button>
+      <IconButton
+        label="Previous page"
+        icon={<ChevronLeft size={18} aria-hidden="true" />}
+        className="rgl-pagination__step"
+        onClick={() => onPage(page - 1)}
+        disabled={page <= 0}
+      />
       <ul className="rgl-pagination__pages">
         {pageList(page, pages).map((p, i) =>
           p === null ? (
@@ -54,15 +59,13 @@ export function Pagination({ page, pages, onPage, label = "Pages", className }: 
           ),
         )}
       </ul>
-      <button
-        type="button"
-        className="rgl-icon-button rgl-pagination__step"
-        aria-label="Next page"
+      <IconButton
+        label="Next page"
+        icon={<ChevronRight size={18} aria-hidden="true" />}
+        className="rgl-pagination__step"
         onClick={() => onPage(page + 1)}
         disabled={page >= pages - 1}
-      >
-        <ChevronRight size={18} aria-hidden="true" />
-      </button>
+      />
     </nav>
   );
 }

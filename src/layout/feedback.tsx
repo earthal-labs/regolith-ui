@@ -2,6 +2,7 @@ import { AlertTriangle, CheckCircle2, Info, XCircle } from "lucide-react";
 import type { ReactNode } from "react";
 import { CapIcon } from "../ui/CapIcon";
 import { Skeleton } from "../ui/Skeleton";
+import { Button } from "../ui/Button";
 
 export interface NoticeProps {
   kind?: "info" | "success" | "warning" | "error";
@@ -29,9 +30,9 @@ export function Notice({ kind = "info", title, announce = true, onDismiss, child
         {children ? <div className="rgl-trim">{children}</div> : null}
       </div>
       {onDismiss ? (
-        <button type="button" className="rgl-button rgl-button--quiet" onClick={onDismiss}>
+        <Button variant="quiet" onClick={onDismiss}>
           Dismiss
-        </button>
+        </Button>
       ) : null}
     </div>
   );

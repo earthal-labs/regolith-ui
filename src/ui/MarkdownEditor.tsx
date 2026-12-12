@@ -1,5 +1,6 @@
 import { Bold, Code, Heading2, Heading3, Italic, Link, List, ListOrdered, Minus, Quote, Strikethrough, Table } from "lucide-react";
 import { useId, useRef, useState, type ReactElement, type ReactNode } from "react";
+import { IconButton } from "./Button";
 import { Markdown } from "./Markdown";
 import { SegmentedControl } from "./SegmentedControl";
 
@@ -141,16 +142,13 @@ export function MarkdownEditor({
           <div className="rgl-mdedit__tools" role="toolbar" aria-label={`Format ${label.toLowerCase()}`} aria-controls={`${id}-text`}>
             {tools.map((t) => (
               <span key={t.label} className={t.gap ? "rgl-mdedit__tool rgl-mdedit__tool--gap" : "rgl-mdedit__tool"}>
-                <button
-                  type="button"
-                  className="rgl-icon-button"
-                  aria-label={t.label}
+                <IconButton
+                  label={t.label}
+                  icon={<span aria-hidden="true">{t.icon}</span>}
                   title={t.key ? `${t.label} (Ctrl+${t.key.toUpperCase()})` : t.label}
                   onMouseDown={(e) => e.preventDefault()}
                   onClick={() => apply(t.run)}
-                >
-                  <span aria-hidden="true">{t.icon}</span>
-                </button>
+                />
               </span>
             ))}
           </div>

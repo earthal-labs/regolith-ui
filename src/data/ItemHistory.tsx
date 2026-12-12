@@ -5,11 +5,11 @@ import type { PortolanCollection } from "../catalog/types";
 import { resolveHref } from "../catalog/url";
 import { usePortolan } from "../context/PortolanContext";
 import type { ItemVersion } from "../portal/types";
-import { CapIcon } from "../ui/CapIcon";
 import { Chip } from "../ui/Chip";
 import { ConfirmDialog } from "../ui/ConfirmDialog";
 import { RowList } from "../ui/RowList";
 import { EmptyState, Skeleton } from "../ui/Skeleton";
+import { Button } from "../ui/Button";
 
 /**
  * A dataset's versions from the `versions.json` Portolan keeps beside its collection.json, newest first. Answers null
@@ -120,12 +120,9 @@ export function ItemHistory({ versions, loading, onRestore, title, headingLevel 
             .join(" · "),
           action:
             onRestore && !v.current ? (
-              <button type="button" className="rgl-button" onClick={() => setAsking(v)}>
-                <CapIcon>
-                  <RotateCcw size={14} aria-hidden="true" />
-                </CapIcon>
-                <span className="rgl-trim">Restore</span>
-              </button>
+              <Button onClick={() => setAsking(v)} icon={<RotateCcw size={14} aria-hidden="true" />}>
+                Restore
+              </Button>
             ) : undefined,
         }))}
       />
