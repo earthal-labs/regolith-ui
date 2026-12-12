@@ -28,6 +28,7 @@ import { Coordinates } from "../tools/Coordinates";
 import { ExportImage } from "../tools/ExportImage";
 import { LayerList } from "../tools/LayerList";
 import { Measure } from "../tools/Measure";
+import { EmbedButton } from "../tools/EmbedButton";
 import { parseHash, ShareButton, UrlStateSync } from "../tools/ShareLink";
 import type { WebMapRecord } from "../catalog/webmap";
 import { Notice } from "../layout/feedback";
@@ -54,6 +55,8 @@ export interface CatalogExplorerAppProps extends AppBaseProps {
   layerChoices?: string[];
   /** Keep view and layers in the URL. Default true. */
   syncUrl?: boolean;
+  /** Your embed page (an `EmbedMapApp`). When set, the header has an Embed button with code for other sites. */
+  embedUrl?: string;
   /** Extra tool panels added to the action bar. */
   extraTools?: ActionItem[];
   /** Show a feature's name and value next to the mouse (HoverInfo). Default true. */
@@ -139,6 +142,7 @@ export function CatalogExplorerApp({
   headerActions,
   layerChoices,
   syncUrl = true,
+  embedUrl,
   hoverInfo = true,
   extraTools = [],
   links,
@@ -168,6 +172,7 @@ export function CatalogExplorerApp({
           headerActions={headerActions}
           layerChoices={layerChoices}
           syncUrl={syncUrl}
+          embedUrl={embedUrl}
           hoverInfo={hoverInfo}
           extraTools={extraTools}
           links={links}
@@ -244,6 +249,7 @@ function Explorer({
   headerActions,
   layerChoices,
   syncUrl,
+  embedUrl,
   hoverInfo,
   extraTools,
   links,
@@ -301,10 +307,11 @@ function Explorer({
       />
     );
   const actions =
-    header.export || (syncUrl && header.share) ? (
+    header.export || (syncUrl && header.share) || embedUrl ? (
       <>
         {header.export ? <ExportImage label="Export" /> : null}
         {syncUrl && header.share ? <ShareButton label="Share" /> : null}
+        {embedUrl ? <EmbedButton embedUrl={embedUrl} /> : null}
       </>
     ) : undefined;
   const here = typeof location === "undefined" ? "./" : location.pathname + location.search;
