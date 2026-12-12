@@ -213,7 +213,7 @@ export function ItemTerms({
             )}
           </p>
         ) : (
-          <p className="rgl-muted">No licence given. Ask the publisher before you reuse it.</p>
+          <p className="rgl-muted">No licence given.</p>
         )}
       </section>
       {terms ? (

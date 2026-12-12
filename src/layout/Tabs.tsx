@@ -1,4 +1,7 @@
+import { X } from "lucide-react";
 import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { IconButton } from "../ui/Button";
+import { SheetContext, useSheetClose } from "./sheet";
 
 export interface TabItem {
   id: string;
@@ -19,6 +22,8 @@ export function Tabs({ tabs, defaultTab, label, className }: TabsProps) {
   const [active, setActive] = useState(defaultTab ?? tabs[0]?.id);
   const base = useId();
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
+  // In a phone sheet, the tab row carries the sheet's close button.
+  const sheet = useSheetClose();
 
   const onKey = (e: KeyboardEvent, i: number) => {
     const last = tabs.length - 1;
@@ -31,7 +36,7 @@ export function Tabs({ tabs, defaultTab, label, className }: TabsProps) {
   };
 
   return (
-    <div className={["rgl-tabs", className].filter(Boolean).join(" ")}>
+    <div className={["rgl-tabs", sheet ? "rgl-tabs--closable" : "", className].filter(Boolean).join(" ")}>
       <div role="tablist" aria-label={label} className="rgl-tabs__list">
         {tabs.map((tab, i) => (
           <button
@@ -53,6 +58,9 @@ export function Tabs({ tabs, defaultTab, label, className }: TabsProps) {
           </button>
         ))}
       </div>
+      {sheet ? (
+        <IconButton className="rgl-tabs__close" label={`Close ${sheet.label.toLowerCase()}`} icon={<X aria-hidden="true" size={18} />} onClick={sheet.close} />
+      ) : null}
       {tabs.map((tab) => (
         <div
           key={tab.id}
@@ -63,7 +71,7 @@ export function Tabs({ tabs, defaultTab, label, className }: TabsProps) {
           tabIndex={0}
           className="rgl-tabs__panel"
         >
-          {active === tab.id ? tab.content : null}
+          <SheetContext.Provider value={null}>{active === tab.id ? tab.content : null}</SheetContext.Provider>
         </div>
       ))}
     </div>

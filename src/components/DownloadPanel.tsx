@@ -59,7 +59,7 @@ function ItemFiles({ collection, inView, maxItems }: { collection: PortolanColle
           </li>
         ))}
       </ul>
-      {shown.length > maxItems ? <p className="rgl-muted">and {shown.length - maxItems} more. Zoom in to narrow the list.</p> : null}
+      {shown.length > maxItems ? <p className="rgl-muted">and {shown.length - maxItems} more</p> : null}
     </details>
   );
 }
@@ -89,9 +89,7 @@ export function DownloadPanel({
           icon={<Download size={22} />}
           heading={which === "visible" ? "No downloads yet" : "Nothing in view"}
           headingLevel={Math.min(headingLevel, 4) as 2 | 3 | 4}
-        >
-          <p>{which === "visible" ? "Turn on a layer to get its files." : "Move the map to your data."}</p>
-        </EmptyState>
+        />
       ) : (
         list.map((c) => (
           <section key={c.id} className="rgl-downloads__block">

@@ -41,7 +41,7 @@ export function DataViewerApp({ collectionId, title, subtitle, logo, bounds, ...
         bottomLabel="Data"
         bottomIcon={Table2}
         start={
-          <Panel heading="Filter" description="Narrow the map and the table together.">
+          <Panel heading="Filter">
             <FeatureFilter collectionId={collectionId} />
           </Panel>
         }

@@ -60,9 +60,7 @@ export function Bookmarks({ bookmarks = [], allowAdd = true, storageKey, classNa
   return (
     <PanelBox className={["rgl-bookmarks", className].filter(Boolean).join(" ")}>
       {all.length === 0 && !adding ? (
-        <EmptyState compact icon={<BookmarkIcon size={22} />} heading="No bookmarks yet" headingLevel={3} action={addButton}>
-          <p>Save a view to come back to it.</p>
-        </EmptyState>
+        <EmptyState compact icon={<BookmarkIcon size={22} />} heading="No bookmarks yet" headingLevel={3} action={addButton} />
       ) : null}
       {all.length ? (
         <ul className="rgl-bookmarks__list">

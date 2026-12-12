@@ -1,9 +1,10 @@
 import { Info, PanelLeft, Table2, X } from "lucide-react";
-import { useEffect, useId, useRef, useState, type ComponentType, type CSSProperties, type ReactNode } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type ComponentType, type CSSProperties, type ReactNode } from "react";
 import { IconButton } from "../ui/Button";
 import { isNarrowScreen, NARROW_SCREEN, useMediaQuery } from "../ui/media";
 import { PHONE_SHEET_EVENT } from "../ui/phoneSheet";
 import { ActionBar, type ActionItem } from "./ActionBar";
+import { SheetContext } from "./sheet";
 
 type Icon = ComponentType<{ size?: number; "aria-hidden"?: boolean | "true" }>;
 
@@ -68,7 +69,7 @@ export function Shell({
   const narrow = useMediaQuery(NARROW_SCREEN);
   const [open, setOpen] = useState<Region | null>(null);
   const id = useId();
-  const closeButton = useRef<HTMLButtonElement>(null);
+  const root = useRef<HTMLDivElement>(null);
   const returnTo = useRef<Region | null>(null);
   const bar = useRef<HTMLDivElement>(null);
   const sheets: ActionItem[] = [];
@@ -88,12 +89,29 @@ export function Shell({
     return () => window.removeEventListener(PHONE_SHEET_EVENT, onSheet);
   }, [open, id]);
 
+  // An open sheet sits right on top of the tab bar, whatever its height (labels, safe area, text size).
+  useEffect(() => {
+    const el = bar.current;
+    const host = root.current;
+    if (!el || !host || typeof ResizeObserver === "undefined") return;
+    // From the bottom of the screen to the top of the bar, so a safe-area inset under the bar counts too.
+    const measure = () => host.style.setProperty("--rgl-sheetbar-h", `${Math.max(0, window.innerHeight - el.getBoundingClientRect().top)}px`);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    window.addEventListener("resize", measure);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", measure);
+    };
+  }, [sheets.length, open]);
+
   // Focus goes into an opened sheet and back to its tab when it closes; Escape closes it.
   useEffect(() => {
     if (!narrow) return;
     if (open) {
       returnTo.current = open;
-      closeButton.current?.focus({ preventScroll: true });
+      root.current?.querySelector<HTMLButtonElement>(`.rgl-shell__${open} button[aria-label^="Close "]`)?.focus({ preventScroll: true });
       const onKey = (e: KeyboardEvent) => {
         if (e.key === "Escape" && !e.defaultPrevented) setOpen(null);
       };
@@ -108,33 +126,15 @@ export function Shell({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, narrow]);
 
-  const region = (name: Region, label: string | undefined, content: ReactNode, Tag: "aside" | "div") => {
-    const sheet = isSheet(name);
-    const shown = open === name;
-    return (
-      <Tag
-        className={[`rgl-shell__${name}`, sheet ? "rgl-shell__sheet" : ""].filter(Boolean).join(" ")}
-        data-open={sheet && shown ? true : undefined}
-        aria-label={sheet ? label : undefined}
-        role={sheet && Tag === "div" ? "region" : undefined}
-      >
-        {sheet ? (
-          <IconButton
-            ref={shown ? closeButton : undefined}
-            className="rgl-shell__sheetclose"
-            size="sm"
-            label={`Close ${label!.toLowerCase()}`}
-            icon={<X size={16} aria-hidden="true" />}
-            onClick={() => setOpen(null)}
-          />
-        ) : null}
-        {content}
-      </Tag>
-    );
-  };
+  const region = (name: Region, label: string | undefined, content: ReactNode, Tag: "aside" | "div") => (
+    <SheetRegion name={name} label={label} sheet={isSheet(name)} shown={open === name} narrow={narrow} onClose={() => setOpen(null)} Tag={Tag}>
+      {content}
+    </SheetRegion>
+  );
 
   return (
     <div
+      ref={root}
       className={["rgl-shell", `rgl-shell--${fill}`, sheets.length ? "rgl-shell--sheets" : "", className].filter(Boolean).join(" ")}
       style={style}
       data-sheet-open={open ?? undefined}
@@ -163,6 +163,55 @@ export function Shell({
       </div>
       {footer ? <footer className="rgl-shell__footer">{footer}</footer> : null}
     </div>
+  );
+}
+
+/** A Shell region; as a phone sheet it lends its close button to the first Panel or Tabs inside it (see `SheetContext`). */
+function SheetRegion({
+  name,
+  label,
+  sheet,
+  shown,
+  narrow,
+  onClose,
+  Tag,
+  children,
+}: {
+  name: Region;
+  label?: string;
+  sheet: boolean;
+  shown: boolean;
+  narrow: boolean;
+  onClose: () => void;
+  Tag: "aside" | "div";
+  children: ReactNode;
+}) {
+  const [owner, setOwner] = useState<string | null>(null);
+  const claim = useCallback((id: string) => setOwner((o) => o ?? id), []);
+  const release = useCallback((id: string) => setOwner((o) => (o === id ? null : o)), []);
+  const value = useMemo(
+    () => (sheet && label ? { label, active: narrow, owner, claim, release, close: onClose } : null),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [sheet, label, narrow, owner, claim, release],
+  );
+  return (
+    <Tag
+      className={[`rgl-shell__${name}`, sheet ? "rgl-shell__sheet" : ""].filter(Boolean).join(" ")}
+      data-open={sheet && shown ? true : undefined}
+      aria-label={sheet ? label : undefined}
+      role={sheet && Tag === "div" ? "region" : undefined}
+    >
+      {sheet && !owner ? (
+        <IconButton
+          className="rgl-shell__sheetclose"
+          size="sm"
+          label={`Close ${label!.toLowerCase()}`}
+          icon={<X size={16} aria-hidden="true" />}
+          onClick={onClose}
+        />
+      ) : null}
+      <SheetContext.Provider value={value}>{children}</SheetContext.Provider>
+    </Tag>
   );
 }
 

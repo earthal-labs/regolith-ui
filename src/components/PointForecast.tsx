@@ -135,9 +135,7 @@ export function PointForecast({
   if (!point) {
     return (
       <div className={cls}>
-        <EmptyState compact icon={<MapPin size={18} />} heading="Click the map">
-          See every forecast layer at that spot.
-        </EmptyState>
+        <EmptyState compact icon={<MapPin size={18} />} heading="Click the map" />
       </div>
     );
   }
