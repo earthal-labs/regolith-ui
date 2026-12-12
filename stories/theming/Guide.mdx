@@ -28,19 +28,23 @@ library's stylesheet.
 
 ```tsx
 import "@earthal-labs/regolith-ui/style.css";
-import "@earthal-labs/regolith-ui/themes/frost.css";
+import "@earthal-labs/regolith-ui/themes/glass.css";
 
-<div className="rgl-theme-frost">
+<div className="rgl-theme-glass">
   <CatalogExplorerApp catalogUrl={url} />
 </div>;
 ```
 
-| Theme   | Class               | Look                                                                                   |
-| ------- | ------------------- | -------------------------------------------------------------------------------------- |
-| Mission | `rgl-theme-mission` | Dark mission control: night-sky page, square corners, uppercase titles, signal orange  |
-| Frost   | `rgl-theme-frost`   | Frosted glass: translucent panels that blur the map or page behind them, round corners |
+| Theme        | Class                    | Look                                                                                                          |
+| ------------ | ------------------------ | ------------------------------------------------------------------------------------------------------------- |
+| Space agency | `rgl-theme-space-agency` | A space agency's public design system: square corners, bold tight headings, red primary buttons, carbon greys |
+| Glass        | `rgl-theme-glass`        | Translucent glass layers with bright rims, large rounded corners, capsule buttons and fields, green switches  |
+| US federal   | `rgl-theme-federal`      | The US government's web design system: serif headings, square fields, thick blue focus, alerts with an edge   |
 
-Each is one rule of tokens, about 60 lines: copy one as the start of your own.
+Each follows its reference's own published tokens (colours, type, corners, focus) and names its free fonts, which an
+app loads itself (the gallery uses `@fontsource` packages). No logos or marks are copied.
+
+Each is one rule of tokens, 60 to 70 lines: copy one as the start of your own.
 
 **3. A typed object.** `themeStyle` turns a theme object into an element's `style`; the compiler knows every token.
 `themeCss` gives the same theme as a stylesheet rule, for a CSS file or a server-rendered `<style>`.
@@ -67,15 +71,22 @@ darkens it just enough to be readable on white. It suits light themes; set a dar
 | Surface | `page` (behind everything), `raised` (panels, cards, menus, dialogs, sheets, map overlays), `raised-blur`                                  |
 | Depth   | `shadow-sm`, `shadow-md`, `shadow-lg`, `backdrop`, `tooltip-bg`, `tooltip-text`                                                            |
 | Shape   | `radius-sm`, `radius`, `radius-pill`, `gap`, `space-xs` to `space-xl`                                                                      |
+| Buttons | `primary`, `primary-text`, `primary-hover` (when primary buttons differ from links), `button-radius`, `button-weight`                      |
+| Fields  | `control-radius`, `control-border`, `control-on` (switches, checkboxes, radios, sliders when on), `switch-on`                              |
+| Focus   | `focus`, `focus-width`, `focus-style` (`solid`, `dashed`, `dotted`), `focus-offset`                                                        |
+| Labels  | `label-font`, `label-case`, `label-tracking`: the small labels over sections and cards                                                     |
+| Notices | `notice-border`, `notice-edge` (a thick leading edge in the status colour, with `-line` set to it)                                         |
 | Home    | `hero-bg`, `hero-text`, `hero-muted`                                                                                                       |
 
 [Foundations](?path=/docs/foundations--docs) shows each value live.
 
 ## Tips
 
-- **Dark themes** set every colour token, plus `color-scheme: dark` so the browser's own scrollbars and pickers match.
-  Mission is a full example. Pair it with a dark basemap (`basemap` on the map components); the basemap is map data, not
-  a token.
+- **Matching a published design system**: start from its token files, not screenshots. Map its neutrals to `text`,
+  `muted`, `border`, `surface`; its link colour to `accent`; its main button to `primary`; then its corners, focus ring
+  and type. Where its own pairing misses 4.5:1 (white on a bright red, say), darken that colour a little.
+- **Dark themes** set every colour token, plus `color-scheme: dark` so the browser's own scrollbars and pickers match,
+  and pair with a dark basemap (`basemap` on the map components): the basemap is map data, not a token.
 - **Glass** needs something behind it: set `raised` to a translucent colour, `raised-blur` to a backdrop filter such as
   `blur(20px) saturate(170%)`, and `page` to a gradient or image. Over a map, the map shows through. Keep `raised`
   at least about 55% opaque so text stays readable over a busy map.

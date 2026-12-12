@@ -1,0 +1,78 @@
+/*
+ * Federal: the default theme of the US government's public web design system. A serif for headings over a sans for
+ * text, its cool greys, its primary blue, square text fields with dark borders, 4px button corners, bold buttons, a
+ * thick bright-blue focus ring with no gap, and alerts with a thick status edge and no other border.
+ *
+ * Its fonts are free (Merriweather, Source Sans 3); load them yourself, for example from @fontsource packages.
+ *
+ *   import "@earthal-labs/regolith-ui/style.css";
+ *   import "@earthal-labs/regolith-ui/themes/federal.css";
+ *   <div className="rgl-theme-federal">...</div>
+ *
+ * It only sets the library's design tokens (see tokens.css): no component's own rules are touched.
+ */
+.rgl-theme-federal {
+  color-scheme: light;
+  --rgl-font: "Source Sans 3", "Source Sans Pro", "Helvetica Neue", Helvetica, Roboto, Arial, sans-serif;
+  --rgl-heading-font: Merriweather, Georgia, Cambria, "Times New Roman", Times, serif;
+  --rgl-label-case: none;
+  --rgl-label-tracking: normal;
+  --rgl-font-xs: 0.8125rem;
+  --rgl-font-sm: 0.875rem;
+  --rgl-font-md: 1rem;
+  --rgl-font-lg: 1.25rem;
+
+  --rgl-text: #1b1b1b;
+  --rgl-muted: #565c65;
+  --rgl-bg: #ffffff;
+  --rgl-surface: #f0f0f0;
+  --rgl-border: #dfe1e2;
+  --rgl-page: #ffffff;
+
+  --rgl-accent: #005ea2;
+  --rgl-accent-text: #ffffff;
+  --rgl-accent-soft: #d9e8f6;
+  --rgl-accent-hover: #1a4480;
+  --rgl-control-on: #005ea2;
+  --rgl-control-border: #565c65;
+  --rgl-focus: #2491ff;
+  --rgl-focus-width: 0.25rem;
+  --rgl-focus-offset: 0;
+
+  --rgl-error: #b50909;
+  --rgl-success: #216e1f;
+  --rgl-warning: #936f38;
+  --rgl-info-soft: #e7f6f8;
+  --rgl-info-line: #00bde3;
+  --rgl-success-soft: #ecf3ec;
+  --rgl-success-line: #00a91c;
+  --rgl-warning-soft: #faf3d1;
+  --rgl-warning-line: #ffbe2e;
+  --rgl-error-soft: #f4e3db;
+  --rgl-error-line: #d54309;
+  --rgl-danger: #d83933;
+  --rgl-danger-hover: #b50909;
+  --rgl-notice-border: 0;
+  --rgl-notice-edge: 0.5rem;
+
+  --rgl-control-off: #a9aeb1;
+  --rgl-tooltip-bg: #1b1b1b;
+  --rgl-shadow-sm: none;
+  --rgl-shadow-md: 0 4px 8px rgb(0 0 0 / 0.1);
+  --rgl-shadow-lg: 0 12px 24px rgb(0 0 0 / 0.2);
+  --rgl-backdrop: rgb(0 0 0 / 0.7);
+
+  --rgl-radius-sm: 2px;
+  --rgl-radius: 4px;
+  --rgl-radius-pill: 2px;
+  --rgl-button-radius: 4px;
+  --rgl-button-weight: 700;
+  --rgl-control-radius: 0;
+
+  --rgl-hero-bg: #162e51;
+  --rgl-hero-text: #ffffff;
+  --rgl-hero-muted: #dfe1e2;
+
+  background: var(--rgl-page);
+  color: var(--rgl-text);
+}

@@ -26,7 +26,7 @@ Pre-release (v0): the API may change before 1.0. Not on npm yet: install a relea
 ```json
 {
   "dependencies": {
-    "@earthal-labs/regolith-ui": "git+https://github.com/earthal-labs/regolith-ui.git#v0.59.0",
+    "@earthal-labs/regolith-ui": "git+https://github.com/earthal-labs/regolith-ui.git#v0.60.0",
     "maplibre-gl": "^6",
     "react": "^19",
     "react-dom": "^19"
@@ -48,17 +48,17 @@ composing your own app, theming and the limits of v0.
 
 ## What's in it
 
-| Group          | What                                                                                                            |
-| -------------- | --------------------------------------------------------------------------------------------------------------- |
-| **Components** | Buttons, inputs, feedback, overlays, navigation and data display: the base every other part is built from       |
-| **Layout**     | `Stack` and `Group`, panels, page headers, and the frames of a map app                                          |
-| **Map**        | The map and its layers, legends, time sliders, animated and wind layers, map tools, compare and point forecast  |
-| **Data**       | Attribute tables, filters, search, charts and summary figures from a collection's GeoParquet; item pages        |
-| **Catalog**    | A searchable data catalog with facets, dataset cards and a hero                                                 |
-| **Portal**     | Sign-in with any provider, members, roles, groups, sharing and the site's own pages, over a `PortalAdapter`     |
-| **Web maps**   | Saved arrangements of catalog layers: a map viewer that opens, edits and saves them                             |
-| **Templates**  | Whole apps from one catalog URL: explorer, portal, data viewer, time viewer, dashboard, story map, embed        |
-| **Theming**    | `--rgl-*` design tokens, ready-made themes (`/themes/mission.css`, `/themes/frost.css`) and typed theme objects |
+| Group          | What                                                                                                                        |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| **Components** | Buttons, inputs, feedback, overlays, navigation and data display: the base every other part is built from                   |
+| **Layout**     | `Stack` and `Group`, panels, page headers, and the frames of a map app                                                      |
+| **Map**        | The map and its layers, legends, time sliders, animated and wind layers, map tools, compare and point forecast              |
+| **Data**       | Attribute tables, filters, search, charts and summary figures from a collection's GeoParquet; item pages                    |
+| **Catalog**    | A searchable data catalog with facets, dataset cards and a hero                                                             |
+| **Portal**     | Sign-in with any provider, members, roles, groups, sharing and the site's own pages, over a `PortalAdapter`                 |
+| **Web maps**   | Saved arrangements of catalog layers: a map viewer that opens, edits and saves them                                         |
+| **Templates**  | Whole apps from one catalog URL: explorer, portal, data viewer, time viewer, dashboard, story map, embed                    |
+| **Theming**    | `--rgl-*` design tokens, ready-made themes (`/themes/space-agency.css`, `glass.css`, `federal.css`) and typed theme objects |
 
 Everything is exported from `@earthal-labs/regolith-ui`, grouped the same way in [`src/index.ts`](src/index.ts). The
 headless helpers (catalog loading, styles, legends, filters, time, the portal's rules) are also in `/core`, with no React.

@@ -131,8 +131,8 @@
   background: var(--rgl-accent-hover);
 }
 .rgl-time__play:focus-visible {
-  outline: 2px solid var(--rgl-focus);
-  outline-offset: 2px;
+  outline: var(--rgl-focus-width, 2px) var(--rgl-focus-style, solid) var(--rgl-focus);
+  outline-offset: var(--rgl-focus-offset, 2px);
 }
 .rgl-time__track {
   position: relative;
@@ -245,8 +245,8 @@
   cursor: help;
 }
 :where(.rgl-shell, .rgl-overlay, .rgl-panel, .rgl-feature) :where(button, input, select, a, summary, [tabindex]):focus-visible {
-  outline: 2px solid var(--rgl-focus);
-  outline-offset: 2px;
+  outline: var(--rgl-focus-width, 2px) var(--rgl-focus-style, solid) var(--rgl-focus);
+  outline-offset: var(--rgl-focus-offset, 2px);
 }
 .rgl-feature-sheet {
   position: absolute;

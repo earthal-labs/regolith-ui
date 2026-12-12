@@ -4,7 +4,8 @@
   color: var(--rgl-text);
   background: var(--rgl-surface);
   border: 1px solid var(--rgl-border);
-  border-radius: calc(var(--rgl-radius) - 2px);
+  border-radius: var(--rgl-button-radius, calc(var(--rgl-radius) - 2px));
+  font-weight: var(--rgl-button-weight, inherit);
   padding: 0.3rem 0.7rem;
   min-height: 2rem;
   cursor: pointer;
@@ -40,12 +41,13 @@
   font-size: var(--rgl-font-md);
 }
 .rgl-button--primary {
-  background: var(--rgl-accent);
-  color: var(--rgl-accent-text);
-  border-color: var(--rgl-accent);
+  background: var(--rgl-primary, var(--rgl-accent));
+  color: var(--rgl-primary-text, var(--rgl-accent-text));
+  border-color: var(--rgl-primary, var(--rgl-accent));
 }
 .rgl-button--primary:hover:not(:disabled) {
-  background: var(--rgl-accent-hover);
+  background: var(--rgl-primary-hover, var(--rgl-accent-hover));
+  border-color: var(--rgl-primary-hover, var(--rgl-accent-hover));
 }
 @media (max-width: 720px) {
   .rgl-headerbar__actions .rgl-button:has(> svg) {
@@ -168,7 +170,7 @@ a.rgl-button {
   background: var(--rgl-accent-soft);
 }
 .rgl-action:focus-visible {
-  outline: 2px solid var(--rgl-focus);
+  outline: var(--rgl-focus-width, 2px) var(--rgl-focus-style, solid) var(--rgl-focus);
   outline-offset: -2px;
 }
 .rgl-action__label {

@@ -64,7 +64,7 @@
   font-weight: 600;
 }
 .rgl-menu__item:focus-visible {
-  outline: 2px solid var(--rgl-focus);
+  outline: var(--rgl-focus-width, 2px) var(--rgl-focus-style, solid) var(--rgl-focus);
   outline-offset: -2px;
 }
 .rgl-menu__item[aria-disabled="true"] {

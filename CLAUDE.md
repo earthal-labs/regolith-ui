@@ -53,4 +53,4 @@ the tag. Never copy library code into another repository, and never put app-spec
   never fixed values, or a theme can't reach them (dialogs once kept the browser's white in a dark theme). A new panel,
   card, menu or overlay uses `background: var(--rgl-raised, var(--rgl-bg))` with `backdrop-filter: var(--rgl-raised-blur, none)`.
   A new token goes in `tokens.css` and `THEME_TOKENS` (`src/theme.test.ts` checks both). Check visual changes in the
-  ready-made themes too (`SMOKE_THEME=mission` and `frost`).
+  ready-made themes too (`SMOKE_THEME=space-agency`, `glass` and `federal`).

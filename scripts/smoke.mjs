@@ -4,7 +4,7 @@
 //   pnpm build-storybook                        (STORYBOOK_CATALOG_URL=... to use a local catalog)
 //   node scripts/serve-static.mjs storybook-static 6006 &
 //   pnpm smoke                                  (SMOKE_ONLY=components-buttons,catalog for some stories only)
-//   SMOKE_THEME=mission pnpm smoke              (every story in a ready-made theme from src/themes, as the toolbar sets it)
+//   SMOKE_THEME=glass pnpm smoke                (every story in a ready-made theme from src/themes, as the toolbar sets it)
 //
 // Needs Playwright with Chromium resolvable (`npm i -g playwright` or NODE_PATH pointing at it).
 import { mkdirSync, readFileSync } from "node:fs";

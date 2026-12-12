@@ -24,8 +24,8 @@
 }
 
 .rgl-panel :where(button, input, select, a, summary):focus-visible {
-  outline: 2px solid var(--rgl-focus);
-  outline-offset: 2px;
+  outline: var(--rgl-focus-width, 2px) var(--rgl-focus-style, solid) var(--rgl-focus);
+  outline-offset: var(--rgl-focus-offset, 2px);
 }
 .rgl-panel--framed {
   display: flex;
@@ -62,8 +62,8 @@
   cursor: pointer;
 }
 .rgl-panel__toggle:focus-visible {
-  outline: 2px solid var(--rgl-focus);
-  outline-offset: 2px;
+  outline: var(--rgl-focus-width, 2px) var(--rgl-focus-style, solid) var(--rgl-focus);
+  outline-offset: var(--rgl-focus-offset, 2px);
 }
 .rgl-panel__toggle[aria-expanded="false"] .rgl-panel__chevron {
   transform: rotate(-90deg);
@@ -75,7 +75,7 @@
   flex: 1;
 }
 .rgl-panel__body:focus-visible {
-  outline: 2px solid var(--rgl-focus);
+  outline: var(--rgl-focus-width, 2px) var(--rgl-focus-style, solid) var(--rgl-focus);
   outline-offset: -2px;
 }
 .rgl-panel__footer {
@@ -540,8 +540,8 @@
   overflow: auto;
 }
 .rgl-overlay--card:focus-visible {
-  outline: 2px solid var(--rgl-focus);
-  outline-offset: 2px;
+  outline: var(--rgl-focus-width, 2px) var(--rgl-focus-style, solid) var(--rgl-focus);
+  outline-offset: var(--rgl-focus-offset, 2px);
 }
 /* A foldable card: the fold button rides in its top corner while the content scrolls under it; folded, only a small
    button is left on the map. */

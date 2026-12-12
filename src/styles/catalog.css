@@ -104,9 +104,10 @@
 .rgl-discover__dialogsort label {
   font-size: var(--rgl-font-xs);
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  text-transform: var(--rgl-label-case, uppercase);
+  letter-spacing: var(--rgl-label-tracking, 0.06em);
   color: var(--rgl-muted);
+  font-family: var(--rgl-label-font, inherit);
 }
 .rgl-discover__dialogsort select {
   inline-size: 100%;
@@ -230,9 +231,10 @@
   margin-block-end: 0.35rem;
   font-size: var(--rgl-font-xs);
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  text-transform: var(--rgl-label-case, uppercase);
+  letter-spacing: var(--rgl-label-tracking, 0.06em);
   color: var(--rgl-muted);
+  font-family: var(--rgl-label-font, inherit);
 }
 .rgl-facet__list {
   list-style: none;
@@ -264,7 +266,7 @@
   block-size: 1rem;
 }
 .rgl-facet__option:has(input:focus-visible) {
-  outline: 2px solid var(--rgl-focus);
+  outline: var(--rgl-focus-width, 2px) var(--rgl-focus-style, solid) var(--rgl-focus);
   outline-offset: 1px;
 }
 .rgl-facet__option .rgl-check__text {
@@ -316,8 +318,8 @@
   transform: translateY(-2px);
 }
 .rgl-dcard:focus-within {
-  outline: 2px solid var(--rgl-focus);
-  outline-offset: 2px;
+  outline: var(--rgl-focus-width, 2px) var(--rgl-focus-style, solid) var(--rgl-focus);
+  outline-offset: var(--rgl-focus-offset, 2px);
 }
 .rgl-dcard__media {
   position: relative;

@@ -174,8 +174,8 @@
   border-color: var(--rgl-accent);
 }
 .rgl-card:focus-within {
-  outline: 2px solid var(--rgl-focus);
-  outline-offset: 2px;
+  outline: var(--rgl-focus-width, 2px) var(--rgl-focus-style, solid) var(--rgl-focus);
+  outline-offset: var(--rgl-focus-offset, 2px);
 }
 .rgl-card__thumb {
   display: block;
@@ -242,8 +242,9 @@
   color: var(--rgl-muted);
   font-size: var(--rgl-font-xs);
   font-weight: 600;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
+  letter-spacing: var(--rgl-label-tracking, 0.02em);
+  text-transform: var(--rgl-label-case, uppercase);
+  font-family: var(--rgl-label-font, inherit);
 }
 .rgl-card__footer {
   margin-block-start: auto;
@@ -258,8 +259,8 @@
   border-radius: var(--rgl-radius-pill);
 }
 .rgl-avatar-button:focus-visible {
-  outline: 2px solid var(--rgl-focus);
-  outline-offset: 2px;
+  outline: var(--rgl-focus-width, 2px) var(--rgl-focus-style, solid) var(--rgl-focus);
+  outline-offset: var(--rgl-focus-offset, 2px);
 }
 .rgl-avatar {
   display: inline-flex;
@@ -432,8 +433,8 @@
 }
 .rgl-tag__button:focus-visible,
 .rgl-tag__remove:focus-visible {
-  outline: 2px solid var(--rgl-focus);
-  outline-offset: 2px;
+  outline: var(--rgl-focus-width, 2px) var(--rgl-focus-style, solid) var(--rgl-focus);
+  outline-offset: var(--rgl-focus-offset, 2px);
 }
 .rgl-tag--toggle:hover {
   border-color: var(--rgl-accent);
@@ -579,8 +580,8 @@
   overflow-x: auto;
 }
 .rgl-markdown__table:focus-visible {
-  outline: 2px solid var(--rgl-focus);
-  outline-offset: 2px;
+  outline: var(--rgl-focus-width, 2px) var(--rgl-focus-style, solid) var(--rgl-focus);
+  outline-offset: var(--rgl-focus-offset, 2px);
 }
 .rgl-markdown table {
   border-collapse: collapse;

@@ -4,7 +4,8 @@
   align-items: flex-start;
   padding: 0.6rem 0.75rem;
   border-radius: var(--rgl-radius);
-  border: 1px solid var(--rgl-border);
+  border: var(--rgl-notice-border, 1px) solid var(--rgl-border);
+  border-inline-start-width: var(--rgl-notice-edge, var(--rgl-notice-border, 1px));
   background: var(--rgl-surface);
   font-family: var(--rgl-font);
   font-size: var(--rgl-font-md);
