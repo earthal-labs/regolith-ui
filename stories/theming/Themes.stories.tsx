@@ -23,12 +23,21 @@ type Story = StoryObj<typeof meta>;
 
 const THEMES = [
   { className: "", name: "Default", note: "No theme: the library's own tokens." },
-  { className: "rgl-theme-mission", name: "Mission", note: "Dark mission-control look: square corners, uppercase titles, signal orange." },
-  { className: "rgl-theme-frost", name: "Frost", note: "Frosted glass: translucent, blurred panels, round corners, pill controls." },
+  {
+    className: "rgl-theme-space-agency",
+    name: "Space agency",
+    note: "A space agency's public design system: square corners, bold tight headings, red primary buttons, dashed focus rings.",
+  },
+  { className: "rgl-theme-glass", name: "Glass", note: "Translucent glass: blurred, bright-rimmed layers, capsule buttons and fields, green switches." },
+  {
+    className: "rgl-theme-federal",
+    name: "US federal",
+    note: "The US government's web design system: serif headings, square fields, alerts with a thick edge.",
+  },
 ];
 
 /**
- * The same screen of components three times, each inside a different theme class. Nothing but the class changes: the
+ * The same screen of components in each theme, each inside its theme class. Nothing but the class changes: the
  * themes are plain CSS files that set the library's design tokens.
  */
 export const SideBySide: Story = {
@@ -52,31 +61,41 @@ export const SideBySide: Story = {
   ),
 };
 
-/** `.rgl-theme-mission` around the open-data portal template: a whole app restyled by one class. */
-export const MissionPortal: Story = {
-  name: "Mission: portal",
+/** `.rgl-theme-space-agency` around the open-data portal template: a whole app restyled by one class. */
+export const SpaceAgencyPortal: Story = {
+  name: "Space agency: portal",
   render: () => (
-    <div className="rgl-theme-mission" style={{ minHeight: "100vh" }}>
+    <div className="rgl-theme-space-agency" style={{ minHeight: "100vh" }}>
       <CatalogPortalApp catalogUrl={CATALOG_URL} subtitle="Open data portal" />
     </div>
   ),
 };
 
-/** `.rgl-theme-frost` around the map viewer: the panels and map widgets turn to frosted glass over the map. */
-export const FrostMapViewer: Story = {
-  name: "Frost: map viewer",
+/** `.rgl-theme-glass` around the map viewer: the panels and map widgets turn to glass over the map. */
+export const GlassMapViewer: Story = {
+  name: "Glass: map viewer",
   render: () => (
-    <div className="rgl-theme-frost" style={{ height: "100vh" }}>
+    <div className="rgl-theme-glass" style={{ height: "100vh" }}>
       <CatalogExplorerApp catalogUrl={CATALOG_URL} title="County explorer" initialVisible={["boundaries/us-counties"]} />
     </div>
   ),
 };
 
-/** `.rgl-theme-frost` around the open-data portal template. */
-export const FrostPortal: Story = {
-  name: "Frost: portal",
+/** `.rgl-theme-glass` around the open-data portal template. */
+export const GlassPortal: Story = {
+  name: "Glass: portal",
   render: () => (
-    <div className="rgl-theme-frost" style={{ minHeight: "100vh" }}>
+    <div className="rgl-theme-glass" style={{ minHeight: "100vh" }}>
+      <CatalogPortalApp catalogUrl={CATALOG_URL} subtitle="Open data portal" />
+    </div>
+  ),
+};
+
+/** `.rgl-theme-federal` around the open-data portal template. */
+export const FederalPortal: Story = {
+  name: "US federal: portal",
+  render: () => (
+    <div className="rgl-theme-federal" style={{ minHeight: "100vh" }}>
       <CatalogPortalApp catalogUrl={CATALOG_URL} subtitle="Open data portal" />
     </div>
   ),

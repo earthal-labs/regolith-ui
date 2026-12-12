@@ -197,7 +197,7 @@
   color: var(--rgl-text);
 }
 .rgl-urls__copy:focus-visible {
-  outline: 2px solid var(--rgl-focus);
+  outline: var(--rgl-focus-width, 2px) var(--rgl-focus-style, solid) var(--rgl-focus);
   outline-offset: 1px;
 }
 /* The copy button sits at the card's right edge: open its tooltip leftwards so it stays inside. */
@@ -218,6 +218,6 @@
   cursor: pointer;
 }
 .rgl-attrtable__sort:focus-visible {
-  outline: 2px solid var(--rgl-focus);
-  outline-offset: 2px;
+  outline: var(--rgl-focus-width, 2px) var(--rgl-focus-style, solid) var(--rgl-focus);
+  outline-offset: var(--rgl-focus-offset, 2px);
 }

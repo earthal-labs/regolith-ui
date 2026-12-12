@@ -3,7 +3,7 @@
   gap: 0.35rem;
 }
 .rgl-check input {
-  accent-color: var(--rgl-accent);
+  accent-color: var(--rgl-control-on, var(--rgl-accent));
 }
 .rgl-search {
   margin-bottom: 0.5rem;
@@ -46,13 +46,13 @@
   transition: transform 120ms ease;
 }
 .rgl-switch[aria-checked="true"] .rgl-switch__track {
-  background: var(--rgl-accent);
+  background: var(--rgl-switch-on, var(--rgl-control-on, var(--rgl-accent)));
 }
 .rgl-switch[aria-checked="true"] .rgl-switch__thumb {
   transform: translateX(0.875rem);
 }
 .rgl-switch:focus-visible {
-  outline: 2px solid var(--rgl-focus);
+  outline: var(--rgl-focus-width, 2px) var(--rgl-focus-style, solid) var(--rgl-focus);
   outline-offset: 0;
 }
 @media (prefers-reduced-motion: reduce) {
@@ -125,7 +125,7 @@ fieldset.rgl-segmented {
   box-shadow: var(--rgl-shadow-sm);
 }
 .rgl-segmented__option input:focus-visible + span {
-  outline: 2px solid var(--rgl-focus);
+  outline: var(--rgl-focus-width, 2px) var(--rgl-focus-style, solid) var(--rgl-focus);
   outline-offset: 1px;
 }
 .rgl-fsearch {
@@ -156,8 +156,8 @@ fieldset.rgl-segmented {
   font: inherit;
   color: var(--rgl-text);
   background: var(--rgl-bg);
-  border: 1px solid var(--rgl-border);
-  border-radius: calc(var(--rgl-radius) - 2px);
+  border: 1px solid var(--rgl-control-border, var(--rgl-border));
+  border-radius: var(--rgl-control-radius, calc(var(--rgl-radius) - 2px));
   padding: 0.4rem 0.5rem 0.4rem 2rem;
 }
 .rgl-fsearch__popup {
@@ -246,8 +246,8 @@ fieldset.rgl-segmented {
   min-block-size: 2.25rem;
   padding-inline: 0.6rem;
   background: var(--rgl-bg);
-  border: 1px solid var(--rgl-border);
-  border-radius: calc(var(--rgl-radius) - 2px);
+  border: 1px solid var(--rgl-control-border, var(--rgl-border));
+  border-radius: var(--rgl-control-radius, calc(var(--rgl-radius) - 2px));
   transition:
     border-color 0.15s,
     box-shadow 0.15s;
@@ -448,7 +448,7 @@ fieldset.rgl-segmented {
 }
 .rgl-choice--on {
   background: var(--rgl-accent-soft);
-  border-color: var(--rgl-accent);
+  border-color: var(--rgl-control-on, var(--rgl-accent));
 }
 .rgl-choice--off {
   cursor: not-allowed;
@@ -460,8 +460,8 @@ fieldset.rgl-segmented {
   pointer-events: none;
 }
 .rgl-choice:has(input:focus-visible) {
-  outline: 2px solid var(--rgl-focus);
-  outline-offset: 2px;
+  outline: var(--rgl-focus-width, 2px) var(--rgl-focus-style, solid) var(--rgl-focus);
+  outline-offset: var(--rgl-focus-offset, 2px);
 }
 .rgl-choice__icon {
   display: grid;
@@ -529,8 +529,8 @@ fieldset.rgl-segmented {
   gap: 0.75rem;
 }
 .rgl-mdedit__box {
-  border: 1px solid var(--rgl-border);
-  border-radius: calc(var(--rgl-radius) - 2px);
+  border: 1px solid var(--rgl-control-border, var(--rgl-border));
+  border-radius: var(--rgl-control-radius, calc(var(--rgl-radius) - 2px));
   background: var(--rgl-bg);
   overflow: hidden;
 }
@@ -735,7 +735,7 @@ fieldset.rgl-segmented {
   color: var(--rgl-muted);
 }
 .rgl-slider input {
-  accent-color: var(--rgl-accent);
+  accent-color: var(--rgl-control-on, var(--rgl-accent));
   inline-size: 100%;
   margin: 0;
 }
@@ -824,7 +824,7 @@ fieldset.rgl-segmented {
   font-weight: 600;
 }
 .rgl-swatches__option:has(input:focus-visible) .rgl-swatches__swatch {
-  outline: 2px solid var(--rgl-focus);
+  outline: var(--rgl-focus-width, 2px) var(--rgl-focus-style, solid) var(--rgl-focus);
   outline-offset: 5px;
 }
 .rgl-swatches__option--any .rgl-swatches__swatch {
@@ -833,7 +833,7 @@ fieldset.rgl-segmented {
 @media (forced-colors: active) {
   .rgl-swatches__option[data-on] .rgl-swatches__swatch {
     outline: 3px solid Highlight;
-    outline-offset: 2px;
+    outline-offset: var(--rgl-focus-offset, 2px);
   }
 }
 .rgl-colorswatch {
@@ -847,8 +847,8 @@ fieldset.rgl-segmented {
   cursor: pointer;
 }
 .rgl-colorswatch:focus-visible {
-  outline: 2px solid var(--rgl-focus);
-  outline-offset: 2px;
+  outline: var(--rgl-focus-width, 2px) var(--rgl-focus-style, solid) var(--rgl-focus);
+  outline-offset: var(--rgl-focus-offset, 2px);
 }
 .rgl-textfield--lg .rgl-textfield__box {
   min-block-size: 2.5rem;
@@ -875,7 +875,7 @@ fieldset.rgl-segmented {
   border-color: transparent;
   box-shadow: 0 10px 30px rgb(2 8 23 / 0.35);
   outline: 3px solid #93c5fd;
-  outline-offset: 2px;
+  outline-offset: var(--rgl-focus-offset, 2px);
 }
 .rgl-search--hero .rgl-textfield__box input {
   block-size: calc(3.25rem - 2px);

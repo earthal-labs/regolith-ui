@@ -10,6 +10,9 @@ export const THEME_TOKENS = {
   headingFont: "--rgl-heading-font",
   headingCase: "--rgl-heading-case",
   headingTracking: "--rgl-heading-tracking",
+  labelFont: "--rgl-label-font",
+  labelCase: "--rgl-label-case",
+  labelTracking: "--rgl-label-tracking",
   fontXs: "--rgl-font-xs",
   fontSm: "--rgl-font-sm",
   fontMd: "--rgl-font-md",
@@ -23,6 +26,12 @@ export const THEME_TOKENS = {
   page: "--rgl-page",
   raised: "--rgl-raised",
   raisedBlur: "--rgl-raised-blur",
+  primary: "--rgl-primary",
+  primaryText: "--rgl-primary-text",
+  primaryHover: "--rgl-primary-hover",
+  controlBorder: "--rgl-control-border",
+  controlOn: "--rgl-control-on",
+  switchOn: "--rgl-switch-on",
   accent: "--rgl-accent",
   accentText: "--rgl-accent-text",
   accentSoft: "--rgl-accent-soft",
@@ -57,6 +66,15 @@ export const THEME_TOKENS = {
   radiusSm: "--rgl-radius-sm",
   radius: "--rgl-radius",
   radiusPill: "--rgl-radius-pill",
+  buttonRadius: "--rgl-button-radius",
+  buttonWeight: "--rgl-button-weight",
+  controlRadius: "--rgl-control-radius",
+  noticeBorder: "--rgl-notice-border",
+  noticeEdge: "--rgl-notice-edge",
+  // Focus
+  focusWidth: "--rgl-focus-width",
+  focusStyle: "--rgl-focus-style",
+  focusOffset: "--rgl-focus-offset",
   gap: "--rgl-gap",
   spaceXs: "--rgl-space-xs",
   spaceSm: "--rgl-space-sm",
@@ -72,7 +90,9 @@ export type ThemeToken = keyof typeof THEME_TOKENS;
  * the value an outer theme set). `headingCase` is `none` or `uppercase`; `page` and `heroBg` take any background
  * (colour, gradient or image); `raisedBlur` takes a backdrop-filter such as `blur(20px) saturate(160%)`.
  */
-export type RegolithTheme = { [K in ThemeToken]?: K extends "headingCase" ? "none" | "uppercase" : string };
+export type RegolithTheme = {
+  [K in ThemeToken]?: K extends "headingCase" | "labelCase" ? "none" | "uppercase" : K extends "focusStyle" ? "solid" | "dashed" | "dotted" : string;
+};
 
 /** The custom properties a theme sets, as an object for an element's `style` (`style={themeStyle(theme)}` in React). */
 export function themeStyle(theme: RegolithTheme): Record<`--rgl-${string}`, string> {
@@ -104,7 +124,7 @@ export function accentTheme(color: string): RegolithTheme {
   const theme: RegolithTheme = {};
   for (const [name, value] of Object.entries(brandColorVars(color))) {
     const key = byName[name];
-    if (key && key !== "headingCase") theme[key] = value;
+    if (key && key !== "headingCase" && key !== "labelCase" && key !== "focusStyle") theme[key] = value;
   }
   return theme;
 }
