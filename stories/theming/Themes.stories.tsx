@@ -127,7 +127,7 @@ export const BuildYourOwn: StoryObj<BuildArgs> = {
         aria-label="This theme as code"
         style={{ ...column, margin: 0, display: "block", whiteSpace: "pre-wrap", fontSize: "var(--rgl-font-sm)", background: "#0f172a", color: "#e2e8f0" }}
       >
-        {`import { themeStyle } from "@earthal-labs/regolith-ui";\n\n<div style={themeStyle(${JSON.stringify(args, null, 2)})}>\n\n/* or, as a stylesheet: */\n${themeCss(args, ".my-site")}`}
+        {`import { themeStyle } from "@earthal-labs/regolith-ui";\n\n<div style={themeStyle(${JSON.stringify(args, null, 2).replace(/"(\w+)":/g, "$1:")})}>\n\n/* or, as a stylesheet: */\n${themeCss(args, ".my-site")}`}
       </pre>
     </div>
   ),

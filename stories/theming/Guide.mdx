@@ -74,7 +74,8 @@ darkens it just enough to be readable on white. It suits light themes; set a dar
 ## Tips
 
 - **Dark themes** set every colour token, plus `color-scheme: dark` so the browser's own scrollbars and pickers match.
-  Mission is a full example.
+  Mission is a full example. Pair it with a dark basemap (`basemap` on the map components); the basemap is map data, not
+  a token.
 - **Glass** needs something behind it: set `raised` to a translucent colour, `raised-blur` to a backdrop filter such as
   `blur(20px) saturate(170%)`, and `page` to a gradient or image. Over a map, the map shows through. Keep `raised`
   at least about 55% opaque so text stays readable over a busy map.
