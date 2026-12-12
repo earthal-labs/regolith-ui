@@ -104,7 +104,7 @@ export function SymbologyPanel({ collectionId, copy = true, className }: Symbolo
   const changed = symbology[collectionId] !== undefined;
 
   let body: ReactElement;
-  if (!on) body = <p className="rgl-muted">Turn this layer on to change how it&rsquo;s drawn.</p>;
+  if (!on) body = <p className="rgl-muted">Turn the layer on to style it.</p>;
   else if (!target)
     body = (
       <p className="rgl-muted" role="status">
@@ -317,7 +317,7 @@ function ClassifiedControls({ sym, stats, set, methods }: { sym: Symbology; stat
         onColors={(c) => set({ ...sym, colors: c })}
       />
       {stats && classBreaks(stats, method, k, breaks).length + 1 < k && method !== "manual" ? (
-        <p className="rgl-muted">There are too few distinct values for {k} classes.</p>
+        <p className="rgl-muted">Too few values for {k} classes.</p>
       ) : null}
     </>
   );
@@ -426,9 +426,7 @@ function VectorOptions({
         ]}
       />
 
-      {stale ? (
-        <p className="rgl-muted">The saved style colours by &ldquo;{stale}&rdquo;, a field this layer no longer has, so its own style is shown.</p>
-      ) : null}
+      {stale ? <p className="rgl-muted">The saved field &ldquo;{stale}&rdquo; is gone; showing the default style.</p> : null}
       {pending || loaded.state === "loading" ? (
         <p className="rgl-muted rgl-symbology__loading" role="status">
           <Spinner size="sm" /> Reading values…
@@ -444,7 +442,7 @@ function VectorOptions({
 
       {sym && field && !pending && loaded.state === "ready" ? (
         <>
-          {field.type === "number" && !stats ? <p className="rgl-muted">This field has no numbers to colour by yet.</p> : null}
+          {field.type === "number" && !stats ? <p className="rgl-muted">No numbers in this field.</p> : null}
           {field.type === "number" && stats ? (
             <SegmentedControl
               label="Drawing style"
@@ -459,7 +457,7 @@ function VectorOptions({
           ) : null}
           {loaded.scope === "view" ? (
             <p className="rgl-muted rgl-symbology__scope">
-              From the features loaded in this view.{" "}
+              From this view.{" "}
               <Button variant="quiet" onClick={() => setNonce((n) => n + 1)}>
                 Read again
               </Button>
@@ -628,7 +626,6 @@ function RasterControls({
             reverse={current.reverse}
             onChange={(c, r) => set({ ...current, colormap: c, reverse: r })}
           />
-          <p className="rgl-muted">Values beyond the ends take the end colours.</p>
         </>
       ) : (
         <ClassifiedControls sym={{ ...current, colormap: current.colormap ?? base.colormap }} stats={stats} set={set} methods={methods.classes} />
@@ -659,7 +656,7 @@ function RasterOptions({
   const usable = stats ?? rangeStats(base.min, base.max);
   return (
     <>
-      {error || !stats ? <p className="rgl-muted">Couldn&rsquo;t read this layer&rsquo;s pixels, so the catalog&rsquo;s range stands in for them.</p> : null}
+      {error || !stats ? <p className="rgl-muted">Using the catalog&rsquo;s range.</p> : null}
       <RasterControls
         base={base}
         stats={usable}
@@ -673,7 +670,7 @@ function RasterOptions({
       />
       {stats ? (
         <p className="rgl-muted rgl-symbology__scope">
-          From the pixels at the current time.{" "}
+          From this time step.{" "}
           <Button variant="quiet" onClick={() => setNonce((n) => n + 1)}>
             Read again
           </Button>
@@ -697,7 +694,7 @@ function WindOptions({
   sym: Symbology | undefined;
   set: (s: Symbology) => void;
 }) {
-  const { symbologyTargets, visible, titleOf, collections } = usePortolan();
+  const { symbologyTargets, titleOf, collections } = usePortolan();
   const base = target.ramp;
   const wind: WindSymbology = sym?.wind ?? { streaks: "white" };
   const keep: Symbology = sym ?? { type: "stretch", stretch: "custom", colormap: base.colormap, min: base.min, max: base.max };
@@ -709,7 +706,6 @@ function WindOptions({
         c.id !== id && !windOf(c) && (animationOf(c) || renderPath(c).kind === "items" || symbologyTargets[c.id]?.kind === "raster") && c.itemLinks.length > 0,
     )
     .map((c) => c.id);
-  const onMap = wind.layer ? visible.includes(wind.layer) : false;
   const setWind = (w: Partial<WindSymbology>) => set({ ...keep, wind: { ...wind, ...w } });
   const streakLayer = wind.layer && layers.includes(wind.layer) ? wind.layer : layers[0];
   return (
@@ -734,15 +730,10 @@ function WindOptions({
               options={layers.map((l) => ({ value: l, label: titleOf(l) }))}
               onChange={(l) => setWind({ layer: l })}
             />
-            <p className="rgl-muted">
-              {onMap
-                ? "Streaks take this layer’s colours, so they blend into it: switch it off to see them on their own. "
-                : "Streaks take this layer’s colours. "}
-              Change them in its own symbology. Streaks where it has no data stay white.
-            </p>
+            <p className="rgl-muted">Streaks take this layer&rsquo;s colours.</p>
           </>
         ) : (
-          <p className="rgl-muted">This catalog has no layer that changes over time to colour the streaks by.</p>
+          <p className="rgl-muted">No time layer to colour by.</p>
         )
       ) : null}
       {target.field ? <Switch label="Coloured field under the streaks" checked={wind.field !== false} onChange={(v) => setWind({ field: v })} /> : null}

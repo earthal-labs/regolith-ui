@@ -30,7 +30,7 @@ const OP_LABELS: Record<FilterCondition["op"], string> = {
 
 /** Build attribute filters ("STATE_NAME is Kansas", "ALAND greater than 1000000") from the catalog's column list. */
 export function FeatureFilter({ collectionId, className }: FeatureFilterProps) {
-  const { visible, getCollection, filters, setFilter } = usePortolan();
+  const { visible, getCollection, setFilter } = usePortolan();
   const vectorVisible = visible.filter((id) => {
     const c = getCollection(id);
     const kind = c ? renderPath(c).kind : "none";
@@ -65,9 +65,7 @@ export function FeatureFilter({ collectionId, className }: FeatureFilterProps) {
   if (!collection) {
     return (
       <PanelBox className={["rgl-filter", className].filter(Boolean).join(" ")}>
-        <EmptyState compact icon={<Filter size={22} />} heading="Nothing to filter" headingLevel={3}>
-          <p>Turn on a layer with columns.</p>
-        </EmptyState>
+        <EmptyState compact icon={<Filter size={22} />} heading="Nothing to filter" headingLevel={3} />
       </PanelBox>
     );
   }
@@ -82,9 +80,7 @@ export function FeatureFilter({ collectionId, className }: FeatureFilterProps) {
           onChange={setPicked}
           options={vectorVisible.map((id) => ({ value: id, label: getCollection(id)?.title ?? id }))}
         />
-      ) : (
-        <p className="rgl-filter__target">{collection.title}</p>
-      )}
+      ) : null}
 
       <form
         className="rgl-filter__form"
@@ -102,8 +98,7 @@ export function FeatureFilter({ collectionId, className }: FeatureFilterProps) {
           label="Column"
           value={col?.name ?? ""}
           onChange={setColumn}
-          options={columns.map((c) => ({ value: c.name, label: c.name }))}
-          hint={col?.description}
+          options={columns.map((c) => ({ value: c.name, label: c.title?.trim() || c.name }))}
         />
         <div className="rgl-filter__row">
           <Select size="sm" label="Condition" value={op} onChange={setOp} options={ops.map((o) => ({ value: o, label: OP_LABELS[o] }))} />
@@ -143,9 +138,7 @@ export function FeatureFilter({ collectionId, className }: FeatureFilterProps) {
             Clear all
           </Button>
         </>
-      ) : filters[collection.id] ? null : (
-        <p className="rgl-muted">Showing every feature.</p>
-      )}
+      ) : null}
     </PanelBox>
   );
 }

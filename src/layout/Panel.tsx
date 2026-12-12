@@ -1,6 +1,7 @@
 import { ChevronDown, X } from "lucide-react";
 import { useId, useState, type ElementType, type HTMLAttributes, type ReactElement, type ReactNode } from "react";
 import { IconButton } from "../ui/Button";
+import { SheetContext, useSheetClose } from "./sheet";
 
 export interface PanelProps {
   heading?: ReactNode;
@@ -38,7 +39,11 @@ export function Panel({
   const bodyId = useId();
   const headingId = useId();
   const Heading = `h${headingLevel}` as ElementType;
-  const showHeader = heading || actions || onClose;
+  // In a phone sheet, the first panel shows the sheet's close button in its own header.
+  const sheet = useSheetClose();
+  const close = onClose ?? sheet?.close;
+  const closeLabel = onClose ? "Close panel" : `Close ${sheet?.label.toLowerCase() ?? "panel"}`;
+  const showHeader = heading || actions || close;
   return (
     <section className={["rgl-panel rgl-panel--framed", className].filter(Boolean).join(" ")} data-collapsed={collapsed || undefined}>
       {showHeader ? (
@@ -59,7 +64,7 @@ export function Panel({
             {description && !collapsed ? <p className="rgl-muted rgl-panel__description">{description}</p> : null}
           </div>
           {actions}
-          {onClose ? <IconButton label="Close panel" icon={<X aria-hidden="true" size={18} />} onClick={onClose} /> : null}
+          {close ? <IconButton label={closeLabel} icon={<X aria-hidden="true" size={18} />} onClick={close} /> : null}
         </header>
       ) : null}
       {/* Focusable so keyboard users can scroll a long panel. */}
@@ -72,7 +77,8 @@ export function Panel({
         aria-labelledby={heading ? headingId : undefined}
         aria-label={heading ? undefined : "Panel"}
       >
-        {children}
+        {/* Panels inside this one never take the sheet's close button. */}
+        <SheetContext.Provider value={null}>{children}</SheetContext.Provider>
       </div>
       {footer && !collapsed ? <footer className="rgl-panel__footer">{footer}</footer> : null}
     </section>

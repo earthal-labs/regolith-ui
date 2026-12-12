@@ -104,7 +104,7 @@ export function Chart({
   if (data.status === "none")
     return (
       <PanelBox className={classes}>
-        <p className="rgl-muted">This collection has no GeoParquet data to chart.</p>
+        <p className="rgl-muted">No table data to chart.</p>
       </PanelBox>
     );
   if (data.status === "too-big")

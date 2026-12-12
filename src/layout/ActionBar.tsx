@@ -1,5 +1,5 @@
 import { ChevronsLeft, ChevronsRight, Ellipsis } from "lucide-react";
-import { Fragment, useEffect, useState, type ComponentType, type ReactNode } from "react";
+import { Fragment, useEffect, useRef, useState, type ComponentType, type ReactNode } from "react";
 import { isNarrowScreen as narrowScreen } from "../ui/media";
 import { PHONE_SHEET_EVENT } from "../ui/phoneSheet";
 import { Panel } from "./Panel";
@@ -172,8 +172,25 @@ export function ActionPanels({ items, defaultActive, label, primary = 4, classNa
         </ul>
       </Panel>
     ) : null;
+  // On a phone the open panel sits right on top of the tab bar, whatever the bar's height (labels, safe area, text size).
+  const root = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const host = root.current;
+    const bar = host?.querySelector<HTMLElement>(":scope > .rgl-actionbar");
+    if (!host || !bar || typeof ResizeObserver === "undefined") return;
+    // From the bottom of the screen to the top of the bar, so a safe-area inset under the bar counts too.
+    const measure = () => host.style.setProperty("--rgl-sheetbar-h", `${Math.max(0, window.innerHeight - bar.getBoundingClientRect().top)}px`);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(bar);
+    window.addEventListener("resize", measure);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", measure);
+    };
+  }, [active]);
   return (
-    <div className={["rgl-actionpanels", className].filter(Boolean).join(" ")} data-open={current || more ? true : undefined}>
+    <div ref={root} className={["rgl-actionpanels", className].filter(Boolean).join(" ")} data-open={current || more ? true : undefined}>
       <ActionBar items={items} active={active} onChange={setActive} expanded={expanded} onExpandedChange={setExpanded} label={label} primary={primary} />
       {current ? (
         <Panel heading={current.label} description={current.description} onClose={() => setActive(null)} className="rgl-actionpanels__panel">

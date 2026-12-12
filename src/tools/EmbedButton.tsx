@@ -72,7 +72,7 @@ export function EmbedButton({ embedUrl: base, title, label = "Embed", className 
         }
       >
         <div className="rgl-embed-form">
-          <p className="rgl-muted">Paste this code into a web page to show this view: the same place, layers and time.</p>
+          <p className="rgl-muted">Paste into a web page to show this view.</p>
           <SegmentedControl
             label="Size"
             options={(Object.keys(SIZES) as SizeKey[]).map((k) => ({ value: k, label: SIZES[k].label }))}

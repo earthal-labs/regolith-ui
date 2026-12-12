@@ -86,7 +86,7 @@ export function AttributeTable({ collectionId, pageSize = 25, columns: only, def
   if (!asset)
     return (
       <PanelBox className={classes}>
-        <p className="rgl-muted">This collection has no GeoParquet data to tabulate.</p>
+        <p className="rgl-muted">No table data.</p>
       </PanelBox>
     );
   if (status === "too-big")

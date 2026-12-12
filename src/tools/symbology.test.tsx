@@ -66,7 +66,7 @@ describe("SymbologyPanel", () => {
     // A number field starts as a continuous ramp over its real values (nulls, blanks and text left out).
     fireEvent.change(by, { target: { value: "POP" } });
     await waitFor(() => expect(ctx.symbology[COUNTIES]).toMatchObject({ type: "continuous", field: "POP", min: 10, max: 90 }));
-    expect(screen.getByText(/From the features loaded in this view/)).toBeTruthy();
+    expect(screen.getByText(/From this view/)).toBeTruthy();
 
     // Classes: natural breaks by default, then edit a break by hand.
     fireEvent.click(screen.getByRole("radio", { name: "Classes" }));
@@ -114,7 +114,7 @@ describe("SymbologyPanel", () => {
     render(wrap(<SymbologyPanel collectionId={COUNTRIES} />, {}, [COUNTRIES]));
     await waitFor(() => expect(screen.getByRole("status").textContent).toMatch(/own colours/));
     act(() => ctx.setVisible(COUNTRIES, false));
-    expect(screen.getByText(/Turn this layer on/)).toBeTruthy();
+    expect(screen.getByText(/Turn the layer on/)).toBeTruthy();
   });
 
   it("ignores a saved style whose field the data no longer has", async () => {
@@ -123,6 +123,6 @@ describe("SymbologyPanel", () => {
     act(() => ctx.setSymbology(COUNTIES, { type: "continuous", field: "GONE", min: 0, max: 1 }));
     // The panel doesn't crash or pretend: no field is chosen and the layer's own style options stay available.
     expect((screen.getByRole("combobox", { name: "Colour by" }) as HTMLSelectElement).value).toBe("");
-    expect(screen.getByText(/no longer has/).textContent).toMatch(/GONE/);
+    expect(screen.getByText(/is gone/).textContent).toMatch(/GONE/);
   });
 });

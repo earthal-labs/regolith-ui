@@ -26,7 +26,7 @@ Pre-release (v0): the API may change before 1.0. Not on npm yet: install a relea
 ```json
 {
   "dependencies": {
-    "@earthal-labs/regolith-ui": "git+https://github.com/earthal-labs/regolith-ui.git#v0.58.0",
+    "@earthal-labs/regolith-ui": "git+https://github.com/earthal-labs/regolith-ui.git#v0.58.1",
     "maplibre-gl": "^6",
     "react": "^19",
     "react-dom": "^19"

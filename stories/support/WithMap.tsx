@@ -36,7 +36,7 @@ export function WithMap({
       {children}
       <style>{`
         .tool-demo__side { inline-size: min(340px, 35vw); overflow: auto; padding: 12px; display: grid; grid-auto-rows: max-content; gap: 12px; align-content: start; background: var(--rgl-surface); }
-        @media (max-width: 720px) { .tool-demo__side { inline-size: auto; overflow: visible; padding-block-start: 2.75rem; } }
+        @media (max-width: 720px) { .tool-demo__side { inline-size: auto; overflow: visible; } }
       `}</style>
       <Shell start={<div className="tool-demo__side">{side}</div>} startLabel={label} startIcon={icon} bottom={bottom} bottomLabel={bottomLabel}>
         <Map label="Map" bounds={bounds}>

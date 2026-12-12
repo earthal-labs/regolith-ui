@@ -1,6 +1,7 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { PHONE_SHEET_EVENT } from "../ui/phoneSheet";
+import { Panel } from "./Panel";
 import { Shell } from "./Shell";
 
 let narrow = true;
@@ -55,5 +56,25 @@ describe("Shell on a phone", () => {
       window.dispatchEvent(new CustomEvent(PHONE_SHEET_EVENT, { detail: "feature" }));
     });
     expect(container.querySelector(".rgl-shell__start")!.hasAttribute("data-open")).toBe(false);
+  });
+
+  it("lends its close button to the panel inside, so the sheet has one header row", () => {
+    render(
+      <Shell
+        startLabel="Filter"
+        start={
+          <Panel heading="Filter">
+            <Panel heading="Inner">x</Panel>
+          </Panel>
+        }
+      >
+        <div>map</div>
+      </Shell>,
+    );
+    const closes = screen.getAllByRole("button", { name: "Close filter" });
+    expect(closes).toHaveLength(1);
+    expect(closes[0]!.closest(".rgl-panel__header")?.textContent).toContain("Filter");
+    fireEvent.click(screen.getByRole("button", { name: "Filter" }));
+    expect(document.activeElement).toBe(closes[0]);
   });
 });
