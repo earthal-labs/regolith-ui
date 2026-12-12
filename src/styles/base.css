@@ -7,7 +7,12 @@
 .rgl-card,
 .rgl-avatar,
 .rgl-segmented,
-.rgl-switch-label {
+.rgl-switch-label,
+.rgl-check,
+.rgl-radiogroup,
+.rgl-slider,
+.rgl-swatches,
+.rgl-panel {
   font-family: var(--rgl-font);
 }
 /* Scroll containers are the containing block of the visually hidden text inside them. Without this, an absolutely

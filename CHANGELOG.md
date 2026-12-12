@@ -6,6 +6,14 @@ All notable changes to this project are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.57.1] - 2026-12-12
+
+### Fixed
+
+- Checkboxes, radio groups, sliders, swatch pickers and panels placed on their own use the library's typeface (they fell
+  back to the browser's serif font outside a panel or page).
+- `ConfirmDialog` spaces its content (text, a checkbox, the type-to-confirm field) instead of stacking it edge to edge.
+
 ## [0.57.0] - 2026-12-12
 
 Every compound component is now built from the library's own base components. Before this release, tool panels,
