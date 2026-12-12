@@ -12,6 +12,12 @@
 .rgl-radiogroup,
 .rgl-slider,
 .rgl-swatches,
+.rgl-fsearch,
+.rgl-copy,
+.rgl-dropdown,
+.rgl-accordion,
+.rgl-markdown,
+.rgl-pagehead,
 .rgl-panel {
   font-family: var(--rgl-font);
 }

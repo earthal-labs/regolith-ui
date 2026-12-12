@@ -472,7 +472,7 @@
 .rgl-tag--warning {
   background: var(--rgl-warning-soft);
   border-color: var(--rgl-warning-line);
-  color: #92400e;
+  color: color-mix(in srgb, var(--rgl-warning) 78%, var(--rgl-text));
 }
 .rgl-tag--error {
   background: var(--rgl-error-soft);

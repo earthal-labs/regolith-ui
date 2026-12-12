@@ -68,5 +68,6 @@
   --rgl-hero-muted: #b9c3d6;
 
   background: var(--rgl-page);
+  background-repeat: no-repeat;
   color: var(--rgl-text);
 }

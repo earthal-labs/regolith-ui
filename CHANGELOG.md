@@ -27,6 +27,8 @@ and a frosted-glass theme ship as examples, and a theme can be written as a type
 
 ### Fixed
 
+- `PageHeader`, `Accordion`, `Combobox`, `CopyField`, `Dropdown` and `Markdown` placed on their own use the library's
+  typeface instead of the browser's serif.
 - Dialogs and map popups draw their own background instead of the browser's, so they follow a theme's colours.
 - Dataset card badges, the hero search box, the coordinates readout and the catalog's count badge use theme tokens
   instead of fixed white.

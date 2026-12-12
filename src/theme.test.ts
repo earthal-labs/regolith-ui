@@ -29,7 +29,7 @@ describe("theme tokens", () => {
     const name = file.replace(/\.css$/, "");
     expect([...css.matchAll(/([^{}]+)\{/g)].map((m) => m[1]!.trim())).toEqual([`.rgl-theme-${name}`]);
     const props = [...css.matchAll(/(?:^|;|\{)\s*([a-z-]+)\s*:/g)].map((m) => m[1]!);
-    const unknown = props.filter((p) => (p.startsWith("--") ? !known.has(p) : !["color-scheme", "background", "color"].includes(p)));
+    const unknown = props.filter((p) => (p.startsWith("--") ? !known.has(p) : !["color-scheme", "background", "background-repeat", "color"].includes(p)));
     expect(unknown).toEqual([]);
   });
 });
