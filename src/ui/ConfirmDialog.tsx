@@ -4,6 +4,7 @@ import { Notice } from "../layout/feedback";
 import { CapIcon } from "./CapIcon";
 import { Dialog } from "./Dialog";
 import { Button } from "./Button";
+import { TextField } from "./TextField";
 
 export interface ConfirmDialogProps {
   open: boolean;
@@ -18,15 +19,31 @@ export interface ConfirmDialogProps {
   /** Default "Confirm" ("Delete" for danger). Name the action: "Remove layer", not "OK". */
   confirmLabel?: ReactNode;
   cancelLabel?: ReactNode;
+  /** For a step that can't be undone (deleting a site): the reader types this word, such as the site's name, before
+   * the confirm button turns on. */
+  confirmText?: string;
 }
 
 /** Ask before an action: one question, a cancel and a named confirm button.  */
-export function ConfirmDialog({ open, onClose, heading, children, onConfirm, kind = "default", confirmLabel, cancelLabel = "Cancel" }: ConfirmDialogProps) {
+export function ConfirmDialog({
+  open,
+  onClose,
+  heading,
+  children,
+  onConfirm,
+  kind = "default",
+  confirmLabel,
+  cancelLabel = "Cancel",
+  confirmText,
+}: ConfirmDialogProps) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [typed, setTyped] = useState("");
+  const matches = !confirmText || typed.trim() === confirmText;
   const close = () => {
     if (busy) return;
     setError(null);
+    setTyped("");
     onClose();
   };
   const confirm = () => {
@@ -37,6 +54,7 @@ export function ConfirmDialog({ open, onClose, heading, children, onConfirm, kin
       (result as Promise<unknown>).then(
         () => {
           setBusy(false);
+          setTyped("");
           onClose();
         },
         (e: unknown) => {
@@ -44,7 +62,10 @@ export function ConfirmDialog({ open, onClose, heading, children, onConfirm, kin
           setError(e instanceof Error ? e.message : String(e ?? "Something went wrong"));
         },
       );
-    } else onClose();
+    } else {
+      setTyped("");
+      onClose();
+    }
   };
   const Icon = kind === "danger" ? AlertTriangle : Info;
   return (
@@ -68,13 +89,14 @@ export function ConfirmDialog({ open, onClose, heading, children, onConfirm, kin
           <Button onClick={close} disabled={busy}>
             {cancelLabel}
           </Button>
-          <Button variant={kind === "danger" ? "danger" : "primary"} onClick={confirm} loading={busy} disabled={busy}>
+          <Button variant={kind === "danger" ? "danger" : "primary"} onClick={confirm} loading={busy} disabled={busy || !matches}>
             {confirmLabel ?? (kind === "danger" ? "Delete" : "Confirm")}
           </Button>
         </>
       }
     >
       {children}
+      {confirmText ? <TextField label={`Type ${confirmText} to confirm`} value={typed} onChange={setTyped} autoComplete="off" /> : null}
       {error ? (
         <Notice kind="error" title="That didn't work" className="rgl-confirm__error">
           {error}

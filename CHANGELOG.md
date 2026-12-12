@@ -24,6 +24,7 @@ boxes; those copies are gone, and a test stops them coming back.
 - `PanelBox` (the panel surface without a header), `CardLink` (a whole card that opens something), `Card` `media` and
   `as`, `CopyList` and `CopyRow`, `FilePicker`, `PlayButton` and `CopyButton` `tooltip` are exported for apps to use.
 - `SearchBox` `size` and `variant="hero"`.
+- `ConfirmDialog` `confirmText`: the reader types a word, such as a site's name, before the confirm button turns on.
 - Gallery pages for every new piece under Components, and stories for text field sizes, multiline and custom controls.
 - A test (`src/base-components.test.ts`) that fails when a component or gallery story writes a raw button, select,
   textarea or input, or copies a base component's class name, outside the base components.
