@@ -385,7 +385,9 @@
 }
 .rgl-home__featured {
   flex: none;
-  background: var(--rgl-bg);
+  background: var(--rgl-raised, var(--rgl-bg));
+  -webkit-backdrop-filter: var(--rgl-raised-blur, none);
+  backdrop-filter: var(--rgl-raised-blur, none);
   border-block-start: 1px solid var(--rgl-border);
 }
 .rgl-home__featuredinner {
@@ -414,7 +416,9 @@
   padding: 0.5rem;
   border: 1px solid var(--rgl-border);
   border-radius: var(--rgl-radius);
-  background: var(--rgl-bg);
+  background: var(--rgl-raised, var(--rgl-bg));
+  -webkit-backdrop-filter: var(--rgl-raised-blur, none);
+  backdrop-filter: var(--rgl-raised-blur, none);
   color: var(--rgl-text);
   text-decoration: none;
 }
@@ -429,7 +433,7 @@
   flex: none;
   inline-size: 3.5rem;
   block-size: 3.5rem;
-  border-radius: 4px;
+  border-radius: var(--rgl-radius-sm);
   object-fit: cover;
   background: var(--rgl-surface);
 }
@@ -666,7 +670,7 @@
   place-items: center;
   inline-size: 2.5rem;
   block-size: 2.5rem;
-  border-radius: 999px;
+  border-radius: var(--rgl-radius-pill);
   background: rgb(94 234 212 / 0.16);
   color: #99f6e4;
 }

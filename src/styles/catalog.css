@@ -118,9 +118,9 @@
   min-inline-size: 1.15rem;
   block-size: 1.15rem;
   padding-inline: 0.2rem;
-  border-radius: 999px;
+  border-radius: var(--rgl-radius-pill);
   background: var(--rgl-accent);
-  color: #fff;
+  color: var(--rgl-accent-text);
   font-size: var(--rgl-font-xs);
 }
 .rgl-discover__active {
@@ -297,7 +297,9 @@
   display: flex;
   flex-direction: column;
   min-inline-size: 0;
-  background: var(--rgl-bg);
+  background: var(--rgl-raised, var(--rgl-bg));
+  -webkit-backdrop-filter: var(--rgl-raised-blur, none);
+  backdrop-filter: var(--rgl-raised-blur, none);
   border: 1px solid var(--rgl-border);
   border-radius: calc(var(--rgl-radius) + 4px);
   overflow: hidden;
@@ -349,8 +351,8 @@
   align-items: center;
   gap: 0.3rem;
   padding: 0.2rem 0.55rem;
-  border-radius: 999px;
-  background: rgb(255 255 255 / 0.94);
+  border-radius: var(--rgl-radius-pill);
+  background: color-mix(in srgb, var(--rgl-bg) 94%, transparent);
   color: var(--rgl-text);
   font-size: var(--rgl-font-xs);
   font-weight: 600;
@@ -508,7 +510,7 @@
   inset-inline-end: 0.6rem;
 }
 .rgl-dcard__badge .rgl-badge {
-  background: rgb(255 255 255 / 0.94);
+  background: color-mix(in srgb, var(--rgl-bg) 94%, transparent);
   border-color: transparent;
   box-shadow: var(--rgl-shadow-sm);
   color: var(--rgl-text);
@@ -516,7 +518,7 @@
   align-items: center;
   block-size: 1.6rem;
   padding: 0 0.55rem;
-  border-radius: 999px;
+  border-radius: var(--rgl-radius-pill);
   font-size: var(--rgl-font-xs);
   font-weight: 600;
   line-height: 1;
@@ -757,5 +759,7 @@
   padding: 0;
   border: 1px solid var(--rgl-border);
   border-radius: var(--rgl-radius);
-  background: var(--rgl-bg);
+  background: var(--rgl-raised, var(--rgl-bg));
+  -webkit-backdrop-filter: var(--rgl-raised-blur, none);
+  backdrop-filter: var(--rgl-raised-blur, none);
 }

@@ -5,6 +5,8 @@ import { createElement, Fragment, useLayoutEffect } from "react";
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
 import { BRAND_SWATCHES, brandColorVars } from "../src";
 import "../src/styles.css";
+import "../src/themes/frost.css";
+import "../src/themes/mission.css";
 
 setWorkerUrl(workerUrl);
 
@@ -25,16 +27,21 @@ const viewports = {
 const withSettings: Decorator = (Story, context) => {
   const accent = context.globals.accent as string | undefined;
   const textSize = (context.globals.textSize as string | undefined) ?? "100%";
+  // Stories that set their own theme (the Theming section) opt out with `parameters: { ownTheme: true }`.
+  const theme = context.parameters.ownTheme ? "default" : ((context.globals.theme as string | undefined) ?? "default");
   useLayoutEffect(() => {
     const root = document.documentElement;
     const vars = brandColorVars(accent && accent !== "default" ? accent : undefined);
     for (const [name, value] of Object.entries(vars)) root.style.setProperty(name, value);
     root.style.fontSize = textSize === "100%" ? "" : textSize;
+    // A ready-made theme is one class on any ancestor; <html> here, so the page behind the story takes it too.
+    if (theme !== "default") root.classList.add(`rgl-theme-${theme}`);
     return () => {
       for (const name of Object.keys(vars)) root.style.removeProperty(name);
       root.style.fontSize = "";
+      if (theme !== "default") root.classList.remove(`rgl-theme-${theme}`);
     };
-  }, [accent, textSize]);
+  }, [accent, textSize, theme]);
   return createElement(Fragment, null, createElement(Story));
 };
 
@@ -47,11 +54,24 @@ const preview: Preview = {
     controls: { expanded: true, sort: "requiredFirst" },
   },
   globalTypes: {
+    theme: {
+      description: "A ready-made theme from src/themes, applied to the whole page",
+      toolbar: {
+        title: "Theme",
+        icon: "paintbrush",
+        items: [
+          { value: "default", title: "Default theme" },
+          { value: "mission", title: "Mission (dark)" },
+          { value: "frost", title: "Frost (glass)" },
+        ],
+        dynamicTitle: true,
+      },
+    },
     accent: {
       description: "Accent colour, as a site's brand sets it",
       toolbar: {
         title: "Accent",
-        icon: "paintbrush",
+        icon: "contrast",
         items: [{ value: "default", title: "Default" }, ...BRAND_SWATCHES.slice(1).map((s) => ({ value: s.value, title: s.label }))],
         dynamicTitle: true,
       },
@@ -71,6 +91,6 @@ const preview: Preview = {
       },
     },
   },
-  initialGlobals: { accent: "default", textSize: "100%" },
+  initialGlobals: { theme: "default", accent: "default", textSize: "100%" },
 };
 export default preview;

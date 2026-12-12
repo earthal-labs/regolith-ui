@@ -171,7 +171,7 @@ function BrandPreview({ brand, fallbackName }: { brand: SiteBrand; fallbackName:
       <div className="rgl-brandpreview__bar" aria-hidden="true">
         {logo && brandImageOk(logo) ? <img className="rgl-brandpreview__logo" src={logo} alt="" /> : null}
         <span className="rgl-brandpreview__name rgl-trim">{brand.name?.trim() || fallbackName}</span>
-        <span className="rgl-brandpreview__tabitem" style={{ background: `color-mix(in srgb, ${accent} 10%, white)` }}>
+        <span className="rgl-brandpreview__tabitem" style={{ background: `color-mix(in srgb, ${accent} 10%, var(--rgl-bg))` }}>
           Catalog
         </span>
       </div>

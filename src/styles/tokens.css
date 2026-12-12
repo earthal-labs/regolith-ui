@@ -38,7 +38,10 @@
   --rgl-font-sm: 0.8rem;
   --rgl-font-md: 0.875rem;
   --rgl-font-lg: 1.05rem;
+  /* Corners: small pieces (chips, swatches, inputs' inner parts), everything else, round pills (switches, badges). */
+  --rgl-radius-sm: 4px;
   --rgl-radius: 6px;
+  --rgl-radius-pill: 999px;
   --rgl-gap: 0.75rem;
   /* Spacing scale (Stack, Group and the components' own gaps). */
   --rgl-space-xs: 0.25rem;
@@ -49,7 +52,18 @@
   /* Danger actions and the dark hero band */
   --rgl-danger: #b42318;
   --rgl-danger-hover: #912018;
+  --rgl-danger-text: #ffffff;
   --rgl-hero-bg: radial-gradient(120% 140% at 85% 0%, #2a6fd1 0%, #134080 38%, #0b1f3a 78%);
   --rgl-hero-text: #ffffff;
   --rgl-hero-muted: #c9d6ea;
+  /*
+   * Optional tokens. They are left unset so that each one follows the token it falls back to wherever a theme
+   * changes that one (a custom property set here would keep :root's value). Set them in a theme to change them:
+   *   --rgl-heading-font      typeface of headings and titles         (falls back to --rgl-font)
+   *   --rgl-heading-case      letter case of headings: none | uppercase (none)
+   *   --rgl-heading-tracking  letter spacing of headings              (normal)
+   *   --rgl-page              the page behind everything: a colour, gradient or image (--rgl-surface)
+   *   --rgl-raised            panels, cards, menus, dialogs, sheets and map overlays (--rgl-bg)
+   *   --rgl-raised-blur       backdrop-filter behind raised surfaces, e.g. blur(18px) for frosted glass (none)
+   */
 }

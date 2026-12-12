@@ -311,6 +311,8 @@ export { BUILT_IN_ROLES, privilegesOf, can, canEditItem, canManageGroup, rolesWi
 export { PortalError } from "./portal/types";
 export type * from "./portal/types";
 export { brandColorVars, brandImageOk, brandColorOk, contrastRatio, readableAccent, siteBrandFields, BRAND_DATA_URL_MAX } from "./portal/brandCore";
+export { THEME_TOKENS, themeStyle, themeCss, accentTheme } from "./theme";
+export type { RegolithTheme, ThemeToken } from "./theme";
 export { applyItemDetails, itemDetailsFields, itemDetailsOf, parseTags, SUMMARY_MAX } from "./portal/itemDetails";
 
 // ---------------------------------------------------------------------------------------------------------------------

@@ -16,7 +16,7 @@ export const Marketplace: Story = {
     const [opened, setOpened] = useState<string | null>(null);
     return (
       <PortolanProvider catalogUrl={SAMPLE_CATALOG_URL} fetch={sampleFetch}>
-        <div style={{ background: "#f5f7fa", minHeight: "100vh" }}>
+        <div style={{ background: "var(--rgl-page, var(--rgl-surface))", minHeight: "100vh" }}>
           <DataCatalog hero onOpen={(c) => setOpened(c.title)} />
           {opened ? (
             <p role="status" style={{ textAlign: "center", fontFamily: "system-ui", paddingBottom: 24 }}>
@@ -34,7 +34,7 @@ export const ListLayout: Story = {
   name: "Marketplace: list",
   render: () => (
     <PortolanProvider catalogUrl={SAMPLE_CATALOG_URL} fetch={sampleFetch}>
-      <div style={{ background: "#f5f7fa", minHeight: "100vh" }}>
+      <div style={{ background: "var(--rgl-page, var(--rgl-surface))", minHeight: "100vh" }}>
         <DataCatalog defaultLayout="list" defaultSort="updated" headingLevel={2} onOpen={() => {}} />
       </div>
     </PortolanProvider>

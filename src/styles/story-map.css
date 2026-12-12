@@ -9,7 +9,9 @@
   background: var(--rgl-surface);
 }
 .rgl-story__header {
-  background: var(--rgl-bg);
+  background: var(--rgl-raised, var(--rgl-bg));
+  -webkit-backdrop-filter: var(--rgl-raised-blur, none);
+  backdrop-filter: var(--rgl-raised-blur, none);
   border-bottom: 1px solid var(--rgl-border);
 }
 .rgl-story__body {
@@ -33,7 +35,9 @@
   grid-row: 1;
   overflow-y: auto;
   overscroll-behavior: contain;
-  background: var(--rgl-bg);
+  background: var(--rgl-raised, var(--rgl-bg));
+  -webkit-backdrop-filter: var(--rgl-raised-blur, none);
+  backdrop-filter: var(--rgl-raised-blur, none);
   border-right: 1px solid var(--rgl-border);
   padding: 1rem;
   display: flex;
@@ -63,7 +67,9 @@
   padding: 1rem;
   border: 1px solid var(--rgl-border);
   border-radius: var(--rgl-radius);
-  background: var(--rgl-bg);
+  background: var(--rgl-raised, var(--rgl-bg));
+  -webkit-backdrop-filter: var(--rgl-raised-blur, none);
+  backdrop-filter: var(--rgl-raised-blur, none);
   transition: background-color 0.2s;
   scroll-margin-block-start: 1rem;
 }

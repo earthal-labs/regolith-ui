@@ -6,6 +6,33 @@ All notable changes to this project are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.59.0] - 2026-12-12
+
+Themes. The components can now take on a very different look from design tokens alone: a dark mission-control theme
+and a frosted-glass theme ship as examples, and a theme can be written as a typed object.
+
+### Added
+
+- Ready-made themes: `@earthal-labs/regolith-ui/themes/mission.css` (dark, square corners, uppercase titles) and
+  `/themes/frost.css` (translucent, blurred panels over the page or map, round corners). Import one after the
+  stylesheet and put `rgl-theme-mission` or `rgl-theme-frost` on any ancestor.
+- Tokens: `--rgl-page` (the background behind everything), `--rgl-raised` and `--rgl-raised-blur` (panels, cards,
+  menus, dialogs, sheets and map overlays, so they can be glass), `--rgl-heading-font`, `--rgl-heading-case` and
+  `--rgl-heading-tracking`, `--rgl-radius-sm`, `--rgl-radius-pill` and `--rgl-danger-text`. Every default looks as before.
+- `themeStyle(theme)`, `themeCss(theme, selector)`, `accentTheme(colour)`, `THEME_TOKENS` and the `RegolithTheme`
+  type (also in `/core`): a theme as an object the compiler checks, applied as `style` or written as a stylesheet.
+- Gallery: a **Theming** section (guide, the themes side by side, a portal and a map viewer in each, and a theme
+  builder that prints its code), and a **Theme** menu in the toolbar that shows any story in any theme.
+- `SMOKE_THEME=mission pnpm smoke` runs the browser checks with a theme on.
+
+### Fixed
+
+- `PageHeader`, `Accordion`, `Combobox`, `CopyField`, `Dropdown` and `Markdown` placed on their own use the library's
+  typeface instead of the browser's serif.
+- Dialogs and map popups draw their own background instead of the browser's, so they follow a theme's colours.
+- Dataset card badges, the hero search box, the coordinates readout and the catalog's count badge use theme tokens
+  instead of fixed white.
+
 ## [0.58.1] - 2026-12-12
 
 ### Changed

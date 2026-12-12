@@ -105,7 +105,7 @@
   gap: 0.35rem;
   block-size: 1.6rem;
   padding-inline: 0.6rem;
-  border-radius: 999px;
+  border-radius: var(--rgl-radius-pill);
   background: var(--rgl-accent-soft);
   color: var(--rgl-accent-hover);
   font-weight: 600;
@@ -131,7 +131,9 @@
   margin: 0;
   border: 1px solid var(--rgl-border);
   border-radius: calc(var(--rgl-radius) + 4px);
-  background: var(--rgl-bg);
+  background: var(--rgl-raised, var(--rgl-bg));
+  -webkit-backdrop-filter: var(--rgl-raised-blur, none);
+  backdrop-filter: var(--rgl-raised-blur, none);
   box-shadow: var(--rgl-shadow-sm);
 }
 .rgl-acct__person {
@@ -492,7 +494,9 @@
   min-inline-size: 0;
   border: 1px solid var(--rgl-border);
   border-radius: var(--rgl-radius);
-  background: var(--rgl-bg);
+  background: var(--rgl-raised, var(--rgl-bg));
+  -webkit-backdrop-filter: var(--rgl-raised-blur, none);
+  backdrop-filter: var(--rgl-raised-blur, none);
 }
 .rgl-formsections__item + .rgl-formsections__item {
   border-block-start: 1px solid var(--rgl-border);

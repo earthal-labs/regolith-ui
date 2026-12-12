@@ -136,7 +136,7 @@ span.rgl-item__thumb {
   gap: 0.35rem;
   block-size: 1.5rem;
   padding-inline: 0.6rem;
-  border-radius: 999px;
+  border-radius: var(--rgl-radius-pill);
   background: var(--rgl-accent-soft);
   color: var(--rgl-accent-hover);
   font-weight: 600;
@@ -177,7 +177,9 @@ span.rgl-item__thumb {
   padding-top: 0;
 }
 .rgl-item__card {
-  background: var(--rgl-bg);
+  background: var(--rgl-raised, var(--rgl-bg));
+  -webkit-backdrop-filter: var(--rgl-raised-blur, none);
+  backdrop-filter: var(--rgl-raised-blur, none);
   border: 1px solid var(--rgl-border);
   border-radius: calc(var(--rgl-radius) + 4px);
   padding: 1rem 1.1rem;
@@ -207,7 +209,9 @@ span.rgl-item__thumb {
   gap: 0.35rem;
 }
 .rgl-item__main {
-  background: var(--rgl-bg);
+  background: var(--rgl-raised, var(--rgl-bg));
+  -webkit-backdrop-filter: var(--rgl-raised-blur, none);
+  backdrop-filter: var(--rgl-raised-blur, none);
   border: 1px solid var(--rgl-border);
   border-radius: calc(var(--rgl-radius) + 4px);
   padding: 0.25rem 1.5rem 1.5rem;

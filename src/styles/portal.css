@@ -7,13 +7,15 @@
 }
 .rgl-portal {
   min-height: 100vh;
-  background: var(--rgl-surface);
+  background: var(--rgl-page, var(--rgl-surface));
   font-family: var(--rgl-font);
   color: var(--rgl-text);
 }
 .rgl-portal .rgl-shell__header {
   grid-row: 1;
-  background: var(--rgl-bg);
+  background: var(--rgl-raised, var(--rgl-bg));
+  -webkit-backdrop-filter: var(--rgl-raised-blur, none);
+  backdrop-filter: var(--rgl-raised-blur, none);
   border-bottom: 1px solid var(--rgl-border);
 }
 .rgl-portal__main {
@@ -122,7 +124,9 @@
   position: sticky;
   top: 0;
   z-index: 20;
-  background: var(--rgl-bg);
+  background: var(--rgl-raised, var(--rgl-bg));
+  -webkit-backdrop-filter: var(--rgl-raised-blur, none);
+  backdrop-filter: var(--rgl-raised-blur, none);
   border-bottom: 1px solid var(--rgl-border);
   font-family: var(--rgl-font);
 }
@@ -184,7 +188,7 @@
   display: inline-block;
   inline-size: 7rem;
   block-size: 0.9em;
-  border-radius: 4px;
+  border-radius: var(--rgl-radius-sm);
   background: var(--rgl-surface);
 }
 .rgl-portalbar__subtitle {
@@ -237,7 +241,7 @@
 .rgl-portalbar__tab:focus-visible {
   outline: 2px solid var(--rgl-focus);
   outline-offset: -4px;
-  border-radius: 4px;
+  border-radius: var(--rgl-radius-sm);
 }
 .rgl-portalbar__actions {
   display: flex;
@@ -375,7 +379,7 @@
   block-size: 1.9rem;
   padding: 0;
   justify-content: center;
-  border-radius: 999px;
+  border-radius: var(--rgl-radius-pill);
 }
 
 /* Web map viewer: the open map's title and its Save menu, at the start of the site bar's actions. */
@@ -504,7 +508,9 @@
 
 /* Site footer (v0.37): the administrator's links (Organization > Site > Footer links) along the foot of portal pages. */
 .rgl-sitefooter {
-  background: var(--rgl-bg);
+  background: var(--rgl-raised, var(--rgl-bg));
+  -webkit-backdrop-filter: var(--rgl-raised-blur, none);
+  backdrop-filter: var(--rgl-raised-blur, none);
   border-block-start: 1px solid var(--rgl-border);
   font-size: var(--rgl-font-sm);
   color: var(--rgl-muted);
