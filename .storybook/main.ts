@@ -6,7 +6,29 @@ const config: StorybookConfig = {
   framework: { name: "@storybook/react-vite", options: {} },
   staticDirs: [{ from: "../docs/brand", to: "/brand" }],
   core: { disableTelemetry: true },
-  // The landing page, then the basic pieces, the per-component playgrounds, then everything else in order. Storybook sorts the index when it builds it.
-  storySorts: [{ order: ["Introduction", "Foundations", ["Colours", "Type", "Buttons", "Cards", "Form controls", "Navigation"], "Playground", "*"] }],
+  // The order of the gallery's sidebar: from the base pieces up to whole apps, the way the package's exports are grouped.
+  storySorts: [
+    {
+      order: [
+        "Introduction",
+        "Getting started",
+        "Foundations",
+        "Components",
+        ["Buttons", "Inputs", "Feedback", "Overlays", "Navigation", "Data display"],
+        "Layout",
+        ["Stack and Group", "Panel", "PageHeader", "Shell", "ActionBar", "MapOverlay"],
+        "Map",
+        ["Map", "Layers", "Time", "TimeSlider", "Animated and wind layers", "Tools", "CompareMaps", "PointForecast", "PlaceSearch"],
+        "Data",
+        "Catalog",
+        ["DataCatalog", "DatasetCard", "CatalogHero", "CatalogBrowser and gallery"],
+        "Portal",
+        "Web maps",
+        "Templates",
+        ["CatalogExplorerApp", "CatalogPortalApp", "DataViewerApp", "TimeViewerApp", "DashboardApp", "StoryMapApp", "EmbedMapApp"],
+        "*",
+      ],
+    },
+  ],
 };
 export default config;

@@ -42,6 +42,12 @@
   --rgl-font-lg: 1.05rem;
   --rgl-radius: 6px;
   --rgl-gap: 0.75rem;
+  /* Spacing scale (Stack, Group and the components' own gaps). */
+  --rgl-space-xs: 0.25rem;
+  --rgl-space-sm: 0.5rem;
+  --rgl-space-md: 0.75rem;
+  --rgl-space-lg: 1rem;
+  --rgl-space-xl: 1.5rem;
 }
 
 .rgl-panel,
@@ -490,6 +496,16 @@
 .rgl-stack {
   display: grid;
   gap: var(--rgl-gap);
+}
+/* Stack and Group (v0.56): layout for any children. */
+.rgl-vstack {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+.rgl-group {
+  display: flex;
+  min-inline-size: 0;
 }
 .rgl-plain-list {
   list-style: none;

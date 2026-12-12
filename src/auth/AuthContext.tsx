@@ -25,7 +25,7 @@ export interface AuthAdapter {
   getToken?: () => Promise<string | null>;
 }
 
-const AuthContext = createContext<AuthAdapter | null>(null);
+const AuthContext = /* @__PURE__ */ createContext<AuthAdapter | null>(null);
 
 export interface AuthProviderProps {
   adapter: AuthAdapter;

@@ -29,27 +29,27 @@ into a working map portal: a searchable catalog, a page for every dataset, a map
 story here is live: click, search, filter, play the time slider and restyle layers.
 
 <div className="rgl-gallery">
-  <a href="./index.html?path=/story/portal--portal-app" target="_top">
+  <a href="./index.html?path=/story/portal-site-and-organization--portal-app" target="_top">
     <img src={portal} alt="" />
     <strong>Open-data portal</strong>
     <span>A home page, a searchable catalog, item pages and a map, with sign-in, groups and sharing.</span>
   </a>
-  <a href="./index.html?path=/story/data-discovery--marketplace" target="_top">
+  <a href="./index.html?path=/story/catalog-datacatalog--marketplace" target="_top">
     <img src={marketplace} alt="" />
     <strong>Data catalog</strong>
     <span>Search with filters and counts, and a card for every dataset, read straight from the catalog.</span>
   </a>
-  <a href="./index.html?path=/story/time-and-places--wind-flow" target="_top">
+  <a href="./index.html?path=/story/map-animated-and-wind-layers--wind-flow" target="_top">
     <img src={wind} alt="" />
     <strong>Time and weather</strong>
     <span>Animated forecasts, flowing wind and a time slider, from hourly files in the catalog.</span>
   </a>
-  <a href="./index.html?path=/story/templates--dashboard" target="_top">
+  <a href="./index.html?path=/story/templates-dashboardapp--dashboard" target="_top">
     <img src={dashboard} alt="" />
     <strong>Dashboard</strong>
     <span>Headline figures and charts for one dataset that follow the map and the filter.</span>
   </a>
-  <a href="./index.html?path=/story/data-discovery--item-page" target="_top">
+  <a href="./index.html?path=/story/data-item-page--item-page" target="_top">
     <img src={itemPage} alt="" />
     <strong>Item page</strong>
     <span>Everything about one dataset: overview, fields, files, history and ready-to-copy data links.</span>
@@ -63,18 +63,19 @@ story here is live: click, search, filter, play the time slider and restyle laye
 
 ## Find your way around
 
-- **Foundations**: the basics everything is built from: colours, type, buttons, cards, form controls and navigation.
-- **Playground**: try each component with live controls for its props and the width it gets. The toolbar above every
-  story also changes the accent colour, the text size and the screen size, from a small phone to a wide desktop.
-- **Templates**: whole apps from one catalog URL (explorer, data viewer, time viewer, portal, dashboard, story map, embedded map).
-- **Portal** and **Data discovery**: the pieces of an open-data site, from the hero search to members and sharing.
-- **Time and places**: time sliders, animated rasters, wind, and place search. These stories use a made-up weather catalog.
-- **Compare**: two maps kept in step, with a divider to drag or side by side, to compare two layers or two forecasts.
-- **Point forecast**: click a spot and see every forecast layer there over time.
-- **Tools**: layer list, symbology, basemaps, filters, tables, charts, measure and bookmarks.
-- **Feedback and states**, **Layout** and **UI building blocks**: the smaller pieces everything else is made of, all keyboard-operable.
+The sidebar goes from the smallest pieces up to whole apps, the same order as the package's exports.
 
-Each story has a **Docs** tab with its props, and the **Accessibility** panel checks it as you go.
+- **Getting started**: install, set up MapLibre and the stylesheet, and theme it to your site.
+- **Foundations**: colours, type, spacing and depth, as `--rgl-*` tokens you can override.
+- **Components**: buttons, inputs, feedback, overlays, navigation and data display. None of them needs a catalog.
+- **Layout**: `Stack` and `Group`, panels, page headers, and the frames of a map app.
+- **Map**: the map and its layers, time sliders, animated and wind layers, map tools, compare, point forecast and place search.
+- **Data**, **Catalog** and **Portal**: tables and charts, the searchable catalog and item pages, members, groups, sharing and the site.
+- **Web maps** and **Templates**: saved maps, and whole apps from one catalog URL.
+
+Every component page starts with a **Playground**: change its props in the controls below it, and the frame's width
+to see it reflow. The toolbar changes the accent colour, the text size and the screen size, from a small phone to a wide
+desktop, and the **Accessibility** panel checks each story as you go.
 
 ## Use it
 
@@ -101,8 +102,9 @@ import { PortolanProvider, CatalogBrowser, Map, CatalogLayers, FeatureInfo, Lege
 </PortolanProvider>;
 ```
 
-Install, catalog conventions and the full component list are in the [README on GitHub](https://github.com/earthal-labs/regolith-ui).
-The library is in pre-release: it is what runs every Regolith site today.
+Install and setup are in **Getting started**; the catalog fields the library reads are in
+[catalog conventions](https://github.com/earthal-labs/regolith-ui/blob/main/docs/catalog-conventions.md). The library is in
+pre-release: it is what runs every Regolith site today.
 
 The map stories read a copy of the public Portolan reference catalog. To try your own catalog, run the gallery locally with
-`STORYBOOK_CATALOG_URL` set (see the README's Develop section).
+`STORYBOOK_CATALOG_URL` set (see the README's Develop section on GitHub).

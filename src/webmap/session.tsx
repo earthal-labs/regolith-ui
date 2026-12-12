@@ -42,7 +42,7 @@ export interface WebMapSession {
   saveAs: (details: Partial<WebMapMeta>) => Promise<WebMapRecord>;
 }
 
-const SessionContext = createContext<WebMapSession | null>(null);
+const SessionContext = /* @__PURE__ */ createContext<WebMapSession | null>(null);
 
 /** The open web map, inside a map viewer that has one (CatalogExplorerApp with `webMaps` or `webMap`). */
 export function useWebMapSession(): WebMapSession | null {

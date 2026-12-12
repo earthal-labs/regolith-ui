@@ -3,7 +3,7 @@
 //
 //   pnpm build-storybook                        (STORYBOOK_CATALOG_URL=... to use a local catalog)
 //   node scripts/serve-static.mjs storybook-static 6006 &
-//   pnpm smoke                                  (SMOKE_ONLY=data-discovery,feedback for some stories only)
+//   pnpm smoke                                  (SMOKE_ONLY=components-buttons,catalog for some stories only)
 //
 // Needs Playwright with Chromium resolvable (`npm i -g playwright` or NODE_PATH pointing at it).
 import { mkdirSync, readFileSync } from "node:fs";
@@ -18,7 +18,7 @@ const base = process.env.STORYBOOK_URL ?? "http://localhost:6006";
 const out = resolve(".artifacts/screens");
 mkdirSync(out, { recursive: true });
 const index = await (await fetch(`${base}/index.json`)).json();
-// SMOKE_ONLY=data-discovery,feedback limits the run to stories whose id starts with one of these.
+// SMOKE_ONLY=components-buttons,catalog limits the run to stories whose id starts with one of these.
 const only = process.env.SMOKE_ONLY?.split(",").filter(Boolean);
 const stories = Object.values(index.entries).filter((e) => e.type === "story" && (!only || only.some((p) => e.id.startsWith(p))));
 const viewports = [

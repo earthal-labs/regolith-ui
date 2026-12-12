@@ -68,7 +68,7 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement>, Bu
 }
 
 /** The library's button: four variants, three sizes, optional icons and a loading state. A square icon button when it has an icon and no label. */
-export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
+export const Button = /* @__PURE__ */ forwardRef<HTMLButtonElement, ButtonProps>(function Button(
   { variant, size, fullWidth, icon, iconEnd, loading, className, children, type = "button", onClick, ...rest },
   ref,
 ) {
@@ -98,7 +98,7 @@ export interface ButtonLinkProps extends AnchorHTMLAttributes<HTMLAnchorElement>
 }
 
 /** A link that looks like a button, for actions that go somewhere (Add data, Open full map). */
-export const ButtonLink = forwardRef<HTMLAnchorElement, ButtonLinkProps>(function ButtonLink(
+export const ButtonLink = /* @__PURE__ */ forwardRef<HTMLAnchorElement, ButtonLinkProps>(function ButtonLink(
   { variant, size, fullWidth, icon, iconEnd, external, className, children, ...rest },
   ref,
 ) {
@@ -129,7 +129,7 @@ export interface IconButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonEle
 }
 
 /** A square button with only an icon: close, remove, zoom to, more actions. */
-export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(function IconButton(
+export const IconButton = /* @__PURE__ */ forwardRef<HTMLButtonElement, IconButtonProps>(function IconButton(
   { label, icon, variant = "ghost", size = "md", className, type = "button", ...rest },
   ref,
 ) {
