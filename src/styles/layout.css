@@ -181,12 +181,12 @@
 }
 /* Named columns and strips become sheets on phones (ShellProps startLabel/endLabel/bottomLabel): a tab bar under the
    map opens one at a time over the map, which keeps the whole screen. On larger screens they are plain columns. */
-.rgl-shell__sheetbar,
-.rgl-shell__sheetclose {
+.rgl-shell .rgl-shell__sheetbar,
+.rgl-shell .rgl-shell__sheetclose {
   display: none;
 }
 @media (max-width: 720px) {
-  .rgl-shell__sheetbar {
+  .rgl-shell .rgl-shell__sheetbar {
     display: block;
     flex: none;
     order: 2;
@@ -215,7 +215,7 @@
     box-shadow: var(--rgl-shadow-lg);
   }
   /* The close button sits in the sheet's top corner, beside the panel's own heading. */
-  .rgl-shell__sheet[data-open] > .rgl-shell__sheetclose {
+  .rgl-shell .rgl-shell__sheet[data-open] > .rgl-shell__sheetclose {
     display: inline-flex;
     position: absolute;
     inset-block-start: 0.45rem;
