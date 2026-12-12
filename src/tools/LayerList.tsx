@@ -8,6 +8,7 @@ import { Flow } from "../ui/Flow";
 import { EmptyState } from "../ui/Skeleton";
 import { SymbologyPanel } from "./SymbologyPanel";
 import { drawOrderFor, moveTo, reconcileOrder } from "./layerOrder";
+import { IconButton } from "../ui/Button";
 
 export interface LayerListProps {
   /** Offer Opacity in each layer's ⋯ menu. Default true. */
@@ -125,18 +126,16 @@ function LayerRow({
     >
       <div className="rgl-layerrow__head">
         {count > 1 ? (
-          <button
-            type="button"
-            className="rgl-icon-button rgl-layerrow__handle"
-            aria-label={`Reorder ${title}: drag, or use the up and down arrow keys`}
+          <IconButton
+            label={`Reorder ${title}: drag, or use the up and down arrow keys`}
+            icon={<GripVertical size={16} aria-hidden="true" />}
+            className="rgl-layerrow__handle"
             onPointerDown={onHandleDown}
             onPointerMove={onHandleMove}
             onPointerUp={onHandleUp}
             onPointerCancel={onHandleUp}
             onKeyDown={onHandleKey}
-          >
-            <GripVertical size={16} aria-hidden="true" />
-          </button>
+          />
         ) : null}
         {renaming ? (
           <RenameField
@@ -152,10 +151,9 @@ function LayerRow({
         )}
         <div className="rgl-layerrow__buttons">
           {toggle ? null : (
-            <button
-              type="button"
-              className="rgl-icon-button"
-              aria-label={hidden ? `Show ${title}` : `Hide ${title}`}
+            <IconButton
+              label={hidden ? `Show ${title}` : `Hide ${title}`}
+              icon={hidden ? <EyeOff size={16} aria-hidden="true" /> : <Eye size={16} aria-hidden="true" />}
               aria-pressed={hidden}
               onClick={() => {
                 if (hidden) setOpacity(id, lastOpacity || 1);
@@ -165,9 +163,7 @@ function LayerRow({
                 }
                 setHidden(!hidden);
               }}
-            >
-              {hidden ? <EyeOff size={16} aria-hidden="true" /> : <Eye size={16} aria-hidden="true" />}
-            </button>
+            />
           )}
           <Dropdown trigger={<MoreHorizontal size={16} aria-hidden="true" />} label={`Options for ${title}`} items={items} />
           {toggle ? <Switch checked={on} onChange={onSwitch} aria-label={`Show ${title} on the map`} /> : null}

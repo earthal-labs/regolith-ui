@@ -15,6 +15,7 @@ import { brandImageOk } from "../portal/brandCore";
 import { SiteBanner } from "../portal/SiteBanner";
 import type { MenuItem } from "../ui/Dropdown";
 import type { WebMapAdapter } from "../webmap/adapter";
+import { Button } from "../ui/Button";
 
 /** Options every template shares: where the data is, how to reach it, and how the header looks. */
 export interface AppBaseProps {
@@ -72,9 +73,7 @@ function AppError({ error, reset }: { error: Error; reset: () => void }) {
       <Notice kind="error" title="Something went wrong showing this map">
         <p>Try again, or reload the page.</p>
         <p className="rgl-muted">{error.message}</p>
-        <button type="button" className="rgl-button" onClick={reset}>
-          Try again
-        </button>
+        <Button onClick={reset}>Try again</Button>
       </Notice>
     </div>
   );

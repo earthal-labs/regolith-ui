@@ -1,5 +1,6 @@
 import { useEffect, useId, useState, type ReactElement } from "react";
 import { safeHref } from "../catalog/url";
+import { ButtonLink } from "../ui/Button";
 import type { PortolanCollection } from "../catalog/types";
 import { usePortolan } from "../context/PortolanContext";
 import { datasetFacts, facetOptions, freshnessLabel, isListed } from "../catalog/discovery";
@@ -186,8 +187,8 @@ export function HomePage({ onSearch, datasetsHref, onBrowse, onOpenItem, itemHre
           ) : null}
           <div className="rgl-home__buttons">
             {datasetsHref !== undefined || onBrowse ? (
-              <a
-                className="rgl-button rgl-button--primary"
+              <ButtonLink
+                variant="primary"
                 href={safeHref(datasetsHref ?? "#")}
                 onClick={
                   onBrowse
@@ -199,8 +200,8 @@ export function HomePage({ onSearch, datasetsHref, onBrowse, onOpenItem, itemHre
                     : undefined
                 }
               >
-                <span className="rgl-trim">Browse catalog</span>
-              </a>
+                Browse catalog
+              </ButtonLink>
             ) : null}
           </div>
         </div>

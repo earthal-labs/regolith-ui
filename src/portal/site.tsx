@@ -9,7 +9,6 @@ import { BRAND_DATA_URL_MAX, brandColorOk, brandImageOk, contrastRatio, readable
 import { usePortal, usePortalQuery } from "./PortalContext";
 import type { FeaturedContent as Featured, FooterLink, HomeContent, MapDefaults, OrganizationProfile, SiteBrand } from "./types";
 import { DEFAULT_BASEMAPS, type BasemapOption } from "../tools/BasemapGallery";
-import { CapIcon } from "../ui/CapIcon";
 import { Dialog } from "../ui/Dialog";
 import { SegmentedControl } from "../ui/SegmentedControl";
 import { Switch } from "../ui/Switch";
@@ -20,6 +19,7 @@ import { homeImageOk } from "./home";
 import { HomePreview } from "./homePreview";
 import { isWebMap } from "../catalog/webmap";
 import { BannerFields, bannerDraft, bannerProblems, bannerSummary, bannerToSave } from "./bannerEditor";
+import { Button, IconButton } from "../ui/Button";
 
 /** Accent colours to start from, each readable on white. The first is the library's own. */
 export const BRAND_SWATCHES: { value: string; label: string }[] = [
@@ -70,19 +70,14 @@ export function BrandImageField({ label, hint, value, onChange, shape = "logo" }
           <img src={value.trim()} alt="" />
         </span>
       ) : null}
-      <button
-        type="button"
-        className="rgl-icon-button"
+      <IconButton
+        label={`Upload a file for ${label.toLowerCase()}`}
+        icon={<ImageUp size={16} aria-hidden="true" />}
         onClick={() => fileRef.current?.click()}
-        aria-label={`Upload a file for ${label.toLowerCase()}`}
         title="Upload"
-      >
-        <ImageUp size={16} aria-hidden="true" />
-      </button>
+      />
       {value ? (
-        <button type="button" className="rgl-icon-button" onClick={() => onChange("")} aria-label={`Remove ${label.toLowerCase()}`} title="Remove">
-          <X size={16} aria-hidden="true" />
-        </button>
+        <IconButton label={`Remove ${label.toLowerCase()}`} icon={<X size={16} aria-hidden="true" />} onClick={() => onChange("")} title="Remove" />
       ) : null}
     </span>
   );
@@ -469,12 +464,9 @@ export function SiteSettings({ homeDefaults, headingLevel = 2, basemaps = DEFAUL
             <Switch label="Featured groups" checked={featuring} onChange={(on) => setHome({ featured: on })} />
           </div>
           <div>
-            <button type="button" className="rgl-button" onClick={() => setPreviewing(true)}>
-              <CapIcon>
-                <Eye size={16} aria-hidden="true" />
-              </CapIcon>
-              <span className="rgl-trim">Preview Home</span>
-            </button>
+            <Button onClick={() => setPreviewing(true)} icon={<Eye size={16} aria-hidden="true" />}>
+              Preview Home
+            </Button>
           </div>
         </>
       ),
@@ -555,24 +547,19 @@ export function SiteSettings({ homeDefaults, headingLevel = 2, basemaps = DEFAUL
                 status={linkBad(l) && l.href.trim() ? "invalid" : "idle"}
                 message={linkBad(l) && l.href.trim() ? "Use https://, mailto: or a path such as /terms." : undefined}
               />
-              <button
-                type="button"
-                className="rgl-icon-button rgl-footeredit__remove"
-                aria-label={`Remove ${l.label || "link"}`}
+              <IconButton
+                label={`Remove ${l.label || "link"}`}
+                icon={<X size={16} aria-hidden="true" />}
+                className="rgl-footeredit__remove"
                 onClick={() => setLinks(links.filter((_, j) => j !== i))}
-              >
-                <X size={16} aria-hidden="true" />
-              </button>
+              />
             </div>
           ))}
           {links.length < 6 ? (
             <div>
-              <button type="button" className="rgl-button" onClick={() => setLinks([...links, { label: "", href: "" }])}>
-                <CapIcon>
-                  <Plus size={16} aria-hidden="true" />
-                </CapIcon>
-                <span className="rgl-trim">Add link</span>
-              </button>
+              <Button onClick={() => setLinks([...links, { label: "", href: "" }])} icon={<Plus size={16} aria-hidden="true" />}>
+                Add link
+              </Button>
             </div>
           ) : null}
         </div>

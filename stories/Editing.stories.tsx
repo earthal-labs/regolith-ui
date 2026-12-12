@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
-import { ItemDetailsEditor, Markdown, MarkdownEditor, type ItemDetailsEdit } from "../src";
+import { Button, ItemDetailsEditor, Markdown, MarkdownEditor, type ItemDetailsEdit } from "../src";
 
 const meta = { title: "Editing", parameters: { layout: "padded" } } satisfies Meta;
 export default meta;
@@ -65,9 +65,9 @@ export const ItemDetails: Story = {
     });
     return (
       <header className="rgl-item__header rgl-hero" style={{ padding: 24 }}>
-        <button type="button" className="rgl-button" style={{ justifySelf: "start" }} onClick={() => setOpen(true)}>
+        <Button style={{ justifySelf: "start" }} onClick={() => setOpen(true)}>
           Edit
-        </button>
+        </Button>
         <ItemDetailsEditor open={open} onClose={() => setOpen(false)} kind="dataset" value={value} onSave={async (d) => setValue((v) => ({ ...v, ...d }))} />
       </header>
     );

@@ -1,4 +1,3 @@
-import { CapIcon } from "../ui/CapIcon";
 import { Database, Files, Grid3x3, LineChart, Map as MapIcon, Shapes, Table2 } from "lucide-react";
 import { datasetFacts, freshnessLabel } from "../catalog/discovery";
 import type { ElementType, ReactElement, ReactNode } from "react";
@@ -21,6 +20,7 @@ import { Avatar } from "../ui/Avatar";
 import { CollectionThumbnail } from "../ui/CollectionThumbnail";
 import { ItemHistory, useItemVersions } from "./ItemHistory";
 import { useReadme } from "./readme";
+import { Button } from "../ui/Button";
 
 export interface ItemDetailsProps {
   collectionId: string;
@@ -220,12 +220,9 @@ export function ItemDetails({ collectionId, headingLevel = 2, onOpenInMap, actio
           {(onOpenInMap && mappable) || actions ? (
             <div className="rgl-item__actions">
               {onOpenInMap && mappable ? (
-                <button type="button" className="rgl-button rgl-button--primary" onClick={onOpenInMap}>
-                  <CapIcon>
-                    <MapIcon size={16} aria-hidden="true" />
-                  </CapIcon>
-                  <span className="rgl-trim">View</span>
-                </button>
+                <Button variant="primary" onClick={onOpenInMap} icon={<MapIcon size={16} aria-hidden="true" />}>
+                  View
+                </Button>
               ) : null}
               {actions}
             </div>

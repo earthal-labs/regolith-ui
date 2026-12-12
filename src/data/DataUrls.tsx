@@ -3,6 +3,7 @@ import type { ElementType } from "react";
 import { downloadableAssets, formatLabel } from "../catalog/render";
 import type { PortolanAsset, PortolanCollection } from "../catalog/types";
 import { useCollection } from "../context/PortolanContext";
+import { IconButton } from "../ui/Button";
 import { Tooltip } from "../ui/Tooltip";
 import { useCopy } from "../ui/useCopy";
 
@@ -30,14 +31,12 @@ export function CopyRow({ name, url }: { name: string; url: string }) {
         {name}
       </span>
       <Tooltip text={copied ? "Copied" : "Copy URL"} placement="top">
-        <button
-          type="button"
-          className={`rgl-icon-button rgl-urls__copy${copied ? " rgl-button--done" : ""}`}
+        <IconButton
+          className={`rgl-urls__copy${copied ? " rgl-button--done" : ""}`}
           onClick={copy}
-          aria-label={`Copy URL for ${name}`}
-        >
-          {copied ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
-        </button>
+          label={`Copy URL for ${name}`}
+          icon={copied ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
+        />
       </Tooltip>
       <span role="status" className="rgl-visually-hidden">
         {copied ? `${name} URL copied` : ""}

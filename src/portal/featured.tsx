@@ -12,6 +12,7 @@ import { HomePreview } from "./homePreview";
 import { usePortal, usePortalQuery } from "./PortalContext";
 import type { FeaturedContent as Featured, HomeContent, PortalGroup } from "./types";
 import type { PortolanCollection } from "../catalog/types";
+import { IconButton } from "../ui/Button";
 
 export interface FeaturedContentProps {
   /** Opens a featured dataset. */
@@ -157,32 +158,23 @@ export function FeaturedPicks({ value: draft, onChange: setDraft, headingLevel =
           {draft.groups.map((id, i) => (
             <li key={id} className="rgl-picklist__row">
               <span className="rgl-picklist__name">{groupTitle(id)}</span>
-              <button
-                type="button"
-                className="rgl-icon-button"
-                aria-label={`Move ${groupTitle(id)} up`}
+              <IconButton
+                label={`Move ${groupTitle(id)} up`}
+                icon={<ArrowUp size={16} aria-hidden="true" />}
                 disabled={i === 0}
                 onClick={() => setDraft((d) => ({ ...d, groups: move(d.groups, i, i - 1) }))}
-              >
-                <ArrowUp size={16} aria-hidden="true" />
-              </button>
-              <button
-                type="button"
-                className="rgl-icon-button"
-                aria-label={`Move ${groupTitle(id)} down`}
+              />
+              <IconButton
+                label={`Move ${groupTitle(id)} down`}
+                icon={<ArrowDown size={16} aria-hidden="true" />}
                 disabled={i === draft.groups.length - 1}
                 onClick={() => setDraft((d) => ({ ...d, groups: move(d.groups, i, i + 1) }))}
-              >
-                <ArrowDown size={16} aria-hidden="true" />
-              </button>
-              <button
-                type="button"
-                className="rgl-icon-button"
-                aria-label={`Stop featuring ${groupTitle(id)}`}
+              />
+              <IconButton
+                label={`Stop featuring ${groupTitle(id)}`}
+                icon={<X size={16} aria-hidden="true" />}
                 onClick={() => setDraft((d) => ({ ...d, groups: d.groups.filter((x) => x !== id) }))}
-              >
-                <X size={16} aria-hidden="true" />
-              </button>
+              />
             </li>
           ))}
         </ol>

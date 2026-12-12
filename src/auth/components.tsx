@@ -7,6 +7,7 @@ import { Avatar } from "../ui/Avatar";
 import { ConfirmDialog } from "../ui/ConfirmDialog";
 import { useOptionalPortal } from "../portal/PortalContext";
 import type { Privilege } from "../portal/types";
+import { Button } from "../ui/Button";
 
 /** Shows its children only to a signed-in user. */
 export function SignedIn({ children }: { children?: ReactNode }) {
@@ -71,9 +72,9 @@ export function UserMenu({ items = [], signOut = true }: UserMenuProps) {
   if (auth?.status === "loading") return null;
   if (auth && (auth.status === "signed-out" || !auth.user)) {
     return (
-      <button type="button" className="rgl-button" onClick={auth.signIn}>
-        <LogIn size={16} aria-hidden="true" /> Sign in
-      </button>
+      <Button onClick={auth.signIn} icon={<LogIn size={16} aria-hidden="true" />}>
+        Sign in
+      </Button>
     );
   }
   const self = portal?.self;

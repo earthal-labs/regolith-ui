@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { ChevronRight, Layers, Settings } from "lucide-react";
 import { useState } from "react";
-import { Accordion, AccordionItem, Banner, CopyField, Dialog, Dropdown, Flow, SegmentedControl, Switch, Tooltip } from "../src";
+import { Accordion, AccordionItem, Banner, Button, CopyField, Dialog, Dropdown, Flow, IconButton, SegmentedControl, Switch, Tooltip } from "../src";
 
 const meta = { title: "UI building blocks", parameters: { layout: "padded" } } satisfies Meta;
 export default meta;
@@ -76,15 +76,15 @@ export const FlowStory: Story = {
           <ul style={{ margin: 0, padding: 0, listStyle: "none", display: "grid", gap: 2 }}>
             {["Counties", "Rivers", "Parks"].map((n) => (
               <li key={n}>
-                <button
-                  type="button"
-                  className="rgl-button rgl-button--quiet"
-                  style={{ inlineSize: "100%", justifyContent: "space-between" }}
+                <Button
+                  variant="quiet"
+                  fullWidth
+                  style={{ justifyContent: "space-between" }}
                   onClick={() => setOpen(n)}
+                  iconEnd={<ChevronRight size={16} aria-hidden="true" />}
                 >
-                  <span>{n}</span>
-                  <ChevronRight size={16} aria-hidden="true" />
-                </button>
+                  {n}
+                </Button>
               </li>
             ))}
           </ul>
@@ -122,20 +122,10 @@ export const DialogStory: Story = {
     const [open, setOpen] = useState(false);
     return (
       <div className="rgl-root" style={box}>
-        <button type="button" className="rgl-button" style={{ justifySelf: "start" }} onClick={() => setOpen(true)}>
+        <Button style={{ justifySelf: "start" }} onClick={() => setOpen(true)}>
           About this map
-        </button>
-        <Dialog
-          open={open}
-          onClose={() => setOpen(false)}
-          heading="About this map"
-          size="sm"
-          footer={
-            <button type="button" className="rgl-button" onClick={() => setOpen(false)}>
-              Close
-            </button>
-          }
-        >
+        </Button>
+        <Dialog open={open} onClose={() => setOpen(false)} heading="About this map" size="sm" footer={<Button onClick={() => setOpen(false)}>Close</Button>}>
           <p>Data comes straight from a Portolan catalog: no server in between.</p>
         </Dialog>
       </div>
@@ -149,9 +139,7 @@ export const TooltipStory: Story = {
   render: () => (
     <div className="rgl-root" style={{ ...box, paddingTop: 40 }}>
       <Tooltip text="Layers">
-        <button type="button" className="rgl-icon-button" aria-label="Layers">
-          <Layers size={18} aria-hidden="true" />
-        </button>
+        <IconButton label="Layers" icon={<Layers size={18} aria-hidden="true" />} />
       </Tooltip>
     </div>
   ),

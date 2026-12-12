@@ -5,7 +5,6 @@ import { Notice } from "../layout/feedback";
 import { PageHeader } from "../layout/PageHeader";
 import { ActionButton } from "../ui/ActionButton";
 import { Avatar } from "../ui/Avatar";
-import { CapIcon } from "../ui/CapIcon";
 import { Chip } from "../ui/Chip";
 import { Combobox } from "../ui/Combobox";
 import { ConfirmDialog } from "../ui/ConfirmDialog";
@@ -20,6 +19,7 @@ import { TextField } from "../ui/TextField";
 import { usePortal, usePortalQuery } from "./PortalContext";
 import { accessLabel, can, canManageGroup } from "./privileges";
 import type { Access, GroupMember, JoinPolicy, NewGroup, PortalGroup } from "./types";
+import { Button } from "../ui/Button";
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
@@ -93,12 +93,9 @@ export function GroupsBrowser({ groupHref, onOpenGroup, onCreated, headingLevel 
   const paged = usePaged(shown, 12, "Group pages", `${scope}:${text}`);
 
   const create = allowed("groups:create") ? (
-    <button type="button" className="rgl-button rgl-button--primary" onClick={() => setCreating(true)}>
-      <CapIcon>
-        <Plus size={16} aria-hidden="true" />
-      </CapIcon>
-      <span className="rgl-trim">Create group</span>
-    </button>
+    <Button variant="primary" onClick={() => setCreating(true)} icon={<Plus size={16} aria-hidden="true" />}>
+      Create group
+    </Button>
   ) : null;
   return (
     <section
@@ -156,13 +153,7 @@ export function GroupsBrowser({ groupHref, onOpenGroup, onCreated, headingLevel 
               icon={<Users size={28} />}
               heading={text ? "No groups match" : mine ? "You aren't in any groups" : "No groups yet"}
               headingLevel={headingLevel}
-              action={
-                mine && !text ? (
-                  <button type="button" className="rgl-button" onClick={() => setScope("all")}>
-                    Browse all groups
-                  </button>
-                ) : undefined
-              }
+              action={mine && !text ? <Button onClick={() => setScope("all")}>Browse all groups</Button> : undefined}
             ></EmptyState>
           )}
         </Fragment>
@@ -343,12 +334,9 @@ export function GroupMembers({ groupId, headingLevel = 3, className }: GroupMemb
         </H>
         <div className="rgl-members__actions">
           {manage ? (
-            <button type="button" className="rgl-button" onClick={() => setAdding(true)}>
-              <CapIcon>
-                <UserPlus size={16} aria-hidden="true" />
-              </CapIcon>
-              <span className="rgl-trim">Add members</span>
-            </button>
+            <Button onClick={() => setAdding(true)} icon={<UserPlus size={16} aria-hidden="true" />}>
+              Add members
+            </Button>
           ) : null}
           {group.data && self && !isMember && group.data.join === "open" && can(self, "groups:join") ? (
             <ActionButton kind="primary" onClick={() => run(() => adapter.joinGroup(groupId).then(refresh))} busyLabel="Joining">
@@ -439,9 +427,7 @@ function AddMembersDialog({ open, onClose, groupId, existing }: { open: boolean;
       heading="Add members"
       footer={
         <>
-          <button type="button" className="rgl-button" onClick={onClose}>
-            Cancel
-          </button>
+          <Button onClick={onClose}>Cancel</Button>
           <ActionButton
             kind="primary"
             disabled={!picked.length}

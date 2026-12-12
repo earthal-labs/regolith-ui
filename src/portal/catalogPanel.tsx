@@ -10,6 +10,8 @@ import { RowList, type RowListItem } from "../ui/RowList";
 import { EmptyState, Skeleton } from "../ui/Skeleton";
 import { usePortal, usePortalQuery } from "./PortalContext";
 import type { HealthFinding, HealthReport } from "./types";
+import { ButtonLink } from "../ui/Button";
+import { safeHref } from "../catalog/url";
 
 const SEVERITY = { error: 0, warning: 1, info: 2 } as const;
 const ICONS = {
@@ -162,9 +164,9 @@ export function CatalogPanel({ headingLevel = 2, className }: CatalogPanelProps)
               Usage
             </H>
             {u?.billingHref ? (
-              <a className="rgl-button" href={u.billingHref} target="_blank" rel="noreferrer">
-                <span className="rgl-trim">Billing</span>
-              </a>
+              <ButtonLink href={safeHref(u.billingHref)} external>
+                Billing
+              </ButtonLink>
             ) : null}
           </div>
           {usage.error ? <Notice kind="error">{usage.error}</Notice> : null}

@@ -6,11 +6,11 @@ import { DataCatalog } from "../discovery/DataCatalog";
 import { Notice } from "../layout/feedback";
 import { Tabs } from "../layout/Tabs";
 import { Avatar } from "../ui/Avatar";
-import { CapIcon } from "../ui/CapIcon";
 import { Skeleton } from "../ui/Skeleton";
 import { GroupFormDialog, GroupMembers } from "./groups";
 import { usePortal, usePortalQuery } from "./PortalContext";
 import { accessLabel, canManageGroup } from "./privileges";
+import { Button } from "../ui/Button";
 
 export interface GroupPageProps {
   groupId: string;
@@ -53,12 +53,9 @@ export function GroupPage({ groupId, onOpenItem, headingLevel = 1, className }: 
           </p>
         </div>
         {canManageGroup(self, g, members.data) ? (
-          <button type="button" className="rgl-button" onClick={() => setEditing(true)}>
-            <CapIcon>
-              <Settings size={16} aria-hidden="true" />
-            </CapIcon>
-            <span className="rgl-trim">Settings</span>
-          </button>
+          <Button onClick={() => setEditing(true)} icon={<Settings size={16} aria-hidden="true" />}>
+            Settings
+          </Button>
         ) : null}
       </header>
       {g.description ? <p className="rgl-grouppage__description">{g.description}</p> : null}

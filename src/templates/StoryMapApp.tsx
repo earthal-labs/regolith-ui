@@ -7,6 +7,7 @@ import { usePortolan } from "../context/PortolanContext";
 import { MapOverlay } from "../layout/MapOverlay";
 import { NARROW_SCREEN, prefersReducedMotion, useMediaQuery } from "../ui/media";
 import { AppHeader, AppProviders, type AppBaseProps } from "./AppFrame";
+import { Button } from "../ui/Button";
 
 /** One step of a story: text on the side, and the map view, layers and time it shows. */
 export interface StoryChapter {
@@ -193,9 +194,9 @@ function Story({ chapters, intro, outro, legend }: Pick<StoryMapAppProps, "chapt
                 </figure>
               ) : null}
               {next ? (
-                <button type="button" className="rgl-button rgl-button--quiet rgl-story__next" onClick={() => goTo(i + 1)}>
+                <Button variant="quiet" className="rgl-story__next" onClick={() => goTo(i + 1)}>
                   Next: {next.title}
-                </button>
+                </Button>
               ) : null}
             </section>
           );

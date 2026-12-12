@@ -10,7 +10,6 @@ import { DataCatalog } from "../discovery/DataCatalog";
 import { ItemDetails, ItemSkeleton } from "../data/ItemDetails";
 import { MapOverlay } from "../layout/MapOverlay";
 import { Shell } from "../layout/Shell";
-import { CapIcon } from "../ui/CapIcon";
 import { EmptyState } from "../ui/Skeleton";
 import { ConfirmDialog } from "../ui/ConfirmDialog";
 import { Dropdown, type MenuItem } from "../ui/Dropdown";
@@ -36,6 +35,7 @@ import { ItemDetailsEditor } from "../portal/itemEditor";
 import { ChangeOwnerDialog } from "../portal/ChangeOwnerDialog";
 import { WebMapItem } from "../webmap/WebMapItem";
 import { WebMapSessionProvider } from "../webmap/session";
+import { Button, ButtonLink } from "../ui/Button";
 
 export interface CatalogPortalAppProps extends AppBaseProps {
   /** Open on this collection's item page instead of the gallery. */
@@ -320,12 +320,9 @@ function Portal({
             actions={
               // Only Add data here (the owner's call): a new map starts from the map viewer or an item's Open in map.
               portal?.can("content:create") && addHref ? (
-                <a className="rgl-button rgl-button--primary" href={safeHref(addHref)}>
-                  <CapIcon>
-                    <Plus size={16} aria-hidden="true" />
-                  </CapIcon>
-                  <span className="rgl-trim">Add data</span>
-                </a>
+                <ButtonLink variant="primary" href={safeHref(addHref)} icon={<Plus size={16} aria-hidden="true" />}>
+                  Add data
+                </ButtonLink>
               ) : undefined
             }
           />
@@ -721,12 +718,9 @@ function ShareAction({ itemId, title }: { itemId: string; title?: string }) {
   if (!canEditItem(self, sharing.data)) return null;
   return (
     <>
-      <button type="button" className="rgl-button" onClick={() => setOpen(true)}>
-        <CapIcon>
-          <Share2 size={16} aria-hidden="true" />
-        </CapIcon>
-        <span className="rgl-trim">Share</span>
-      </button>
+      <Button onClick={() => setOpen(true)} icon={<Share2 size={16} aria-hidden="true" />}>
+        Share
+      </Button>
       <ShareDialog open={open} onClose={() => setOpen(false)} itemId={itemId} itemTitle={title} />
     </>
   );

@@ -1,7 +1,6 @@
 import { Check, X } from "lucide-react";
 import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
-import { CapIcon } from "./CapIcon";
-import { Spinner } from "./Spinner";
+import { Button, type ButtonSize, type ButtonVariant } from "./Button";
 
 export type ActionStatus = "idle" | "busy" | "success" | "error";
 
@@ -11,8 +10,11 @@ export interface ActionButtonProps {
   onClick?: (event: MouseEvent<HTMLButtonElement>) => void | Promise<unknown>;
   /** Drive the state yourself instead (it wins over the promise's). */
   status?: ActionStatus;
-  /** Default "secondary". */
-  kind?: "primary" | "secondary" | "danger" | "quiet";
+  /** Default "secondary", as on `Button`. */
+  variant?: ButtonVariant;
+  /** @deprecated Use `variant`. */
+  kind?: ButtonVariant;
+  size?: ButtonSize;
   /** Icon before the label while idle. */
   icon?: ReactNode;
   /** Label while busy; default the normal label. */
@@ -28,14 +30,14 @@ export interface ActionButtonProps {
   className?: string;
 }
 
-const KIND = { primary: "rgl-button--primary", secondary: "", danger: "rgl-button--danger", quiet: "rgl-button--quiet" };
-
 /** A button for an action that takes a moment (save, publish, export): it shows busy, then whether it worked. */
 export function ActionButton({
   children,
   onClick,
   status: controlled,
-  kind = "secondary",
+  variant,
+  kind,
+  size,
   icon,
   busyLabel,
   successLabel = "Done",
@@ -72,48 +74,25 @@ export function ActionButton({
     }
   };
 
-  const content =
-    status === "busy" ? (
-      <>
-        <CapIcon>
-          <Spinner size="sm" />
-        </CapIcon>
-        <span className="rgl-trim">{busyLabel ?? children}</span>
-      </>
-    ) : status === "success" ? (
-      <>
-        <CapIcon>
-          <Check size={16} aria-hidden="true" />
-        </CapIcon>
-        <span className="rgl-trim">{successLabel}</span>
-      </>
-    ) : status === "error" ? (
-      <>
-        <CapIcon>
-          <X size={16} aria-hidden="true" />
-        </CapIcon>
-        <span className="rgl-trim">{errorLabel}</span>
-      </>
-    ) : (
-      <>
-        {icon ? <CapIcon>{icon}</CapIcon> : null}
-        <span className="rgl-trim">{children}</span>
-      </>
-    );
+  const lead = status === "success" ? <Check size={16} aria-hidden="true" /> : status === "error" ? <X size={16} aria-hidden="true" /> : icon;
+  const label = status === "busy" ? (busyLabel ?? children) : status === "success" ? successLabel : status === "error" ? errorLabel : children;
   return (
-    <button
+    <Button
       type={type}
-      className={["rgl-button rgl-actionbtn", KIND[kind], className].filter(Boolean).join(" ")}
+      variant={variant ?? kind}
+      size={size}
+      className={["rgl-actionbtn", className].filter(Boolean).join(" ")}
       data-status={status}
-      aria-busy={status === "busy" || undefined}
+      icon={status === "busy" ? undefined : lead}
+      loading={status === "busy"}
       aria-disabled={status === "busy" || undefined}
       disabled={disabled}
       onClick={handle}
     >
-      {content}
+      <span className="rgl-trim">{label}</span>
       <span className="rgl-visually-hidden" aria-live="polite">
         {status === "success" ? successLabel : status === "error" ? errorLabel : ""}
       </span>
-    </button>
+    </Button>
   );
 }

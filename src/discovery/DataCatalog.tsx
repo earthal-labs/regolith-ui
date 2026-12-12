@@ -12,6 +12,7 @@ import { CatalogHero, type CatalogHeroProps } from "./CatalogHero";
 import { CollectionCard, DatasetCard, type DatasetCardProps } from "./DatasetCard";
 import { FacetGroup } from "./FacetGroup";
 import { Pagination } from "../ui/Pagination";
+import { Button, IconButton } from "../ui/Button";
 
 export interface DataCatalogProps {
   /** Called when a dataset is opened (its item page, a map…). */
@@ -218,26 +219,26 @@ export function DataCatalog({
               {!loading && filtering && results.length !== collections.length ? <span className="rgl-muted"> of {collections.length}</span> : null}
             </p>
             <div className="rgl-discover__controls">
-              <button type="button" className="rgl-button rgl-discover__filterbtn" onClick={() => setFiltersOpen(true)}>
-                <SlidersHorizontal size={16} aria-hidden="true" />
+              <Button className="rgl-discover__filterbtn" onClick={() => setFiltersOpen(true)} icon={<SlidersHorizontal size={16} aria-hidden="true" />}>
                 <span className="rgl-trim">Filters</span>
                 {active.length ? (
                   <span className="rgl-discover__badge">
                     <span className="rgl-trim">{active.length}</span>
                   </span>
                 ) : null}
-              </button>
+              </Button>
               <label className="rgl-discover__sort">
                 <span className="rgl-visually-hidden">Sort by</span>
                 {sortSelect()}
               </label>
               <div className="rgl-discover__layoutbtns" role="group" aria-label="Layout">
-                <button type="button" className="rgl-icon-button" aria-label="Grid" aria-pressed={layout === "grid"} onClick={() => setLayout("grid")}>
-                  <LayoutGrid size={16} aria-hidden="true" />
-                </button>
-                <button type="button" className="rgl-icon-button" aria-label="List" aria-pressed={layout === "list"} onClick={() => setLayout("list")}>
-                  <List size={16} aria-hidden="true" />
-                </button>
+                <IconButton
+                  label="Grid"
+                  icon={<LayoutGrid size={16} aria-hidden="true" />}
+                  aria-pressed={layout === "grid"}
+                  onClick={() => setLayout("grid")}
+                />
+                <IconButton label="List" icon={<List size={16} aria-hidden="true" />} aria-pressed={layout === "list"} onClick={() => setLayout("list")} />
               </div>
             </div>
           </div>
@@ -274,13 +275,7 @@ export function DataCatalog({
               icon={<SearchX size={36} />}
               heading={filtering ? "No datasets match" : "This catalog has no datasets yet"}
               headingLevel={headingLevel}
-              action={
-                filtering ? (
-                  <button type="button" className="rgl-button" onClick={clear}>
-                    Clear search and filters
-                  </button>
-                ) : null
-              }
+              action={filtering ? <Button onClick={clear}>Clear search and filters</Button> : null}
             >
               {filtering ? <p>Try fewer filters or another word.</p> : null}
             </EmptyState>
@@ -316,12 +311,12 @@ export function DataCatalog({
           className="rgl-discover__dialog"
           footer={
             <>
-              <button type="button" className="rgl-button" onClick={() => setSelection({})} disabled={!active.length}>
+              <Button onClick={() => setSelection({})} disabled={!active.length}>
                 Clear
-              </button>
-              <button type="button" className="rgl-button rgl-button--primary" onClick={() => setFiltersOpen(false)}>
+              </Button>
+              <Button variant="primary" onClick={() => setFiltersOpen(false)}>
                 Show {results.length} {results.length === 1 ? "dataset" : "datasets"}
-              </button>
+              </Button>
             </>
           }
         >

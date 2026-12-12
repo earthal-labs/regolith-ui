@@ -30,7 +30,7 @@ import { animationOf } from "../catalog/zoom";
 import { SegmentedControl } from "../ui/SegmentedControl";
 import { Spinner } from "../ui/Spinner";
 import { Switch } from "../ui/Switch";
-import { useCopy } from "../ui/useCopy";
+import { CopyButton } from "../ui/CopyButton";
 import { useOptionalPortal, usePortal, usePortalQuery } from "../portal/PortalContext";
 import { canEditItem } from "../portal/privileges";
 import { styleFromMap } from "../catalog/saveStyle";
@@ -38,6 +38,7 @@ import { Dialog } from "../ui/Dialog";
 import { FormActions } from "../ui/FormActions";
 import { TextField } from "../ui/TextField";
 import { Notice } from "../layout/feedback";
+import { Button } from "../ui/Button";
 
 export interface SymbologyPanelProps {
   /** The collection to restyle. It must be on the map: the layer tells the panel what it can draw. */
@@ -118,29 +119,20 @@ export function SymbologyPanel({ collectionId, copy = true, className }: Symbolo
 }
 
 function Footer({ id, sym, changed, copy, onReset }: { id: string; sym: Symbology | undefined; changed: boolean; copy: boolean; onReset: () => void }) {
-  const { copy: copyText, copied } = useCopy();
   const portal = useOptionalPortal();
   // With a portal that saves styles, Save replaces Copy style for the people who may use it (SaveStyle decides).
   const canSave = !!portal?.adapter.saveItemStyle && !!portal.self;
   return (
     <div className="rgl-symbology__footer">
-      <button type="button" className="rgl-button" onClick={onReset} disabled={!changed}>
+      <Button onClick={onReset} disabled={!changed}>
         Reset
-      </button>
+      </Button>
       {portal ? <SaveStyle id={id} sym={sym} /> : null}
       {copy && !canSave ? (
-        <button
-          type="button"
-          className={`rgl-button rgl-button--quiet${copied ? " rgl-button--done" : ""}`}
-          disabled={!sym}
-          onClick={() => void copyText(JSON.stringify({ "regolith:symbology": cleanSymbology(sym!) }, null, 2), `Style for ${id}`)}
-        >
+        <CopyButton variant="quiet" disabled={!sym} value={() => JSON.stringify({ "regolith:symbology": cleanSymbology(sym!) }, null, 2)} what="Style">
           Copy style
-        </button>
+        </CopyButton>
       ) : null}
-      <span className="rgl-visually-hidden" role="status">
-        {copied ? "Style copied" : ""}
-      </span>
     </div>
   );
 }
@@ -558,9 +550,9 @@ function VectorOptions({
           {loaded.scope === "view" ? (
             <p className="rgl-muted rgl-symbology__scope">
               From the features loaded in this view.{" "}
-              <button type="button" className="rgl-button rgl-button--quiet" onClick={() => setNonce((n) => n + 1)}>
+              <Button variant="quiet" onClick={() => setNonce((n) => n + 1)}>
                 Read again
-              </button>
+              </Button>
             </p>
           ) : null}
           {stats && (sym.type === "continuous" || sym.type === "classified") ? (
@@ -787,9 +779,9 @@ function RasterOptions({
       {stats ? (
         <p className="rgl-muted rgl-symbology__scope">
           From the pixels at the current time.{" "}
-          <button type="button" className="rgl-button rgl-button--quiet" onClick={() => setNonce((n) => n + 1)}>
+          <Button variant="quiet" onClick={() => setNonce((n) => n + 1)}>
             Read again
-          </button>
+          </Button>
         </p>
       ) : null}
     </>
@@ -889,9 +881,8 @@ function SaveStyle({ id, sym }: { id: string; sym: Symbology | undefined }) {
   const suggested = sym?.field ? `By ${sym.field}` : "Default";
   return (
     <>
-      <button
-        type="button"
-        className="rgl-button rgl-button--primary"
+      <Button
+        variant="primary"
         disabled={!sym}
         onClick={() => {
           setTitle(suggested);
@@ -901,7 +892,7 @@ function SaveStyle({ id, sym }: { id: string; sym: Symbology | undefined }) {
         }}
       >
         Save
-      </button>
+      </Button>
       {open && sym ? (
         <Dialog
           open

@@ -9,6 +9,7 @@ import { formatFigure } from "../data/SummaryStats";
 import { EmptyState } from "../ui/Skeleton";
 import { frameHrefs } from "./AnimatedRasterLayer";
 import { dayMidpoint } from "./FeatureTimeline";
+import { IconButton } from "../ui/Button";
 
 export interface PointForecastProps {
   /**
@@ -149,9 +150,7 @@ export function PointForecast({
             {coord(point[1], "N", "S")}, {coord(point[0], "E", "W")}
           </p>
         </div>
-        <button type="button" className="rgl-icon-button" onClick={close} aria-label="Close forecast">
-          <X size={16} aria-hidden="true" />
-        </button>
+        <IconButton label="Close forecast" icon={<X size={16} aria-hidden="true" />} onClick={close} />
       </header>
       {series.length > 0 && shown.length === 0 && series.every((s) => s.status === "empty") ? (
         <p className="rgl-pointcast__none">No time series has data here.</p>

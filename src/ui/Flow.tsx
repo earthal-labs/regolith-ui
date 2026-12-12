@@ -1,5 +1,6 @@
 import { ChevronLeft } from "lucide-react";
 import { useLayoutEffect, useRef, type ReactNode } from "react";
+import { Button } from "./Button";
 
 export interface FlowProps {
   /** Shown when nothing is opened. */
@@ -35,10 +36,9 @@ export function Flow({ children, detail, detailTitle, onBack, backLabel = "Back"
       {opened ? (
         <div className="rgl-flow__detail">
           <div className="rgl-flow__bar">
-            <button ref={backRef} type="button" className="rgl-button rgl-button--quiet" onClick={onBack}>
-              <ChevronLeft size={16} aria-hidden="true" />
+            <Button variant="quiet" ref={backRef} onClick={onBack} icon={<ChevronLeft size={16} aria-hidden="true" />}>
               {backLabel}
-            </button>
+            </Button>
             {detailTitle ? <span className="rgl-flow__title">{detailTitle}</span> : null}
           </div>
           {detail}

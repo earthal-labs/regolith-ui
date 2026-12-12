@@ -1,10 +1,11 @@
-import { Check, Code2, Copy } from "lucide-react";
+import { Code2 } from "lucide-react";
 import { useId, useMemo, useState, type ReactElement } from "react";
 import { usePortolan } from "../context/PortolanContext";
 import { Dialog } from "../ui/Dialog";
 import { SegmentedControl } from "../ui/SegmentedControl";
 import { Switch } from "../ui/Switch";
-import { useCopy } from "../ui/useCopy";
+import { Button, ButtonLink } from "../ui/Button";
+import { CopyButton } from "../ui/CopyButton";
 import { embedSnippet, embedUrl } from "./embed";
 
 type SizeKey = "responsive" | "small" | "medium" | "large";
@@ -35,7 +36,6 @@ export function EmbedButton({ embedUrl: base, title, label = "Embed", className 
   const [legend, setLegend] = useState(true);
   const [name, setName] = useState("");
   const [view, setView] = useState<{ zoom?: number; lat?: number; lng?: number }>({});
-  const { copy, copied } = useCopy();
   const nameId = useId();
   const codeId = useId();
 
@@ -54,27 +54,21 @@ export function EmbedButton({ embedUrl: base, title, label = "Embed", className 
 
   return (
     <>
-      <button type="button" className={["rgl-button", className].filter(Boolean).join(" ")} onClick={openDialog}>
-        <Code2 size={16} aria-hidden="true" />
+      <Button className={className} onClick={openDialog} icon={<Code2 size={16} aria-hidden="true" />}>
         <span className="rgl-button__text">{label}</span>
-      </button>
+      </Button>
       <Dialog
         open={open}
         onClose={() => setOpen(false)}
         heading="Embed this map"
         footer={
           <>
-            <a className="rgl-button rgl-button--quiet" href={src} target="_blank" rel="noopener noreferrer">
+            <ButtonLink variant="quiet" href={src} external>
               Preview
-            </a>
-            <button
-              type="button"
-              className={`rgl-button rgl-button--primary${copied ? " rgl-button--done" : ""}`}
-              onClick={() => void copy(code, "Embed code")}
-            >
-              {copied ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
+            </ButtonLink>
+            <CopyButton variant="primary" value={code} what="Embed code">
               Copy code
-            </button>
+            </CopyButton>
           </>
         }
       >
@@ -95,9 +89,6 @@ export function EmbedButton({ embedUrl: base, title, label = "Embed", className 
             <label htmlFor={codeId}>Code</label>
             <textarea id={codeId} className="rgl-embed-form__code" readOnly rows={4} value={code} onFocus={(e) => e.currentTarget.select()} />
           </div>
-          <span role="status" className="rgl-visually-hidden">
-            {copied ? "Embed code copied" : ""}
-          </span>
         </div>
       </Dialog>
     </>

@@ -4,7 +4,6 @@ import { Notice } from "../layout/feedback";
 import { PageHeader } from "../layout/PageHeader";
 import { ActionButton } from "../ui/ActionButton";
 import { Avatar } from "../ui/Avatar";
-import { CapIcon } from "../ui/CapIcon";
 import { ConfirmDialog } from "../ui/ConfirmDialog";
 import { Dialog } from "../ui/Dialog";
 import { Dropdown, type MenuItem } from "../ui/Dropdown";
@@ -17,6 +16,7 @@ import { BulkInviteDialog } from "./bulkInvite";
 import { usePortal, usePortalQuery } from "./PortalContext";
 import { privilegesOf, rolesWithin } from "./privileges";
 import type { PortalRole, PortalUser } from "./types";
+import { Button } from "../ui/Button";
 
 export interface RoleSelectProps {
   value: string;
@@ -133,12 +133,9 @@ export function MembersTable({ headingLevel = 2, pageTitle, toolbarStart, classN
 
   if (!can("members:view")) return null;
   const invite = manage ? (
-    <button type="button" className="rgl-button rgl-button--primary" onClick={() => setInviting(true)}>
-      <CapIcon>
-        <UserPlus size={16} aria-hidden="true" />
-      </CapIcon>
-      <span className="rgl-trim">Invite members</span>
-    </button>
+    <Button variant="primary" onClick={() => setInviting(true)} icon={<UserPlus size={16} aria-hidden="true" />}>
+      Invite members
+    </Button>
   ) : null;
 
   return (
@@ -371,9 +368,7 @@ export function InviteDialog({ open, onClose, onInvited, lead, heading = "Invite
       size={lead ? "md" : "sm"}
       footer={
         <>
-          <button type="button" className="rgl-button" onClick={onClose}>
-            Cancel
-          </button>
+          <Button onClick={onClose}>Cancel</Button>
           <ActionButton kind="primary" onClick={submit} disabled={!email.trim()} busyLabel="Inviting">
             Send invitation
           </ActionButton>

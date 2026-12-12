@@ -18,6 +18,7 @@ import { SegmentedControl } from "../ui/SegmentedControl";
 import { EmptyState } from "../ui/Skeleton";
 import { TextField } from "../ui/TextField";
 import { useWebMapSession } from "./session";
+import { Button } from "../ui/Button";
 
 /** Datasets that can go on a map: listed, drawable, not web maps themselves. */
 function addable(collections: PortolanCollection[], getCollection: (id: string) => PortolanCollection | undefined): PortolanCollection[] {
@@ -42,12 +43,9 @@ function Row({ c, added, onAdd }: { c: PortolanCollection; added: boolean; onAdd
           <span className="rgl-trim">Added</span>
         </span>
       ) : (
-        <button type="button" className="rgl-button" onClick={onAdd} aria-label={`Add ${c.title}`}>
-          <CapIcon>
-            <Plus size={16} aria-hidden="true" />
-          </CapIcon>
-          <span className="rgl-trim">Add</span>
-        </button>
+        <Button onClick={onAdd} aria-label={`Add ${c.title}`} icon={<Plus size={16} aria-hidden="true" />}>
+          Add
+        </Button>
       )}
     </li>
   );
@@ -168,12 +166,9 @@ export function MapLayersPanel({ fromUrl = true }: { fromUrl?: boolean }): React
   const [adding, setAdding] = useState(false);
   const empty = !session || session.layers.length === 0;
   const addButton = (
-    <button type="button" className="rgl-button rgl-button--primary rgl-maplayers__add" onClick={() => setAdding(true)}>
-      <CapIcon>
-        <Plus size={16} aria-hidden="true" />
-      </CapIcon>
-      <span className="rgl-trim">Add data</span>
-    </button>
+    <Button variant="primary" className="rgl-maplayers__add" onClick={() => setAdding(true)} icon={<Plus size={16} aria-hidden="true" />}>
+      Add data
+    </Button>
   );
   if (session?.status === "loading") {
     return (

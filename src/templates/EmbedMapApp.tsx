@@ -11,6 +11,7 @@ import { MapOverlay } from "../layout/MapOverlay";
 import { parseEmbedHash } from "../tools/embed";
 import { UrlStateSync } from "../tools/ShareLink";
 import { AppProviders, type AppBaseProps } from "./AppFrame";
+import { ButtonLink } from "../ui/Button";
 
 export interface EmbedMapAppProps extends Omit<AppBaseProps, "subtitle" | "logo" | "refresh" | "webMaps"> {
   /** Layers shown when the URL names none, bottom first. Default: the catalog's own opening layers. */
@@ -51,10 +52,9 @@ function Inner({ bounds, legend, openUrl, featureInfo, title }: Pick<EmbedMapApp
         ) : null}
         {href ? (
           <MapOverlay position="bottom-right" card={false}>
-            <a className="rgl-button rgl-embed__open" href={href} target="_blank" rel="noopener noreferrer">
-              <ExternalLink size={16} aria-hidden="true" />
-              Open full map<span className="rgl-visually-hidden"> (opens in a new tab)</span>
-            </a>
+            <ButtonLink className="rgl-embed__open" href={href} external icon={<ExternalLink size={16} aria-hidden="true" />}>
+              Open full map
+            </ButtonLink>
           </MapOverlay>
         ) : null}
       </Map>

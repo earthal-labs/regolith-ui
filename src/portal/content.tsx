@@ -8,7 +8,6 @@ import { usePortolan } from "../context/PortolanContext";
 import { Notice } from "../layout/feedback";
 import { PageHeader } from "../layout/PageHeader";
 import { ActionButton } from "../ui/ActionButton";
-import { CapIcon } from "../ui/CapIcon";
 import { Dialog } from "../ui/Dialog";
 import { usePaged } from "../ui/Pagination";
 import { SearchBox } from "../ui/SearchBox";
@@ -16,6 +15,8 @@ import { EmptyState, Skeleton } from "../ui/Skeleton";
 import { usePortal, usePortalQuery } from "./PortalContext";
 import { accessLabel, can, shareLevels } from "./privileges";
 import type { Access, ItemSharing } from "./types";
+import { Button, ButtonLink } from "../ui/Button";
+import { safeHref } from "../catalog/url";
 
 const ACCESS_ICON = { private: Lock, org: Building2, public: Globe2 } as const;
 /** Cards per page: four rows of three on a laptop. */
@@ -94,12 +95,9 @@ export function MyContent({ onOpen, itemHref, addHref, headingLevel = 2, classNa
   const owned = new Set(mine.data ?? []);
   const add =
     addHref && allowed("content:create") ? (
-      <a className="rgl-button rgl-button--primary" href={addHref}>
-        <CapIcon>
-          <Plus size={16} aria-hidden="true" />
-        </CapIcon>
-        <span className="rgl-trim">Add content</span>
-      </a>
+      <ButtonLink variant="primary" href={safeHref(addHref)} icon={<Plus size={16} aria-hidden="true" />}>
+        Add content
+      </ButtonLink>
     ) : null;
 
   return (
@@ -118,12 +116,9 @@ export function MyContent({ onOpen, itemHref, addHref, headingLevel = 2, classNa
         />
         <SearchBox className="rgl-groups__search" label="Search content" value={text} onChange={setText} placeholder="Search content" />
         {scope === "mine" && (mine.data?.length ?? 0) > 1 ? (
-          <button type="button" className="rgl-button" onClick={() => setBulk(true)}>
-            <CapIcon>
-              <Share2 size={16} aria-hidden="true" />
-            </CapIcon>
-            <span className="rgl-trim">Share several</span>
-          </button>
+          <Button onClick={() => setBulk(true)} icon={<Share2 size={16} aria-hidden="true" />}>
+            Share several
+          </Button>
         ) : null}
       </div>
       {mine.error ? <Notice kind="error">{mine.error}</Notice> : null}
@@ -184,13 +179,7 @@ export function MyContent({ onOpen, itemHref, addHref, headingLevel = 2, classNa
           icon={<FolderOpen size={28} />}
           heading={text ? "Nothing matches" : scope === "mine" ? "You haven't added anything yet" : "Nothing here yet"}
           headingLevel={cardLevel}
-          action={
-            scope === "mine" && !text ? (
-              <button type="button" className="rgl-button" onClick={() => setScope("all")}>
-                Browse all content
-              </button>
-            ) : undefined
-          }
+          action={scope === "mine" && !text ? <Button onClick={() => setScope("all")}>Browse all content</Button> : undefined}
         >
           {text
             ? "Try another word."
@@ -275,9 +264,7 @@ export function BulkShareDialog({ open, onClose, itemIds: given, choices, onDone
       heading={choices ? "Share several items" : `Share ${itemIds.length} item${itemIds.length === 1 ? "" : "s"}`}
       footer={
         <>
-          <button type="button" className="rgl-button" onClick={onClose}>
-            Cancel
-          </button>
+          <Button onClick={onClose}>Cancel</Button>
           <ActionButton
             kind="primary"
             onClick={apply}

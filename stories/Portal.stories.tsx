@@ -2,36 +2,36 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Share2 } from "lucide-react";
 import { useMemo, useState, type ReactNode } from "react";
 import {
+  AccountSettings,
   BulkInviteDialog,
+  Button,
+  Can,
   CatalogExplorerApp,
   CatalogPortalApp,
-  SitePage,
-  useDemoAuth,
-  type AuthUser,
-  Can,
+  createMemoryPortal,
   FeaturedEditor,
-  HomeStats,
-  usePortolan,
-  SiteBar,
-  SiteEditor,
-  AccountSettings,
   FileDrop,
   GroupMembers,
   GroupsBrowser,
+  HomeStats,
   MembersTable,
   Notice,
   PortalProvider,
   ProgressBar,
   SegmentedControl,
   ShareDialog,
+  SiteBar,
+  SiteEditor,
+  SitePage,
   Stepper,
-  createMemoryPortal,
+  useDemoAuth,
   usePortal,
+  usePortolan,
+  type AuthUser,
   type MemoryPortal,
   type MemoryPortalSeed,
   type PortalGroup,
 } from "../src";
-import { CapIcon } from "../src/ui/CapIcon";
 import { SAMPLE_CATALOG_URL, sampleFetch } from "./sampleCatalog";
 import { PortolanProvider, createMemoryWebMaps } from "../src";
 
@@ -242,9 +242,9 @@ export const Groups: Story = {
       <Frame portal={portal}>
         {open ? (
           <div style={{ display: "grid", gap: 16 }}>
-            <button type="button" className="rgl-button" style={{ justifySelf: "start" }} onClick={() => setOpen(null)}>
+            <Button style={{ justifySelf: "start" }} onClick={() => setOpen(null)}>
               Back to groups
-            </button>
+            </Button>
             <h2 style={{ margin: 0 }}>{open.title}</h2>
             <GroupMembers groupId={open.id} />
           </div>
@@ -291,9 +291,9 @@ export const InviteFromCsv: Story = {
     const [open, setOpen] = useState(true);
     return (
       <Frame portal={portal}>
-        <button type="button" className="rgl-button" style={{ justifySelf: "start" }} onClick={() => setOpen(true)}>
+        <Button style={{ justifySelf: "start" }} onClick={() => setOpen(true)}>
           Invite from CSV
-        </button>
+        </Button>
         <BulkInviteDialog open={open} onClose={() => setOpen(false)} />
       </Frame>
     );
@@ -311,12 +311,9 @@ export const Sharing: Story = {
     return (
       <Frame portal={portal}>
         <div>
-          <button type="button" className="rgl-button" onClick={() => setOpen(true)}>
-            <CapIcon>
-              <Share2 size={16} aria-hidden="true" />
-            </CapIcon>
-            <span className="rgl-trim">Share Parcels</span>
-          </button>
+          <Button onClick={() => setOpen(true)} icon={<Share2 size={16} aria-hidden="true" />}>
+            Share Parcels
+          </Button>
         </div>
         <ShareDialog open={open} onClose={() => setOpen(false)} itemId="parcels" itemTitle="Parcels" />
       </Frame>
@@ -348,12 +345,12 @@ export const MultistepUpload: Story = {
           renderFileStatus={(f) => (f.name === "parcels.zip" ? <ProgressBar label={`Uploading ${f.name}`} value={0.62} size="sm" hideLabel /> : null)}
         />
         <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>
-          <button type="button" className="rgl-button" disabled={step === 0} onClick={() => setStep((s) => Math.max(0, s - 1))}>
+          <Button disabled={step === 0} onClick={() => setStep((s) => Math.max(0, s - 1))}>
             Back
-          </button>
-          <button type="button" className="rgl-button rgl-button--primary" disabled={step === steps.length - 1} onClick={() => setStep((s) => s + 1)}>
+          </Button>
+          <Button variant="primary" disabled={step === steps.length - 1} onClick={() => setStep((s) => s + 1)}>
             Next
-          </button>
+          </Button>
         </div>
       </div>
     );

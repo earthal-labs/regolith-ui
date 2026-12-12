@@ -8679,6 +8679,36 @@ a.rgl-button {
   min-inline-size: 2rem;
   inline-size: 2rem;
 }
+/* Button sizes, full width and busy (v0.55). */
+.rgl-button--sm {
+  min-block-size: 1.75rem;
+  padding: 0.2rem 0.55rem;
+  font-size: var(--rgl-font-sm);
+}
+.rgl-button--lg {
+  min-block-size: 2.5rem;
+  padding: 0.45rem 1rem;
+  font-size: var(--rgl-font-md);
+}
+.rgl-button--sm.rgl-button--icon {
+  min-inline-size: 1.75rem;
+  inline-size: 1.75rem;
+}
+.rgl-button--lg.rgl-button--icon {
+  min-inline-size: 2.5rem;
+  inline-size: 2.5rem;
+}
+.rgl-button--full {
+  display: flex;
+  inline-size: 100%;
+}
+.rgl-button[aria-busy="true"] {
+  cursor: progress;
+}
+.rgl-icon-button--sm {
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+}
 /* Card (v0.49): the dataset card's frame for any content. Only cards that act change on hover. */
 .rgl-card--static:hover {
   border-color: var(--rgl-border);

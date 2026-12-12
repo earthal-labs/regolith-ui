@@ -73,6 +73,6 @@ describe("EmbedButton", () => {
     expect(code()).toContain("width:400px;height:300px");
     expect(code()).toContain("legend=0");
     expect(code()).toContain('title="County map"');
-    expect(screen.getByRole("link", { name: "Preview" }).getAttribute("href")).toContain("legend=0");
+    expect(screen.getByRole("link", { name: /^Preview/ }).getAttribute("href")).toContain("legend=0");
   });
 });

@@ -6,6 +6,37 @@ All notable changes to this project are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.55.0] - 2026-12-12
+
+A stronger base: the compound components now build on the library's own buttons instead of hand-made ones, so every
+button in every panel, dialog, page and template lines up, sizes and behaves the same way.
+
+### Added
+
+- `Button`: `size` (`sm`, `md`, `lg`), `fullWidth`, `iconEnd`, and `loading` (a spinner in the icon's place, `aria-busy`,
+  clicks ignored). Text labels are trimmed to their capitals and icons held on their middle by the button itself, so
+  callers no longer wrap them in `CapIcon` and `rgl-trim`.
+- `IconButton`: a square button with only an icon and a required `label`; `ghost` (default) or `outline`, two sizes.
+- `ButtonLink`: a link that looks like a button; `external` opens a new tab safely and says so to screen readers.
+- `buttonClassName()`: the same look for elements the library doesn't render, such as a router's link.
+- `CopyButton`: copies a value (or a function's result at click time); success shows on the button and is announced.
+- `ActionButton` takes `variant` and `size` like `Button` (`kind` still works, deprecated).
+- `CapIcon` and `SiteFooter` are exported.
+
+### Changed
+
+- About 110 hand-made buttons and button-styled links across panels, dialogs, portal pages, tools and templates are now
+  `Button`, `IconButton`, `ButtonLink` or `CopyButton`. Plain-text labels move up to a pixel to sit on the optical
+  middle; nothing else moves.
+- The package's exports are grouped the way the gallery is (components, layout, catalog, map, time, tools, data,
+  discovery, auth, portal, web maps, templates, core). Nothing was removed or renamed.
+
+### Fixed
+
+- The Billing link on Organization > Status and My content's Add content link now pass their address through
+  `safeHref`, like every other link the library draws.
+- External button links (Change password, Billing, Open full map, Preview) tell screen readers they open a new tab.
+
 ## [0.54.0] - 2026-12-12
 
 ### Added

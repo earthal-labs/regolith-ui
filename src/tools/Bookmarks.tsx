@@ -4,6 +4,7 @@ import type { BBox } from "../catalog/types";
 import { zoomToBBox } from "../catalog/geo";
 import { usePortolan } from "../context/PortolanContext";
 import { EmptyState } from "../ui/Skeleton";
+import { Button, IconButton } from "../ui/Button";
 
 export interface Bookmark {
   name: string;
@@ -47,10 +48,9 @@ export function Bookmarks({ bookmarks = [], allowAdd = true, storageKey, classNa
   const all = [...bookmarks.map((b) => ({ ...b, fixed: true })), ...saved.map((b) => ({ ...b, fixed: false }))];
   const addButton =
     allowAdd && !adding ? (
-      <button type="button" className="rgl-button rgl-bookmarks__new" onClick={() => setAdding(true)} disabled={!viewBBox}>
-        <BookmarkPlus size={16} aria-hidden="true" />
-        <span className="rgl-trim">Add bookmark</span>
-      </button>
+      <Button className="rgl-bookmarks__new" onClick={() => setAdding(true)} disabled={!viewBBox} icon={<BookmarkPlus size={16} aria-hidden="true" />}>
+        Add bookmark
+      </Button>
     ) : null;
   const close = () => {
     setAdding(false);
@@ -72,14 +72,11 @@ export function Bookmarks({ bookmarks = [], allowAdd = true, storageKey, classNa
                 {b.name}
               </button>
               {!b.fixed ? (
-                <button
-                  type="button"
-                  className="rgl-icon-button"
-                  aria-label={`Delete ${b.name}`}
+                <IconButton
+                  label={`Delete ${b.name}`}
+                  icon={<Trash2 size={16} aria-hidden="true" />}
                   onClick={() => setSaved((s) => s.filter((x) => x !== saved[i - bookmarks.length]))}
-                >
-                  <Trash2 size={16} aria-hidden="true" />
-                </button>
+                />
               ) : null}
             </li>
           ))}
@@ -107,12 +104,10 @@ export function Bookmarks({ bookmarks = [], allowAdd = true, storageKey, classNa
             <input id={inputId} value={name} onChange={(e) => setName(e.target.value)} autoFocus />
           </div>
           <div className="rgl-bookmarks__formactions">
-            <button type="button" className="rgl-button" onClick={close}>
-              <span className="rgl-trim">Cancel</span>
-            </button>
-            <button type="submit" className="rgl-button rgl-button--primary" disabled={!viewBBox || !name.trim()}>
-              <span className="rgl-trim">Save</span>
-            </button>
+            <Button onClick={close}>Cancel</Button>
+            <Button variant="primary" type="submit" disabled={!viewBBox || !name.trim()}>
+              Save
+            </Button>
           </div>
         </form>
       ) : null}

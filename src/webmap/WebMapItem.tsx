@@ -7,7 +7,6 @@ import { webMapOf } from "../catalog/webmap";
 import { useCollection, usePortolan } from "../context/PortolanContext";
 import { HeroBackdrop } from "../discovery/HeroParts";
 import { Avatar } from "../ui/Avatar";
-import { CapIcon } from "../ui/CapIcon";
 import { ConfirmDialog } from "../ui/ConfirmDialog";
 import { CollectionThumbnail } from "../ui/CollectionThumbnail";
 import { CopyRow } from "../data/DataUrls";
@@ -18,6 +17,7 @@ import { useItemByline } from "../discovery/itemOwners";
 import { formatCoverage } from "../data/ItemDetails";
 import { Thumbnail } from "../ui/Thumbnail";
 import { Dropdown, type MenuItem } from "../ui/Dropdown";
+import { Button, ButtonLink } from "../ui/Button";
 
 export interface WebMapItemProps {
   /** The web map's id (as listed in the catalog's collections). */
@@ -184,19 +184,18 @@ export function WebMapItem({
           ) : null}
           <div className="rgl-item__actions">
             {openHref ? (
-              <a className="rgl-button rgl-button--primary" href={safeHref(openHref)} onClick={onOpen ? (e) => (e.preventDefault(), onOpen()) : undefined}>
-                <CapIcon>
-                  <MapIcon size={16} aria-hidden="true" />
-                </CapIcon>
-                <span className="rgl-trim">View</span>
-              </a>
+              <ButtonLink
+                variant="primary"
+                href={safeHref(openHref)}
+                onClick={onOpen ? (e) => (e.preventDefault(), onOpen()) : undefined}
+                icon={<MapIcon size={16} aria-hidden="true" />}
+              >
+                View
+              </ButtonLink>
             ) : onOpen ? (
-              <button type="button" className="rgl-button rgl-button--primary" onClick={onOpen}>
-                <CapIcon>
-                  <MapIcon size={16} aria-hidden="true" />
-                </CapIcon>
-                <span className="rgl-trim">View</span>
-              </button>
+              <Button variant="primary" onClick={onOpen} icon={<MapIcon size={16} aria-hidden="true" />}>
+                View
+              </Button>
             ) : null}
             {actions}
             {menu.length ? (

@@ -5,6 +5,7 @@ import {
   ActionButton,
   Avatar,
   AvatarGroup,
+  Button,
   Chip,
   ConfirmDialog,
   EmptyState,
@@ -85,25 +86,13 @@ function ToastButtons() {
   const toast = useToast();
   return (
     <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-      <button type="button" className="rgl-button" onClick={() => toast.success("Layer published", "Air temperature is live on the map.")}>
-        Success
-      </button>
-      <button type="button" className="rgl-button" onClick={() => toast.info("New data", "The 12:00 forecast has loaded.")}>
-        Info
-      </button>
-      <button type="button" className="rgl-button" onClick={() => toast.warning("Large download", "This file is 2.4 GB.")}>
-        Warning
-      </button>
-      <button type="button" className="rgl-button" onClick={() => toast.error("Couldn't save", "The catalog didn't answer. Try again.")}>
-        Error
-      </button>
-      <button
-        type="button"
-        className="rgl-button"
-        onClick={() => toast.show({ kind: "info", title: "Layer removed", action: { label: "Undo", onClick: () => toast.success("Layer restored") } })}
-      >
+      <Button onClick={() => toast.success("Layer published", "Air temperature is live on the map.")}>Success</Button>
+      <Button onClick={() => toast.info("New data", "The 12:00 forecast has loaded.")}>Info</Button>
+      <Button onClick={() => toast.warning("Large download", "This file is 2.4 GB.")}>Warning</Button>
+      <Button onClick={() => toast.error("Couldn't save", "The catalog didn't answer. Try again.")}>Error</Button>
+      <Button onClick={() => toast.show({ kind: "info", title: "Layer removed", action: { label: "Undo", onClick: () => toast.success("Layer restored") } })}>
         With an action
-      </button>
+      </Button>
     </div>
   );
 }
@@ -141,9 +130,9 @@ export const Confirm: Story = {
         <label style={{ display: "flex", gap: 8 }}>
           <input type="checkbox" checked={fail} onChange={(e) => setFail(e.target.checked)} /> Make the delete fail
         </label>
-        <button type="button" className="rgl-button rgl-button--danger" onClick={() => setOpen(true)}>
-          <Trash2 size={16} aria-hidden="true" /> Delete dataset
-        </button>
+        <Button variant="danger" onClick={() => setOpen(true)} icon={<Trash2 size={16} aria-hidden="true" />}>
+          Delete dataset
+        </Button>
         <ConfirmDialog
           open={open}
           onClose={() => setOpen(false)}
@@ -285,9 +274,9 @@ export const LoadingAndEmpty: Story = {
         icon={<Inbox size={36} />}
         heading="No uploads yet"
         action={
-          <button type="button" className="rgl-button rgl-button--primary">
-            <Upload size={16} aria-hidden="true" /> Upload data
-          </button>
+          <Button variant="primary" icon={<Upload size={16} aria-hidden="true" />}>
+            Upload data
+          </Button>
         }
       >
         <p>Drop GeoParquet, GeoTIFF or CSV files to add them to the catalog.</p>

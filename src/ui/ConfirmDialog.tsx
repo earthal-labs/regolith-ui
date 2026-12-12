@@ -3,7 +3,7 @@ import { useState, type ReactNode } from "react";
 import { Notice } from "../layout/feedback";
 import { CapIcon } from "./CapIcon";
 import { Dialog } from "./Dialog";
-import { Spinner } from "./Spinner";
+import { Button } from "./Button";
 
 export interface ConfirmDialogProps {
   open: boolean;
@@ -65,19 +65,12 @@ export function ConfirmDialog({ open, onClose, heading, children, onConfirm, kin
       }
       footer={
         <>
-          <button type="button" className="rgl-button" onClick={close} disabled={busy}>
+          <Button onClick={close} disabled={busy}>
             {cancelLabel}
-          </button>
-          <button
-            type="button"
-            className={`rgl-button ${kind === "danger" ? "rgl-button--danger" : "rgl-button--primary"}`}
-            onClick={confirm}
-            aria-busy={busy || undefined}
-            disabled={busy}
-          >
-            {busy ? <Spinner size="sm" /> : null}
+          </Button>
+          <Button variant={kind === "danger" ? "danger" : "primary"} onClick={confirm} loading={busy} disabled={busy}>
             {confirmLabel ?? (kind === "danger" ? "Delete" : "Confirm")}
-          </button>
+          </Button>
         </>
       }
     >
