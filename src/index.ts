@@ -8,6 +8,8 @@
 // Buttons
 export { Button, ButtonLink, IconButton, buttonClassName } from "./ui/Button";
 export type { ButtonProps, ButtonLinkProps, IconButtonProps, ButtonLook, ButtonVariant, ButtonSize } from "./ui/Button";
+export { VisuallyHidden } from "./ui/VisuallyHidden";
+export type { VisuallyHiddenProps } from "./ui/VisuallyHidden";
 export { PlayButton } from "./ui/PlayButton";
 export type { PlayButtonProps } from "./ui/PlayButton";
 export { ActionButton } from "./ui/ActionButton";
