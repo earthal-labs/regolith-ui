@@ -46,7 +46,8 @@ describe("auth components", () => {
     expect(screen.getByText("Edit")).toBeTruthy();
     expect(screen.queryByText("Admin")).toBeNull();
     const menu = screen.getByRole("button", { name: "Account: Ada Lovelace" });
-    expect(menu.textContent).toBe("AL");
+    expect(menu.querySelector(".rgl-avatar")?.textContent).toBe("AL");
+    expect(menu.hasAttribute("aria-label")).toBe(false);
     fireEvent.click(menu);
     fireEvent.click(screen.getByRole("menuitem", { name: "Sign out" }));
     // The menu asks first; nothing happens until the person confirms.

@@ -43,8 +43,14 @@ const needsCatalog = (children: () => ReactNode): ReactElement =>
  * and a joined per-time table colours the counties. Hover a county for its value; click it for its values over time.
  */
 export const ExplorerWithTime: Story = {
-  render: () =>
-    needsCatalog(() => <CatalogExplorerApp catalogUrl={TS_CATALOG_URL!} initialVisible={["forecast"]} syncUrl={false} refresh={{ interval: 600_000 }} />),
+  // The county table draws from zoom 5.2 (its `regolith:zoom`), so open on Texas through the link format the viewer reads.
+  loaders: [
+    async () => {
+      history.replaceState(null, "", `${location.pathname}${location.search}#map=5.60/31.00000/-98.00000&layers=forecast`);
+      return {};
+    },
+  ],
+  render: () => needsCatalog(() => <CatalogExplorerApp catalogUrl={TS_CATALOG_URL!} initialVisible={["forecast"]} refresh={{ interval: 600_000 }} />),
 };
 
 /**

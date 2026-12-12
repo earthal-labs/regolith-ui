@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Layers, Settings } from "lucide-react";
+import { ChevronRight, Layers, Settings } from "lucide-react";
 import { useState } from "react";
 import { Accordion, AccordionItem, Banner, CopyField, Dialog, Dropdown, Flow, SegmentedControl, Switch, Tooltip } from "../src";
 
@@ -73,11 +73,17 @@ export const FlowStory: Story = {
     return (
       <div className="rgl-root rgl-panel" style={box}>
         <Flow detail={open ? <p>Everything about {open}.</p> : null} detailTitle={open ?? undefined} onBack={() => setOpen(null)} backLabel="All layers">
-          <ul style={{ margin: 0, paddingInlineStart: 18 }}>
+          <ul style={{ margin: 0, padding: 0, listStyle: "none", display: "grid", gap: 2 }}>
             {["Counties", "Rivers", "Parks"].map((n) => (
               <li key={n}>
-                <button type="button" className="rgl-button rgl-button--quiet" onClick={() => setOpen(n)}>
-                  {n}
+                <button
+                  type="button"
+                  className="rgl-button rgl-button--quiet"
+                  style={{ inlineSize: "100%", justifyContent: "space-between" }}
+                  onClick={() => setOpen(n)}
+                >
+                  <span>{n}</span>
+                  <ChevronRight size={16} aria-hidden="true" />
                 </button>
               </li>
             ))}
@@ -116,7 +122,7 @@ export const DialogStory: Story = {
     const [open, setOpen] = useState(false);
     return (
       <div className="rgl-root" style={box}>
-        <button type="button" className="rgl-button" onClick={() => setOpen(true)}>
+        <button type="button" className="rgl-button" style={{ justifySelf: "start" }} onClick={() => setOpen(true)}>
           About this map
         </button>
         <Dialog

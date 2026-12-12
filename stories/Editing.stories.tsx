@@ -65,7 +65,7 @@ export const ItemDetails: Story = {
     });
     return (
       <header className="rgl-item__header rgl-hero" style={{ padding: 24 }}>
-        <button type="button" className="rgl-button" onClick={() => setOpen(true)}>
+        <button type="button" className="rgl-button" style={{ justifySelf: "start" }} onClick={() => setOpen(true)}>
           Edit
         </button>
         <ItemDetailsEditor open={open} onClose={() => setOpen(false)} kind="dataset" value={value} onSave={async (d) => setValue((v) => ({ ...v, ...d }))} />

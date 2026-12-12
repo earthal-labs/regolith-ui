@@ -51,6 +51,19 @@
   font-size: var(--rgl-font-md);
   line-height: 1.45;
 }
+/* Pieces that are often placed on their own, outside a panel, still use the library's typeface. */
+.rgl-field,
+.rgl-tabs,
+.rgl-urls,
+.rgl-map,
+.rgl-actionbar,
+.rgl-actionpanels,
+.rgl-card,
+.rgl-avatar,
+.rgl-segmented,
+.rgl-switch-label {
+  font-family: var(--rgl-font);
+}
 
 .rgl-panel {
   background: var(--rgl-bg);
@@ -142,6 +155,7 @@
 }
 .rgl-button {
   font: inherit;
+  font-family: var(--rgl-font);
   color: var(--rgl-text);
   background: var(--rgl-surface);
   border: 1px solid var(--rgl-border);
@@ -188,6 +202,10 @@
 .rgl-map__canvas {
   position: absolute;
   inset: 0;
+}
+/* The map library sets its own typeface on the canvas (attribution, scale bar); use the library's. */
+.rgl-map__canvas.maplibregl-map {
+  font-family: var(--rgl-font);
 }
 
 /* Legend */
@@ -2261,6 +2279,9 @@ fieldset.rgl-segmented {
 .rgl-item {
   font-family: var(--rgl-font);
   color: var(--rgl-text);
+  /* The band's contour drawing runs past its edges (clipped by the band's shape); keep it from widening the page,
+     wherever the item page is placed. clip, not hidden, so the More actions menu can still open below the band. */
+  overflow-x: clip;
 }
 .rgl-item__header {
   display: flex;
@@ -2747,6 +2768,10 @@ span.rgl-item__thumb {
     flex-wrap: nowrap;
     gap: 0.25rem;
   }
+  /* A feature search takes its own row under the title, or it squeezes the title into a sliver. */
+  .rgl-headerbar:has(.rgl-headerbar__search) {
+    flex-wrap: wrap;
+  }
   .rgl-headerbar__actions .rgl-button:has(> svg) {
     min-width: 2.5rem;
     min-height: 2.5rem;
@@ -3151,6 +3176,8 @@ span.rgl-item__thumb {
 /* Text field with validation */
 .rgl-textfield {
   display: grid;
+  /* A long hint must wrap, not widen the field past its container. */
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.3rem;
   font-family: var(--rgl-font);
   color: var(--rgl-text);
@@ -3747,6 +3774,8 @@ span.rgl-item__thumb {
   margin: 0;
   padding: 0;
   display: grid;
+  /* A long value (a publisher's full name) truncates; it must not widen the column and push its count out. */
+  grid-template-columns: minmax(0, 1fr);
   gap: 1px;
 }
 .rgl-facet__option {
@@ -4362,6 +4391,10 @@ span.rgl-item__thumb {
   border-top: 1px solid var(--rgl-border);
   color: var(--rgl-muted);
   font-size: var(--rgl-font-xs);
+}
+/* A grid card with no byline or dates keeps the footer's height (cards in a row stay one size) but not its rule. */
+.rgl-dcard__footer:empty {
+  border-top-color: transparent;
 }
 .rgl-dcard__footer .rgl-dcard__publisher {
   display: flex;
@@ -6920,6 +6953,8 @@ a.rgl-button {
 }
 .rgl-brandimage {
   display: grid;
+  /* minmax(0, 1fr): the image field's own min-content would widen the column past a phone's panel. */
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.5rem;
 }
 .rgl-brandimage__row {
@@ -7569,6 +7604,8 @@ a.rgl-button {
 /* Standard item sections (v0.29): a lead summary, then titled sections divided by thin rules. */
 .rgl-itemsec {
   display: grid;
+  /* One column that may shrink below its content: a long code line or wide table scrolls inside its own box. */
+  grid-template-columns: minmax(0, 1fr);
   gap: 1.25rem;
 }
 .rgl-itemsec__lead {
@@ -8547,7 +8584,9 @@ a.rgl-button {
   inset-block-start: 0.6rem;
   inset-inline-start: 0.6rem;
   z-index: 2;
-  max-inline-size: calc(50% - 2rem);
+  /* Each name keeps to its own half, so the two never overlap on a narrow screen. */
+  box-sizing: border-box;
+  max-inline-size: calc(50% - 1rem);
   padding: 0.2rem 0.55rem;
   border-radius: 999px;
   background: rgb(28 36 48 / 0.82);
@@ -8563,6 +8602,7 @@ a.rgl-button {
 .rgl-compare--swipe .rgl-compare__pane--right .rgl-compare__chip {
   inset-inline-start: auto;
   inset-inline-end: 3.25rem;
+  max-inline-size: calc(50% - 3.65rem);
 }
 .rgl-compare--side-by-side .rgl-compare__chip {
   max-inline-size: calc(100% - 4.5rem);

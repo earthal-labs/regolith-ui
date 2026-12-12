@@ -195,7 +195,8 @@ export function Markdown({ children, headingBase = 3, className }: MarkdownProps
             return <p key={k}>{inline(b.text, k)}</p>;
           case "code":
             return (
-              <pre key={k}>
+              // Focusable: a long line scrolls sideways, and keyboard users must be able to scroll it too.
+              <pre key={k} tabIndex={0}>
                 <code>{b.text}</code>
               </pre>
             );
