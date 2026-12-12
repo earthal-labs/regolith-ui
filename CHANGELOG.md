@@ -6,6 +6,25 @@ All notable changes to this project are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.53.0] - 2026-12-11
+
+### Added
+
+- `EmbedMapApp`: a bare map for other sites to show in an iframe: layers, legend, feature details and an "Open full map"
+  link, no header. It opens on the view in its URL (`#map=...&layers=...&time=...`, `legend=0` hides the legend), and
+  page scrolling passes over it (two fingers or Ctrl + scroll move the map).
+- `EmbedButton`: "Embed this map", with the iframe code for the current view, layers and time; pick a size, the legend
+  and the frame's name for screen readers, then copy it or preview it. `CatalogExplorerApp` shows it when given
+  `embedUrl`.
+- `embedUrl`, `parseEmbedHash` and `embedSnippet` for building the same code yourself. The snippet accepts only http(s)
+  or relative URLs and plain sizes, and escapes everything it writes.
+- Gallery: "Embed map", "Embed in a page" and "Explorer with embed".
+
+### Fixed
+
+- A map overlay card that is too tall for its corner and scrolls (a long legend) can now be reached and scrolled with the
+  keyboard.
+
 ## [0.52.0] - 2026-12-11
 
 ### Added

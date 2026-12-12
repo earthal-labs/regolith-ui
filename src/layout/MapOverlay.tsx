@@ -27,7 +27,22 @@ export function MapOverlay({ position = "top-left", card = true, className, chil
     if (!corner) return;
     if (position.startsWith("bottom")) corner.prepend(node);
     else corner.append(node);
-    return () => node.remove();
+    // A card taller than its room scrolls: then the keyboard must be able to reach it and scroll it too.
+    const fit = () => {
+      if (card && node.scrollHeight > node.clientHeight + 1) node.tabIndex = 0;
+      else node.removeAttribute("tabindex");
+    };
+    fit();
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(fit);
+    observer?.observe(node);
+    for (const child of Array.from(node.children)) observer?.observe(child);
+    const mutations = typeof MutationObserver === "undefined" ? null : new MutationObserver(fit);
+    mutations?.observe(node, { childList: true, subtree: true });
+    return () => {
+      observer?.disconnect();
+      mutations?.disconnect();
+      node.remove();
+    };
   }, [map, node, position, card, className]);
 
   return map && node ? createPortal(children, node) : null;
