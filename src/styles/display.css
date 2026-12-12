@@ -482,6 +482,10 @@
 .rgl-tag--sm {
   block-size: 1.25rem;
 }
+/* A chip you can press keeps the 24 px touch target (WCAG 2.2) at every size. */
+.rgl-tag--sm.rgl-tag--toggle {
+  block-size: 1.5rem;
+}
 .rgl-tag > .rgl-tag__label,
 .rgl-tag > .rgl-tag__icon:first-child,
 .rgl-tag--sm > .rgl-tag__label {
