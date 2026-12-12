@@ -1,0 +1,71 @@
+/*
+ * Space agency: the look of a national space agency's public web design system. White pages with a black hero,
+ * square corners (2px on form controls), bold sans-serif headings with tight letter spacing, a humanist sans for body
+ * text, small bold uppercase metadata labels, red for primary buttons, blue for links and on-page controls, carbon
+ * greys, and thin dashed focus rings.
+ *
+ * Its fonts are free (Inter, Public Sans); load them yourself, for example from @fontsource packages.
+ * The reference's red is darkened slightly (#e22d29 for #f64137) so white button text reaches 4.5:1.
+ *
+ *   import "@earthal-labs/regolith-ui/style.css";
+ *   import "@earthal-labs/regolith-ui/themes/space-agency.css";
+ *   <div className="rgl-theme-space-agency">...</div>
+ *
+ * It only sets the library's design tokens (see tokens.css): no component's own rules are touched.
+ */
+.rgl-theme-space-agency {
+  color-scheme: light;
+  --rgl-font: "Public Sans", "Public Sans Web", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --rgl-heading-font: Inter, "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --rgl-heading-tracking: -0.02em;
+  --rgl-label-font: Inter, "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --rgl-label-tracking: 0.025em;
+
+  --rgl-text: #17171b;
+  --rgl-muted: #58585b;
+  --rgl-bg: #ffffff;
+  --rgl-surface: #f6f6f6;
+  --rgl-border: #d1d1d1;
+  --rgl-page: #ffffff;
+
+  --rgl-accent: #1c67e3;
+  --rgl-accent-text: #ffffff;
+  --rgl-accent-soft: #e8f0fc;
+  --rgl-accent-hover: #0b3d91;
+  --rgl-primary: #e22d29;
+  --rgl-primary-text: #ffffff;
+  --rgl-primary-hover: #b60109;
+  --rgl-control-on: #1c67e3;
+  --rgl-control-border: #77777a;
+  --rgl-focus: #58585b;
+  --rgl-focus-width: 1px;
+  --rgl-focus-style: dashed;
+  --rgl-focus-offset: 1px;
+
+  --rgl-error: #b60109;
+  --rgl-danger: #b60109;
+  --rgl-danger-hover: #8a0007;
+  --rgl-info-soft: #e8f0fc;
+  --rgl-info-line: #b9cff5;
+  --rgl-control-off: #b9b9bb;
+  --rgl-tooltip-bg: #17171b;
+
+  --rgl-shadow-sm: none;
+  --rgl-shadow-md: 0 2px 8px rgb(0 0 0 / 0.12);
+  --rgl-shadow-lg: 0 16px 40px rgb(0 0 0 / 0.24);
+  --rgl-backdrop: rgb(0 0 0 / 0.6);
+
+  --rgl-radius-sm: 0;
+  --rgl-radius: 0;
+  --rgl-radius-pill: 0;
+  --rgl-button-radius: 0;
+  --rgl-button-weight: 700;
+  --rgl-control-radius: 2px;
+
+  --rgl-hero-bg: #000000;
+  --rgl-hero-text: #ffffff;
+  --rgl-hero-muted: #b9b9bb;
+
+  background: var(--rgl-page);
+  color: var(--rgl-text);
+}

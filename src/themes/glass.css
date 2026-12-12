@@ -1,0 +1,85 @@
+/*
+ * Glass: the translucent-glass design language of a major phone and desktop maker's current systems. Controls,
+ * panels, menus, dialogs and sheets are layers of glass that blur and brighten what is behind them, with a bright
+ * rim along their edges; corners are large and nested shapes concentric, buttons and fields are capsules, switches
+ * turn green, section labels keep their own capitals, and text is set in the platform's system font.
+ *
+ * It uses the reader's system font (the platform font on its own devices, Inter where installed, then the system
+ * sans). Browsers without backdrop-filter show the same panels a little more opaque, without the blur. The rim is
+ * drawn with inset shadows; real refraction is beyond CSS.
+ *
+ *   import "@earthal-labs/regolith-ui/style.css";
+ *   import "@earthal-labs/regolith-ui/themes/glass.css";
+ *   <div className="rgl-theme-glass">...</div>
+ *
+ * It only sets the library's design tokens (see tokens.css): no component's own rules are touched.
+ */
+.rgl-theme-glass {
+  color-scheme: light;
+  --rgl-font: -apple-system, BlinkMacSystemFont, Inter, system-ui, "Segoe UI", Roboto, sans-serif;
+  --rgl-heading-tracking: -0.022em;
+  --rgl-label-case: none;
+  --rgl-label-tracking: -0.01em;
+
+  --rgl-text: #000000;
+  --rgl-muted: #5e5e63;
+  --rgl-bg: rgb(255 255 255 / 0.66);
+  --rgl-surface: rgb(118 118 128 / 0.12);
+  --rgl-border: rgb(60 60 67 / 0.16);
+  --rgl-page:
+    radial-gradient(60% 70% at 10% 10%, #7fb4ff 0%, transparent 65%), radial-gradient(55% 60% at 92% 8%, #ff9fd2 0%, transparent 65%),
+    radial-gradient(65% 65% at 80% 95%, #8ff0d0 0%, transparent 65%), radial-gradient(45% 50% at 22% 92%, #ffd28a 0%, transparent 65%) #e9eef8;
+  --rgl-raised: rgb(255 255 255 / 0.55);
+  --rgl-raised-blur: blur(30px) saturate(190%) brightness(1.06);
+
+  --rgl-accent: #0066cc;
+  --rgl-accent-text: #ffffff;
+  --rgl-accent-soft: rgb(0 113 227 / 0.14);
+  --rgl-accent-hover: #0058b0;
+  --rgl-primary: #0071e3;
+  --rgl-primary-hover: #0062c4;
+  --rgl-control-on: #0071e3;
+  --rgl-switch-on: #34c759;
+  --rgl-control-border: rgb(60 60 67 / 0.22);
+  --rgl-focus: #0071e3;
+  --rgl-focus-width: 3px;
+
+  --rgl-success: #1b7f37;
+  --rgl-warning: #9a5b00;
+  --rgl-error: #d70015;
+  --rgl-danger: #d70015;
+  --rgl-danger-hover: #b00012;
+  --rgl-info-soft: rgb(0 113 227 / 0.1);
+  --rgl-info-line: rgb(0 113 227 / 0.22);
+  --rgl-success-soft: rgb(52 199 89 / 0.14);
+  --rgl-success-line: rgb(52 199 89 / 0.3);
+  --rgl-warning-soft: rgb(255 149 0 / 0.14);
+  --rgl-warning-line: rgb(255 149 0 / 0.32);
+  --rgl-error-soft: rgb(255 59 48 / 0.12);
+  --rgl-error-line: rgb(255 59 48 / 0.28);
+
+  --rgl-control-off: rgb(120 120 128 / 0.24);
+  --rgl-tooltip-bg: rgb(30 30 32 / 0.86);
+  --rgl-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.06), inset 0 1px 0 rgb(255 255 255 / 0.7);
+  --rgl-shadow-md:
+    0 10px 34px rgb(0 0 0 / 0.12), inset 0 1px 1px rgb(255 255 255 / 0.95), inset 0 -1px 1px rgb(255 255 255 / 0.35), inset 0 0 0 1px rgb(255 255 255 / 0.45);
+  --rgl-shadow-lg:
+    0 24px 70px rgb(0 0 0 / 0.2), inset 0 1px 1px rgb(255 255 255 / 0.95), inset 0 -1px 1px rgb(255 255 255 / 0.35), inset 0 0 0 1px rgb(255 255 255 / 0.45);
+  --rgl-backdrop: rgb(0 0 0 / 0.18);
+
+  --rgl-radius-sm: 10px;
+  --rgl-radius: 22px;
+  --rgl-button-radius: 999px;
+  --rgl-button-weight: 590;
+  --rgl-control-radius: 999px;
+
+  --rgl-hero-bg:
+    radial-gradient(70% 90% at 15% 20%, #2f6bff 0%, transparent 70%), radial-gradient(60% 80% at 90% 10%, #b44dff 0%, transparent 70%),
+    radial-gradient(70% 90% at 70% 100%, #ff4f8b 0%, transparent 70%) #3b2bb5;
+  --rgl-hero-text: #ffffff;
+  --rgl-hero-muted: #ffffff;
+
+  background: var(--rgl-page);
+  background-repeat: no-repeat;
+  color: var(--rgl-text);
+}

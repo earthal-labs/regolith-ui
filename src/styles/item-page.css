@@ -82,7 +82,8 @@ span.rgl-item__thumb {
   margin: 0 0 0.6rem;
   font-weight: 600;
   color: var(--rgl-muted);
-  text-transform: uppercase;
+  text-transform: var(--rgl-label-case, uppercase);
+  font-family: var(--rgl-label-font, inherit);
 }
 .rgl-item__facts {
   margin: 0;
@@ -352,9 +353,10 @@ span.rgl-item__thumb {
   margin: 0 0 0.5rem;
   font-size: var(--rgl-font-sm);
   font-weight: 600;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
+  letter-spacing: var(--rgl-label-tracking, 0.05em);
+  text-transform: var(--rgl-label-case, uppercase);
   color: var(--rgl-muted);
+  font-family: var(--rgl-label-font, inherit);
 }
 .rgl-itemsec__section > p:last-child {
   margin-block-end: 0;

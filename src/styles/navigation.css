@@ -31,7 +31,7 @@
   font-weight: 600;
 }
 .rgl-tabs__tab:focus-visible {
-  outline: 2px solid var(--rgl-focus);
+  outline: var(--rgl-focus-width, 2px) var(--rgl-focus-style, solid) var(--rgl-focus);
   outline-offset: -2px;
 }
 .rgl-tabs__panel {
@@ -40,7 +40,7 @@
   font-size: var(--rgl-font-md);
 }
 .rgl-tabs__panel:focus-visible {
-  outline: 2px solid var(--rgl-focus);
+  outline: var(--rgl-focus-width, 2px) var(--rgl-focus-style, solid) var(--rgl-focus);
   outline-offset: -2px;
 }
 /* Page numbers under a list of results (the catalog's cards). */
@@ -84,7 +84,7 @@
   font-weight: 650;
 }
 .rgl-pagination__page:focus-visible {
-  outline: 2px solid var(--rgl-focus);
+  outline: var(--rgl-focus-width, 2px) var(--rgl-focus-style, solid) var(--rgl-focus);
   outline-offset: 1px;
 }
 .rgl-pagination__step {
@@ -121,7 +121,7 @@
   text-align: left;
 }
 .rgl-accordion__button:focus-visible {
-  outline: 2px solid var(--rgl-focus);
+  outline: var(--rgl-focus-width, 2px) var(--rgl-focus-style, solid) var(--rgl-focus);
   outline-offset: -2px;
 }
 .rgl-accordion__chevron {

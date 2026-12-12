@@ -6,6 +6,33 @@ All notable changes to this project are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.60.0] - 2026-12-12
+
+Themes that match real design systems. The two example themes from 0.59.0 are replaced by three that follow published
+design systems closely, and the tokens grow to cover what those systems differ on beyond colour.
+
+### Added
+
+- `themes/space-agency.css` (`rgl-theme-space-agency`): a national space agency's public web design system. White
+  pages and a black hero, square corners, bold tight sans headings, small bold metadata labels, red primary buttons,
+  blue links and controls, carbon greys, thin dashed focus rings.
+- `themes/glass.css` (`rgl-theme-glass`): a translucent-glass design language. Blurred, bright-rimmed layers for panels,
+  menus, dialogs and sheets, large corners, capsule buttons and fields, green switches, sentence-case section labels,
+  the platform's system font.
+- `themes/federal.css` (`rgl-theme-federal`): the US government's web design system. Serif headings over a sans, its
+  cool greys and primary blue, square fields with dark borders, a thick bright focus ring, alerts with a thick status edge.
+- Tokens, all optional and defaulting to today's look: `--rgl-primary`, `--rgl-primary-text`, `--rgl-primary-hover`
+  (primary buttons apart from links), `--rgl-button-radius`, `--rgl-button-weight`, `--rgl-control-radius`,
+  `--rgl-control-border`, `--rgl-control-on`, `--rgl-switch-on`, `--rgl-focus-width`, `--rgl-focus-style`,
+  `--rgl-focus-offset`, `--rgl-label-font`, `--rgl-label-case`, `--rgl-label-tracking`, `--rgl-notice-border` and
+  `--rgl-notice-edge`, with the matching `RegolithTheme` keys.
+- The gallery loads the themes' free fonts (Inter, Public Sans, Merriweather, Source Sans 3) from `@fontsource`
+  development packages; an app loads its own.
+
+### Removed
+
+- `themes/mission.css` and `themes/frost.css`, replaced by the themes above.
+
 ## [0.59.0] - 2026-12-12
 
 Themes. The components can now take on a very different look from design tokens alone: a dark mission-control theme

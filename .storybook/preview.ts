@@ -5,8 +5,21 @@ import { createElement, Fragment, useLayoutEffect } from "react";
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
 import { BRAND_SWATCHES, brandColorVars } from "../src";
 import "../src/styles.css";
-import "../src/themes/frost.css";
-import "../src/themes/mission.css";
+// The ready-made themes, and the free fonts they name (an app loads its own).
+import "@fontsource/inter/400.css";
+import "@fontsource/inter/600.css";
+import "@fontsource/inter/700.css";
+import "@fontsource/merriweather/400.css";
+import "@fontsource/merriweather/700.css";
+import "@fontsource/public-sans/400.css";
+import "@fontsource/public-sans/600.css";
+import "@fontsource/public-sans/700.css";
+import "@fontsource/source-sans-3/400.css";
+import "@fontsource/source-sans-3/600.css";
+import "@fontsource/source-sans-3/700.css";
+import "../src/themes/federal.css";
+import "../src/themes/glass.css";
+import "../src/themes/space-agency.css";
 
 setWorkerUrl(workerUrl);
 
@@ -61,8 +74,9 @@ const preview: Preview = {
         icon: "paintbrush",
         items: [
           { value: "default", title: "Default theme" },
-          { value: "mission", title: "Mission (dark)" },
-          { value: "frost", title: "Frost (glass)" },
+          { value: "space-agency", title: "Space agency" },
+          { value: "glass", title: "Glass" },
+          { value: "federal", title: "US federal" },
         ],
         dynamicTitle: true,
       },

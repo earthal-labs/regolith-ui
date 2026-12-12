@@ -251,7 +251,7 @@
 }
 .rgl-item__header.rgl-hero .rgl-button:not(.rgl-dialog *):focus-visible {
   outline: 3px solid #93c5fd;
-  outline-offset: 2px;
+  outline-offset: var(--rgl-focus-offset, 2px);
 }
 @media (max-width: 800px) {
   .rgl-item__header.rgl-hero {
@@ -381,7 +381,7 @@
 }
 .rgl-home__buttons .rgl-button:focus-visible {
   outline: 3px solid #93c5fd;
-  outline-offset: 2px;
+  outline-offset: var(--rgl-focus-offset, 2px);
 }
 .rgl-home__featured {
   flex: none;
@@ -426,8 +426,8 @@
   background: var(--rgl-accent-soft);
 }
 .rgl-home__tile:focus-visible {
-  outline: 2px solid var(--rgl-focus);
-  outline-offset: 2px;
+  outline: var(--rgl-focus-width, 2px) var(--rgl-focus-style, solid) var(--rgl-focus);
+  outline-offset: var(--rgl-focus-offset, 2px);
 }
 .rgl-home__thumb {
   flex: none;
@@ -564,9 +564,10 @@
   margin: 0 0.5rem 0.4rem;
   font-size: var(--rgl-font-sm);
   font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  letter-spacing: var(--rgl-label-tracking, 0.06em);
+  text-transform: var(--rgl-label-case, uppercase);
   color: var(--rgl-hero-muted);
+  font-family: var(--rgl-label-font, inherit);
 }
 .rgl-home__recentlist {
   list-style: none;

@@ -133,8 +133,8 @@
   outline: none;
 }
 .rgl-compare__divider:focus-visible .rgl-compare__handle {
-  outline: 3px solid var(--rgl-focus);
-  outline-offset: 2px;
+  outline: var(--rgl-focus-width, 3px) var(--rgl-focus-style, solid) var(--rgl-focus);
+  outline-offset: var(--rgl-focus-offset, 2px);
 }
 @media (forced-colors: active) {
   .rgl-compare__divider::before {
