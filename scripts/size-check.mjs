@@ -1,0 +1,69 @@
+// Bundle-size budget: builds three small apps against dist/ the way a consumer's bundler would (minified, the
+// library's own dependencies left external) and fails when one grows past its budget. It proves apps pay only for what
+// they import: a page with one Button must not pull in the map. Run after `pnpm build`.
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+import { gzipSync } from "node:zlib";
+import { build } from "vite";
+
+const root = resolve(import.meta.dirname, "..");
+const external = /^(react|react-dom|maplibre-gl|pmtiles|hyparquet|hyparquet-compressors|geotiff|lucide-react|@geomatico\/|@clerk\/)(\/|$)/;
+
+// Budgets in kB, minified and gzipped, for the library's own code (React, MapLibre and the data readers are the app's
+// dependencies and not counted). Set with a little headroom over v0.53.0. Raise one only with a reason in the PR.
+// Splitting the time and wind layers into lazy chunks was tried and made things worse: the chunks import each other,
+// and a page with one Button then pulled in 45 kB.
+const apps = [
+  { name: "one button", code: `import { Button } from "@earthal-labs/regolith-ui"; export const x = Button;`, budget: 2 },
+  {
+    name: "map with catalog layers",
+    code: `import { PortolanProvider, Map, CatalogLayers, Legend } from "@earthal-labs/regolith-ui"; export const x = [PortolanProvider, Map, CatalogLayers, Legend];`,
+    budget: 65,
+  },
+  {
+    name: "catalog explorer template",
+    code: `import { CatalogExplorerApp } from "@earthal-labs/regolith-ui"; export const x = CatalogExplorerApp;`,
+    budget: 120,
+  },
+  { name: "headless core", code: `import { loadCatalog } from "@earthal-labs/regolith-ui/core"; export const x = loadCatalog;`, budget: 5 },
+];
+
+const dir = mkdtempSync(join(tmpdir(), "rgl-size-"));
+let failed = false;
+try {
+  for (const app of apps) {
+    const entry = join(dir, "entry.js");
+    writeFileSync(entry, app.code);
+    const out = await build({
+      logLevel: "silent",
+      configFile: false,
+      root: dir,
+      resolve: {
+        alias: [
+          { find: /^@earthal-labs\/regolith-ui\/core$/, replacement: join(root, "dist/core.js") },
+          { find: /^@earthal-labs\/regolith-ui$/, replacement: join(root, "dist/index.js") },
+        ],
+      },
+      build: {
+        write: false,
+        minify: true,
+        lib: { entry, formats: ["es"], fileName: "app" },
+        rollupOptions: { external: (id) => external.test(id) },
+      },
+    });
+    const chunks = (Array.isArray(out) ? out : [out]).flatMap((o) => o.output).filter((f) => f.type === "chunk");
+    // The GeoTIFF worker loads only when a COG is drawn; it isn't part of the first download.
+    const first = chunks.filter((c) => !c.fileName.includes("tiffWorker"));
+    const kb = first.reduce((sum, c) => sum + gzipSync(c.code).length, 0) / 1024;
+    const ok = kb <= app.budget;
+    if (!ok) failed = true;
+    console.log(`${ok ? "ok  " : "FAIL"} ${app.name}: ${kb.toFixed(1)} kB gzipped (budget ${app.budget} kB)`);
+  }
+} finally {
+  rmSync(dir, { recursive: true, force: true });
+}
+if (failed) {
+  console.error("\nA bundle grew past its budget. Find what it newly pulls in, or raise the budget in scripts/size-check.mjs and say why.");
+  process.exit(1);
+}
