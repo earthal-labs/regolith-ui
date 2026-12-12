@@ -32,7 +32,7 @@ interface Entry extends ToastOptions {
   id: string;
 }
 
-const ToastContext = createContext<ToastApi | null>(null);
+const ToastContext = /* @__PURE__ */ createContext<ToastApi | null>(null);
 const ICONS = { info: Info, success: CheckCircle2, warning: AlertTriangle, error: XCircle };
 
 export interface ToastProviderProps {

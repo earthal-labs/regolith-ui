@@ -1,0 +1,122 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+
+<Meta title="Getting started" />
+
+# Getting started
+
+## Install
+
+The library is in pre-release. Install a release tag from git, with MapLibre GL JS and React beside it. With pnpm 10, allow
+the package's `prepare` script, which builds it on install:
+
+```json
+{
+  "dependencies": {
+    "@earthal-labs/regolith-ui": "git+https://github.com/earthal-labs/regolith-ui.git#v0.56.0",
+    "maplibre-gl": "^6",
+    "react": "^19",
+    "react-dom": "^19"
+  },
+  "pnpm": { "onlyBuiltDependencies": ["@earthal-labs/regolith-ui"] }
+}
+```
+
+## Set up
+
+Import the stylesheet once, and tell MapLibre where its worker is (a bundler moves it). With Vite:
+
+```ts
+import "@earthal-labs/regolith-ui/style.css";
+import { setWorkerUrl } from "maplibre-gl";
+import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
+
+setWorkerUrl(workerUrl);
+```
+
+Under a Content Security Policy, allow `worker-src 'self' blob:` and `'wasm-unsafe-eval'` in `script-src`: animated
+rasters and wind decode their frames in a worker, and COGs decode with WebAssembly. Without the worker everything still
+draws, but playback stutters.
+
+## Your first map
+
+A whole app from a catalog URL:
+
+```tsx
+import { CatalogExplorerApp } from "@earthal-labs/regolith-ui";
+
+export const App = () => <CatalogExplorerApp catalogUrl="https://example.org/catalog.json" />;
+```
+
+Or the pieces, composed your way. Everything inside a `PortolanProvider` shares the catalog, the visible layers, their
+order, styles and filters, the time and the map:
+
+```tsx
+import { CatalogBrowser, CatalogLayers, FeatureInfo, Legend, Map, Panel, PortolanProvider, Stack } from "@earthal-labs/regolith-ui";
+
+export function Viewer() {
+  return (
+    <PortolanProvider catalogUrl="https://example.org/catalog.json">
+      <Stack>
+        <Panel heading="Data">
+          <CatalogBrowser />
+        </Panel>
+        <div style={{ height: 500 }}>
+          <Map>
+            <CatalogLayers />
+            <FeatureInfo />
+          </Map>
+        </div>
+        <Legend />
+      </Stack>
+    </PortolanProvider>
+  );
+}
+```
+
+The entry points are `@earthal-labs/regolith-ui` (everything), `/core` (the headless helpers, no React: they run in
+Node, workers and tests), `/oidc` (sign-in with any OpenID Connect provider), `/clerk` and `/style.css`.
+
+## Theming
+
+Every class starts with `rgl-`, every component takes `className`, and every colour, size, space, radius and shadow is a
+`--rgl-*` custom property. Override them on `:root`, or on any wrapper to theme one part of a page:
+
+```css
+:root {
+  --rgl-font: "Inter", system-ui, sans-serif;
+  --rgl-accent: #0f766e;
+  --rgl-accent-hover: #115e59;
+  --rgl-accent-soft: #e6f4f2;
+  --rgl-radius: 8px;
+}
+```
+
+**Foundations** lists every token with its value. `brandColorVars(accent)` works out the hover and soft shades of an accent
+for you, keeping text on it readable.
+
+## Catalogs, sign-in and backends
+
+- **What the catalog says decides what is drawn.** Standard STAC and Portolan metadata come first; a few optional
+  `regolith:` fields add time series, joined tables, animation, wind, default symbology and access rules. They are all
+  in [catalog conventions](https://github.com/earthal-labs/regolith-ui/blob/main/docs/catalog-conventions.md).
+- **Private catalogs.** Pass `fetch` (catalog JSON) and `transformRequest` (map tiles) to `PortolanProvider` or any
+  template to sign requests.
+- **Sign-in** works with any provider through a small `AuthAdapter`; `/oidc` and `/clerk` include ready-made ones. The
+  components only decide what to show: **they never protect data**. The server that serves the catalog must check who
+  is asking.
+- **Portal pages** (members, groups, sharing, the site) talk to a backend through a `PortalAdapter`:
+  `createHttpPortal` speaks the [portal API](https://github.com/earthal-labs/regolith-ui/blob/main/docs/portal-api.md),
+  and `createMemoryPortal` runs in the browser for demos and tests. **Web maps** save through a `WebMapAdapter` the same
+  way ([web map API](https://github.com/earthal-labs/regolith-ui/blob/main/docs/webmap-api.md)).
+
+## Limits in v0
+
+- COGs draw only in Web Mercator (EPSG:3857); others are listed with their downloads. A single-band COG needs band
+  `statistics` or `render:rescale` to be coloured.
+- GeoParquet is read whole in the browser, which suits files of a few MB (tables, charts and search stop at 25 MB by
+  default). Ship large vector data as PMTiles.
+- A joined table is read once per page; a few hundred thousand rows is fine, tens of millions is not.
+- `Measure` is pointer-only, and the `basemap` prop is read once (switch at run time with `BasemapGallery`).
+- The default basemap (OpenFreeMap) and `PlaceSearch` (Photon) are outside services that see visitors' IP addresses;
+  both can be replaced. What the library sends and keeps is in
+  [SECURITY.md](https://github.com/earthal-labs/regolith-ui/blob/main/SECURITY.md).

@@ -1,5 +1,5 @@
 /**
- * A made-up catalog that lives in memory, for the data-discovery stories: twelve datasets with providers, publishers,
+ * A made-up catalog that lives in memory, for the Catalog stories: twelve datasets with providers, publishers,
  * tags, licences, publish and update times and drawn thumbnails, served through a custom `fetch`. It needs no network, so the stories
  * look the same everywhere. The thumbnails are illustrations, not renders of real data.
  */

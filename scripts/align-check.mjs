@@ -4,7 +4,7 @@
 // from the font's own metrics), not its line box.
 //
 //   pnpm build-storybook && node scripts/serve-static.mjs storybook-static 6006 &
-//   pnpm align                                   (ALIGN_ONLY=feedback,data-discovery to pick stories; ALIGN_TOLERANCE=0.75)
+//   pnpm align                                   (ALIGN_ONLY=components-buttons,catalog to pick stories; ALIGN_TOLERANCE=0.75)
 import { createRequire } from "node:module";
 
 const require = createRequire(import.meta.url);
@@ -12,7 +12,7 @@ const { chromium } = require("playwright");
 
 const base = process.env.STORYBOOK_URL ?? "http://localhost:6006";
 const tolerance = Number(process.env.ALIGN_TOLERANCE ?? 0.75);
-const only = (process.env.ALIGN_ONLY ?? "feedback-and-states,data-discovery").split(",").filter(Boolean);
+const only = (process.env.ALIGN_ONLY ?? "components,catalog").split(",").filter(Boolean);
 const index = await (await fetch(`${base}/index.json`)).json();
 const stories = Object.values(index.entries).filter((e) => e.type === "story" && only.some((p) => e.id.startsWith(p)));
 const viewports = [

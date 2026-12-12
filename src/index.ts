@@ -93,6 +93,8 @@ export { CapIcon } from "./ui/CapIcon";
 // Layout: frames for an app and its panels
 // ---------------------------------------------------------------------------------------------------------------------
 
+export { Stack, Group } from "./ui/Stack";
+export type { StackProps, GroupProps, Space } from "./ui/Stack";
 export { Shell, HeaderBar } from "./layout/Shell";
 export type { ShellProps, HeaderBarProps } from "./layout/Shell";
 export { Panel } from "./layout/Panel";

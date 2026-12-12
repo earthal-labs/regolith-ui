@@ -19,7 +19,7 @@ export interface PortalContextValue {
   changed: () => void;
 }
 
-const PortalContext = createContext<PortalContextValue | null>(null);
+const PortalContext = /* @__PURE__ */ createContext<PortalContextValue | null>(null);
 
 export interface PortalProviderProps {
   adapter: PortalAdapter;

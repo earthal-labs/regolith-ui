@@ -168,7 +168,7 @@ export function isExternal(collection: { raw: Record<string, unknown> } | null |
   return typeof collection?.raw?.[EXTERNAL_FIELD] === "string";
 }
 
-const PortolanContext = createContext<PortolanContextValue | null>(null);
+const PortolanContext = /* @__PURE__ */ createContext<PortolanContextValue | null>(null);
 
 export interface PortolanProviderProps {
   /** URL of the root catalog.json (or a single collection.json). */

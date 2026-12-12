@@ -6,6 +6,32 @@ All notable changes to this project are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.56.0] - 2026-12-12
+
+Cleanup: one gallery page per component, grouped the way the package is, and docs that say each thing once.
+
+### Added
+
+- `Stack` and `Group`: vertical and horizontal flex layouts with a `gap` from the spacing scale (`xs` to `xl`), `align`,
+  `justify` and `wrap`, so apps stop writing one-off flex wrappers.
+- Spacing tokens `--rgl-space-xs` to `--rgl-space-xl`.
+- Gallery: a Getting started page (install, styles, the map worker, a first map, theming, catalogs and sign-in), and a
+  Spacing and depth page under Foundations.
+
+### Changed
+
+- The gallery is regrouped: Introduction, Getting started, Foundations, then Components (Buttons, Inputs, Feedback,
+  Overlays, Navigation, Data display), Layout, Map, Data, Catalog, Portal, Web maps and Templates. Each component has its
+  own page with an interactive playground first and its variants and states after, instead of a few long pages mixing
+  unrelated pieces. The separate Playground section is gone: its stories are the first story on each page.
+- README is short: what the library is, install, a first example, and links to the gallery and the reference docs.
+  The outside-services and privacy notes moved to SECURITY.md.
+
+### Fixed
+
+- Components made with `forwardRef` and the library's contexts are marked side-effect free, so bundlers drop the ones an
+  app doesn't import (an app with one `Button` is 1.6 kB of library code, down from 1.8 kB).
+
 ## [0.55.0] - 2026-12-12
 
 A stronger base: the compound components now build on the library's own buttons instead of hand-made ones, so every
