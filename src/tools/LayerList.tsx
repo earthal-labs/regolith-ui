@@ -1,5 +1,8 @@
+import { TextField } from "../ui/TextField";
+import { Slider } from "../ui/Slider";
+import { PanelBox } from "../layout/Panel";
 import { Eye, EyeOff, GripVertical, Layers, MoreHorizontal } from "lucide-react";
-import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { zoomToBBox } from "../catalog/geo";
 import { usePortolan } from "../context/PortolanContext";
 import { Dropdown, type MenuItem } from "../ui/Dropdown";
@@ -91,7 +94,6 @@ function LayerRow({
 }: RowProps) {
   const { getCollection, opacity, setOpacity, setVisible, problems, map, titleOf, setLayerTitle } = usePortolan();
   const collection = getCollection(id);
-  const sliderId = useId();
   const [hidden, setHidden] = useState(false);
   const [lastOpacity, setLastOpacity] = useState(1);
   const [showSlider, setShowSlider] = useState(false);
@@ -171,20 +173,16 @@ function LayerRow({
       </div>
       {on && problems[id] ? <p className="rgl-collection__note">{problems[id]}</p> : null}
       {showOpacity && showSlider && on ? (
-        <div className="rgl-layerrow__opacity">
-          <label htmlFor={sliderId}>Opacity</label>
-          <input
-            id={sliderId}
-            type="range"
-            min={0}
-            max={100}
-            step={5}
-            value={Math.round(value * 100)}
-            aria-valuetext={`${Math.round(value * 100)}%`}
-            onChange={(e) => setOpacity(id, Number(e.target.value) / 100)}
-          />
-          <span className="rgl-muted">{Math.round(value * 100)}%</span>
-        </div>
+        <Slider
+          className="rgl-layerrow__opacity"
+          label="Opacity"
+          min={0}
+          max={100}
+          step={5}
+          value={Math.round(value * 100)}
+          format={(v) => `${v}%`}
+          onChange={(v) => setOpacity(id, v / 100)}
+        />
       ) : null}
     </li>
   );
@@ -193,7 +191,7 @@ function LayerRow({
 /** An inline name field: Enter or leaving it keeps the name, Escape cancels (null). An empty name restores the original. */
 function RenameField({ initial, onDone }: { initial: string; onDone: (name: string | null) => void }) {
   const [text, setText] = useState(initial);
-  const ref = useRef<HTMLInputElement>(null);
+  const ref = useRef<HTMLInputElement & HTMLTextAreaElement>(null);
   const done = useRef(false);
   useEffect(() => {
     ref.current?.focus();
@@ -205,12 +203,14 @@ function RenameField({ initial, onDone }: { initial: string; onDone: (name: stri
     onDone(name);
   };
   return (
-    <input
-      ref={ref}
+    <TextField
+      inputRef={ref}
+      size="sm"
+      hideLabel
       className="rgl-layerrow__rename"
-      aria-label="Layer name"
+      label="Layer name"
       value={text}
-      onChange={(e) => setText(e.target.value)}
+      onChange={setText}
       onBlur={() => finish(text.trim())}
       onKeyDown={(e) => {
         if (e.key === "Enter") finish(text.trim());
@@ -319,7 +319,7 @@ export function LayerList({ opacity = true, removable = true, symbology = true, 
   const { titleOf } = usePortolan();
 
   return (
-    <div className={["rgl-panel rgl-layerlist", className].filter(Boolean).join(" ")}>
+    <PanelBox className={["rgl-layerlist", className].filter(Boolean).join(" ")}>
       <Flow
         onBack={() => setStyling(null)}
         backLabel="Layers"
@@ -352,6 +352,6 @@ export function LayerList({ opacity = true, removable = true, symbology = true, 
           </ol>
         )}
       </Flow>
-    </div>
+    </PanelBox>
   );
 }

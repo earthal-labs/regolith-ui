@@ -1,11 +1,8 @@
-import { Check, Copy } from "lucide-react";
-import type { ElementType } from "react";
+import type { ElementType, ReactNode } from "react";
+import { CopyButton } from "../ui/CopyButton";
 import { downloadableAssets, formatLabel } from "../catalog/render";
 import type { PortolanAsset, PortolanCollection } from "../catalog/types";
 import { useCollection } from "../context/PortolanContext";
-import { IconButton } from "../ui/Button";
-import { Tooltip } from "../ui/Tooltip";
-import { useCopy } from "../ui/useCopy";
 
 export interface DataUrlsProps {
   collectionId: string;
@@ -21,27 +18,34 @@ function fileName(a: PortolanAsset, all: PortolanAsset[], collection: PortolanCo
   return all.filter((b) => formatLabel(b, collection) === format).length > 1 ? `${a.title ?? a.key} (${format})` : format;
 }
 
-/** One "name + copy icon" row of a "Use in your GIS"-style list (inside `ul.rgl-urls__list`). */
+/** One "name + copy icon" row of a `CopyList`. */
 export function CopyRow({ name, url }: { name: string; url: string }) {
-  const { copy: copyText, copied } = useCopy();
-  const copy = () => copyText(url, `${name} URL`);
   return (
     <li className="rgl-urls__row">
       <span className="rgl-urls__name" title={url}>
         {name}
       </span>
-      <Tooltip text={copied ? "Copied" : "Copy URL"} placement="top">
-        <IconButton
-          className={`rgl-urls__copy${copied ? " rgl-button--done" : ""}`}
-          onClick={copy}
-          label={`Copy URL for ${name}`}
-          icon={copied ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
-        />
-      </Tooltip>
-      <span role="status" className="rgl-visually-hidden">
-        {copied ? `${name} URL copied` : ""}
-      </span>
+      <CopyButton iconOnly tooltip="Copy URL" className="rgl-urls__copy" value={url} what={`${name} URL`} aria-label={`Copy URL for ${name}`} />
     </li>
+  );
+}
+
+export interface CopyListProps {
+  heading: string;
+  headingLevel?: 2 | 3 | 4 | 5;
+  /** `CopyRow`s. */
+  children: ReactNode;
+  className?: string;
+}
+
+/** A titled list of addresses, each with a copy button: "Use in your GIS", a map's Share link. */
+export function CopyList({ heading, headingLevel = 3, children, className }: CopyListProps) {
+  const Heading = `h${headingLevel}` as ElementType;
+  return (
+    <section className={["rgl-urls", className].filter(Boolean).join(" ")}>
+      <Heading className="rgl-item__subtitle">{heading}</Heading>
+      <ul className="rgl-urls__list">{children}</ul>
+    </section>
   );
 }
 
@@ -62,27 +66,23 @@ export function bucketHref(a: PortolanAsset): string | undefined {
  */
 export function DataUrls({ collectionId, headingLevel = 3, heading = "Use in your GIS", className }: DataUrlsProps) {
   const c = useCollection(collectionId);
-  const Heading = `h${headingLevel}` as ElementType;
   if (!c) return null;
   const files = downloadableAssets(c).filter((a) => a.roles.includes("data") || a.roles.includes("visual"));
   const sources = c.assets.filter((a) => a.roles.includes("source") && !a.roles.includes("data"));
   return (
-    <section className={["rgl-urls", className].filter(Boolean).join(" ")}>
-      <Heading className="rgl-item__subtitle">{heading}</Heading>
-      <ul className="rgl-urls__list">
-        <CopyRow name="STAC collection" url={c.url} />
-        {files.map((a) => {
-          const name = fileName(a, files, c);
-          const bucket = bucketHref(a);
-          return [
-            <CopyRow key={a.key} name={name} url={a.href} />,
-            bucket ? <CopyRow key={`${a.key}-bucket`} name={`${name} in the bucket`} url={bucket} /> : null,
-          ];
-        })}
-        {sources.map((a) => (
-          <CopyRow key={a.key} name={sources.length > 1 ? `Original file (${a.title ?? a.key})` : "Original file"} url={a.href} />
-        ))}
-      </ul>
-    </section>
+    <CopyList heading={heading} headingLevel={headingLevel} className={className}>
+      <CopyRow name="STAC collection" url={c.url} />
+      {files.map((a) => {
+        const name = fileName(a, files, c);
+        const bucket = bucketHref(a);
+        return [
+          <CopyRow key={a.key} name={name} url={a.href} />,
+          bucket ? <CopyRow key={`${a.key}-bucket`} name={`${name} in the bucket`} url={bucket} /> : null,
+        ];
+      })}
+      {sources.map((a) => (
+        <CopyRow key={a.key} name={sources.length > 1 ? `Original file (${a.title ?? a.key})` : "Original file"} url={a.href} />
+      ))}
+    </CopyList>
   );
 }

@@ -1,3 +1,4 @@
+import { Checkbox, CheckboxGroup, RadioGroup } from "../ui/Choice";
 import { Building2, FolderOpen, Globe2, Lock, Plus, Share2 } from "lucide-react";
 import { useEffect, useId, useMemo, useState } from "react";
 import type { PortolanCollection } from "../catalog/types";
@@ -114,7 +115,7 @@ export function MyContent({ onOpen, itemHref, addHref, headingLevel = 2, classNa
           value={scope}
           onChange={setScope}
         />
-        <SearchBox className="rgl-groups__search" label="Search content" value={text} onChange={setText} placeholder="Search content" />
+        <SearchBox size="lg" className="rgl-groups__search" label="Search content" value={text} onChange={setText} placeholder="Search content" />
         {scope === "mine" && (mine.data?.length ?? 0) > 1 ? (
           <Button onClick={() => setBulk(true)} icon={<Share2 size={16} aria-hidden="true" />}>
             Share several
@@ -222,7 +223,6 @@ export function BulkShareDialog({ open, onClose, itemIds: given, choices, onDone
   const [add, setAdd] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(0);
-  const name = useId();
   const itemIds = choices ? chosen : given;
   useEffect(() => {
     if (!open) return;
@@ -277,54 +277,30 @@ export function BulkShareDialog({ open, onClose, itemIds: given, choices, onDone
       }
     >
       <div className="rgl-share">
-        {choices ? (
-          <fieldset className="rgl-share__groups">
-            <legend className="rgl-share__legend">Items</legend>
-            <ul className="rgl-share__grouplist">
-              {choices.map((c) => (
-                <li key={c.id}>
-                  <label className="rgl-check">
-                    <input
-                      type="checkbox"
-                      checked={chosen.includes(c.id)}
-                      onChange={(e) => setChosen((p) => (e.target.checked ? [...p, c.id] : p.filter((x) => x !== c.id)))}
-                    />
-                    {c.title}
-                  </label>
-                </li>
-              ))}
-            </ul>
-          </fieldset>
-        ) : null}
-        <fieldset className="rgl-share__levels">
-          <legend className="rgl-share__legend">Who can see them</legend>
-          {(["keep", "private", "org", "public"] as const).map((a) => {
+        {choices ? <CheckboxGroup label="Items" value={chosen} onChange={setChosen} options={choices.map((c) => ({ value: c.id, label: c.title }))} /> : null}
+        <RadioGroup
+          variant="cards"
+          size="sm"
+          label="Who can see them"
+          value={access}
+          onChange={setAccess}
+          options={(["keep", "private", "org", "public"] as const).map((a) => {
             const ok = a === "keep" || levels.includes(a);
-            return (
-              <label key={a} className={`rgl-choice rgl-choice--compact${access === a ? " rgl-choice--on" : ""}${ok ? "" : " rgl-choice--off"}`}>
-                <input type="radio" name={name} checked={access === a} disabled={!ok} onChange={() => setAccess(a)} />
-                <span className="rgl-choice__text">
-                  <span className="rgl-choice__label">{a === "keep" ? "Leave as it is" : accessLabel(a)}</span>
-                  {ok ? null : <span className="rgl-choice__hint">Your role doesn't allow sharing this widely.</span>}
-                </span>
-              </label>
-            );
+            return {
+              value: a,
+              label: a === "keep" ? "Leave as it is" : accessLabel(a),
+              description: ok ? undefined : "Your role doesn't allow sharing this widely.",
+              disabled: !ok,
+            };
           })}
-        </fieldset>
+        />
         <fieldset className="rgl-share__groups" disabled={!can(self, "share:groups")}>
           <legend className="rgl-share__legend">Also share with groups</legend>
           {groups.data?.length ? (
             <ul className="rgl-share__grouplist">
               {groups.data.map((g) => (
                 <li key={g.id}>
-                  <label className="rgl-check">
-                    <input
-                      type="checkbox"
-                      checked={add.includes(g.id)}
-                      onChange={(e) => setAdd((p) => (e.target.checked ? [...p, g.id] : p.filter((x) => x !== g.id)))}
-                    />
-                    {g.title}
-                  </label>
+                  <Checkbox label={g.title} checked={add.includes(g.id)} onChange={(on) => setAdd((p) => (on ? [...p, g.id] : p.filter((x) => x !== g.id)))} />
                 </li>
               ))}
             </ul>

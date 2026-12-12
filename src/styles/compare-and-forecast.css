@@ -1,0 +1,250 @@
+/* CompareMaps: two maps kept in step, with a divider to drag (swipe) or next to each other. */
+.rgl-compare {
+  display: flex;
+  flex-direction: column;
+  inline-size: 100%;
+  block-size: 100%;
+  min-block-size: 320px;
+  font-family: var(--rgl-font);
+  color: var(--rgl-text);
+  background: var(--rgl-bg);
+}
+.rgl-compare__bar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  border-block-end: 1px solid var(--rgl-border);
+}
+.rgl-compare__side {
+  display: flex;
+  min-inline-size: 0;
+}
+.rgl-compare__side--end {
+  justify-content: flex-end;
+}
+.rgl-compare__pick {
+  display: flex;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+.rgl-compare__frame {
+  position: relative;
+  flex: 1;
+  min-block-size: 0;
+  overflow: hidden;
+}
+.rgl-compare__pane {
+  position: absolute;
+  inset: 0;
+}
+.rgl-compare__pane > .rgl-map {
+  position: absolute;
+  inset: 0;
+  min-height: 0;
+}
+/* Swipe: the right map lies over the left one and shows only to the right of the divider. The clip also limits where
+   it takes the pointer, so each side of the divider pans its own map (and the other follows). */
+.rgl-compare--swipe .rgl-compare__pane--right {
+  clip-path: inset(0 0 0 var(--rgl-compare-at, 50%));
+}
+.rgl-compare--side-by-side .rgl-compare__frame {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+  background: var(--rgl-border);
+}
+.rgl-compare--side-by-side .rgl-compare__pane {
+  position: relative;
+}
+.rgl-compare__chip {
+  position: absolute;
+  inset-block-start: 0.6rem;
+  inset-inline-start: 0.6rem;
+  z-index: 2;
+  /* Each name keeps to its own half, so the two never overlap on a narrow screen. */
+  box-sizing: border-box;
+  max-inline-size: calc(50% - 1rem);
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  background: rgb(28 36 48 / 0.82);
+  color: #fff;
+  font-size: var(--rgl-font-sm);
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}
+/* In swipe the right map's name sits at the top right, just left of its zoom buttons. */
+.rgl-compare--swipe .rgl-compare__pane--right .rgl-compare__chip {
+  inset-inline-start: auto;
+  inset-inline-end: 3.25rem;
+  max-inline-size: calc(50% - 3.65rem);
+}
+.rgl-compare--side-by-side .rgl-compare__chip {
+  max-inline-size: calc(100% - 4.5rem);
+}
+.rgl-compare__divider {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: var(--rgl-compare-at, 50%);
+  z-index: 3;
+  inline-size: 2.75rem;
+  margin-inline-start: -1.375rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: ew-resize;
+  touch-action: none;
+}
+.rgl-compare__divider::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 50%;
+  inline-size: 3px;
+  margin-inline-start: -1.5px;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgb(15 23 42 / 0.35);
+}
+.rgl-compare__handle {
+  position: relative;
+  display: grid;
+  place-items: center;
+  inline-size: 2.25rem;
+  block-size: 2.25rem;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--rgl-text);
+  box-shadow:
+    var(--rgl-shadow-md),
+    0 0 0 1px rgb(15 23 42 / 0.2);
+}
+.rgl-compare__divider:focus-visible {
+  outline: none;
+}
+.rgl-compare__divider:focus-visible .rgl-compare__handle {
+  outline: 3px solid var(--rgl-focus);
+  outline-offset: 2px;
+}
+@media (forced-colors: active) {
+  .rgl-compare__divider::before {
+    background: CanvasText;
+  }
+  .rgl-compare__handle {
+    border: 2px solid CanvasText;
+  }
+}
+@media (max-width: 720px) {
+  .rgl-compare__bar {
+    grid-template-columns: 1fr 1fr;
+  }
+  .rgl-compare__bar > .rgl-segmented {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    justify-self: center;
+  }
+  .rgl-compare--side-by-side .rgl-compare__frame {
+    grid-template-columns: 1fr;
+    grid-template-rows: 1fr 1fr;
+  }
+}
+
+/* PointForecast (v0.51): every time series at a clicked spot. */
+.rgl-pointcast {
+  display: grid;
+  gap: 0.75rem;
+  inline-size: min(20rem, 100%);
+  font-family: var(--rgl-font);
+  font-size: var(--rgl-font-md);
+  color: var(--rgl-text);
+}
+.rgl-pointcast__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.rgl-pointcast__title {
+  margin: 0;
+  font-size: var(--rgl-font-lg);
+}
+.rgl-pointcast__where,
+.rgl-pointcast__none {
+  margin: 0.15rem 0 0;
+  color: var(--rgl-muted);
+  font-size: var(--rgl-font-sm);
+}
+.rgl-pointcast__series {
+  margin: 0;
+  display: grid;
+  gap: 0.3rem;
+  padding-block-start: 0.6rem;
+  border-block-start: 1px solid var(--rgl-border);
+}
+.rgl-pointcast__name {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-weight: 600;
+}
+.rgl-pointcast__now {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.rgl-pointcast__spark {
+  display: block;
+  inline-size: 100%;
+  block-size: 3.5rem;
+  color: var(--rgl-accent);
+  background: var(--rgl-surface);
+  border-radius: calc(var(--rgl-radius) - 2px);
+  cursor: pointer;
+}
+.rgl-pointcast__cursor {
+  stroke: var(--rgl-text);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+.rgl-pointcast__range {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  color: var(--rgl-muted);
+  font-size: var(--rgl-font-xs);
+  font-variant-numeric: tabular-nums;
+}
+.rgl-pointcast__values summary {
+  cursor: pointer;
+  color: var(--rgl-accent);
+  font-size: var(--rgl-font-sm);
+  min-block-size: 1.5rem;
+}
+.rgl-pointcast__values table {
+  margin-block-start: 0.35rem;
+  font-size: var(--rgl-font-sm);
+}
+.rgl-pointcast__values .rgl-timeline__pick {
+  min-block-size: 1.5rem;
+}
+.rgl-pointcast__values td {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+.rgl-pointcast__values tbody {
+  display: block;
+  max-block-size: 8rem;
+  overflow-y: auto;
+}
+.rgl-pointcast__values tr {
+  display: flex;
+  justify-content: space-between;
+}
+@media (forced-colors: active) {
+  .rgl-pointcast__spark {
+    color: CanvasText;
+  }
+}

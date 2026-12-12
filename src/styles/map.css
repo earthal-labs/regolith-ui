@@ -1,0 +1,419 @@
+.rgl-legend__title,
+.rgl-downloads__title {
+  font-size: 0.9rem;
+}
+.rgl-legend__block + .rgl-legend__block {
+  margin-top: var(--rgl-gap);
+  padding-top: var(--rgl-gap);
+  border-top: 1px solid var(--rgl-border);
+}
+.rgl-legend__section {
+  margin-top: 0.4rem;
+}
+.rgl-legend__label {
+  margin: 0 0 0.25rem;
+  font-weight: 600;
+  font-size: var(--rgl-font-sm);
+}
+.rgl-legend__entries {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.2rem;
+}
+.rgl-legend__entries li {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+.rgl-legend__ramp {
+  height: 0.75rem;
+  border-radius: 2px;
+  border: 1px solid rgb(0 0 0 / 0.2);
+}
+.rgl-legend__ramp-labels {
+  list-style: none;
+  margin: 0.2rem 0 0;
+  padding: 0;
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--rgl-font-xs);
+  color: var(--rgl-muted);
+}
+.rgl-overlay .rgl-legend__title {
+  font-size: var(--rgl-font-md);
+}
+.rgl-map {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 300px;
+}
+.rgl-map__canvas {
+  position: absolute;
+  inset: 0;
+}
+/* The map library sets its own typeface on the canvas (attribution, scale bar); use the library's. */
+.rgl-map__canvas.maplibregl-map {
+  font-family: var(--rgl-font);
+}
+.rgl-shell__main > .rgl-map {
+  position: absolute;
+  inset: 0;
+  min-height: 0;
+}
+
+/* Shown inside the map until its style is in; fades in late so a fast load never flashes it. */
+.rgl-map__loading {
+  position: absolute;
+  top: 0.6rem;
+  left: 0.6rem;
+  padding: 0.3rem 0.65rem;
+  border-radius: 999px;
+  background: var(--rgl-bg);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.15);
+  animation: rgl-fade-in 0.2s ease-out 0.4s both;
+}
+.rgl-map__loading .rgl-loader {
+  font-size: var(--rgl-font-sm);
+  color: var(--rgl-text);
+}
+.rgl-swatch {
+  flex: none;
+  display: inline-block;
+  width: 1rem;
+  height: 1rem;
+  background: var(--rgl-swatch);
+  border: 1px solid rgb(0 0 0 / 0.2);
+  border-radius: 2px;
+}
+.rgl-swatch--line {
+  height: 0.25rem;
+  border: 0;
+  border-radius: 1px;
+}
+.rgl-swatch--circle {
+  width: 0.75rem;
+  height: 0.75rem;
+  margin-inline: 0.125rem;
+  border-radius: 50%;
+}
+@media (forced-colors: active) {
+  .rgl-swatch,
+  .rgl-legend__ramp {
+    forced-color-adjust: none;
+  }
+}
+
+/* Time slider: a round play button, then the current time over a slider with short day/hour ticks. */
+.rgl-time {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.rgl-time__play {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 0;
+  border-radius: 50%;
+  color: var(--rgl-accent-text);
+  background: var(--rgl-accent);
+  cursor: pointer;
+}
+.rgl-time__play:hover {
+  background: var(--rgl-accent-hover);
+}
+.rgl-time__play:focus-visible {
+  outline: 2px solid var(--rgl-focus);
+  outline-offset: 2px;
+}
+.rgl-time__track {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+.rgl-time__value {
+  display: block;
+  font-weight: 600;
+  font-size: var(--rgl-font-md);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+.rgl-time__range {
+  display: block;
+  width: 100%;
+  height: 1.5rem;
+  margin: 0.1rem 0 0;
+  accent-color: var(--rgl-accent);
+  cursor: pointer;
+  touch-action: pan-y;
+}
+.rgl-time__ticks {
+  position: relative;
+  height: 1.1rem;
+  /* Line the ticks up with the slider's thumb travel (thumb about 16px wide). */
+  margin: 0 8px;
+  font-size: var(--rgl-font-xs);
+  color: var(--rgl-muted);
+}
+.rgl-time__tick {
+  position: absolute;
+  top: 0;
+  white-space: nowrap;
+}
+.rgl-time__tick[data-current] {
+  color: var(--rgl-text);
+  font-weight: 600;
+}
+@media (forced-colors: active) {
+  .rgl-time__play {
+    border: 1px solid ButtonText;
+  }
+}
+@media (max-width: 720px) {
+  .rgl-shell__bottom > .rgl-time,
+  .rgl-shell__bottom > .rgl-ptime {
+    padding: 0.5rem 0.75rem;
+  }
+}
+.rgl-feature {
+  display: flex;
+  flex-direction: column;
+  max-block-size: min(26rem, 60vh);
+  color: var(--rgl-text);
+}
+.rgl-feature__head {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin-block-end: 0.35rem;
+}
+.rgl-feature__heading {
+  flex: 1;
+  min-inline-size: 0;
+  padding-block-start: 0.3rem;
+}
+.rgl-feature__title {
+  margin: 0;
+  font-weight: 600;
+  font-size: var(--rgl-font-md);
+  line-height: 1.3;
+}
+.rgl-feature__sub {
+  margin: 0.1rem 0 0;
+  font-size: var(--rgl-font-sm);
+  color: var(--rgl-muted);
+}
+.rgl-feature__close {
+  flex: none;
+  color: var(--rgl-muted);
+}
+.rgl-feature__close:hover {
+  color: var(--rgl-text);
+}
+.rgl-feature__body {
+  overflow-y: auto;
+  padding-inline-end: 0.4rem;
+}
+.rgl-feature__table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: var(--rgl-font-sm);
+}
+.rgl-feature__table th {
+  text-align: left;
+  font-weight: 600;
+  color: var(--rgl-muted);
+  padding: 0.2rem 0.75rem 0.2rem 0;
+  vertical-align: top;
+}
+.rgl-feature__table td {
+  padding: 0.2rem 0;
+  text-align: end;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.rgl-feature__table th[title] {
+  text-decoration: underline dotted;
+  cursor: help;
+}
+:where(.rgl-shell, .rgl-overlay, .rgl-panel, .rgl-feature) :where(button, input, select, a, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--rgl-focus);
+  outline-offset: 2px;
+}
+.rgl-feature-sheet {
+  position: absolute;
+  z-index: 3;
+  inset-inline: 0.5rem;
+  inset-block-end: 0.5rem;
+  padding: 0.5rem 0.5rem 0.75rem 1rem;
+  background: var(--rgl-bg);
+  border: 1px solid var(--rgl-border);
+  border-radius: var(--rgl-radius);
+  box-shadow: var(--rgl-shadow-lg);
+  outline: none;
+}
+.rgl-feature-sheet .rgl-feature {
+  max-block-size: 45vh;
+}
+.rgl-feature-sheet .rgl-feature__title {
+  font-size: 1.05rem;
+}
+.rgl-feature-sheet .rgl-feature__table,
+.rgl-feature-sheet .rgl-chart__label,
+.rgl-feature-sheet .rgl-chart__value {
+  font-size: var(--rgl-font-md);
+}
+.rgl-feature-sheet .rgl-feature__close {
+  width: 2.5rem;
+  height: 2.5rem;
+}
+.rgl-coords {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  font-size: var(--rgl-font-xs);
+  color: var(--rgl-muted);
+  background: rgb(255 255 255 / 0.75);
+  padding: 0.1rem 0.4rem;
+  border-radius: 3px;
+}
+.rgl-coords__zoom {
+  margin-left: 0.5rem;
+}
+.rgl-info__thumb {
+  width: 100%;
+  max-height: 160px;
+  object-fit: cover;
+  border-radius: calc(var(--rgl-radius) - 2px);
+  border: 1px solid var(--rgl-border);
+}
+.rgl-info__title {
+  margin: 0.5rem 0 0.25rem;
+}
+.rgl-info p {
+  margin: 0 0 0.5rem;
+}
+.rgl-info__facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.3rem 0.75rem;
+  margin: 0.5rem 0;
+}
+.rgl-info__facts dt {
+  color: var(--rgl-muted);
+}
+.rgl-info__facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.rgl-info__columns {
+  margin: 0.5rem 0;
+}
+.rgl-info__columns summary {
+  cursor: pointer;
+}
+.rgl-info__subtitle {
+  display: inline;
+  font-size: var(--rgl-font-md);
+  margin: 0;
+}
+/* Links in a list are targets, not words in a sentence: give each the 24 px WCAG 2.2 asks for. */
+.rgl-info :where(.rgl-plain-list, .rgl-info__links) a {
+  display: inline-block;
+  padding-block: 0.2rem;
+}
+.rgl-info__links {
+  display: grid;
+  gap: 0.25rem;
+  margin-top: 0.5rem;
+}
+.rgl-info__links a {
+  color: var(--rgl-accent);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+/* HoverInfo: a readout that follows the mouse */
+.rgl-hover {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  max-inline-size: 16rem;
+  padding: 0.3rem 0.5rem;
+  pointer-events: none;
+  font-family: var(--rgl-font);
+  font-size: var(--rgl-font-sm);
+  color: var(--rgl-tooltip-text);
+  background: var(--rgl-tooltip-bg);
+  border-radius: calc(var(--rgl-radius) - 2px);
+  box-shadow: var(--rgl-shadow-sm);
+}
+.rgl-hover__value {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+@media (hover: none) {
+  .rgl-hover {
+    display: none;
+  }
+}
+
+/* FeatureTimeline: one feature's values over time */
+.rgl-timeline {
+  margin-block-start: 0.5rem;
+}
+.rgl-timeline__scroll {
+  max-block-size: 12rem;
+  overflow-y: auto;
+}
+.rgl-timeline__current {
+  background: var(--rgl-accent-soft);
+}
+.rgl-timeline__pick {
+  max-inline-size: 100%;
+}
+.rgl-timeline__pick .rgl-trim {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* PeriodTimeSlider: periods as a toggle group above the fine slider */
+.rgl-ptime__periods {
+  display: flex;
+  gap: 0.3rem;
+  overflow-x: auto;
+  padding-block-end: 0.25rem;
+}
+.rgl-ptime__period {
+  flex: none;
+}
+.rgl-ptime {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.rgl-ptime__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.rgl-overlay.rgl-maploading {
+  padding: 0.3rem 0.65rem;
+  border-radius: 999px;
+}
+.rgl-maploading .rgl-loader {
+  font-size: var(--rgl-font-sm);
+  color: var(--rgl-text);
+}

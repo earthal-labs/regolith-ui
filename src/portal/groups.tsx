@@ -1,3 +1,4 @@
+import { RadioGroup } from "../ui/Choice";
 import { MoreHorizontal, Plus, UserPlus, Users } from "lucide-react";
 import { Fragment, useEffect, useId, useMemo, useState } from "react";
 import { DatasetCard } from "../discovery/DatasetCard";
@@ -127,7 +128,7 @@ export function GroupsBrowser({ groupHref, onOpenGroup, onCreated, headingLevel 
                 onChange={setScope}
               />
             ) : null}
-            <SearchBox className="rgl-groups__search" label="Search groups" value={text} onChange={setText} placeholder="Search groups" />
+            <SearchBox size="lg" className="rgl-groups__search" label="Search groups" value={text} onChange={setText} placeholder="Search groups" />
             {title ? null : create}
           </div>
           {groups.error ? <Notice kind="error">{groups.error}</Notice> : null}
@@ -185,9 +186,6 @@ export function GroupFormDialog({ open, onClose, group, onSaved }: GroupFormDial
   const [form, setForm] = useState<NewGroup>(blank);
   const [error, setError] = useState<string | null>(null);
   const [touched, setTouched] = useState(false);
-  const accessName = useId();
-  const joinName = useId();
-  const descId = useId();
 
   useEffect(() => {
     if (!open) return;
@@ -256,34 +254,27 @@ export function GroupFormDialog({ open, onClose, group, onSaved }: GroupFormDial
           message={touched && titleMissing ? "Give the group a name." : undefined}
         />
         <TextField label="Summary" value={form.summary ?? ""} onChange={(v) => set("summary", v)} />
-        <div className="rgl-field rgl-field--block">
-          <label htmlFor={descId}>Description</label>
-          <textarea id={descId} className="rgl-textarea" rows={3} value={form.description ?? ""} onChange={(e) => set("description", e.target.value)} />
-        </div>
-        <fieldset className="rgl-form__choices">
-          <legend className="rgl-form__legend">Who can find it</legend>
-          {(["private", "org", "public"] as Access[]).map((a) => (
-            <label key={a} className={`rgl-choice rgl-choice--compact${form.access === a ? " rgl-choice--on" : ""}`}>
-              <input type="radio" name={accessName} checked={form.access === a} onChange={() => set("access", a)} />
-              <span className="rgl-choice__text">
-                <span className="rgl-choice__label">{accessLabel(a, "group")}</span>
-                <span className="rgl-choice__hint">{accessHints[a]}</span>
-              </span>
-            </label>
-          ))}
-        </fieldset>
-        <fieldset className="rgl-form__choices">
-          <legend className="rgl-form__legend">How people join</legend>
-          {(["invite", "open"] as JoinPolicy[]).map((j) => (
-            <label key={j} className={`rgl-choice rgl-choice--compact${form.join === j ? " rgl-choice--on" : ""}`}>
-              <input type="radio" name={joinName} checked={form.join === j} onChange={() => set("join", j)} />
-              <span className="rgl-choice__text">
-                <span className="rgl-choice__label">{j === "invite" ? "By invitation" : "Anyone can join"}</span>
-                <span className="rgl-choice__hint">{joinHints[j]}</span>
-              </span>
-            </label>
-          ))}
-        </fieldset>
+        <TextField label="Description" multiline value={form.description ?? ""} onChange={(v) => set("description", v)} />
+        <RadioGroup
+          variant="cards"
+          size="sm"
+          label="Who can find it"
+          value={form.access}
+          onChange={(a) => set("access", a)}
+          options={(["private", "org", "public"] as Access[]).map((a) => ({ value: a, label: accessLabel(a, "group"), description: accessHints[a] }))}
+        />
+        <RadioGroup
+          variant="cards"
+          size="sm"
+          label="How people join"
+          value={form.join}
+          onChange={(j) => set("join", j)}
+          options={(["invite", "open"] as JoinPolicy[]).map((j) => ({
+            value: j,
+            label: j === "invite" ? "By invitation" : "Anyone can join",
+            description: joinHints[j],
+          }))}
+        />
         {error ? <Notice kind="error">{error}</Notice> : null}
       </form>
     </Dialog>

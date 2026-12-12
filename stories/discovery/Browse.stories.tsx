@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { ReactNode } from "react";
-import { CatalogBrowser, CollectionGallery, CollectionLayer, FeatureInfo, Legend, Map, PortolanProvider, usePortolan } from "../../src";
+import { CatalogBrowser, CollectionGallery, CollectionLayer, FeatureInfo, Legend, Map, PortolanProvider, usePortolan, Select } from "../../src";
 import { CATALOG_URL } from "../catalog";
 
 const meta = { title: "Catalog/CatalogBrowser and gallery", parameters: { layout: "padded" } } satisfies Meta;
@@ -18,16 +18,13 @@ function StylePicker({ id }: { id: string }) {
   const c = getCollection(id);
   if (!c) return null;
   return (
-    <span className="rgl-field">
-      <label htmlFor="style-pick">Style</label>
-      <select id="style-pick" value={styleKeys[id] ?? c.styles[0]?.key} onChange={(e) => setStyleKey(id, e.target.value)}>
-        {c.styles.map((s) => (
-          <option key={s.key} value={s.key}>
-            {s.title}
-          </option>
-        ))}
-      </select>
-    </span>
+    <Select
+      size="sm"
+      label="Style"
+      value={styleKeys[id] ?? c.styles[0]?.key ?? ""}
+      onChange={(v) => setStyleKey(id, v)}
+      options={c.styles.map((st) => ({ value: st.key, label: st.title ?? st.key }))}
+    />
   );
 }
 

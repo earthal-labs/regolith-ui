@@ -1,3 +1,5 @@
+import { PanelBox } from "../layout/Panel";
+import { Select } from "../ui/Select";
 import { MoreHorizontal } from "lucide-react";
 import { isListed } from "../catalog/discovery";
 import { isWebMap } from "../catalog/webmap";
@@ -80,18 +82,15 @@ function CollectionRow({ collection, onDetails, showKind }: { collection: Portol
           </span>
         ) : null}
         {on && drawable && collection.styles.length > 1 ? (
-          <select
+          <Select
             className="rgl-row__style"
-            aria-label={`Style for ${collection.title}`}
-            value={currentStyle}
-            onChange={(e) => setStyleKey(collection.id, e.target.value)}
-          >
-            {collection.styles.map((s) => (
-              <option key={s.key} value={s.key}>
-                {s.title}
-              </option>
-            ))}
-          </select>
+            size="sm"
+            hideLabel
+            label={`Style for ${collection.title}`}
+            value={currentStyle ?? ""}
+            onChange={(v) => setStyleKey(collection.id, v)}
+            options={collection.styles.map((st) => ({ value: st.key, label: st.title ?? st.key }))}
+          />
         ) : null}
         {problem ? <span className="rgl-row__problem">{problem}</span> : null}
       </div>
@@ -127,7 +126,7 @@ function count(catalog: PortolanCatalog, filter: (c: PortolanCollection) => bool
 function List({ collections, onDetails, showKind }: { collections: PortolanCollection[]; onDetails: (c: PortolanCollection) => void; showKind: boolean }) {
   if (collections.length === 0) return null;
   return (
-    <ul className="rgl-rows">
+    <ul className="rgl-catalog__list">
       {collections.map((c) => (
         <CollectionRow key={c.id} collection={c} onDetails={onDetails} showKind={showKind} />
       ))}
@@ -178,36 +177,36 @@ export function CatalogBrowser({
   const TitleHeading = `h${headingLevel}` as ElementType;
   const listed = collections.filter((c) => isListed(c) && !isWebMap(c)).length;
   const showSearch = searchable ?? listed > 6;
-  const classes = ["rgl-panel rgl-catalog", className].filter(Boolean).join(" ");
+  const classes = ["rgl-catalog", className].filter(Boolean).join(" ");
   const openDetails = onShowDetails ?? setDetails;
 
   if (status === "loading") {
     return (
-      <div className={classes} aria-busy="true">
+      <PanelBox className={classes} aria-busy="true">
         <p className="rgl-muted" role="status">
           Loading catalog&hellip;
         </p>
-      </div>
+      </PanelBox>
     );
   }
   if (status === "error" || !catalog) {
     return (
-      <div className={classes}>
+      <PanelBox className={classes}>
         <p className="rgl-error" role="alert">
           Couldn&rsquo;t load the catalog. {error?.message}
         </p>
-      </div>
+      </PanelBox>
     );
   }
 
   return (
-    <div className={classes}>
+    <PanelBox className={classes}>
       <Flow
         detail={details ? <CollectionInfo collectionId={details.id} headingLevel={(headingLevel + 1) as 3} /> : undefined}
         onBack={() => setDetails(null)}
         backLabel="All collections"
       >
-        {showTitle ? <TitleHeading className="rgl-panel__title">{catalog.title}</TitleHeading> : null}
+        {showTitle ? <TitleHeading className="rgl-catalog__title">{catalog.title}</TitleHeading> : null}
         {showSearch ? <SearchBox label="Search collections" placeholder={`Search ${listed} collections`} value={query} onChange={setQuery} /> : null}
         <List collections={catalog.collections.filter(filter)} onDetails={openDetails} showKind={showKind} />
         <Accordion>
@@ -215,6 +214,6 @@ export function CatalogBrowser({
         </Accordion>
         {!hasMatch(catalog, filter) ? <p className="rgl-muted">No collections match &ldquo;{query}&rdquo;.</p> : null}
       </Flow>
-    </div>
+    </PanelBox>
   );
 }

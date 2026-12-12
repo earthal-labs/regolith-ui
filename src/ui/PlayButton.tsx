@@ -1,0 +1,27 @@
+import { Pause, Play } from "lucide-react";
+import type { ReactElement } from "react";
+
+export interface PlayButtonProps {
+  playing: boolean;
+  onToggle: () => void;
+  disabled?: boolean;
+  className?: string;
+}
+
+/** The round play and pause button of the time sliders and animated layers: a toggle named Play or Pause. */
+export function PlayButton({ playing, onToggle, disabled, className }: PlayButtonProps): ReactElement {
+  const name = playing ? "Pause" : "Play";
+  return (
+    <button
+      type="button"
+      className={["rgl-time__play", className].filter(Boolean).join(" ")}
+      aria-pressed={playing}
+      aria-label={name}
+      title={name}
+      disabled={disabled}
+      onClick={onToggle}
+    >
+      {playing ? <Pause size={18} aria-hidden="true" fill="currentColor" /> : <Play size={18} aria-hidden="true" fill="currentColor" />}
+    </button>
+  );
+}

@@ -1,0 +1,266 @@
+.rgl-button {
+  font: inherit;
+  font-family: var(--rgl-font);
+  color: var(--rgl-text);
+  background: var(--rgl-surface);
+  border: 1px solid var(--rgl-border);
+  border-radius: calc(var(--rgl-radius) - 2px);
+  padding: 0.3rem 0.7rem;
+  min-height: 2rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  line-height: 1.2;
+  vertical-align: middle;
+}
+.rgl-button > svg {
+  flex: none;
+}
+.rgl-button:hover:not(:disabled) {
+  border-color: var(--rgl-accent);
+}
+.rgl-button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.rgl-button[aria-pressed="true"] {
+  background: var(--rgl-accent);
+  color: var(--rgl-accent-text);
+  border-color: var(--rgl-accent);
+}
+.rgl-button--quiet {
+  background: transparent;
+  color: var(--rgl-accent);
+  border-color: transparent;
+  padding-inline: 0.3rem;
+}
+.rgl-headerbar__actions .rgl-button {
+  font-size: var(--rgl-font-md);
+}
+.rgl-button--primary {
+  background: var(--rgl-accent);
+  color: var(--rgl-accent-text);
+  border-color: var(--rgl-accent);
+}
+.rgl-button--primary:hover:not(:disabled) {
+  background: var(--rgl-accent-hover);
+}
+@media (max-width: 720px) {
+  .rgl-headerbar__actions .rgl-button:has(> svg) {
+    min-width: 2.5rem;
+    min-height: 2.5rem;
+    padding: 0;
+    justify-content: center;
+  }
+  .rgl-headerbar__actions .rgl-button__text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}
+
+.rgl-button--danger {
+  background: var(--rgl-danger);
+  border-color: var(--rgl-danger);
+  color: #fff;
+}
+.rgl-button--danger:hover:not(:disabled) {
+  background: var(--rgl-danger-hover);
+}
+a.rgl-button {
+  text-decoration: none;
+  box-sizing: border-box;
+}
+/* A button that just did its job (copied): a tick and the success colour for a moment, in place of any text beside it. */
+.rgl-button--done,
+.rgl-button--done:hover {
+  color: var(--rgl-success);
+  border-color: var(--rgl-success-line);
+  background: var(--rgl-success-soft);
+}
+
+/* Button (v0.49): a square icon-only button, the same height as the others. */
+.rgl-button--icon {
+  padding: 0;
+  min-inline-size: 2rem;
+  inline-size: 2rem;
+}
+/* Button sizes, full width and busy (v0.55). */
+.rgl-button--sm {
+  min-block-size: 1.75rem;
+  padding: 0.2rem 0.55rem;
+  font-size: var(--rgl-font-sm);
+}
+.rgl-button--lg {
+  min-block-size: 2.5rem;
+  padding: 0.45rem 1rem;
+  font-size: var(--rgl-font-md);
+}
+.rgl-button--sm.rgl-button--icon {
+  min-inline-size: 1.75rem;
+  inline-size: 1.75rem;
+}
+.rgl-button--lg.rgl-button--icon {
+  min-inline-size: 2.5rem;
+  inline-size: 2.5rem;
+}
+.rgl-button--full {
+  display: flex;
+  inline-size: 100%;
+}
+.rgl-button[aria-busy="true"] {
+  cursor: progress;
+}
+.rgl-icon-button {
+  display: inline-grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  color: var(--rgl-text);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: calc(var(--rgl-radius) - 2px);
+  cursor: pointer;
+}
+.rgl-icon-button:hover:not(:disabled) {
+  background: var(--rgl-surface);
+  border-color: var(--rgl-border);
+}
+.rgl-icon-button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.rgl-icon-button[aria-pressed="true"] {
+  color: var(--rgl-accent);
+}
+.rgl-icon-button--sm {
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+}
+.rgl-action {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0 0.7rem;
+  font: inherit;
+  font-size: var(--rgl-font-md);
+  color: var(--rgl-text);
+  background: transparent;
+  border: 0;
+  border-radius: calc(var(--rgl-radius) - 2px);
+  cursor: pointer;
+  text-align: left;
+}
+.rgl-action:hover:not(:disabled) {
+  background: var(--rgl-surface);
+}
+.rgl-action[aria-pressed="true"]:not(.rgl-action--toggle) {
+  color: var(--rgl-accent);
+  background: var(--rgl-accent-soft);
+}
+.rgl-action:focus-visible {
+  outline: 2px solid var(--rgl-focus);
+  outline-offset: -2px;
+}
+.rgl-action__label {
+  white-space: nowrap;
+}
+.rgl-action svg {
+  flex: none;
+}
+@media (max-width: 720px) {
+  .rgl-action--toggle {
+    display: none;
+  }
+  /* A tab bar: icon over a short label. */
+  .rgl-actionbar .rgl-action {
+    width: auto;
+    min-width: 3.5rem;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.1rem;
+    padding: 0.3rem 0.5rem;
+  }
+  .rgl-actionbar .rgl-action__tab {
+    position: static !important;
+    width: auto;
+    height: auto;
+    margin: 0;
+    overflow: visible;
+    clip: auto;
+    font-size: var(--rgl-font-xs);
+    line-height: 1.1;
+  }
+}
+.rgl-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+}
+.rgl-copy__label {
+  color: var(--rgl-muted);
+  font-size: var(--rgl-font-sm);
+}
+.rgl-copy__row {
+  display: flex;
+  gap: 0.35rem;
+  min-width: 0;
+}
+.rgl-copy__row input {
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+  font-size: var(--rgl-font-sm);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color: var(--rgl-text);
+  background: var(--rgl-surface);
+  border: 1px solid var(--rgl-border);
+  border-radius: calc(var(--rgl-radius) - 2px);
+  padding: 0.35rem 0.5rem;
+}
+.rgl-copy__row .rgl-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  flex: none;
+}
+.rgl-actionbtn[data-status="success"] {
+  background: var(--rgl-success-soft);
+  border-color: var(--rgl-success-line);
+  color: var(--rgl-success);
+}
+.rgl-actionbtn[data-status="error"] {
+  background: var(--rgl-error-soft);
+  border-color: var(--rgl-error-line);
+  color: var(--rgl-error);
+}
+.rgl-actionbtn[data-status="busy"] {
+  cursor: progress;
+}
+
+/* A button that reads as a link: actions inside text or lists ("Show all", "Download the template"). */
+.rgl-button.rgl-button--link {
+  min-height: 1.5rem;
+  padding: 0.15rem 0.1rem;
+  border: 0;
+  background: none;
+  color: var(--rgl-accent);
+  font-weight: 500;
+}
+.rgl-button.rgl-button--link:hover:not(:disabled) {
+  background: none;
+  text-decoration: underline;
+}
+.rgl-button.rgl-button--link.rgl-button--sm {
+  font-size: var(--rgl-font-sm);
+}

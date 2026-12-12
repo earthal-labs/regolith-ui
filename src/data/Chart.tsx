@@ -1,8 +1,10 @@
+import { PanelBox } from "../layout/Panel";
 import { useId, useMemo, useState } from "react";
 import { isNumericColumn } from "../catalog/filter";
 import { Loader, Notice } from "../layout/feedback";
 import { formatFigure } from "./SummaryStats";
 import { numericValues, useFeatureRows, type FeatureRow } from "./useFeatureRows";
+import { Select } from "../ui/Select";
 
 export type ChartAggregate = "count" | "sum" | "mean";
 
@@ -97,54 +99,43 @@ export function Chart({
   const peak = Math.max(1, ...bars.map((b) => b.value));
   const measure = numeric ? "Features" : valueColumn ? `${aggregate === "mean" ? "Mean" : "Total"} ${valueColumn}` : "Features";
   const heading = title ?? (numeric ? `${column} distribution` : valueColumn ? `${measure} by ${column}` : `Features by ${column}`);
-  const classes = ["rgl-panel rgl-chart", className].filter(Boolean).join(" ");
+  const classes = ["rgl-chart", className].filter(Boolean).join(" ");
 
   if (data.status === "none")
     return (
-      <div className={classes}>
+      <PanelBox className={classes}>
         <p className="rgl-muted">This collection has no GeoParquet data to chart.</p>
-      </div>
+      </PanelBox>
     );
   if (data.status === "too-big")
     return (
-      <div className={classes}>
+      <PanelBox className={classes}>
         <Notice kind="info" title="Too large to chart in the browser" />
-      </div>
+      </PanelBox>
     );
   if (data.status === "error")
     return (
-      <div className={classes}>
+      <PanelBox className={classes}>
         <Notice kind="error" title="Couldn't read the data">
           {data.error}
         </Notice>
-      </div>
+      </PanelBox>
     );
   if (data.status === "loading")
     return (
-      <div className={classes}>
+      <PanelBox className={classes}>
         <Loader label="Reading data" />
-      </div>
+      </PanelBox>
     );
 
   return (
-    <figure className={classes} aria-labelledby={`${id}-cap`}>
+    <PanelBox as="figure" className={classes} aria-labelledby={`${id}-cap`}>
       <div className="rgl-chart__head">
         <figcaption id={`${id}-cap`} className="rgl-chart__title">
           {heading}
         </figcaption>
         {columnPicker ? (
-          <span className="rgl-field">
-            <label htmlFor={`${id}-col`} className="rgl-visually-hidden">
-              Column
-            </label>
-            <select id={`${id}-col`} value={column} onChange={(e) => setColumn(e.target.value)}>
-              {data.columns.map((c) => (
-                <option key={c} value={c}>
-                  {c}
-                </option>
-              ))}
-            </select>
-          </span>
+          <Select size="sm" hideLabel label="Column" value={column} onChange={setColumn} options={data.columns.map((c) => ({ value: c, label: c }))} />
         ) : null}
       </div>
       {bars.length === 0 ? (
@@ -177,6 +168,6 @@ export function Chart({
         {data.filtered ? ", filtered" : ""}
         {inView ? ", in view" : ""}
       </p>
-    </figure>
+    </PanelBox>
   );
 }

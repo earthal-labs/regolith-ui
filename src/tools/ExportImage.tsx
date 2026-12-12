@@ -35,8 +35,8 @@ export function ExportImage({ fileName = "map", label = "Download map image", cl
 
   return (
     <>
-      <Button className={className} onClick={run} disabled={!map} icon={<ImageDown size={16} aria-hidden="true" />}>
-        <span className="rgl-button__text">{label}</span>
+      <Button collapse className={className} onClick={run} disabled={!map} icon={<ImageDown size={16} aria-hidden="true" />}>
+        {label}
       </Button>
       <span className="rgl-visually-hidden" role="status">
         {status}

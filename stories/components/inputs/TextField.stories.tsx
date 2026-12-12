@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useArgs } from "storybook/preview-api";
 import { fn } from "storybook/test";
-import { Globe, Link2 } from "lucide-react";
+import { Globe, Link2, Search } from "lucide-react";
 import { useState } from "react";
-import { Stack, TextField } from "../../../src";
+import { Field, Stack, TextField } from "../../../src";
 import { Frame, frameWidthArg, hidden, iconArg } from "../../support/controls";
 
 type Args = Parameters<typeof TextField>[0] & { width: number };
@@ -83,6 +83,50 @@ export const States: Story = {
         <TextField label="Slug" value={slug} onChange={setSlug} status="invalid" message="Use lower-case letters, numbers and dashes." suffix=".pmtiles" />
         <TextField label="Region" value="us-west-2" onChange={() => {}} disabled prefix={<Globe size={16} aria-hidden="true" />} />
       </Stack>
+    );
+  },
+};
+
+/** `sm` (2rem) for tool panels, `md` (2.25rem) for forms, `lg` (2.5rem) for page toolbars. `Select`, `NumberField`, `ColorInput` and `SearchBox` share the sizes. */
+export const Sizes: Story = {
+  render: function Render() {
+    const [v, setV] = useState("Parcels");
+    return (
+      <Stack gap="md" style={{ maxInlineSize: 320 }}>
+        <TextField label="Small" size="sm" value={v} onChange={setV} />
+        <TextField label="Medium" value={v} onChange={setV} />
+        <TextField label="Large" size="lg" value={v} onChange={setV} prefix={<Search size={16} aria-hidden="true" />} />
+      </Stack>
+    );
+  },
+};
+
+/** `multiline` for a description or a code snippet; `rows` sets its starting height. */
+export const Multiline: Story = {
+  render: function Render() {
+    const [v, setV] = useState("Hourly 2 m air temperature for the lower 48 states, at 3 km.");
+    return (
+      <div style={{ maxInlineSize: 420 }}>
+        <TextField label="Description" multiline rows={4} value={v} onChange={setV} maxLength={300} />
+      </div>
+    );
+  },
+};
+
+/**
+ * `Field`: the label, hint, message and box every field shares, around a control of your own. Spread the props it
+ * passes onto the control so the label, hint and error reach screen readers.
+ */
+export const CustomControl: Story = {
+  render: function Render() {
+    const [v, setV] = useState("2026-12-12");
+    return (
+      <div style={{ maxInlineSize: 280 }}>
+        <Field label="Start date" hint="Data before this date is hidden.">
+          {/* base-components: this story shows how to wrap a control the library doesn't have in Field. */}
+          {(control) => <input {...control} type="date" value={v} onChange={(e) => setV(e.target.value)} />}
+        </Field>
+      </div>
     );
   },
 };

@@ -1,5 +1,6 @@
+import { Select } from "../ui/Select";
 import type { Map as MapLibreMap, StyleSpecification } from "maplibre-gl";
-import { useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import type { BBox } from "../catalog/types";
 import { MapScope, usePortolan } from "../context/PortolanContext";
 import { SegmentedControl } from "../ui/SegmentedControl";
@@ -77,7 +78,6 @@ export function CompareMaps({
   const [maps, setMaps] = useState<{ left: MapLibreMap | null; right: MapLibreMap | null }>({ left: null, right: null });
   const frame = useRef<HTMLDivElement>(null);
   const dragging = useRef(false);
-  const pickerId = useId();
 
   const options = useMemo(() => {
     const ids = choices ?? collections.filter((c) => c.assets.length > 0 || c.itemLinks.length > 0).map((c) => c.id);
@@ -161,26 +161,19 @@ export function CompareMaps({
 
   const picker = (side: CompareSide, ids: string[], set: (ids: string[]) => void) =>
     options.length > 0 ? (
-      <label className="rgl-compare__pick">
-        <span className="rgl-visually-hidden">{side === "left" ? "Left map layer" : "Right map layer"}</span>
-        <select
-          id={`${pickerId}-${side}`}
-          value={ids.length === 1 ? ids[0] : ids.length ? "__fixed" : ""}
-          onChange={(e) => set(e.target.value ? [e.target.value] : [])}
-        >
-          <option value="">Pick a layer</option>
-          {ids.length > 1 ? (
-            <option value="__fixed" disabled>
-              {ids.map(titleOf).join(" + ")}
-            </option>
-          ) : null}
-          {options.map((o) => (
-            <option key={o.id} value={o.id}>
-              {o.title}
-            </option>
-          ))}
-        </select>
-      </label>
+      <Select
+        className="rgl-compare__pick"
+        size="sm"
+        hideLabel
+        label={side === "left" ? "Left map layer" : "Right map layer"}
+        value={ids.length === 1 ? ids[0]! : ids.length ? "__fixed" : ""}
+        onChange={(v) => set(v ? [v] : [])}
+        options={[
+          { value: "", label: "Pick a layer" },
+          ...(ids.length > 1 ? [{ value: "__fixed", label: ids.map(titleOf).join(" + "), disabled: true }] : []),
+          ...options.map((o) => ({ value: o.id, label: o.title })),
+        ]}
+      />
     ) : null;
 
   const pane = (side: CompareSide, ids: string[], name: string) => (

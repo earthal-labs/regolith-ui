@@ -1,3 +1,5 @@
+import { Button } from "../ui/Button";
+import { Checkbox } from "../ui/Choice";
 import { useId, useState, type ReactNode } from "react";
 
 export interface FacetGroupProps {
@@ -26,22 +28,28 @@ export function FacetGroup({ title, options, selected, onToggle, limit = 6, form
           const on = selected.includes(o.value);
           return (
             <li key={o.value}>
-              <label className="rgl-facet__option" data-on={on || undefined}>
-                <input type="checkbox" checked={on} onChange={() => onToggle(o.value)} />
-                <span className="rgl-facet__name">{format ? format(o.value) : o.value}</span>
-                <span className="rgl-facet__count">
-                  {o.count}
-                  <span className="rgl-visually-hidden"> datasets</span>
-                </span>
-              </label>
+              <Checkbox
+                className={["rgl-facet__option", on ? "rgl-facet__option--on" : null].filter(Boolean).join(" ")}
+                checked={on}
+                onChange={() => onToggle(o.value)}
+                label={
+                  <>
+                    <span className="rgl-facet__name">{format ? format(o.value) : o.value}</span>
+                    <span className="rgl-facet__count">
+                      {o.count}
+                      <span className="rgl-visually-hidden"> datasets</span>
+                    </span>
+                  </>
+                }
+              />
             </li>
           );
         })}
       </ul>
       {hidden > 0 || all ? (
-        <button type="button" className="rgl-facet__more" aria-controls={id} aria-expanded={all} onClick={() => setAll(!all)}>
+        <Button variant="link" size="sm" className="rgl-facet__more" aria-controls={id} aria-expanded={all} onClick={() => setAll(!all)}>
           {all ? "Show fewer" : `Show all ${options.length}`}
-        </button>
+        </Button>
       ) : null}
     </fieldset>
   );

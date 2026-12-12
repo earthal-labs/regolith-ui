@@ -8,6 +8,8 @@
 // Buttons
 export { Button, ButtonLink, IconButton, buttonClassName } from "./ui/Button";
 export type { ButtonProps, ButtonLinkProps, IconButtonProps, ButtonLook, ButtonVariant, ButtonSize } from "./ui/Button";
+export { PlayButton } from "./ui/PlayButton";
+export type { PlayButtonProps } from "./ui/PlayButton";
 export { ActionButton } from "./ui/ActionButton";
 export type { ActionButtonProps, ActionStatus } from "./ui/ActionButton";
 export { CopyButton } from "./ui/CopyButton";
@@ -15,8 +17,20 @@ export type { CopyButtonProps } from "./ui/CopyButton";
 export { useCopy } from "./ui/useCopy";
 
 // Inputs
-export { TextField, InputMessage } from "./ui/TextField";
-export type { TextFieldProps, InputMessageProps, FieldStatus } from "./ui/TextField";
+export { Field, TextField, InputMessage } from "./ui/TextField";
+export type { FieldProps, FieldControlProps, FieldSize, TextFieldProps, InputMessageProps, FieldStatus } from "./ui/TextField";
+export { NumberField } from "./ui/NumberField";
+export type { NumberFieldProps } from "./ui/NumberField";
+export { Select } from "./ui/Select";
+export type { SelectProps, SelectOption } from "./ui/Select";
+export { ColorInput } from "./ui/ColorInput";
+export type { ColorInputProps } from "./ui/ColorInput";
+export { Checkbox, CheckboxGroup, RadioGroup } from "./ui/Choice";
+export type { CheckboxGroupProps, CheckboxProps, RadioGroupProps, RadioOption } from "./ui/Choice";
+export { Slider } from "./ui/Slider";
+export type { SliderProps } from "./ui/Slider";
+export { SwatchPicker } from "./ui/SwatchPicker";
+export type { SwatchPickerProps, Swatch } from "./ui/SwatchPicker";
 export { SearchBox } from "./ui/SearchBox";
 export type { SearchBoxProps } from "./ui/SearchBox";
 export { Combobox } from "./ui/Combobox";
@@ -27,8 +41,8 @@ export { SegmentedControl } from "./ui/SegmentedControl";
 export type { SegmentedControlProps } from "./ui/SegmentedControl";
 export { CopyField } from "./ui/CopyField";
 export type { CopyFieldProps } from "./ui/CopyField";
-export { FileDrop, acceptsFile } from "./ui/FileDrop";
-export type { FileDropProps } from "./ui/FileDrop";
+export { FileDrop, FilePicker, acceptsFile } from "./ui/FileDrop";
+export type { FileDropProps, FilePickerProps } from "./ui/FileDrop";
 export { MarkdownEditor } from "./ui/MarkdownEditor";
 export type { MarkdownEditorProps } from "./ui/MarkdownEditor";
 export { FormSections } from "./ui/FormSections";
@@ -75,8 +89,8 @@ export { Flow } from "./ui/Flow";
 export type { FlowProps } from "./ui/Flow";
 
 // Data display
-export { Card } from "./ui/Card";
-export type { CardProps } from "./ui/Card";
+export { Card, CardLink } from "./ui/Card";
+export type { CardProps, CardLinkProps } from "./ui/Card";
 export { Chip } from "./ui/Chip";
 export type { ChipProps } from "./ui/Chip";
 export { Avatar, AvatarGroup, avatarColor, initialsOf } from "./ui/Avatar";
@@ -97,8 +111,8 @@ export { Stack, Group } from "./ui/Stack";
 export type { StackProps, GroupProps, Space } from "./ui/Stack";
 export { Shell, HeaderBar } from "./layout/Shell";
 export type { ShellProps, HeaderBarProps } from "./layout/Shell";
-export { Panel } from "./layout/Panel";
-export type { PanelProps } from "./layout/Panel";
+export { Panel, PanelBox } from "./layout/Panel";
+export type { PanelProps, PanelBoxProps } from "./layout/Panel";
 export { MORE_ID, ActionBar, ActionPanels, ActionPanelsPlaceholder } from "./layout/ActionBar";
 export type { ActionBarProps, ActionPanelsProps, ActionItem } from "./layout/ActionBar";
 export { MapOverlay } from "./layout/MapOverlay";
@@ -209,8 +223,8 @@ export { CollectionInfo } from "./data/CollectionInfo";
 export type { CollectionInfoProps } from "./data/CollectionInfo";
 export { ItemDetails, ItemSkeleton } from "./data/ItemDetails";
 export type { ItemDetailsProps } from "./data/ItemDetails";
-export { DataUrls } from "./data/DataUrls";
-export type { DataUrlsProps } from "./data/DataUrls";
+export { DataUrls, CopyList, CopyRow } from "./data/DataUrls";
+export type { DataUrlsProps, CopyListProps } from "./data/DataUrls";
 export { useFeatureRows, guessLabelColumn, numericValues, zoomToRow } from "./data/useFeatureRows";
 export type { FeatureRow, FeatureRowsState, UseFeatureRowsOptions } from "./data/useFeatureRows";
 

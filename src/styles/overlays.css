@@ -1,0 +1,190 @@
+/* Feature info: a popup on wide screens, a sheet docked to the bottom of the map on phones */
+.rgl-popup .maplibregl-popup-content {
+  padding: 0.5rem 0.5rem 0.6rem 0.9rem;
+  border-radius: var(--rgl-radius);
+  box-shadow: var(--rgl-shadow-md);
+}
+.rgl-dropdown {
+  position: relative;
+  display: inline-block;
+}
+.rgl-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  z-index: 20;
+  min-width: 10rem;
+  padding: 0.25rem;
+  background: var(--rgl-bg);
+  border: 1px solid var(--rgl-border);
+  border-radius: var(--rgl-radius);
+  box-shadow: var(--rgl-shadow-md);
+  font-family: var(--rgl-font);
+  font-size: var(--rgl-font-md);
+  color: var(--rgl-text);
+}
+.rgl-menu--end {
+  right: 0;
+}
+.rgl-menu--start {
+  left: 0;
+}
+.rgl-menu__item {
+  display: block;
+  padding: 0.45rem 0.6rem;
+  border-radius: 4px;
+  cursor: pointer;
+  white-space: nowrap;
+  color: inherit;
+  text-decoration: none;
+}
+.rgl-menu__item:hover,
+.rgl-menu__item:focus {
+  background: var(--rgl-surface);
+  outline: none;
+}
+.rgl-menu__item[aria-current="page"] {
+  background: var(--rgl-accent-soft);
+  color: var(--rgl-accent);
+  font-weight: 600;
+}
+.rgl-menu__item:focus-visible {
+  outline: 2px solid var(--rgl-focus);
+  outline-offset: -2px;
+}
+.rgl-menu__item[aria-disabled="true"] {
+  color: var(--rgl-muted);
+  cursor: not-allowed;
+  background: none;
+}
+.rgl-menu__item[aria-checked="true"] {
+  font-weight: 600;
+}
+.rgl-menu__group + .rgl-menu__group {
+  border-top: 1px solid var(--rgl-border);
+  margin-top: 0.25rem;
+  padding-top: 0.25rem;
+}
+.rgl-menu__heading {
+  padding: 0.3rem 0.6rem;
+  font-size: var(--rgl-font-xs);
+  color: var(--rgl-muted);
+}
+.rgl-dialog {
+  padding: 0;
+  border: 0;
+  border-radius: var(--rgl-radius);
+  box-shadow: var(--rgl-shadow-lg);
+  font-family: var(--rgl-font);
+  color: var(--rgl-text);
+  width: calc(100vw - 2rem);
+  max-height: calc(100dvh - 2rem);
+}
+.rgl-dialog--sm {
+  max-width: 24rem;
+}
+.rgl-dialog--md {
+  max-width: 36rem;
+}
+.rgl-dialog--lg {
+  max-width: 56rem;
+}
+.rgl-dialog::backdrop {
+  background: var(--rgl-backdrop);
+}
+.rgl-dialog__inner {
+  display: flex;
+  flex-direction: column;
+  max-height: inherit;
+}
+.rgl-dialog__header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid var(--rgl-border);
+}
+.rgl-dialog__title {
+  flex: 1;
+  margin: 0;
+  font-size: var(--rgl-font-lg);
+}
+.rgl-dialog__body {
+  padding: 1rem;
+  overflow: auto;
+  font-size: var(--rgl-font-md);
+}
+.rgl-dialog__footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  border-top: 1px solid var(--rgl-border);
+}
+.rgl-tooltip-wrap {
+  position: relative;
+  display: inline-flex;
+}
+.rgl-tooltip {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 30;
+  padding: 0.3rem 0.5rem;
+  border-radius: 4px;
+  background: var(--rgl-tooltip-bg);
+  color: var(--rgl-tooltip-text);
+  font-family: var(--rgl-font);
+  font-size: var(--rgl-font-xs);
+  white-space: nowrap;
+  pointer-events: none;
+}
+.rgl-tooltip--top {
+  bottom: calc(100% + 6px);
+}
+.rgl-tooltip--bottom {
+  top: calc(100% + 6px);
+}
+.rgl-confirm__heading {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.rgl-confirm__icon {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 2rem;
+  block-size: 2rem;
+  border-radius: 999px;
+  background: var(--rgl-info-soft);
+  color: var(--rgl-accent);
+  flex: none;
+}
+.rgl-confirm--danger .rgl-confirm__icon {
+  background: var(--rgl-error-soft);
+  color: var(--rgl-error);
+}
+.rgl-confirm .rgl-dialog__header,
+.rgl-confirm .rgl-dialog__footer {
+  border: 0;
+}
+/* Room to breathe: the heading sits well below the dialog's top edge, and the buttons clear the bottom. */
+.rgl-confirm .rgl-dialog__header {
+  padding: 1.5rem 1.5rem 0.5rem;
+}
+.rgl-confirm .rgl-dialog__body {
+  padding-inline: 1.5rem;
+}
+.rgl-confirm .rgl-dialog__footer {
+  padding: 1rem 1.5rem 1.25rem;
+}
+.rgl-confirm .rgl-dialog__body {
+  padding-block: 0 0.5rem;
+  color: var(--rgl-muted);
+}
+.rgl-confirm .rgl-dialog__body p {
+  margin: 0;
+}
+.rgl-confirm__error {
+  margin-block-start: 0.75rem;
+  color: var(--rgl-text);
+}

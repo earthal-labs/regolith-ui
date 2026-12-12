@@ -1,3 +1,4 @@
+import { Select } from "../ui/Select";
 import { Lock, MoreHorizontal, UserPlus, Users } from "lucide-react";
 import { useEffect, useId, useMemo, useRef, useState, type ReactElement, type ReactNode } from "react";
 import { Notice } from "../layout/feedback";
@@ -33,33 +34,18 @@ export interface RoleSelectProps {
 
 /** Pick one of the organization's roles. The chosen role's description says what it allows. */
 export function RoleSelect({ value, onChange, roles, label = "Role", hideLabel, disabled, describe = !hideLabel, className }: RoleSelectProps) {
-  const id = useId();
   const role = roles.find((r) => r.id === value);
   return (
-    <div className={["rgl-field rgl-field--block rgl-roleselect", className].filter(Boolean).join(" ")}>
-      <label htmlFor={id} className={hideLabel ? "rgl-visually-hidden" : undefined}>
-        {label}
-      </label>
-      <select
-        id={id}
-        value={value}
-        disabled={disabled}
-        onChange={(e) => onChange(e.target.value)}
-        aria-describedby={describe && role?.description ? `${id}-d` : undefined}
-      >
-        {roles.map((r) => (
-          <option key={r.id} value={r.id}>
-            {r.title}
-          </option>
-        ))}
-        {!role ? <option value={value}>{value}</option> : null}
-      </select>
-      {describe && role?.description ? (
-        <p id={`${id}-d`} className="rgl-roleselect__hint">
-          {role.description}
-        </p>
-      ) : null}
-    </div>
+    <Select
+      className={["rgl-roleselect", className].filter(Boolean).join(" ")}
+      label={label}
+      hideLabel={hideLabel}
+      disabled={disabled}
+      value={value}
+      onChange={onChange}
+      options={[...roles.map((r) => ({ value: r.id, label: r.title })), ...(!role ? [{ value, label: value }] : [])]}
+      message={describe ? role?.description : undefined}
+    />
   );
 }
 
@@ -154,15 +140,16 @@ export function MembersTable({ headingLevel = 2, pageTitle, toolbarStart, classN
       <div className="rgl-orgmembers__toolbar">
         {toolbarStart}
         {/* The filter leads, then the search, as on My content and Groups. */}
-        <select className="rgl-orgmembers__role" aria-label="Show role" value={roleFilter} onChange={(e) => setRoleFilter(e.target.value)}>
-          <option value="">All roles</option>
-          {roles.map((r) => (
-            <option key={r.id} value={r.id}>
-              {r.title}
-            </option>
-          ))}
-        </select>
-        <SearchBox label="Search members" value={text} onChange={setText} placeholder="Search by name or email" />
+        <Select
+          className="rgl-orgmembers__role"
+          size="lg"
+          label="Show role"
+          hideLabel
+          value={roleFilter}
+          onChange={setRoleFilter}
+          options={[{ value: "", label: "All roles" }, ...roles.map((r) => ({ value: r.id, label: r.title }))]}
+        />
+        <SearchBox size="lg" label="Search members" value={text} onChange={setText} placeholder="Search by name or email" />
       </div>
       {error ? <Notice kind="error">{error}</Notice> : null}
       {users.error ? <Notice kind="error">{users.error}</Notice> : null}

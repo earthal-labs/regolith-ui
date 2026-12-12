@@ -6,6 +6,44 @@ All notable changes to this project are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.57.0] - 2026-12-12
+
+Every compound component is now built from the library's own base components. Before this release, tool panels,
+filters, share dialogs and portal pages hand-made their own selects, checkboxes, sliders, colour pickers and panel
+boxes; those copies are gone, and a test stops them coming back.
+
+### Added
+
+- Base inputs, all on one `Field` (label, hint, status message, box) with the same `sm`, `md` and `lg` sizes:
+  `Select` (with option groups), `NumberField` (commits on Enter or blur), `ColorInput` (or `swatchOnly` for a colour in
+  a row), `Checkbox`, `CheckboxGroup`, `RadioGroup` (`list` or `cards`, with icons and descriptions), `Slider` (value
+  shown in words) and `SwatchPicker` (tiles, ramps or colours, with an "any colour" swatch).
+- `Field` is exported, so an app can wrap a control the library doesn't have and still get the label, hint and error
+  wired for screen readers. `TextField` gains `multiline`, `rows`, `size`, `maxLength`, `selectOnFocus` and `inputRef`.
+- `Button` variant `link` (an inline text action) and `collapse` (icon only in a bar on phones).
+- `PanelBox` (the panel surface without a header), `CardLink` (a whole card that opens something), `Card` `media` and
+  `as`, `CopyList` and `CopyRow`, `FilePicker`, `PlayButton` and `CopyButton` `tooltip` are exported for apps to use.
+- `SearchBox` `size` and `variant="hero"`.
+- Gallery pages for every new piece under Components, and stories for text field sizes, multiline and custom controls.
+- A test (`src/base-components.test.ts`) that fails when a component or gallery story writes a raw button, select,
+  textarea or input, or copies a base component's class name, outside the base components.
+
+### Changed
+
+- The stylesheet is split by component into `src/styles/*.css` (tokens, base, layout, buttons, inputs, feedback,
+  overlays, navigation, display, map, data, catalog, portal and so on). The package still ships one `styles.css`.
+  A computed-style comparison of every gallery story at desktop and phone widths checked the split.
+- `Dropdown` `triggerClassName` now adds to the trigger's classes instead of replacing them; `triggerVariant` picks the
+  button look.
+- Tool panels (symbology, measure, bookmarks, basemaps, layer list), the feature filter, attribute table, chart, time
+  sliders, catalog browser, compare maps, data catalog facets, share and ownership dialogs, members, groups, content,
+  activity and site settings use the base inputs above, so they share one look, size scale and focus style.
+
+### Removed
+
+- CSS that no component used any more, and declarations that a later rule for the same selector always overrode. The
+  stylesheet is about 750 lines shorter, with the new components' styles included.
+
 ## [0.56.0] - 2026-12-12
 
 Cleanup: one gallery page per component, grouped the way the package is, and docs that say each thing once.

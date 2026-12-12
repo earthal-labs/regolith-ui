@@ -1,0 +1,360 @@
+.rgl-downloads__block + .rgl-downloads__block {
+  margin-top: var(--rgl-gap);
+  padding-top: var(--rgl-gap);
+  border-top: 1px solid var(--rgl-border);
+}
+.rgl-downloads__assets {
+  list-style: none;
+  margin: 0.25rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.35rem;
+}
+.rgl-downloads__assets li {
+  display: flex;
+  flex-direction: column;
+}
+.rgl-downloads__link {
+  display: inline-block;
+  padding-block: 0.125rem;
+  color: var(--rgl-accent);
+  overflow-wrap: anywhere;
+}
+.rgl-downloads__meta {
+  color: var(--rgl-muted);
+  font-size: var(--rgl-font-xs);
+}
+.rgl-downloads__items {
+  margin-top: 0.5rem;
+}
+.rgl-downloads__items summary {
+  cursor: pointer;
+  color: var(--rgl-accent);
+}
+.rgl-downloads__items > ul {
+  list-style: none;
+  margin: 0.4rem 0 0;
+  padding: 0 0 0 0.75rem;
+  display: grid;
+  gap: 0.5rem;
+}
+.rgl-downloads__item-title {
+  font-weight: 600;
+}
+.rgl-layerlist__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+/* While a row is dragged the others slide out of its way; the dragged row follows the pointer exactly. When it is
+   dropped, the list reorders with no transition, so nothing jumps. */
+.rgl-layerlist__list[data-dragging] > .rgl-layerrow:not([data-dragging]) {
+  transition: transform 160ms ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rgl-layerlist__list[data-dragging] > .rgl-layerrow:not([data-dragging]) {
+    transition: none;
+  }
+}
+.rgl-layerlist__list[data-dragging],
+.rgl-layerlist__list[data-dragging] .rgl-layerrow__handle {
+  cursor: grabbing;
+  user-select: none;
+}
+.rgl-layerlist__list[data-dragging] > .rgl-layerrow {
+  border-top-color: transparent;
+}
+.rgl-layerrow {
+  position: relative;
+  padding: 0.5rem 0;
+  border-top: 1px solid var(--rgl-border);
+  background: var(--rgl-bg);
+}
+.rgl-layerrow:first-child {
+  border-top: 0;
+}
+.rgl-layerrow[data-dragging] {
+  z-index: 1;
+  border-radius: calc(var(--rgl-radius) - 2px);
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.16);
+}
+.rgl-layerrow__head {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+.rgl-layerrow__handle {
+  cursor: grab;
+  touch-action: none;
+  color: var(--rgl-muted);
+  margin-inline-start: -0.35rem;
+}
+.rgl-layerrow__title {
+  flex: 1;
+  font-weight: 600;
+  min-width: 0;
+}
+.rgl-layerrow[data-off] .rgl-layerrow__title {
+  color: var(--rgl-muted);
+  font-weight: 400;
+}
+.rgl-layerrow__rename {
+  flex: 1;
+  min-width: 0;
+}
+.rgl-layerrow__rename input {
+  font-weight: 600;
+}
+.rgl-layerrow__buttons {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+.rgl-layerrow__opacity {
+  margin-top: 0.35rem;
+}
+fieldset.rgl-basemaps {
+  margin: 0;
+  min-width: 0;
+}
+.rgl-bookmarks__list {
+  list-style: none;
+  margin: 0 0 0.75rem;
+  padding: 0;
+  display: grid;
+  gap: 0.15rem;
+}
+.rgl-bookmarks__list li {
+  display: flex;
+  align-items: center;
+}
+.rgl-bookmarks__go {
+  flex: 1;
+  justify-content: flex-start;
+  min-inline-size: 0;
+}
+.rgl-bookmarks__add {
+  display: grid;
+  gap: 0.25rem;
+  justify-items: start;
+}
+.rgl-bookmarks__add .rgl-textfield {
+  width: 100%;
+  margin-bottom: 0.4rem;
+}
+.rgl-bookmarks__formactions {
+  margin-top: 0;
+  justify-self: stretch;
+}
+.rgl-bookmarks__new {
+  inline-size: 100%;
+}
+.rgl-measure__modes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 0.5rem;
+}
+.rgl-measure__modes .rgl-button {
+  flex: 1;
+}
+.rgl-measure__result {
+  margin: 0.25rem 0 0.75rem;
+  font-size: var(--rgl-font-lg);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  color: var(--rgl-text);
+}
+.rgl-measure__start,
+.rgl-measure__actions,
+.rgl-bookmarks__formactions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+}
+.rgl-measure__actions,
+.rgl-bookmarks__formactions {
+  justify-content: flex-end;
+  margin-top: 0.75rem;
+}
+.rgl-symbology {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rgl-gap);
+  min-width: 0;
+}
+.rgl-symbology__row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+fieldset.rgl-symbology__ramps {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.rgl-symbology__histogram {
+  margin: 0;
+}
+.rgl-symbology__histogram svg {
+  display: block;
+  inline-size: 100%;
+  block-size: 56px;
+  background: var(--rgl-surface);
+  border-radius: 4px;
+}
+.rgl-symbology__mark {
+  stroke: var(--rgl-text);
+  stroke-width: 1;
+  stroke-dasharray: 3 2;
+  vector-effect: non-scaling-stroke;
+}
+.rgl-symbology__range {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--rgl-font-xs);
+  color: var(--rgl-muted);
+  margin-top: 0.15rem;
+  font-variant-numeric: tabular-nums;
+}
+.rgl-symbology__classes table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-size: var(--rgl-font-sm);
+  font-variant-numeric: tabular-nums;
+}
+.rgl-symbology__classes th {
+  text-align: start;
+  font-weight: 500;
+  color: var(--rgl-muted);
+  padding: 0 0.35rem 0.25rem 0;
+}
+.rgl-symbology__classes td {
+  padding: 0.15rem 0.35rem 0.15rem 0;
+  vertical-align: middle;
+}
+.rgl-symbology__break {
+  max-inline-size: 7rem;
+}
+.rgl-symbology__from {
+  color: var(--rgl-muted);
+}
+.rgl-symbology__unique ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  max-block-size: 16rem;
+  overflow-y: auto;
+}
+.rgl-symbology__unique li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+.rgl-symbology__unique li > span {
+  overflow-wrap: anywhere;
+}
+.rgl-symbology__scope,
+.rgl-symbology__loading {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0;
+  font-size: var(--rgl-font-sm);
+}
+.rgl-symbology__problem {
+  color: var(--rgl-error);
+  margin: 0;
+  font-size: var(--rgl-font-sm);
+}
+.rgl-symbology__footer {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  border-top: 1px solid var(--rgl-border);
+  padding-top: var(--rgl-gap);
+}
+.rgl-symbology p {
+  margin: 0;
+}
+
+/* Map viewer: the Layers panel's "Add data", and the Add data picker. */
+.rgl-maplayers {
+  display: grid;
+  gap: 0.75rem;
+}
+.rgl-maplayers__add {
+  justify-self: start;
+}
+
+/* Map viewer: the Save panel in the tool bar. */
+.rgl-savepanel {
+  display: grid;
+  gap: 0.5rem;
+}
+.rgl-savepanel > .rgl-button,
+.rgl-savepanel__more .rgl-button {
+  inline-size: 100%;
+  justify-content: center;
+}
+.rgl-savepanel__state {
+  margin: 0;
+  color: var(--rgl-muted);
+  font-size: var(--rgl-font-sm);
+}
+.rgl-savepanel__more {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rgl-embed {
+  position: relative;
+  block-size: 100vh;
+  block-size: 100dvh;
+  overflow: clip;
+  font-family: var(--rgl-font);
+  color: var(--rgl-text);
+}
+.rgl-embed > .rgl-map {
+  position: absolute;
+  inset: 0;
+  min-height: 0;
+}
+.rgl-embed__open {
+  box-shadow: var(--rgl-shadow-sm);
+  background: var(--rgl-bg);
+  text-decoration: none;
+}
+.rgl-embed-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+.rgl-embed-form > p {
+  margin: 0;
+}
+.rgl-embed-form__code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: var(--rgl-font-sm);
+  color: inherit;
+  background: var(--rgl-surface);
+  border: 1px solid var(--rgl-border);
+  border-radius: calc(var(--rgl-radius) - 2px);
+  padding: 0.4rem;
+  box-sizing: border-box;
+  resize: vertical;
+  word-break: break-all;
+}
+.rgl-embed-form__code:focus-visible {
+  outline: 2px solid var(--rgl-focus);
+  outline-offset: 2px;
+}

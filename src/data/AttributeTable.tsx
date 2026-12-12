@@ -1,11 +1,15 @@
+import { PanelBox } from "../layout/Panel";
 import { ArrowDown, ArrowUp, Crosshair } from "lucide-react";
-import { useEffect, useId, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { isGeoParquet } from "../catalog/render";
 import { formatNumber } from "../catalog/legend";
 import { usePortolan } from "../context/PortolanContext";
 import { Loader, Notice } from "../layout/feedback";
 import { guessLabelColumn, useFeatureRows, zoomToRow } from "./useFeatureRows";
-import { Button, IconButton } from "../ui/Button";
+import { IconButton } from "../ui/Button";
+import { Checkbox } from "../ui/Choice";
+import { Pagination } from "../ui/Pagination";
+import { SearchBox } from "../ui/SearchBox";
 
 export interface AttributeTableProps {
   collectionId: string;
@@ -38,7 +42,6 @@ function long(value: unknown): string | undefined {
  */
 export function AttributeTable({ collectionId, pageSize = 25, columns: only, defaultInView = false, maxBytes = 25_000_000, className }: AttributeTableProps) {
   const { map, filters } = usePortolan();
-  const ids = useId();
   const [inView, setInView] = useState(defaultInView);
   const data = useFeatureRows(collectionId, { inView, maxBytes });
   const { collection, status, error, labelColumn: guessed } = data;
@@ -79,50 +82,45 @@ export function AttributeTable({ collectionId, pageSize = 25, columns: only, def
   useEffect(() => setPage(0), [query, filter, inView, sort]);
   const pages = Math.max(1, Math.ceil(shown.length / pageSize));
   const current = shown.slice(page * pageSize, page * pageSize + pageSize);
-  const classes = ["rgl-panel rgl-attrtable", className].filter(Boolean).join(" ");
+  const classes = ["rgl-attrtable", className].filter(Boolean).join(" ");
 
   // Until the catalog names the collection, an empty box in the table's place: a docked table keeps its height from the
   // first frame instead of pushing the map up when it arrives.
   if (!collection) return <div className={`${classes} rgl-attrtable--pending`} aria-hidden="true" />;
   if (!asset)
     return (
-      <div className={classes}>
+      <PanelBox className={classes}>
         <p className="rgl-muted">This collection has no GeoParquet data to tabulate.</p>
-      </div>
+      </PanelBox>
     );
   if (status === "too-big")
     return (
-      <div className={classes}>
+      <PanelBox className={classes}>
         <Notice kind="info" title="Too large to open in the browser">
           The data file is {(asset.size! / 1e6).toFixed(0)} MB. Download it from the files list to explore it.
         </Notice>
-      </div>
+      </PanelBox>
     );
   if (error)
     return (
-      <div className={classes}>
+      <PanelBox className={classes}>
         <Notice kind="error" title="Couldn't read the data">
           {error}
         </Notice>
-      </div>
+      </PanelBox>
     );
   if (status !== "ready")
     return (
-      <div className={classes}>
+      <PanelBox className={classes}>
         <Loader label={`Reading ${collection.title}`} />
-      </div>
+      </PanelBox>
     );
 
   return (
-    <div className={classes}>
+    <PanelBox className={classes}>
       <div className="rgl-attrtable__toolbar">
-        <div className="rgl-field">
-          <label htmlFor={`${ids}-q`}>Search</label>
-          <input id={`${ids}-q`} type="search" value={query} onChange={(e) => setQuery(e.target.value)} />
-        </div>
-        <label className="rgl-check">
-          <input type="checkbox" checked={inView} onChange={(e) => setInView(e.target.checked)} /> Only rows in the map view
-        </label>
+        <SearchBox label="Search rows" placeholder="Search rows" value={query} onChange={setQuery} />
+        <Checkbox label="Only rows in the map view" checked={inView} onChange={setInView} />
         <span className="rgl-muted" role="status">
           {shown.length.toLocaleString()} of {data.all.length.toLocaleString()} rows{data.filtered ? " (filtered)" : ""}
         </span>
@@ -138,9 +136,10 @@ export function AttributeTable({ collectionId, pageSize = 25, columns: only, def
                 const dir = sort?.column === c ? sort.dir : 0;
                 return (
                   <th key={c} scope="col" aria-sort={dir === 1 ? "ascending" : dir === -1 ? "descending" : undefined}>
+                    {/* base-components: a sortable column header (aria-sort on the th); the library has no base table yet. */}
                     <button
                       type="button"
-                      className="rgl-sort"
+                      className="rgl-attrtable__sort"
                       title={describe.get(c)}
                       onClick={() => setSort(dir === 1 ? { column: c, dir: -1 } : dir === -1 ? null : { column: c, dir: 1 })}
                     >
@@ -174,17 +173,7 @@ export function AttributeTable({ collectionId, pageSize = 25, columns: only, def
           </tbody>
         </table>
       </div>
-      <nav className="rgl-pager" aria-label="Table pages">
-        <Button onClick={() => setPage((p) => p - 1)} disabled={page === 0}>
-          Previous
-        </Button>
-        <span className="rgl-muted">
-          Page {page + 1} of {pages}
-        </span>
-        <Button onClick={() => setPage((p) => p + 1)} disabled={page >= pages - 1}>
-          <span className="rgl-trim">Next</span>
-        </Button>
-      </nav>
-    </div>
+      <Pagination className="rgl-attrtable__pages" label="Table pages" page={page} pages={pages} onPage={setPage} />
+    </PanelBox>
   );
 }

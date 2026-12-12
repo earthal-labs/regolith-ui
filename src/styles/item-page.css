@@ -1,0 +1,357 @@
+.rgl-item {
+  font-family: var(--rgl-font);
+  color: var(--rgl-text);
+  /* The band's contour drawing runs past its edges (clipped by the band's shape); keep it from widening the page,
+     wherever the item page is placed. clip, not hidden, so the More actions menu can still open below the band. */
+  overflow-x: clip;
+}
+.rgl-item__thumb {
+  object-fit: cover;
+  flex: none;
+}
+/* The image's place while it is drawn, or when the item has none: a quiet tile the image's size, so nothing moves. */
+span.rgl-item__thumb {
+  display: block;
+  background:
+    linear-gradient(var(--rgl-border) 1px, transparent 1px) 0 0 / 24px 24px,
+    linear-gradient(90deg, var(--rgl-border) 1px, transparent 1px) 0 0 / 24px 24px,
+    var(--rgl-surface);
+  opacity: 0.7;
+}
+.rgl-item__head {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.rgl-item__kind {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  color: var(--rgl-muted);
+}
+.rgl-item__title {
+  margin: 0;
+}
+.rgl-item__byline {
+  margin: 0;
+  color: var(--rgl-muted);
+}
+.rgl-item__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+.rgl-item__body {
+  display: grid;
+}
+.rgl-item__main {
+  min-width: 0;
+}
+.rgl-item__main .rgl-tabs__list {
+  padding-inline: 0;
+}
+.rgl-item__main .rgl-tabs__panel {
+  padding: 1rem 0 0;
+}
+.rgl-item__prose {
+  max-width: 96ch;
+  line-height: 1.6;
+}
+.rgl-item__prose p {
+  margin: 0 0 1rem;
+}
+.rgl-item__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.25rem;
+}
+.rgl-item__links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  color: var(--rgl-accent);
+}
+.rgl-item__side {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  font-size: var(--rgl-font-md);
+}
+.rgl-item__subtitle {
+  margin: 0 0 0.6rem;
+  font-weight: 600;
+  color: var(--rgl-muted);
+  text-transform: uppercase;
+}
+.rgl-item__facts {
+  margin: 0;
+}
+.rgl-item__facts div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  border-bottom: 1px solid var(--rgl-border);
+}
+.rgl-item__facts div:first-child {
+  padding-top: 0;
+}
+.rgl-item__facts dt {
+  color: var(--rgl-muted);
+}
+.rgl-item__facts dd {
+  margin: 0;
+  text-align: end;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 800px) {
+  .rgl-item__header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .rgl-item__body {
+    gap: 1.75rem;
+  }
+}
+
+/* Item page: a header with kind, title, who published it and the main action, the image on the right; tabs and
+   side cards below. */
+.rgl-item__header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 19rem;
+  align-items: center;
+  gap: 1.5rem;
+  padding-block: 1.75rem 1.5rem;
+}
+.rgl-item__head {
+  gap: 0.7rem;
+}
+.rgl-item__kind {
+  gap: 0.6rem;
+  font-size: var(--rgl-font-sm);
+}
+.rgl-item__kindpill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  block-size: 1.5rem;
+  padding-inline: 0.6rem;
+  border-radius: 999px;
+  background: var(--rgl-accent-soft);
+  color: var(--rgl-accent-hover);
+  font-weight: 600;
+  font-size: var(--rgl-font-xs);
+}
+.rgl-item__title {
+  font-size: clamp(1.5rem, 2.6vw, 2rem);
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+.rgl-item__byline {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: var(--rgl-font-md);
+}
+.rgl-item__publisher {
+  color: var(--rgl-text);
+  font-weight: 500;
+}
+.rgl-item__actions {
+  margin-top: 0.4rem;
+}
+.rgl-item__thumb {
+  inline-size: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: calc(var(--rgl-radius) + 4px);
+  box-shadow: var(--rgl-shadow-md);
+  border: 0;
+}
+.rgl-item__body {
+  grid-template-columns: minmax(0, 1fr) 19rem;
+  gap: 1.5rem;
+  align-items: start;
+}
+.rgl-item__side {
+  gap: 1rem;
+  padding-top: 0;
+}
+.rgl-item__card {
+  background: var(--rgl-bg);
+  border: 1px solid var(--rgl-border);
+  border-radius: calc(var(--rgl-radius) + 4px);
+  padding: 1rem 1.1rem;
+}
+.rgl-item__card .rgl-urls,
+.rgl-item__card > section {
+  margin: 0;
+}
+.rgl-item__subtitle {
+  font-size: var(--rgl-font-xs);
+  letter-spacing: 0.06em;
+  margin-bottom: 0.75rem;
+}
+.rgl-item__facts div {
+  padding-block: 0.55rem;
+}
+.rgl-item__facts div:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+.rgl-item__tags {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.rgl-item__main {
+  background: var(--rgl-bg);
+  border: 1px solid var(--rgl-border);
+  border-radius: calc(var(--rgl-radius) + 4px);
+  padding: 0.25rem 1.5rem 1.5rem;
+}
+.rgl-item__main .rgl-tabs__panel {
+  padding-top: 1.25rem;
+  font-size: 0.95rem;
+}
+@media (max-width: 800px) {
+  .rgl-item__header {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+    padding-block: 1rem;
+  }
+  .rgl-item__thumb {
+    grid-row: 1;
+    inline-size: 100%;
+    max-inline-size: none;
+  }
+  .rgl-item__body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rgl-item__main {
+    padding-inline: 1rem;
+  }
+}
+.rgl-item__inlinelink {
+  color: var(--rgl-accent);
+  overflow-wrap: anywhere;
+}
+@media (min-width: 801px) {
+  .rgl-item__header .rgl-item__thumb {
+    grid-column: 2;
+    grid-row: 1;
+  }
+}
+/* An item page's tabs scroll sideways on a narrow phone rather than widening the page. */
+.rgl-org__tabs > .rgl-tabs__list,
+.rgl-item__main .rgl-tabs__list {
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.rgl-item__main .rgl-tabs__list::-webkit-scrollbar,
+.rgl-org__tabs > .rgl-tabs__list::-webkit-scrollbar {
+  display: none;
+}
+.rgl-item__main .rgl-tabs__tab,
+.rgl-org__tabs > .rgl-tabs__list > .rgl-tabs__tab {
+  flex: none;
+}
+@media (max-width: 420px) {
+  .rgl-org__tabs > .rgl-tabs__list > .rgl-tabs__tab,
+  .rgl-item__main .rgl-tabs__tab {
+    padding-inline: 0.6rem;
+  }
+}
+
+/* The More menu on an item page: a square button the height of its neighbours. */
+.rgl-item__actions .rgl-dropdown {
+  align-self: stretch;
+  display: inline-flex;
+}
+.rgl-item__more {
+  padding: 0;
+  aspect-ratio: 1;
+  min-inline-size: 2rem;
+}
+@media (min-width: 801px) {
+  /* Item pages: the tabbed card ends with the side column (Details, Tags, Use in your GIS), and grows past it only for a
+   tab with more to show. The Overview text fills the card (Expandable fillTo), with View more for the rest. */
+  .rgl-item__body {
+    align-items: stretch;
+  }
+  .rgl-item__side {
+    align-self: start;
+  }
+}
+
+/* A web map's item page: its layers, top first. */
+.rgl-mapitem__layers {
+  display: grid;
+  gap: 0.25rem;
+}
+.rgl-mapitem__layer {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.4rem 0;
+  border-bottom: 1px solid var(--rgl-border);
+}
+.rgl-mapitem__layer:last-child {
+  border-bottom: 0;
+}
+.rgl-mapitem__layerthumb {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  overflow: hidden;
+  border-radius: var(--rgl-radius);
+  background: var(--rgl-surface);
+  color: var(--rgl-muted);
+  object-fit: cover;
+}
+.rgl-itemedit__thumb {
+  display: grid;
+  gap: 0.75rem;
+}
+.rgl-itemedit__thumbimg {
+  inline-size: 100%;
+  max-inline-size: 20rem;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: var(--rgl-radius);
+  border: 1px solid var(--rgl-border);
+  background: var(--rgl-surface);
+}
+
+/* Standard item sections (v0.29): a lead summary, then titled sections divided by thin rules. */
+.rgl-itemsec {
+  display: grid;
+  /* One column that may shrink below its content: a long code line or wide table scrolls inside its own box. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+}
+.rgl-itemsec__lead {
+  margin: 0;
+  font-size: 1.1rem;
+  line-height: 1.55;
+  color: var(--rgl-text);
+}
+.rgl-itemsec__section + .rgl-itemsec__section {
+  padding-block-start: 1.1rem;
+  border-block-start: 1px solid var(--rgl-border);
+}
+.rgl-itemsec__title {
+  margin: 0 0 0.5rem;
+  font-size: var(--rgl-font-sm);
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--rgl-muted);
+}
+.rgl-itemsec__section > p:last-child {
+  margin-block-end: 0;
+}

@@ -1,5 +1,5 @@
-import { Search } from "lucide-react";
-import { useId, type ReactElement, type ReactNode } from "react";
+import { SearchBox } from "../ui/SearchBox";
+import { type ReactElement, type ReactNode } from "react";
 import { datasetFacts, freshnessLabel, isListed } from "../catalog/discovery";
 import type { PortolanCollection } from "../catalog/types";
 import { webMapOf } from "../catalog/webmap";
@@ -29,7 +29,6 @@ export function HeroSearch({
   placeholder = "Search datasets, places, variables",
   label = "Search datasets",
 }: HeroSearchProps): ReactElement {
-  const id = useId();
   return (
     <form
       className="rgl-hero__search"
@@ -39,11 +38,7 @@ export function HeroSearch({
         onSubmit?.(value.trim());
       }}
     >
-      <label htmlFor={id} className="rgl-visually-hidden">
-        {label}
-      </label>
-      <Search size={20} aria-hidden="true" className="rgl-hero__searchicon" />
-      <input id={id} type="search" value={value} placeholder={placeholder} onChange={(e) => onChange(e.target.value)} />
+      <SearchBox variant="hero" label={label} value={value} placeholder={placeholder} onChange={onChange} />
     </form>
   );
 }

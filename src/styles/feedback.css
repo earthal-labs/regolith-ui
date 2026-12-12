@@ -1,0 +1,493 @@
+.rgl-notice {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-start;
+  padding: 0.6rem 0.75rem;
+  border-radius: var(--rgl-radius);
+  border: 1px solid var(--rgl-border);
+  background: var(--rgl-surface);
+  font-family: var(--rgl-font);
+  font-size: var(--rgl-font-md);
+}
+.rgl-notice--info {
+  background: var(--rgl-info-soft);
+  border-color: var(--rgl-info-line);
+}
+.rgl-notice--success {
+  background: var(--rgl-success-soft);
+  border-color: var(--rgl-success-line);
+}
+.rgl-notice--warning {
+  background: var(--rgl-warning-soft);
+  border-color: var(--rgl-warning-line);
+}
+.rgl-notice--error {
+  background: var(--rgl-error-soft);
+  border-color: var(--rgl-error-line);
+}
+.rgl-notice__icon {
+  flex: none;
+}
+.rgl-notice--info .rgl-notice__icon {
+  color: var(--rgl-accent);
+}
+.rgl-notice--success .rgl-notice__icon {
+  color: var(--rgl-success);
+}
+.rgl-notice--warning .rgl-notice__icon {
+  color: var(--rgl-warning);
+}
+.rgl-notice--error .rgl-notice__icon {
+  color: var(--rgl-error);
+}
+.rgl-notice__body {
+  flex: 1;
+}
+.rgl-notice__title {
+  margin: 0;
+  font-weight: 600;
+}
+.rgl-notice__icon {
+  margin-top: 0;
+}
+.rgl-notice__body {
+  display: grid;
+}
+.rgl-notice > .rgl-button {
+  margin-block: calc(0.5cap - 1rem);
+}
+.rgl-notice {
+  padding-block: 0.75rem;
+}
+.rgl-notice__body {
+  gap: 0.5rem;
+}
+
+/* Toasts and notices: the icon and the close button centre on the whole title-and-message block. */
+.rgl-notice,
+.rgl-toast {
+  align-items: center;
+}
+.rgl-loader {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--rgl-muted);
+  font-family: var(--rgl-font);
+  font-size: var(--rgl-font-md);
+}
+.rgl-loader--block {
+  display: block;
+  padding: 0.5rem 0;
+}
+.rgl-loader--inline {
+  display: inline-flex;
+}
+.rgl-loader__spinner {
+  width: 1rem;
+  height: 1rem;
+  border: 2px solid var(--rgl-border);
+  border-top-color: var(--rgl-accent);
+  border-radius: 50%;
+  animation: rgl-spin 0.8s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rgl-loader__spinner {
+    animation-duration: 2.4s;
+  }
+}
+@keyframes rgl-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes rgl-indeterminate {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(290%);
+  }
+}
+@keyframes rgl-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+}
+@keyframes rgl-toast-timer {
+  to {
+    transform: scaleX(0);
+  }
+}
+@keyframes rgl-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+.rgl-apperror {
+  display: grid;
+  place-items: center;
+  min-height: 60vh;
+  padding: 1.5rem;
+  font-family: var(--rgl-font);
+}
+.rgl-apperror .rgl-notice {
+  max-width: 32rem;
+}
+.rgl-spinner {
+  display: inline-block;
+  flex: none;
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  border: 2px solid color-mix(in srgb, currentColor 30%, transparent);
+  border-top-color: var(--rgl-accent);
+  border-radius: 50%;
+  animation: rgl-spin 0.8s linear infinite;
+  vertical-align: middle;
+}
+.rgl-spinner--sm {
+  inline-size: 1rem;
+  block-size: 1rem;
+}
+.rgl-spinner--lg {
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  border-width: 3px;
+}
+.rgl-button--primary .rgl-spinner,
+.rgl-button--danger .rgl-spinner {
+  border-top-color: currentColor;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rgl-spinner {
+    animation-duration: 2.4s;
+  }
+}
+.rgl-progress {
+  font-family: var(--rgl-font);
+  color: var(--rgl-text);
+  font-size: var(--rgl-font-sm);
+  display: grid;
+  gap: 0.35rem;
+}
+.rgl-progress__head {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.rgl-progress__label {
+  font-weight: 500;
+}
+.rgl-progress__text {
+  color: var(--rgl-muted);
+  font-variant-numeric: tabular-nums;
+}
+.rgl-progress__track {
+  position: relative;
+  block-size: 0.375rem;
+  border-radius: 999px;
+  background: var(--rgl-accent-soft);
+  overflow: hidden;
+}
+.rgl-progress--sm .rgl-progress__track {
+  block-size: 0.2rem;
+}
+.rgl-progress__fill {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  border-radius: inherit;
+  background: var(--rgl-accent);
+  transition: inline-size 0.3s ease;
+}
+.rgl-progress__track[data-indeterminate] .rgl-progress__fill {
+  inline-size: 35%;
+  animation: rgl-indeterminate 1.4s ease-in-out infinite;
+}
+.rgl-progress--success .rgl-progress__fill {
+  background: var(--rgl-success);
+}
+.rgl-progress--success .rgl-progress__track {
+  background: var(--rgl-success-soft);
+}
+.rgl-progress--error .rgl-progress__fill {
+  background: var(--rgl-error);
+}
+.rgl-progress--error .rgl-progress__track {
+  background: var(--rgl-error-soft);
+}
+.rgl-toasts {
+  position: fixed;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  pointer-events: none;
+  inline-size: min(28rem, calc(100vw - 2rem));
+  font-family: var(--rgl-font);
+}
+.rgl-toasts--bottom {
+  inset-block-end: 1.25rem;
+  inset-inline-start: 50%;
+  transform: translateX(-50%);
+}
+.rgl-toasts--bottom-end {
+  inset-block-end: 1.25rem;
+  inset-inline-end: 1.25rem;
+}
+.rgl-toasts--top-end {
+  inset-block-start: 1.25rem;
+  inset-inline-end: 1.25rem;
+  flex-direction: column-reverse;
+}
+.rgl-toast {
+  pointer-events: auto;
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  background: var(--rgl-bg);
+  color: var(--rgl-text);
+  border: 1px solid var(--rgl-border);
+  border-radius: calc(var(--rgl-radius) + 2px);
+  box-shadow: var(--rgl-shadow-md);
+  overflow: hidden;
+  font-size: var(--rgl-font-md);
+  animation: rgl-toast-in 0.22s ease-out;
+}
+.rgl-toast__icon {
+  place-items: center;
+  flex: none;
+  border-radius: 999px;
+}
+.rgl-toast--info .rgl-toast__icon {
+  background: var(--rgl-info-soft);
+  color: var(--rgl-accent);
+}
+.rgl-toast--success .rgl-toast__icon {
+  background: var(--rgl-success-soft);
+  color: var(--rgl-success);
+}
+.rgl-toast--warning .rgl-toast__icon {
+  background: var(--rgl-warning-soft);
+  color: var(--rgl-warning);
+}
+.rgl-toast--error .rgl-toast__icon {
+  background: var(--rgl-error-soft);
+  color: var(--rgl-error);
+}
+.rgl-toast__body {
+  flex: 1;
+  min-inline-size: 0;
+}
+.rgl-toast__title {
+  margin: 0;
+  font-weight: 600;
+}
+.rgl-toast__message {
+  color: var(--rgl-muted);
+  margin-block-start: 0.15rem;
+}
+.rgl-toast__action {
+  color: var(--rgl-accent);
+  font-weight: 600;
+}
+.rgl-toast__timer {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  block-size: 2px;
+  background: currentColor;
+  opacity: 0.25;
+  transform-origin: left;
+  animation: rgl-toast-timer linear forwards;
+}
+.rgl-toast[data-paused] .rgl-toast__timer {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rgl-toast {
+    animation: none;
+  }
+}
+.rgl-toast {
+  padding: 1rem 0.6rem 1rem 0.95rem;
+  gap: 0.75rem;
+}
+.rgl-toast__body {
+  padding-block-start: 0;
+  display: grid;
+  gap: 0.45rem;
+}
+.rgl-toast__icon {
+  display: inline-grid;
+  inline-size: 2rem;
+  block-size: 2rem;
+}
+.rgl-toast__action {
+  align-self: auto;
+}
+.rgl-toast {
+  padding-block: 0.85rem;
+}
+.rgl-skeleton-lines {
+  display: grid;
+  gap: 0.45rem;
+}
+.rgl-skeleton {
+  display: block;
+  border-radius: 4px;
+  background: linear-gradient(90deg, var(--rgl-surface) 0%, #e9edf2 40%, var(--rgl-surface) 80%) 0 0 / 300% 100%;
+  animation: rgl-shimmer 1.4s ease-in-out infinite;
+}
+.rgl-skeleton--text {
+  block-size: 0.75rem;
+}
+.rgl-skeleton--rect {
+  inline-size: 100%;
+  block-size: 6rem;
+  border-radius: var(--rgl-radius);
+}
+.rgl-skeleton--circle {
+  inline-size: 2rem;
+  block-size: 2rem;
+  border-radius: 50%;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rgl-skeleton,
+  .rgl-progress__track[data-indeterminate] .rgl-progress__fill {
+    animation: none;
+  }
+}
+.rgl-empty {
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+  padding: 3rem 1rem;
+  text-align: center;
+  font-family: var(--rgl-font);
+  color: var(--rgl-text);
+}
+.rgl-empty__icon {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 4.5rem;
+  block-size: 4.5rem;
+  border-radius: 999px;
+  background: var(--rgl-accent-soft);
+  color: var(--rgl-accent);
+  margin-block-end: 0.25rem;
+}
+.rgl-empty__heading {
+  margin: 0;
+  font-size: var(--rgl-font-lg);
+}
+.rgl-empty__text {
+  color: var(--rgl-muted);
+  max-inline-size: 28rem;
+}
+.rgl-empty__text p {
+  margin: 0;
+}
+.rgl-empty__action {
+  margin-block-start: 0.5rem;
+}
+/* In a tool panel: the same message, sized for a 340 px column. */
+.rgl-empty--compact {
+  gap: 0.35rem;
+  padding: 1.75rem 0.75rem;
+}
+.rgl-empty--compact .rgl-empty__icon {
+  inline-size: 3rem;
+  block-size: 3rem;
+}
+.rgl-empty--compact .rgl-empty__heading {
+  font-size: var(--rgl-font-md);
+}
+.rgl-empty--compact .rgl-empty__text {
+  font-size: var(--rgl-font-sm);
+}
+.rgl-banner {
+  font-family: var(--rgl-font);
+  font-size: var(--rgl-font-md);
+  color: var(--rgl-text);
+  background: var(--rgl-info-soft);
+  border-block-end: 1px solid var(--rgl-info-line);
+}
+.rgl-banner--warning {
+  background: var(--rgl-warning-soft);
+  border-block-end-color: var(--rgl-warning-line);
+}
+.rgl-banner--critical {
+  background: var(--rgl-error-soft);
+  border-block-end-color: var(--rgl-error-line);
+}
+.rgl-banner__inner {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  max-inline-size: 80rem;
+  margin-inline: auto;
+  padding-block: 0.5rem;
+  padding-inline: 1.25rem;
+  box-sizing: border-box;
+  min-block-size: 2.75rem;
+}
+.rgl-banner--fluid .rgl-banner__inner {
+  max-inline-size: none;
+}
+.rgl-banner__icon {
+  flex: none;
+  color: var(--rgl-accent);
+}
+.rgl-banner--warning .rgl-banner__icon {
+  color: var(--rgl-warning);
+}
+.rgl-banner--critical .rgl-banner__icon {
+  color: var(--rgl-error);
+}
+.rgl-banner__text {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  margin: 0;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.rgl-banner--critical .rgl-banner__text {
+  font-weight: 500;
+}
+.rgl-banner__link {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  white-space: nowrap;
+}
+.rgl-banner__link:hover {
+  text-decoration-thickness: 2px;
+}
+.rgl-banner__close {
+  flex: none;
+  margin-block: -0.25rem;
+  margin-inline-end: -0.4rem;
+}
+.rgl-banner__close:hover:not(:disabled) {
+  background: rgb(255 255 255 / 0.6);
+}
+@media (max-width: 720px) {
+  .rgl-banner__inner {
+    padding-inline: 0.75rem;
+    align-items: flex-start;
+  }
+  .rgl-banner__icon {
+    margin-block-start: 0.1rem;
+  }
+}
+@media (forced-colors: active) {
+  .rgl-banner {
+    border-block-end: 1px solid CanvasText;
+  }
+}

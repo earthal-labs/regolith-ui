@@ -1,3 +1,4 @@
+import { CardLink } from "../ui/Card";
 import { Database, Files, Grid3x3, LineChart, Map as MapIcon, Shapes, Table2 } from "lucide-react";
 import type { ElementType, ReactElement, ReactNode } from "react";
 import { AccessBadge } from "../auth/components";
@@ -99,28 +100,9 @@ export function DatasetCard({
       <div className="rgl-dcard__main">
         <div className="rgl-dcard__body">
           <Title className="rgl-dcard__title">
-            {link ? (
-              <a
-                className="rgl-dcard__link"
-                href={link}
-                onClick={
-                  onOpen
-                    ? (e) => {
-                        // With both, a plain click stays in the app; a new-tab click follows the link.
-                        if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
-                        e.preventDefault();
-                        onOpen();
-                      }
-                    : undefined
-                }
-              >
-                {title}
-              </a>
-            ) : (
-              <button type="button" className="rgl-dcard__link" onClick={onOpen}>
-                {title}
-              </button>
-            )}
+            <CardLink className="rgl-dcard__link" href={link} onOpen={onOpen}>
+              {title}
+            </CardLink>
           </Title>
           {description ? <p className="rgl-dcard__text">{description}</p> : grid ? <p className="rgl-dcard__text" aria-hidden="true" /> : null}
           {shownTags.length ? (

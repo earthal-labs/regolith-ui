@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { fn } from "storybook/test";
-import { Button, Panel } from "../../src";
+import { Button, Panel, PanelBox, Slider } from "../../src";
+import { useState } from "react";
 import { Frame, frameWidthArg, hidden, storyArg } from "../support/controls";
 
 type Args = Parameters<typeof Panel>[0] & { text: string; closable: boolean; withFooter: boolean; width: number };
@@ -61,4 +62,16 @@ export const Variants: Story = {
       </Panel>
     </div>
   ),
+};
+
+/** `PanelBox`: the panel's surface with no header, for a tool that brings its own (a time slider, a legend, a chart). */
+export const Box: Story = {
+  render: function Render() {
+    const [opacity, setOpacity] = useState(80);
+    return (
+      <PanelBox style={{ maxInlineSize: 320 }}>
+        <Slider label="Opacity" value={opacity} onChange={setOpacity} format={(v) => `${v}%`} />
+      </PanelBox>
+    );
+  },
 };

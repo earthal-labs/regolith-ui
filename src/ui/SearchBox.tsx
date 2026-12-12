@@ -1,29 +1,34 @@
 import { Search } from "lucide-react";
-import { useId } from "react";
+import type { ReactElement } from "react";
+import { TextField, type FieldSize } from "./TextField";
 
 export interface SearchBoxProps {
-  /** Accessible name (also the visible label unless hideLabel). */
   label: string;
   value: string;
   onChange: (value: string) => void;
   placeholder?: string;
-  /** Hide the visible label (it stays for screen readers). Default true. */
+  /** Hide the visible label (screen readers keep it). Default true: the icon and placeholder say what it is. */
   hideLabel?: boolean;
+  /** `md` (default), `sm` in tool panels, `lg` in page toolbars. */
+  size?: FieldSize;
+  /** `hero`: the large round search on a page's dark band (it ignores `size`). */
+  variant?: "default" | "hero";
   className?: string;
 }
 
-/** A search field with a magnifier icon. */
-export function SearchBox({ label, value, onChange, placeholder, hideLabel = true, className }: SearchBoxProps) {
-  const id = useId();
+/** A search field: a `TextField` of type search with a magnifier in front. */
+export function SearchBox({ label, value, onChange, placeholder, hideLabel = true, size, variant = "default", className }: SearchBoxProps): ReactElement {
   return (
-    <div className={["rgl-search", className].filter(Boolean).join(" ")}>
-      <label htmlFor={id} className={hideLabel ? "rgl-visually-hidden" : "rgl-search__label"}>
-        {label}
-      </label>
-      <div className="rgl-search__box">
-        <Search size={16} aria-hidden="true" className="rgl-search__icon" />
-        <input id={id} type="search" placeholder={placeholder} value={value} onChange={(e) => onChange(e.target.value)} />
-      </div>
-    </div>
+    <TextField
+      className={["rgl-search", variant === "hero" ? "rgl-search--hero" : null, className].filter(Boolean).join(" ")}
+      type="search"
+      label={label}
+      hideLabel={hideLabel}
+      size={size}
+      value={value}
+      onChange={onChange}
+      placeholder={placeholder}
+      prefix={<Search size={variant === "hero" ? 20 : 16} aria-hidden="true" />}
+    />
   );
 }

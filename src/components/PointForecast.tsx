@@ -9,7 +9,7 @@ import { formatFigure } from "../data/SummaryStats";
 import { EmptyState } from "../ui/Skeleton";
 import { frameHrefs } from "./AnimatedRasterLayer";
 import { dayMidpoint } from "./FeatureTimeline";
-import { IconButton } from "../ui/Button";
+import { IconButton, Button } from "../ui/Button";
 
 export interface PointForecastProps {
   /**
@@ -245,9 +245,15 @@ function SeriesChart({ series, time, onPick }: { series: Series; time: string | 
                 {series.values.map((v, i) => (
                   <tr key={v.time} aria-current={i === current ? "true" : undefined} className={i === current ? "rgl-timeline__current" : undefined}>
                     <th scope="row">
-                      <button type="button" className="rgl-timeline__pick" onClick={() => pick(v.time)} aria-label={`Show ${label(v.time)} on the map`}>
+                      <Button
+                        variant="link"
+                        size="sm"
+                        className="rgl-timeline__pick"
+                        onClick={() => pick(v.time)}
+                        aria-label={`Show ${label(v.time)} on the map`}
+                      >
                         {label(v.time)}
-                      </button>
+                      </Button>
                     </th>
                     <td>{v.value === null ? "–" : `${formatFigure(v.value)}${unit}`}</td>
                   </tr>

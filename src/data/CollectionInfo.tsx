@@ -1,3 +1,5 @@
+import { Chip } from "../ui/Chip";
+import { PanelBox } from "../layout/Panel";
 import { ExternalLink } from "lucide-react";
 import type { ElementType } from "react";
 import type { StacLink } from "../catalog/types";
@@ -39,15 +41,15 @@ export function CollectionInfo({ collectionId, headingLevel = 3, showColumns = t
   const [start, end] = c.temporal ?? [null, null];
 
   return (
-    <article className={["rgl-panel rgl-info", className].filter(Boolean).join(" ")}>
+    <PanelBox as="article" className={["rgl-info", className].filter(Boolean).join(" ")}>
       <Thumbnail className="rgl-info__thumb" src={c.thumbnail} fallback={null} />
       <Heading className="rgl-info__title">{c.title}</Heading>
       {c.description ? <p>{c.description}</p> : null}
       {c.keywords.length ? (
-        <ul className="rgl-chips rgl-chips--static" aria-label="Keywords">
+        <ul className="rgl-info__keywords" aria-label="Keywords">
           {c.keywords.map((k) => (
-            <li key={k} className="rgl-chip">
-              {k}
+            <li key={k}>
+              <Chip size="sm">{k}</Chip>
             </li>
           ))}
         </ul>
@@ -121,6 +123,6 @@ export function CollectionInfo({ collectionId, headingLevel = 3, showColumns = t
           </a>
         </li>
       </ul>
-    </article>
+    </PanelBox>
   );
 }

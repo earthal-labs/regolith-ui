@@ -1,4 +1,6 @@
-import { Pause, Play } from "lucide-react";
+import { PanelBox } from "../layout/Panel";
+import { Chip } from "../ui/Chip";
+import { PlayButton } from "../ui/PlayButton";
 import { useEffect, useId, useMemo, type CSSProperties, type ReactElement } from "react";
 import {
   canonicalTimes,
@@ -112,21 +114,21 @@ export function PeriodTimeSlider({
     period === "day" ? shortHour(iso, { timeZone }) : new Date(iso).toLocaleString(undefined, { month: "short", day: "numeric", timeZone });
   const ticks = period === "day" ? timeTicks(inPeriod, { scale: "hour", timeZone }) : [];
 
-  const classes = ["rgl-panel rgl-ptime", className].filter(Boolean).join(" ");
+  const classes = ["rgl-ptime", className].filter(Boolean).join(" ");
   if (loading) {
     return (
-      <div className={classes} aria-busy="true">
+      <PanelBox className={classes} aria-busy="true">
         <p className="rgl-muted" role="status">
           Loading dates&hellip;
         </p>
-      </div>
+      </PanelBox>
     );
   }
   if (times.length === 0) {
     return (
-      <div className={classes}>
+      <PanelBox className={classes}>
         <p className="rgl-muted">No dates to step through.</p>
-      </div>
+      </PanelBox>
     );
   }
 
@@ -134,40 +136,35 @@ export function PeriodTimeSlider({
   const last = Math.max(1, inPeriod.length - 1);
   const at = (i: number) => (i / last) * 100;
   return (
-    <div className={classes} data-playing={playing || undefined}>
+    <PanelBox className={classes} data-playing={playing || undefined}>
       <div role="group" aria-label={PERIOD_LABEL[period]} className="rgl-ptime__periods">
         {groups.map(([key, steps]) => (
-          <button key={key} type="button" className="rgl-ptime__period" aria-pressed={key === currentKey} onClick={() => pickPeriod(steps)}>
+          <Chip key={key} className="rgl-ptime__period" selected={key === currentKey} onClick={() => pickPeriod(steps)}>
             {periodName(key, steps)}
-          </button>
+          </Chip>
         ))}
       </div>
       <div className="rgl-time">
-        <button
-          type="button"
-          className="rgl-time__play"
-          aria-pressed={playing}
-          aria-label={playing ? "Pause" : "Play"}
-          title={playing ? "Pause" : "Play"}
+        <PlayButton
+          playing={playing}
           disabled={inPeriod.length < 2}
-          onClick={() => {
+          onToggle={() => {
             if (whole) setTimeSummary(null);
             setPlaying(!playing);
           }}
-        >
-          {playing ? <Pause size={18} aria-hidden="true" fill="currentColor" /> : <Play size={18} aria-hidden="true" fill="currentColor" />}
-        </button>
+        />
         <div className="rgl-time__track" style={{ "--rgl-time-at": `${at(Math.max(0, fine))}%` } as CSSProperties}>
           <div className="rgl-ptime__head">
             <output htmlFor={id} className="rgl-time__value" aria-live={playing ? "off" : "polite"}>
               {whole ? SUMMARY_LABEL[period] : current ? stepName(current) : ""}
             </output>
             {offerSummary ? (
-              <button type="button" className="rgl-ptime__whole" aria-pressed={whole} onClick={() => setWhole(!whole)}>
+              <Chip size="sm" className="rgl-ptime__whole" selected={whole} onClick={() => setWhole(!whole)}>
                 {SUMMARY_LABEL[period]}
-              </button>
+              </Chip>
             ) : null}
           </div>
+          {/* base-components: the same time track as TimeSlider, with period ticks. */}
           <input
             id={id}
             className="rgl-time__range"
@@ -187,6 +184,6 @@ export function PeriodTimeSlider({
           {ticks.length > 1 ? <TimeTicks ticks={ticks} steps={inPeriod.length} current={Math.max(0, fine)} /> : null}
         </div>
       </div>
-    </div>
+    </PanelBox>
   );
 }

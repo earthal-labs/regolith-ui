@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { ChevronRight } from "lucide-react";
 import { useState } from "react";
-import { Button, Flow, Stack } from "../../../src";
+import { Button, Flow, Stack, PanelBox } from "../../../src";
 
 const meta = {
   title: "Components/Navigation/Flow",
@@ -18,7 +18,7 @@ export const Playground: Story = {
   render: function Render() {
     const [open, setOpen] = useState<string | null>(null);
     return (
-      <div className="rgl-panel" style={{ maxInlineSize: 360 }}>
+      <PanelBox style={{ maxInlineSize: 360 }}>
         <Flow detail={open ? <p>Everything about {open}.</p> : null} detailTitle={open ?? undefined} onBack={() => setOpen(null)} backLabel="All layers">
           <Stack gap="xs">
             {["Counties", "Rivers", "Parks"].map((n) => (
@@ -35,7 +35,7 @@ export const Playground: Story = {
             ))}
           </Stack>
         </Flow>
-      </div>
+      </PanelBox>
     );
   },
 };

@@ -4,7 +4,6 @@ import { Notice } from "../layout/feedback";
 import { FileDrop } from "../ui/FileDrop";
 import { ProgressBar } from "../ui/ProgressBar";
 import { Dialog } from "../ui/Dialog";
-import { CapIcon } from "../ui/CapIcon";
 import { inviteTemplateCsv, planInvites, toCsv, type InvitePlan, type InviteRow } from "./csv";
 import { RoleSelect } from "./members";
 import { usePortal } from "./PortalContext";
@@ -181,12 +180,9 @@ export function BulkInviteDialog({ open, onClose, onInvited, lead, heading = "In
       <div className="rgl-form">
         <p className="rgl-bulkinvite__intro">
           One person per row with an email, and optionally a name and a role.{" "}
-          <button type="button" className="rgl-linkbutton" onClick={() => download("invite-members.csv", inviteTemplateCsv(roles))}>
-            <CapIcon>
-              <Download size={14} aria-hidden="true" />
-            </CapIcon>
+          <Button variant="link" icon={<Download size={14} aria-hidden="true" />} onClick={() => download("invite-members.csv", inviteTemplateCsv(roles))}>
             Download a template
-          </button>
+          </Button>
         </p>
         <FileDrop
           files={files}

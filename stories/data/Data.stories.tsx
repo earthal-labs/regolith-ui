@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { AttributeTable, Chart, CollectionInfo, FeatureFilter, FeatureSearch, Legend, Panel, SummaryStats } from "../../src";
+import { AttributeTable, Chart, CollectionInfo, CopyList, CopyRow, FeatureFilter, FeatureSearch, Legend, Panel, SummaryStats } from "../../src";
 import { WithMap } from "../support/WithMap";
 
 const meta = { title: "Data/Tables, charts and filters", parameters: { layout: "fullscreen" } } satisfies Meta;
@@ -111,5 +111,19 @@ export const CollectionInfoStory: Story = {
         </Panel>
       }
     />
+  ),
+};
+
+/** `CopyList` with `CopyRow`s: named links a reader copies into another tool, each with its own copy button. */
+export const CopyListStory: Story = {
+  name: "Copy list",
+  parameters: { layout: "padded" },
+  render: () => (
+    <div style={{ maxInlineSize: 520 }}>
+      <CopyList heading="Use in your GIS" headingLevel={3}>
+        <CopyRow name="GeoParquet" url="https://data.example.com/parcels/parcels.parquet" />
+        <CopyRow name="Vector tiles" url="https://data.example.com/parcels/parcels.pmtiles" />
+      </CopyList>
+    </div>
   ),
 };

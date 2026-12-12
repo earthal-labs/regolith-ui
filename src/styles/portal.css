@@ -1,0 +1,577 @@
+.rgl-update {
+  font-size: var(--rgl-font-sm);
+  white-space: nowrap;
+}
+.rgl-update:empty {
+  display: none;
+}
+.rgl-portal {
+  min-height: 100vh;
+  background: var(--rgl-surface);
+  font-family: var(--rgl-font);
+  color: var(--rgl-text);
+}
+.rgl-portal .rgl-shell__header {
+  grid-row: 1;
+  background: var(--rgl-bg);
+  border-bottom: 1px solid var(--rgl-border);
+}
+.rgl-portal__main {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 1.25rem 1rem 3rem;
+}
+.rgl-portal .rgl-item {
+  border-radius: var(--rgl-radius);
+}
+
+/* The portal's catalog page runs edge to edge under the header. */
+.rgl-portal__main--catalog {
+  max-width: none;
+  padding: 0;
+}
+.rgl-portal .rgl-item {
+  background: transparent;
+  border: 0;
+  padding: 0;
+}
+.rgl-portal .rgl-shell__header .rgl-headerbar {
+  max-inline-size: 80rem;
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+  min-height: 3.5rem;
+}
+/* The catalog page runs edge to edge (its hero and layout carry their own container); the others sit in this one. */
+.rgl-portal__main:not(.rgl-portal__main--catalog, .rgl-portal__main--home) {
+  max-width: 80rem;
+  padding: 1.25rem 1.25rem 3rem;
+}
+@media (max-width: 720px) {
+  .rgl-portal .rgl-shell__header .rgl-headerbar,
+  .rgl-portal__main:not(.rgl-portal__main--catalog, .rgl-portal__main--home) {
+    padding-inline: 0.75rem;
+  }
+  /* Phones: an item page's blue band runs the full width of the screen and starts right under the site bar, like the
+   Home and Datasets heroes, instead of floating as a rounded card in the page margins. */
+  .rgl-portal__main > .rgl-item:first-child > .rgl-item__header.rgl-hero:first-child {
+    margin: -1.25rem -0.75rem 0;
+    padding: 1.5rem 0.75rem 1.75rem;
+    border-radius: 0;
+  }
+}
+
+/* The site bar's height, for pages that fill the screen under it (the home page). */
+.rgl-portal {
+  --rgl-sitebar-h: calc(3.5rem + 1px);
+}
+@media (max-width: 720px) {
+  .rgl-portal {
+    --rgl-sitebar-h: calc(3.25rem + 1px);
+  }
+}
+.rgl-portal__title {
+  margin: 0.75rem 0 1.25rem;
+  font-size: 1.6rem;
+  line-height: 1.2;
+}
+.rgl-portal__main--home {
+  max-width: none;
+  padding: 0;
+}
+@media (min-width: 721px) {
+  /* Home stays one screen with a footer: the page becomes a column and the Home band takes what the footer leaves.
+   On phones the band keeps its own height and the footer follows it. */
+  .rgl-portal:has(> .rgl-portal__main--home):has(> .rgl-sitefooter) {
+    display: flex;
+    flex-direction: column;
+    block-size: 100dvh;
+    min-block-size: calc(22rem + var(--rgl-sitebar-h, 3.5rem) + var(--rgl-sitebanner-h, 0px));
+  }
+  .rgl-portal:has(> .rgl-sitefooter) > .rgl-portal__main--home {
+    flex: 1 1 auto;
+    min-block-size: 0;
+  }
+  .rgl-portal:has(> .rgl-sitefooter) > .rgl-portal__main--home > .rgl-home {
+    block-size: 100%;
+  }
+}
+/* Short pages keep the footer at the foot of the window. */
+.rgl-portal:has(> .rgl-sitefooter) {
+  display: flex;
+  flex-direction: column;
+  min-block-size: 100dvh;
+}
+.rgl-portal:has(> .rgl-sitefooter) > .rgl-portal__main {
+  flex: 1 0 auto;
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+/* The band's contour drawing runs past its edges (clipped by the band's shape); keep it from widening the page. */
+.rgl-portal__main:has(> .rgl-item) {
+  overflow-x: clip;
+}
+.rgl-morelist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.15rem;
+}
+.rgl-portalbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--rgl-bg);
+  border-bottom: 1px solid var(--rgl-border);
+  font-family: var(--rgl-font);
+}
+.rgl-portalbar__inner {
+  display: flex;
+  align-items: stretch;
+  gap: 2rem;
+  max-inline-size: 80rem;
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+  block-size: 3.5rem;
+}
+.rgl-portalbar__start {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-inline-size: 0;
+}
+/* The site's name, as a link Home: looks like the name, with a quiet hover. */
+.rgl-portalbar__home {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-inline-size: 0;
+  min-block-size: 2.5rem;
+  color: inherit;
+  text-decoration: none;
+  border-radius: 6px;
+}
+.rgl-portalbar__home:hover .rgl-trim {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+}
+.rgl-portalbar__home:focus-visible {
+  outline: 2px solid var(--rgl-focus);
+  outline-offset: 4px;
+}
+.rgl-portalbar__brand {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0;
+  font-size: var(--rgl-font-lg);
+  font-weight: 650;
+  color: var(--rgl-text);
+  white-space: nowrap;
+  min-inline-size: 0;
+}
+.rgl-portalbar__logo {
+  display: inline-flex;
+  align-items: center;
+}
+.rgl-portalbar__logo :is(img, svg) {
+  block-size: 1.75rem;
+  inline-size: auto;
+}
+.rgl-portalbar__pending {
+  display: inline-block;
+  inline-size: 7rem;
+  block-size: 0.9em;
+  border-radius: 4px;
+  background: var(--rgl-surface);
+}
+.rgl-portalbar__subtitle {
+  padding-inline-start: 0.6rem;
+  border-inline-start: 1px solid var(--rgl-border);
+  font-size: var(--rgl-font-md);
+  font-weight: 400;
+  color: var(--rgl-muted);
+}
+.rgl-portalbar__nav {
+  display: flex;
+  min-inline-size: 0;
+}
+.rgl-portalbar__tabs {
+  display: flex;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rgl-portalbar__tabs li {
+  display: flex;
+}
+/* Tabs: the current page has an accent line along the bar's bottom edge, no fill. */
+.rgl-portalbar__tab {
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding-inline: 0.75rem;
+  color: var(--rgl-muted);
+  font-size: var(--rgl-font-md);
+  font-weight: 500;
+  text-decoration: none;
+}
+.rgl-portalbar__tab:hover {
+  color: var(--rgl-text);
+}
+.rgl-portalbar__tab[aria-current] {
+  color: var(--rgl-text);
+}
+.rgl-portalbar__tab[aria-current]::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0.75rem;
+  inset-block-end: -1px;
+  block-size: 3px;
+  border-radius: 3px 3px 0 0;
+  background: var(--rgl-accent);
+}
+.rgl-portalbar__tab:focus-visible {
+  outline: 2px solid var(--rgl-focus);
+  outline-offset: -4px;
+  border-radius: 4px;
+}
+.rgl-portalbar__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-inline-start: auto;
+}
+.rgl-portalbar__tab {
+  white-space: nowrap;
+}
+@media (max-width: 720px) {
+  /* Phones: one row, as on a computer: the name (shortened if it must be), the tabs (scrolling sideways if there are
+   many), then the user menu. A second row cost a band of the small screen for a single tab. */
+  .rgl-portalbar__inner {
+    column-gap: 0.25rem;
+    padding-inline: 0.75rem;
+    block-size: 3.25rem;
+  }
+  .rgl-portalbar__start {
+    flex: 0 1 auto;
+  }
+  .rgl-portalbar__nav {
+    flex: 0 1 auto;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .rgl-portalbar__nav::-webkit-scrollbar {
+    display: none;
+  }
+  .rgl-portalbar__subtitle {
+    display: none;
+  }
+  .rgl-portalbar__brand {
+    font-size: var(--rgl-font-md);
+    overflow: hidden;
+    /* Room for descenders: the trimmed label is only as tall as its capitals. */
+    padding-block: 0.35em;
+  }
+  .rgl-portalbar__tab {
+    padding-inline: 0.5rem;
+    font-size: var(--rgl-font-sm);
+  }
+  .rgl-portalbar__tab[aria-current]::after {
+    inset-inline: 0.5rem;
+  }
+}
+
+/* Bar layout: the name and tabs are one group on the left (a plain wrapper, so phones can still move the tabs to their
+   own row). A map viewer runs the bar full width and centres the map's title between that group and the user menu. */
+.rgl-portalbar__left {
+  display: contents;
+}
+.rgl-portalbar--fluid .rgl-portalbar__inner {
+  max-inline-size: none;
+}
+.rgl-portalbar__center {
+  display: none;
+}
+@media (min-width: 721px) {
+  .rgl-portalbar--center .rgl-portalbar__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    gap: 1.5rem;
+  }
+  .rgl-portalbar--center .rgl-portalbar__left {
+    display: flex;
+    align-items: stretch;
+    gap: 2rem;
+    min-inline-size: 0;
+  }
+  .rgl-portalbar__center {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: 0;
+    max-inline-size: 28rem;
+  }
+  .rgl-portalbar--center .rgl-portalbar__actions {
+    justify-self: end;
+    margin-inline-start: 0;
+  }
+  .rgl-portalbar__center .rgl-webmapbar__title {
+    align-items: center;
+    text-align: center;
+  }
+}
+
+/* The site bar inside an app shell: the shell draws the rule, and the bar needs no sticking. */
+.rgl-shell__header .rgl-portalbar {
+  position: static;
+  border-bottom: 0;
+}
+@media (max-width: 480px) {
+  /* Narrow phones: Save and Export become icon buttons (their words stay as the accessible name), so the site's name in the
+   bar isn't cut to a few letters. */
+  :is(.rgl-portalbar__actions, .rgl-headerbar__actions) :is(.rgl-webmapbar__save > .rgl-actionbtn .rgl-trim, .rgl-button > .rgl-button__text) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  :is(.rgl-portalbar__actions, .rgl-headerbar__actions) :is(.rgl-webmapbar__save > .rgl-actionbtn, .rgl-button:has(> .rgl-button__text)) {
+    min-inline-size: 2.5rem;
+    padding-inline: 0.6rem;
+  }
+}
+.rgl-portalbar__logo .rgl-portalbar__logoimg {
+  block-size: 1.75rem;
+  max-inline-size: 10rem;
+  object-fit: contain;
+}
+
+/* Phones: the bar's buttons (Sign in) keep their label on one line; the site's name gives way instead. */
+.rgl-portalbar__actions .rgl-button {
+  white-space: nowrap;
+}
+/* My content: a small picture beside each title, as an item list does. */
+.rgl-content {
+  display: grid;
+  gap: 1rem;
+  font-family: var(--rgl-font);
+  color: var(--rgl-text);
+  font-size: var(--rgl-font-md);
+}
+.rgl-content__access {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.35rem;
+}
+.rgl-content__access--icon {
+  align-items: center;
+  inline-size: 1.9rem;
+  block-size: 1.9rem;
+  padding: 0;
+  justify-content: center;
+  border-radius: 999px;
+}
+
+/* Web map viewer: the open map's title and its Save menu, at the start of the site bar's actions. */
+.rgl-webmapbar {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+}
+.rgl-webmapbar__title {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.1rem;
+  min-width: 0;
+  margin: 0;
+}
+.rgl-webmapbar__name {
+  max-width: 18rem;
+  line-height: 1.3;
+  overflow: hidden;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.rgl-webmapbar__state {
+  color: var(--rgl-muted);
+  font-size: var(--rgl-font-xs);
+}
+.rgl-webmapbar__save {
+  display: flex;
+  align-items: center;
+}
+.rgl-webmapbar__save > .rgl-button:first-child {
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+}
+.rgl-webmapbar__save .rgl-webmapbar__more {
+  margin-inline-start: -1px;
+  padding-inline: 0.4rem;
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+}
+.rgl-webmapbar__save:not(:has(.rgl-webmapbar__more)) > .rgl-button:first-child {
+  border-radius: var(--rgl-radius);
+}
+@media (max-width: 720px) {
+  .rgl-webmapbar__title {
+    display: none;
+  }
+}
+.rgl-webmapbar__save .rgl-button {
+  white-space: nowrap;
+}
+.rgl-adddata .rgl-dialog__body {
+  display: grid;
+  gap: 1rem;
+}
+.rgl-adddata__pane {
+  display: grid;
+  gap: 0.75rem;
+}
+.rgl-adddata__list {
+  display: grid;
+  max-height: min(55vh, 32rem);
+  overflow-y: auto;
+}
+.rgl-adddata__row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0.25rem;
+  border-bottom: 1px solid var(--rgl-border);
+}
+.rgl-adddata__row:last-child {
+  border-bottom: 0;
+}
+.rgl-adddata__thumb {
+  display: block;
+  flex: none;
+  width: 3rem;
+  height: 3rem;
+  border-radius: var(--rgl-radius);
+  background: var(--rgl-surface);
+  object-fit: cover;
+}
+.rgl-adddata__text {
+  display: grid;
+  flex: 1;
+  gap: 0.15rem;
+  min-width: 0;
+}
+.rgl-adddata__title {
+  font-weight: 600;
+  line-height: 1.3;
+}
+.rgl-adddata__meta {
+  color: var(--rgl-muted);
+  font-size: var(--rgl-font-sm);
+}
+.rgl-adddata__added {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding-inline: 0.75rem;
+  color: var(--rgl-success);
+  font-size: var(--rgl-font-md);
+}
+.rgl-adddata__urlform {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.75rem;
+}
+.rgl-adddata__urlform .rgl-textfield {
+  align-self: stretch;
+}
+
+/* Organization > Activity: the person in bold, what they did in plain weight. */
+.rgl-activity .rgl-rows__title {
+  font-weight: 400;
+}
+.rgl-activity__who {
+  font-weight: 600;
+}
+
+/* Site footer (v0.37): the administrator's links (Organization > Site > Footer links) along the foot of portal pages. */
+.rgl-sitefooter {
+  background: var(--rgl-bg);
+  border-block-start: 1px solid var(--rgl-border);
+  font-size: var(--rgl-font-sm);
+  color: var(--rgl-muted);
+}
+.rgl-sitefooter__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem 1.5rem;
+  max-width: 80rem;
+  margin: 0 auto;
+  padding: 0.7rem 1.25rem;
+}
+.rgl-sitefooter__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rgl-sitefooter__links a {
+  color: var(--rgl-muted);
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 24px;
+}
+.rgl-sitefooter__links a:hover {
+  color: var(--rgl-accent);
+  text-decoration: underline;
+}
+@media (max-width: 720px) {
+  .rgl-sitefooter__inner {
+    padding-inline: 0.75rem;
+  }
+}
+
+.rgl-share {
+  display: grid;
+  gap: 1.25rem;
+}
+.rgl-share__legend {
+  display: flex;
+  align-items: baseline;
+  gap: 0.35rem;
+}
+.rgl-share__grouplist {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rgl-share__levels,
+.rgl-share__groups {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-inline-size: 0;
+}
+.rgl-share__legend {
+  padding: 0;
+  margin-block-end: 0.5rem;
+  font-weight: 600;
+  font-size: var(--rgl-font-md);
+}

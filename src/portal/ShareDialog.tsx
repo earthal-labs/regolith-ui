@@ -1,5 +1,6 @@
+import { Checkbox, RadioGroup } from "../ui/Choice";
 import { Building2, Globe2, Lock, Users } from "lucide-react";
-import { useEffect, useId, useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Dialog } from "../ui/Dialog";
 import { FormActions } from "../ui/FormActions";
 import { Notice } from "../layout/feedback";
@@ -37,7 +38,6 @@ export function ShareDialog({ open, onClose, itemId, itemTitle, onSaved }: Share
   const [access, setAccess] = useState<Access>("private");
   const [picked, setPicked] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
-  const name = useId();
 
   useEffect(() => {
     if (!sharing.data) return;
@@ -85,31 +85,24 @@ export function ShareDialog({ open, onClose, itemId, itemTitle, onSaved }: Share
         // While the item's sharing loads, the same form shows, switched off, so the dialog doesn't change size (and jump
         // on the screen) when the answer arrives.
         <div className="rgl-share" aria-busy={loading || undefined}>
-          <fieldset className="rgl-share__levels" disabled={loading || !editable}>
-            <legend className="rgl-share__legend">Who can see it</legend>
-            {LEVELS.map((l) => {
+          <RadioGroup
+            className="rgl-share__levels"
+            variant="cards"
+            label="Who can see it"
+            disabled={loading || !editable}
+            value={loading ? undefined : access}
+            onChange={setAccess}
+            options={LEVELS.map((l) => {
               const ok = allowed.includes(l.access);
-              return (
-                <label key={l.access} className={`rgl-choice${!loading && access === l.access ? " rgl-choice--on" : ""}${ok ? "" : " rgl-choice--off"}`}>
-                  <input
-                    type="radio"
-                    name={name}
-                    value={l.access}
-                    checked={!loading && access === l.access}
-                    disabled={!ok}
-                    onChange={() => setAccess(l.access)}
-                  />
-                  <span className="rgl-choice__icon" aria-hidden="true">
-                    {l.icon}
-                  </span>
-                  <span className="rgl-choice__text">
-                    <span className="rgl-choice__label">{accessLabel(l.access)}</span>
-                    <span className="rgl-choice__hint">{ok ? l.hint : "Your role doesn't allow sharing this widely."}</span>
-                  </span>
-                </label>
-              );
+              return {
+                value: l.access,
+                label: accessLabel(l.access),
+                description: ok ? l.hint : "Your role doesn't allow sharing this widely.",
+                media: l.icon,
+                disabled: !ok,
+              };
             })}
-          </fieldset>
+          />
           {access === "public" && original?.access !== "public" ? (
             <Notice kind="warning">Anyone on the internet will be able to find, view and download it.</Notice>
           ) : null}
@@ -128,14 +121,11 @@ export function ShareDialog({ open, onClose, itemId, itemTitle, onSaved }: Share
               <ul className="rgl-share__grouplist">
                 {groups.data.map((g) => (
                   <li key={g.id}>
-                    <label className="rgl-check">
-                      <input
-                        type="checkbox"
-                        checked={picked.includes(g.id)}
-                        onChange={(e) => setPicked((p) => (e.target.checked ? [...p, g.id] : p.filter((x) => x !== g.id)))}
-                      />
-                      {g.title}
-                    </label>
+                    <Checkbox
+                      label={g.title}
+                      checked={picked.includes(g.id)}
+                      onChange={(on) => setPicked((p) => (on ? [...p, g.id] : p.filter((x) => x !== g.id)))}
+                    />
                   </li>
                 ))}
               </ul>

@@ -1,5 +1,5 @@
 import { ChevronDown, X } from "lucide-react";
-import { useId, useState, type ElementType, type ReactNode } from "react";
+import { useId, useState, type ElementType, type HTMLAttributes, type ReactElement, type ReactNode } from "react";
 import { IconButton } from "../ui/Button";
 
 export interface PanelProps {
@@ -76,5 +76,22 @@ export function Panel({
       </div>
       {footer && !collapsed ? <footer className="rgl-panel__footer">{footer}</footer> : null}
     </section>
+  );
+}
+
+export interface PanelBoxProps extends HTMLAttributes<HTMLElement> {
+  /** The element: `div` (default), `article`, `section` or `fieldset` (a group of controls with a legend) or `figure` (a chart with its caption). */
+  as?: "div" | "article" | "section" | "fieldset" | "figure";
+}
+
+/**
+ * The panel's plain box (background, border, padding, type) without a header: the root of a tool or a widget that can
+ * stand on its own on a page and drops its frame inside a framed `Panel`, an overlay card or tabs.
+ */
+export function PanelBox({ as: Root = "div", className, children, ...rest }: PanelBoxProps): ReactElement {
+  return (
+    <Root className={["rgl-panel", className].filter(Boolean).join(" ")} {...rest}>
+      {children}
+    </Root>
   );
 }

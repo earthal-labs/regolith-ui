@@ -1,0 +1,455 @@
+.rgl-groups,
+.rgl-members,
+.rgl-orgmembers {
+  display: grid;
+  gap: 1rem;
+  font-family: var(--rgl-font);
+  color: var(--rgl-text);
+  font-size: var(--rgl-font-md);
+}
+.rgl-groups__toolbar,
+.rgl-orgmembers__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+.rgl-groups__search {
+  flex: 1 1 14rem;
+}
+/* The toggle and the search share one height and one line, so neither sits a few pixels off the other. */
+:is(.rgl-groups__toolbar, .rgl-orgmembers__toolbar) .rgl-search {
+  margin-bottom: 0;
+}
+.rgl-groups__toolbar .rgl-segmented__options,
+.rgl-orgmembers__toolbar .rgl-segmented__options {
+  block-size: 2.5rem;
+  align-items: stretch;
+}
+.rgl-groups__toolbar .rgl-segmented__option span,
+.rgl-orgmembers__toolbar .rgl-segmented__option span {
+  display: flex;
+  align-items: center;
+  block-size: 100%;
+  box-sizing: border-box;
+  padding-block: 0;
+}
+.rgl-groups__toolbar > .rgl-button {
+  margin-inline-start: auto;
+  block-size: 2.5rem;
+}
+@media (max-width: 720px) {
+  /* Phones: search and Create group share one line, so the button arriving after sign-in narrows the search instead of
+   pushing the groups down a row. */
+  .rgl-groups__search {
+    flex: 1 1 0;
+    min-inline-size: 0;
+  }
+  .rgl-groups__toolbar > .rgl-segmented {
+    flex-basis: 100%;
+  }
+}
+.rgl-groups__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(16.5rem, 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rgl-groups__grid > li {
+  display: grid;
+}
+@media (max-width: 720px) {
+  /* A group's picture is its initials: a short band is enough on a phone. */
+  .rgl-groups__grid .rgl-dcard--grid .rgl-dcard__media {
+    aspect-ratio: 3 / 1;
+  }
+}
+.rgl-grouppic {
+  display: grid;
+  place-items: center;
+  inline-size: 100%;
+  block-size: 100%;
+}
+.rgl-members__head,
+.rgl-orgmembers__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.rgl-members__title,
+.rgl-orgmembers__title {
+  margin: 0;
+  font-size: var(--rgl-font-lg);
+}
+.rgl-members__count {
+  color: var(--rgl-muted);
+  font-weight: 400;
+}
+.rgl-members__actions {
+  display: flex;
+  gap: 0.5rem;
+}
+.rgl-members__picked {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.rgl-people {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--rgl-border);
+  border-radius: var(--rgl-radius);
+}
+.rgl-people__row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-block-size: 2.75rem;
+  padding: 0.25rem 0.5rem 0.25rem 0.75rem;
+}
+.rgl-people__row + .rgl-people__row {
+  border-top: 1px solid var(--rgl-border);
+}
+.rgl-people__name {
+  flex: 1;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+.rgl-people__role {
+  color: var(--rgl-muted);
+  font-size: var(--rgl-font-sm);
+}
+.rgl-people__spacer {
+  inline-size: 2rem;
+}
+.rgl-orgmembers__toolbar .rgl-search {
+  flex: 1 1 14rem;
+}
+.rgl-orgmembers__scroll {
+  overflow-x: auto;
+  border: 1px solid var(--rgl-border);
+  border-radius: var(--rgl-radius);
+}
+.rgl-orgmembers__table {
+  inline-size: 100%;
+  border-collapse: collapse;
+}
+.rgl-orgmembers__table :where(th, td) {
+  padding: 0.5rem 0.75rem;
+  text-align: start;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+.rgl-orgmembers__table thead th {
+  background: var(--rgl-surface);
+  color: var(--rgl-muted);
+  font-size: var(--rgl-font-sm);
+  font-weight: 600;
+}
+.rgl-orgmembers__table tbody tr + tr :where(th, td),
+.rgl-orgmembers__table tbody tr:first-child :where(th, td) {
+  border-top: 1px solid var(--rgl-border);
+}
+.rgl-orgmembers__table tbody th {
+  font-weight: 400;
+}
+.rgl-orgmembers__table .rgl-roleselect {
+  margin: 0;
+}
+.rgl-orgmembers__row--off {
+  color: var(--rgl-muted);
+}
+.rgl-orgmembers__person {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.rgl-orgmembers__who {
+  display: grid;
+  gap: 0.1rem;
+}
+.rgl-orgmembers__email {
+  color: var(--rgl-muted);
+  font-size: var(--rgl-font-sm);
+}
+.rgl-orgmembers__actions {
+  inline-size: 2.5rem;
+  text-align: end;
+}
+.rgl-orgmembers__table .rgl-roleselect select {
+  min-inline-size: 9rem;
+}
+.rgl-orgmembers__table .rgl-roleselect {
+  display: inline-flex;
+}
+.rgl-orgmembers__seenlabel {
+  display: none;
+}
+@media (max-width: 720px) {
+  /* Phones: each row of the people table becomes a two-line entry, so nothing hides past the right edge. */
+  .rgl-orgmembers__table--people,
+  .rgl-orgmembers__table--people tbody {
+    display: block;
+  }
+  .rgl-orgmembers__table--people thead {
+    display: none;
+  }
+  .rgl-orgmembers__table--people tbody tr {
+    display: grid;
+    align-items: center;
+    column-gap: 0.6rem;
+    row-gap: 0.35rem;
+    padding: 0.6rem 0.75rem;
+  }
+  .rgl-orgmembers__table--people tbody tr + tr {
+    border-top: 1px solid var(--rgl-border);
+  }
+  /* :nth-child(n) outweighs the desktop rule that borders the first row's cells. */
+  .rgl-orgmembers__table--people tbody tr:nth-child(n) :where(th, td) {
+    display: block;
+    padding: 0;
+    border: 0;
+    white-space: normal;
+  }
+  /* A member on a phone: avatar, name and email with the menu at the right; under the name, a compact role
+     picker and when they last signed in. "Active" is the usual case, so only other states are spelled out. */
+  .rgl-orgmembers__table--people tbody tr {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      "who who actions"
+      "role seen seen"
+      "role status status";
+    padding-block: 0.75rem;
+  }
+  .rgl-orgmembers__whocell {
+    grid-area: who;
+  }
+  .rgl-orgmembers__rolecell {
+    grid-area: role;
+    margin-inline-start: 2.1rem;
+  }
+  .rgl-orgmembers__rolecell .rgl-roleselect select {
+    min-block-size: 2rem;
+    padding-block: 0.15rem;
+  }
+  .rgl-orgmembers__status {
+    grid-area: status;
+    text-align: end;
+  }
+  .rgl-orgmembers__table--people tbody tr:nth-child(n) :is(td.rgl-orgmembers__status--active, td.rgl-orgmembers__seen--none) {
+    display: none;
+  }
+  .rgl-orgmembers__seen {
+    grid-area: seen;
+    text-align: end;
+    align-self: center;
+  }
+  .rgl-orgmembers__rolecell {
+    align-self: center;
+  }
+  .rgl-orgmembers__table--people .rgl-orgmembers__actions {
+    grid-area: actions;
+    justify-self: end;
+  }
+  .rgl-orgmembers__status,
+  .rgl-orgmembers__seen {
+    color: var(--rgl-muted);
+    font-size: var(--rgl-font-sm);
+  }
+  .rgl-orgmembers__seenlabel {
+    display: inline;
+  }
+}
+
+/* The only administrator's role, in place of a select: it can't change. Same height as a select, so rows line up. */
+.rgl-orgmembers__locked {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-block-size: 2.25rem;
+  color: var(--rgl-text);
+}
+.rgl-orgmembers__locked > svg {
+  color: var(--rgl-muted);
+}
+/* Invite members from a CSV file: choose, review every row, send, then what happened. */
+.rgl-bulkinvite {
+  display: grid;
+  gap: 1rem;
+}
+.rgl-bulkinvite__intro {
+  margin: 0;
+  color: var(--rgl-muted);
+}
+.rgl-bulkinvite__summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rgl-bulkinvite__summary strong {
+  font-size: var(--rgl-font-lg);
+}
+.rgl-bulkinvite__summary--error {
+  color: var(--rgl-error);
+}
+.rgl-bulkinvite__scroll {
+  max-block-size: min(22rem, 50vh);
+  overflow: auto;
+  border: 1px solid var(--rgl-border);
+  border-radius: var(--rgl-radius);
+}
+.rgl-bulkinvite__table thead th {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
+}
+.rgl-bulkinvite__table tbody th {
+  font-weight: 400;
+}
+.rgl-bulkinvite__num {
+  color: var(--rgl-muted);
+  font-variant-numeric: tabular-nums;
+}
+.rgl-bulkinvite__status {
+  white-space: normal;
+  min-inline-size: 12rem;
+}
+.rgl-bulkinvite__state {
+  font-weight: 600;
+}
+.rgl-bulkinvite__why {
+  display: block;
+  color: var(--rgl-muted);
+  font-size: var(--rgl-font-sm);
+}
+.rgl-bulkinvite__row--error .rgl-bulkinvite__state {
+  color: var(--rgl-error);
+}
+.rgl-bulkinvite__row--ready .rgl-bulkinvite__state {
+  color: var(--rgl-success);
+}
+.rgl-bulkinvite__row--member,
+.rgl-bulkinvite__row--invited,
+.rgl-bulkinvite__row--duplicate {
+  color: var(--rgl-muted);
+}
+.rgl-bulkinvite__failed {
+  display: grid;
+  gap: 0.5rem;
+  max-block-size: 16rem;
+  overflow: auto;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rgl-bulkinvite__email {
+  overflow-wrap: anywhere;
+}
+.rgl-grouppage {
+  display: grid;
+  gap: 1.25rem;
+  font-family: var(--rgl-font);
+}
+.rgl-grouppage__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  margin-block-start: 0.75rem;
+}
+.rgl-grouppage__thumb {
+  inline-size: 4rem;
+  block-size: 4rem;
+  border-radius: var(--rgl-radius);
+  object-fit: cover;
+}
+.rgl-grouppage__text {
+  flex: 1 1 16rem;
+  display: grid;
+  gap: 0.35rem;
+}
+.rgl-grouppage__title {
+  margin: 0;
+  font-size: 1.6rem;
+  line-height: 1.2;
+}
+.rgl-grouppage__summary,
+.rgl-grouppage__facts,
+.rgl-grouppage__description {
+  margin: 0;
+}
+.rgl-grouppage__facts {
+  color: var(--rgl-muted);
+  font-size: var(--rgl-font-sm);
+}
+.rgl-grouppage__description {
+  max-inline-size: 48rem;
+  white-space: pre-line;
+}
+.rgl-grouppage__tabs .rgl-discover__layout {
+  padding-inline: 0;
+}
+/* Invite members: the one/many switch sits above the form with room to breathe. */
+.rgl-invitemode {
+  margin-block-end: 1rem;
+}
+/* The bulk invite's template link is a full-size tap target. */
+.rgl-roles__icon {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 2rem;
+  block-size: 2rem;
+  border-radius: 50%;
+  background: var(--rgl-accent-soft);
+  color: var(--rgl-accent);
+}
+.rgl-roledialog {
+  display: grid;
+  gap: 1.1rem;
+}
+.rgl-roledialog__group {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.rgl-roledialog__legend {
+  padding: 0;
+  margin-block-end: 0.35rem;
+  font-weight: 600;
+}
+.rgl-roledialog__fixed {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  color: var(--rgl-muted);
+}
+.rgl-roledialog__fixed[data-on] {
+  color: var(--rgl-text);
+}
+.rgl-roledialog__mark {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  border-radius: 4px;
+  border: 1px solid var(--rgl-border);
+  color: var(--rgl-accent);
+}
+.rgl-roledialog__fixed[data-on] .rgl-roledialog__mark {
+  border-color: var(--rgl-accent);
+  background: var(--rgl-accent-soft);
+}

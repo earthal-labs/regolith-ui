@@ -1,0 +1,637 @@
+/* Row lists (v0.37): versions, activity, findings, roles. Lead, text, action; the action wraps under on phones. */
+.rgl-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--rgl-border);
+  border-radius: var(--rgl-radius);
+  background: var(--rgl-bg);
+}
+.rgl-rows__row {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.65rem 0.85rem;
+  min-block-size: 3.25rem;
+}
+.rgl-rows__row + .rgl-rows__row {
+  border-top: 1px solid var(--rgl-border);
+}
+.rgl-rows__lead {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.rgl-rows__main {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+.rgl-rows__title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  font-weight: 600;
+}
+.rgl-rows__text {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+.rgl-rows__meta {
+  color: var(--rgl-muted);
+  font-size: var(--rgl-font-sm);
+  overflow-wrap: anywhere;
+}
+.rgl-rows__action {
+  flex: none;
+  display: inline-flex;
+  gap: 0.5rem;
+}
+@media (max-width: 480px) {
+  .rgl-rows__row {
+    flex-wrap: wrap;
+  }
+  /* The picture and text share the first line; only the action drops under them when it can't fit beside. */
+  .rgl-rows__main {
+    flex: 1 1 0;
+    min-inline-size: 10rem;
+  }
+  .rgl-rows__action {
+    margin-inline-start: auto;
+  }
+}
+.rgl-row {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) auto;
+  gap: 0.65rem;
+  align-items: center;
+  padding: 0.45rem 0.25rem;
+  border-radius: calc(var(--rgl-radius) - 2px);
+}
+.rgl-row:hover {
+  background: var(--rgl-surface);
+}
+.rgl-row__thumb {
+  width: 40px;
+  height: 40px;
+  border-radius: 4px;
+  object-fit: cover;
+  background: var(--rgl-surface);
+  border: 1px solid var(--rgl-border);
+  box-sizing: border-box;
+}
+.rgl-row__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.rgl-row__title {
+  font-weight: 500;
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.rgl-row__meta {
+  color: var(--rgl-muted);
+  font-size: var(--rgl-font-xs);
+}
+.rgl-row__style {
+  margin-top: 0.3rem;
+  max-width: 100%;
+}
+.rgl-row__problem {
+  color: var(--rgl-error);
+  font-size: var(--rgl-font-xs);
+  margin-top: 0.2rem;
+}
+.rgl-row__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.15rem;
+}
+.rgl-row__actions .rgl-icon-button {
+  color: var(--rgl-muted);
+}
+.rgl-row__actions .rgl-icon-button:hover {
+  color: var(--rgl-text);
+}
+.rgl-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+  gap: var(--rgl-gap);
+  margin: 0;
+}
+.rgl-stat {
+  background: var(--rgl-bg);
+  border: 1px solid var(--rgl-border);
+  border-radius: var(--rgl-radius);
+  padding: 0.6rem 0.75rem;
+  min-width: 0;
+}
+.rgl-stat__label {
+  color: var(--rgl-muted);
+  font-size: var(--rgl-font-sm);
+}
+.rgl-stat__value {
+  margin: 0.15rem 0 0;
+  font-size: 1.4rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.rgl-stat__unit {
+  font-size: var(--rgl-font-md);
+  font-weight: 400;
+  color: var(--rgl-muted);
+}
+.rgl-stat__note {
+  margin: 0;
+  color: var(--rgl-muted);
+  font-size: var(--rgl-font-sm);
+}
+.rgl-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--rgl-border);
+  border-radius: var(--rgl-radius);
+  background: var(--rgl-bg);
+  overflow: hidden;
+}
+.rgl-card:hover {
+  border-color: var(--rgl-accent);
+}
+.rgl-card:focus-within {
+  outline: 2px solid var(--rgl-focus);
+  outline-offset: 2px;
+}
+.rgl-card__thumb {
+  display: block;
+  inline-size: 100%;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  background: var(--rgl-surface);
+  border-bottom: 1px solid var(--rgl-border);
+}
+.rgl-card__media {
+  overflow: hidden;
+}
+.rgl-card__media > :where(img, picture, div, span) {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+.rgl-card__media img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+.rgl-card__body {
+  padding: 0.7rem 0.85rem 0.85rem;
+}
+.rgl-card__title {
+  margin: 0 0 0.3rem;
+  font-size: 0.95rem;
+  line-height: 1.3;
+}
+.rgl-card__link {
+  all: unset;
+  cursor: pointer;
+  color: var(--rgl-text);
+}
+.rgl-card__link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.rgl-card__link:focus-visible {
+  outline: none;
+}
+.rgl-card__text {
+  margin: 0;
+  color: var(--rgl-muted);
+  font-size: var(--rgl-font-sm);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+/* Text that arrives in paragraphs keeps the card's spacing. */
+.rgl-card__text > p {
+  margin: 0;
+}
+/* Card (v0.49): the dataset card's frame for any content. Only cards that act change on hover. */
+.rgl-card--static:hover {
+  border-color: var(--rgl-border);
+}
+.rgl-card__eyebrow {
+  margin: 0 0 0.25rem;
+  color: var(--rgl-muted);
+  font-size: var(--rgl-font-xs);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+.rgl-card__footer {
+  margin-block-start: auto;
+  padding: 0.55rem 0.85rem;
+  border-block-start: 1px solid var(--rgl-border);
+  color: var(--rgl-muted);
+  font-size: var(--rgl-font-xs);
+}
+.rgl-avatar-button {
+  all: unset;
+  cursor: pointer;
+  border-radius: 999px;
+}
+.rgl-avatar-button:focus-visible {
+  outline: 2px solid var(--rgl-focus);
+  outline-offset: 2px;
+}
+.rgl-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 2rem;
+  block-size: 2rem;
+  border-radius: 999px;
+  background: var(--rgl-accent-soft);
+  color: var(--rgl-accent);
+  font-size: var(--rgl-font-sm);
+  font-weight: 600;
+  object-fit: cover;
+}
+
+/* Avatar (also the user menu's) */
+.rgl-avatar {
+  overflow: hidden;
+  flex: none;
+  line-height: 1;
+  user-select: none;
+}
+.rgl-avatar img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  display: block;
+}
+.rgl-avatar--initials {
+  color: #fff;
+  font-weight: 600;
+}
+.rgl-avatar--square {
+  border-radius: 22%;
+}
+.rgl-avatar--xs {
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  font-size: 0.55rem;
+}
+.rgl-avatar--sm {
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  font-size: 0.65rem;
+}
+.rgl-avatar--md {
+  inline-size: 2rem;
+  block-size: 2rem;
+}
+.rgl-avatar--lg {
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  font-size: 1rem;
+}
+.rgl-avatar--xl {
+  inline-size: 4rem;
+  block-size: 4rem;
+  font-size: 1.4rem;
+}
+.rgl-avatar--more {
+  background: var(--rgl-surface);
+  color: var(--rgl-text);
+  font-weight: 600;
+}
+
+/* Avatars: no tracking (it pushes initials off centre), smaller text so a neighbour's overlap never reaches it. */
+.rgl-avatar--initials {
+  letter-spacing: 0;
+}
+.rgl-avatar--md {
+  font-size: 0.72rem;
+}
+.rgl-avatar--more {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  letter-spacing: 0;
+}
+.rgl-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.05rem 0.45rem;
+  border-radius: 999px;
+  font-size: var(--rgl-font-xs);
+  background: var(--rgl-surface);
+  border: 1px solid var(--rgl-border);
+  color: var(--rgl-muted);
+  vertical-align: middle;
+}
+.rgl-avatars {
+  display: inline-flex;
+  align-items: center;
+}
+.rgl-avatars > .rgl-avatar {
+  box-shadow: 0 0 0 2px var(--rgl-bg);
+}
+.rgl-avatars > .rgl-avatar + .rgl-avatar {
+  margin-inline-start: -0.25rem;
+}
+.rgl-avatars__item {
+  position: relative;
+  display: inline-flex;
+  border-radius: 999px;
+}
+.rgl-avatars__item > .rgl-avatar {
+  box-shadow: 0 0 0 2px var(--rgl-bg);
+}
+.rgl-avatars__item + .rgl-avatars__item {
+  margin-inline-start: -0.25rem;
+}
+.rgl-avatars--xs .rgl-avatars__item + .rgl-avatars__item,
+.rgl-avatars--sm .rgl-avatars__item + .rgl-avatars__item {
+  margin-inline-start: -0.2rem;
+}
+.rgl-tag {
+  display: inline-flex;
+  align-items: center;
+  max-inline-size: 100%;
+  border-radius: 999px;
+  background: var(--rgl-surface);
+  border: 1px solid var(--rgl-border);
+  color: var(--rgl-text);
+  font-family: var(--rgl-font);
+  font-size: var(--rgl-font-sm);
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.rgl-tag--sm {
+  font-size: var(--rgl-font-xs);
+}
+.rgl-tag > .rgl-tag__label,
+.rgl-tag > .rgl-tag__icon:first-child {
+  padding-block: 0.2rem;
+}
+.rgl-tag > .rgl-tag__icon:first-child {
+  padding-inline-start: 0.5rem;
+}
+.rgl-tag > .rgl-tag__label {
+  padding-inline: 0.6rem;
+}
+.rgl-tag--sm > .rgl-tag__label {
+  padding: 0.1rem 0.45rem;
+}
+.rgl-tag > .rgl-tag__icon + .rgl-tag__label {
+  padding-inline-start: 0.3rem;
+}
+.rgl-tag__label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rgl-tag__icon {
+  display: inline-flex;
+}
+.rgl-tag__button {
+  all: unset;
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  min-block-size: 1.5rem;
+  padding: 0.25rem 0.7rem;
+  cursor: pointer;
+  border-radius: 999px;
+}
+.rgl-tag__button .rgl-tag__label {
+  padding: 0;
+}
+.rgl-tag__button .rgl-tag__icon {
+  margin-inline-end: 0.3rem;
+}
+.rgl-tag__button:focus-visible,
+.rgl-tag__remove:focus-visible {
+  outline: 2px solid var(--rgl-focus);
+  outline-offset: 2px;
+}
+.rgl-tag--toggle:hover {
+  border-color: var(--rgl-accent);
+}
+.rgl-tag[data-selected] {
+  background: var(--rgl-accent-soft);
+  border-color: var(--rgl-info-line);
+  color: var(--rgl-accent-hover);
+}
+.rgl-tag__remove {
+  display: inline-grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.rgl-tag__remove:hover {
+  background: color-mix(in srgb, currentColor 14%, transparent);
+}
+.rgl-tag--brand {
+  background: var(--rgl-accent-soft);
+  border-color: var(--rgl-info-line);
+  color: var(--rgl-accent-hover);
+}
+.rgl-tag--info {
+  background: var(--rgl-info-soft);
+  border-color: var(--rgl-info-line);
+}
+.rgl-tag--success {
+  background: var(--rgl-success-soft);
+  border-color: var(--rgl-success-line);
+  color: var(--rgl-success);
+}
+.rgl-tag--warning {
+  background: var(--rgl-warning-soft);
+  border-color: var(--rgl-warning-line);
+  color: #92400e;
+}
+.rgl-tag--error {
+  background: var(--rgl-error-soft);
+  border-color: var(--rgl-error-line);
+  color: var(--rgl-error);
+}
+
+/* Single-line labels: trimmed to their capitals and centred, so pills, avatars and badges hold them dead centre. */
+.rgl-tag {
+  block-size: 1.5rem;
+  box-sizing: border-box;
+}
+.rgl-tag--sm {
+  block-size: 1.25rem;
+}
+.rgl-tag > .rgl-tag__label,
+.rgl-tag > .rgl-tag__icon:first-child,
+.rgl-tag--sm > .rgl-tag__label {
+  padding-block: 0;
+}
+.rgl-tag__button {
+  align-self: stretch;
+  padding-block: 0;
+}
+.rgl-tag__remove {
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+  margin-inline: -0.3rem 0.25rem;
+}
+/* A trimmed label still needs room for descenders inside its own clip box (it clips for the ellipsis). */
+.rgl-tag__label {
+  padding-block: 0.35em !important;
+  margin-block: -0.35em;
+}
+.rgl-markdown {
+  overflow-wrap: anywhere;
+  line-height: 1.55;
+}
+.rgl-markdown > :first-child {
+  margin-block-start: 0;
+}
+.rgl-markdown > :last-child {
+  margin-block-end: 0;
+}
+.rgl-markdown :is(p, ul, ol, blockquote, pre, hr, .rgl-markdown__table) {
+  margin-block: 0 0.75em;
+}
+.rgl-markdown :is(ul, ol) {
+  padding-inline-start: 1.4em;
+}
+.rgl-markdown__h {
+  margin-block: 1.1em 0.4em;
+  line-height: 1.25;
+}
+.rgl-markdown__h1 {
+  font-size: 1.35em;
+}
+.rgl-markdown__h2 {
+  font-size: 1.2em;
+}
+.rgl-markdown__h3 {
+  font-size: 1.05em;
+}
+.rgl-markdown__h4,
+.rgl-markdown__h5,
+.rgl-markdown__h6 {
+  font-size: 1em;
+}
+.rgl-markdown a {
+  color: var(--rgl-accent);
+}
+.rgl-markdown code {
+  padding: 0.1em 0.3em;
+  border-radius: 3px;
+  background: var(--rgl-surface);
+  font-size: 0.92em;
+}
+.rgl-markdown pre {
+  overflow-x: auto;
+  padding: 0.75em;
+  border-radius: var(--rgl-radius);
+  background: var(--rgl-surface);
+}
+.rgl-markdown pre code {
+  padding: 0;
+  background: none;
+}
+.rgl-markdown blockquote {
+  margin-inline: 0;
+  padding: 0.5em 0.9em;
+  border-radius: var(--rgl-radius);
+  background: var(--rgl-surface);
+  color: var(--rgl-muted);
+}
+.rgl-markdown hr {
+  border: 0;
+  border-block-start: 1px solid var(--rgl-border);
+}
+.rgl-markdown__table {
+  overflow-x: auto;
+}
+.rgl-markdown__table:focus-visible {
+  outline: 2px solid var(--rgl-focus);
+  outline-offset: 2px;
+}
+.rgl-markdown table {
+  border-collapse: collapse;
+  min-inline-size: 50%;
+  font-size: 0.95em;
+}
+.rgl-markdown :is(th, td) {
+  padding: 0.4em 0.7em;
+  border: 1px solid var(--rgl-border);
+  text-align: start;
+  vertical-align: top;
+}
+.rgl-markdown th {
+  background: var(--rgl-surface);
+  font-weight: 600;
+}
+
+/* Stat strip: numbers over their labels, in tiles divided by thin rules (Organization > Status usage). */
+.rgl-statstrip {
+  display: grid;
+  margin: 0;
+}
+.rgl-statstrip > div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  gap: 0.1rem;
+  min-inline-size: 0;
+}
+.rgl-statstrip dt {
+  color: var(--rgl-muted);
+  font-size: var(--rgl-font-sm);
+}
+.rgl-statstrip dd {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+/* Stat strip (v0.37): Organization > Catalog's usage. Hairline grid that wraps on phones. */
+.rgl-statstrip {
+  grid-auto-flow: row;
+  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+  gap: 0;
+  border: 1px solid var(--rgl-border);
+  border-radius: var(--rgl-radius);
+  background: var(--rgl-bg);
+  overflow: hidden;
+}
+/* Rules on each tile's right and bottom edges (the frame clips the outer ones), so a short last row leaves no grey gap. */
+.rgl-statstrip > div,
+.rgl-statstrip > div + div {
+  border-inline-start: 0;
+  box-shadow:
+    1px 0 0 var(--rgl-border),
+    0 1px 0 var(--rgl-border);
+  padding: 0.85rem 1rem;
+}
+.rgl-statstrip dd a {
+  font-size: var(--rgl-font-md);
+  font-weight: 600;
+  color: var(--rgl-accent);
+}
