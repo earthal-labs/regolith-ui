@@ -123,7 +123,7 @@ export function Measure({ units: initialUnits = "metric", className }: MeasurePr
         <EmptyState
           compact
           icon={<Ruler size={22} />}
-          heading="Measure the map"
+          heading="Distance or area"
           headingLevel={3}
           action={
             <div className="rgl-measure__start" role="group" aria-label="Measure">
@@ -131,9 +131,7 @@ export function Measure({ units: initialUnits = "metric", className }: MeasurePr
               {modeButton("area", true)}
             </div>
           }
-        >
-          <p>Pick a distance or an area.</p>
-        </EmptyState>
+        />
       </PanelBox>
     );
   }

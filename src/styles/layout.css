@@ -192,10 +192,13 @@
   display: none;
 }
 @media (max-width: 720px) {
+  /* The tab bar stays above an open sheet, so the sheet meets it edge to edge with no shadow or gap between. */
   .rgl-shell .rgl-shell__sheetbar {
     display: block;
     flex: none;
     order: 2;
+    position: relative;
+    z-index: 21;
     background: var(--rgl-raised, var(--rgl-bg));
     -webkit-backdrop-filter: var(--rgl-raised-blur, none);
     backdrop-filter: var(--rgl-raised-blur, none);
@@ -205,16 +208,19 @@
   .rgl-shell .rgl-shell__sheet {
     display: none;
   }
+  /* One header row: the first panel (or tab row) in a sheet carries the sheet's close button (src/layout/sheet.ts).
+     The content scrolls under that header. */
   .rgl-shell .rgl-shell__sheet[data-open] {
-    display: block;
+    display: flex;
+    flex-direction: column;
     position: fixed;
     z-index: 20;
     inset-inline: 0;
-    inset-block-end: calc(3.6rem + env(safe-area-inset-bottom));
+    inset-block-end: var(--rgl-sheetbar-h, calc(3.6rem + env(safe-area-inset-bottom)));
     inline-size: auto;
     block-size: auto;
     max-height: 60dvh;
-    overflow-y: auto;
+    overflow: hidden;
     overscroll-behavior: contain;
     background: var(--rgl-raised, var(--rgl-bg));
     -webkit-backdrop-filter: var(--rgl-raised-blur, none);
@@ -222,9 +228,27 @@
     border: 1px solid var(--rgl-border);
     border-bottom: 0;
     border-radius: 12px 12px 0 0;
-    box-shadow: var(--rgl-shadow-lg);
+    box-shadow: 0 -8px 24px rgb(15 23 42 / 0.16);
   }
-  /* The close button sits in the sheet's top corner, beside the panel's own heading. */
+  .rgl-shell__sheet[data-open] > :not(.rgl-shell__sheetclose) {
+    flex: 0 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+  }
+  .rgl-shell__sheet[data-open] > .rgl-panel {
+    overflow: hidden;
+  }
+  .rgl-shell__sheet[data-open] > .rgl-tabs {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .rgl-shell__sheet[data-open] > .rgl-tabs > .rgl-tabs__panel {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+  }
+  /* Content that isn't a panel or tabs keeps a close button of its own, in the corner. */
   .rgl-shell .rgl-shell__sheet[data-open] > .rgl-shell__sheetclose {
     display: inline-flex;
     position: absolute;
@@ -232,10 +256,6 @@
     inset-inline-end: 0.45rem;
     z-index: 2;
     background: var(--rgl-bg);
-  }
-  .rgl-shell__sheet[data-open] > .rgl-panel > .rgl-panel__header,
-  .rgl-shell__sheet[data-open] > .rgl-tabs > [role="tablist"] {
-    padding-inline-end: 2.75rem;
   }
 }
 .rgl-shell__footer {
@@ -315,14 +335,19 @@
     z-index: 20;
     left: 0;
     right: 0;
-    bottom: calc(3.6rem + env(safe-area-inset-bottom));
+    bottom: var(--rgl-sheetbar-h, calc(3.6rem + env(safe-area-inset-bottom)));
     display: flex;
     flex-direction: column;
     max-height: 60dvh;
     border: 1px solid var(--rgl-border);
     border-bottom: 0;
     border-radius: 12px 12px 0 0;
-    box-shadow: var(--rgl-shadow-lg);
+    box-shadow: 0 -8px 24px rgb(15 23 42 / 0.16);
+  }
+  /* The tab bar stays above the open panel, so the two meet edge to edge. */
+  .rgl-shell--viewport .rgl-actionpanels > .rgl-actionbar {
+    position: relative;
+    z-index: 21;
   }
   .rgl-shell--viewport .rgl-actionpanels__panel > .rgl-panel__body {
     overflow-y: auto;

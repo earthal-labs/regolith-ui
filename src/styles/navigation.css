@@ -250,3 +250,17 @@ button.rgl-stepper__button:hover {
   min-block-size: 2rem;
   font-weight: 600;
 }
+
+/* Tabs in a phone sheet: the sheet's close button sits at the end of the tab row. */
+.rgl-tabs--closable {
+  position: relative;
+}
+.rgl-tabs--closable > .rgl-tabs__list {
+  padding-inline-end: 2.75rem;
+}
+.rgl-tabs__close {
+  position: absolute;
+  inset-block-start: 0.25rem;
+  inset-inline-end: 0.4rem;
+  z-index: 2;
+}

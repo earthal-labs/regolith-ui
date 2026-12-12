@@ -188,7 +188,7 @@ describe("DownloadPanel", () => {
 
   it("prompts when nothing is visible", async () => {
     render(wrap(<DownloadPanel />));
-    expect(await screen.findByText(/Turn on a layer/)).toBeTruthy();
+    expect(await screen.findByText("No downloads yet")).toBeTruthy();
   });
 });
 

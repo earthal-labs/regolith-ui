@@ -33,6 +33,21 @@ and a frosted-glass theme ship as examples, and a theme can be written as a type
 - Dataset card badges, the hero search box, the coordinates readout and the catalog's count badge use theme tokens
   instead of fixed white.
 
+## [0.58.1] - 2026-12-12
+
+### Changed
+
+- A phone sheet has one header row: the first `Panel` (or `Tabs`) inside it shows the sheet's close button beside its
+  own title, instead of a close button on a row of its own.
+- Less text in the tools: no filter column hints, no "Showing every feature", no panel description in the data viewer,
+  empty states with a heading only, and shorter notes in symbology, downloads, embed and item pages. The filter's column
+  list uses column titles where the catalog has them.
+
+### Fixed
+
+- An open phone sheet or tool panel meets the tab bar under it, with no gap or shadow between them, whatever the bar's
+  height.
+
 ## [0.58.0] - 2026-12-12
 
 Maps keep the screen on phones. Legends and map cards fold out of the way, and an app's side panels and tables open as

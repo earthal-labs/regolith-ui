@@ -101,12 +101,7 @@ export interface CatalogExplorerAppProps extends AppBaseProps {
 
 function LayerDetails() {
   const { visible, getCollection } = usePortolan();
-  if (visible.length === 0)
-    return (
-      <EmptyState compact icon={<Info size={22} />} heading="No details yet" headingLevel={3}>
-        <p>Turn on a layer to see its source.</p>
-      </EmptyState>
-    );
+  if (visible.length === 0) return <EmptyState compact icon={<Info size={22} />} heading="No layers on" headingLevel={3} />;
   return <div className="rgl-stack">{[...visible].reverse().map((id) => (getCollection(id) ? <CollectionInfo key={id} collectionId={id} /> : null))}</div>;
 }
 

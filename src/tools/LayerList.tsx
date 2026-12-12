@@ -327,9 +327,7 @@ export function LayerList({ opacity = true, removable = true, symbology = true, 
         detail={stylingId ? <SymbologyPanel collectionId={stylingId} /> : undefined}
       >
         {order.length === 0 ? (
-          <EmptyState compact icon={<Layers size={22} />} heading="No layers yet" headingLevel={3}>
-            <p>Turn on a dataset to start.</p>
-          </EmptyState>
+          <EmptyState compact icon={<Layers size={22} />} heading="No layers on" headingLevel={3} />
         ) : (
           <ol className="rgl-layerlist__list" ref={list} data-dragging={drag ? "" : undefined}>
             {order.map((id, i) => (
