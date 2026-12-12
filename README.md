@@ -26,7 +26,7 @@ Install a release tag from git in your `package.json`. With pnpm 10, allow the p
 ```json
 {
   "dependencies": {
-    "@earthal-labs/regolith-ui": "git+https://github.com/earthal-labs/regolith-ui.git#v0.53.0",
+    "@earthal-labs/regolith-ui": "git+https://github.com/earthal-labs/regolith-ui.git#v0.54.0",
     "maplibre-gl": "^6",
     "react": "^19",
     "react-dom": "^19"
@@ -93,6 +93,7 @@ lock badges and signed catalog requests.
 | `CatalogPortalApp`   | An open-data portal: a searchable data marketplace, an item page for each dataset, and a map view. Optional sign-in. |
 | `DashboardApp`       | At-a-glance page for one dataset: search, filter, map, and headline figures and charts that follow the view.         |
 | `StoryMapApp`        | A story told in chapters beside the map; each sets the view, layers and time as it scrolls in.                       |
+| `EmbedMapApp`        | A bare map for an iframe on another site; `EmbedButton` writes the code for the current view.                        |
 
 **Catalog and map**
 
@@ -324,7 +325,8 @@ Report a vulnerability privately: see [SECURITY.md](SECURITY.md).
 | ------------------------ | -------------------------------------------------------------------------------------------- |
 | `pnpm install`           | Install dependencies (also builds `dist/` through `prepare`)                                 |
 | `pnpm dev`               | Storybook at http://localhost:6006, against the public reference catalog                     |
-| `pnpm check`             | Typecheck, lint, format check, unit tests and library build: what CI runs                    |
+| `pnpm check`             | Typecheck, lint, format check, unit tests, library build and size budget: what CI runs       |
+| `pnpm size`              | Build small apps against `dist/` and fail if one outgrows its gzipped budget (below)         |
 | `pnpm format`            | Format everything with Prettier                                                              |
 | `pnpm check:git-install` | Install the current commit from git as a consumer would, with the store under `node_modules` |
 | `pnpm build-storybook`   | Build the docs site into `storybook-static/`                                                 |
@@ -366,6 +368,21 @@ STORYBOOK_TS_CATALOG_URL=http://localhost:8788/catalog.json pnpm dev
 The source tree is `src/catalog` (headless: loading, render paths, styles, time, joins), `src/context` (the shared
 state), `src/components` (map and layers), `src/tools`, `src/data`, `src/places`, `src/layout` and `src/ui` (the widget groups in
 "What's in it"), `src/auth` and `src/templates`. Public exports are listed in `src/index.ts` and `src/core.ts`.
+
+### Bundle size
+
+Apps pay only for what they import: the build is plain ES modules with `sideEffects` limited to the stylesheet, so a
+bundler drops every unused component. `pnpm size` measures the library's own code (minified, gzipped; React, MapLibre and
+the data readers not counted) in four small apps and holds each to a budget:
+
+| App                              | Size at v0.53.0 |
+| -------------------------------- | --------------- |
+| One `Button`                     | 1 kB            |
+| `Map`, `CatalogLayers`, `Legend` | 61 kB           |
+| `CatalogExplorerApp`             | 112 kB          |
+| `/core` `loadCatalog`            | 2 kB            |
+
+The GeoTIFF decoder runs in a worker that loads only when a COG is drawn.
 
 ## Releasing
 

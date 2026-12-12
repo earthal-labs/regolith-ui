@@ -949,6 +949,10 @@
   max-height: 50vh;
   overflow: auto;
 }
+.rgl-overlay--card:focus-visible {
+  outline: 2px solid var(--rgl-focus);
+  outline-offset: 2px;
+}
 .rgl-overlay .rgl-legend__title {
   font-size: var(--rgl-font-md);
 }
@@ -8947,4 +8951,54 @@ a.rgl-button {
   .rgl-story__chapter.is-active {
     border: 2px solid Highlight;
   }
+}
+
+/* ---------- Embedded map ---------- */
+.rgl-embed {
+  position: relative;
+  block-size: 100vh;
+  block-size: 100dvh;
+  overflow: clip;
+  font-family: var(--rgl-font);
+  color: var(--rgl-text);
+}
+.rgl-embed > .rgl-map {
+  position: absolute;
+  inset: 0;
+  min-height: 0;
+}
+.rgl-embed__open {
+  box-shadow: var(--rgl-shadow-sm);
+  background: var(--rgl-bg);
+  text-decoration: none;
+}
+.rgl-embed-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+.rgl-embed-form > p {
+  margin: 0;
+}
+.rgl-embed-form .rgl-field--block {
+  margin-bottom: 0;
+}
+.rgl-embed-form .rgl-field :where(input, textarea) {
+  inline-size: 100%;
+}
+.rgl-embed-form__code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: var(--rgl-font-sm);
+  color: inherit;
+  background: var(--rgl-surface);
+  border: 1px solid var(--rgl-border);
+  border-radius: calc(var(--rgl-radius) - 2px);
+  padding: 0.4rem;
+  box-sizing: border-box;
+  resize: vertical;
+  word-break: break-all;
+}
+.rgl-embed-form__code:focus-visible {
+  outline: 2px solid var(--rgl-focus);
+  outline-offset: 2px;
 }
