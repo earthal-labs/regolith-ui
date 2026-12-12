@@ -3,12 +3,19 @@ name: Release
 # A merged change that bumps package.json's version is the release: once CI passes on main, this tags that commit vX.Y.Z and
 # publishes a GitHub release whose notes are the version's CHANGELOG section. Nobody tags by hand. Consumers keep installing
 # the tag from git (`github:earthal-labs/regolith-ui#vX.Y.Z`); with the repository variable NPM_PUBLISH set to "true" the
-# same version also goes to npm (docs/releasing.md).
+# same version also goes to npm (README, Releasing). npm authenticates this workflow by trusted publishing (OIDC); the
+# secret NPM_TOKEN is only for the very first publish, before the package exists on npm, and should be deleted after.
+# Run it by hand ("Run workflow", with a tag) to publish a version that is already tagged.
 on:
   workflow_run:
     workflows: [CI]
     types: [completed]
     branches: [main]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing tag to publish to npm, e.g. v0.54.0
+        required: true
 
 permissions:
   contents: write
@@ -20,7 +27,7 @@ concurrency:
 
 jobs:
   release:
-    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
+    if: github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
     runs-on: ubuntu-latest
     env:
       SHA: ${{ github.event.workflow_run.head_sha }}
@@ -58,8 +65,40 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
           registry-url: https://registry.npmjs.org
-      - name: Publish to npm (trusted publishing, no token)
+      - name: Publish to npm
         if: steps.version.outputs.new == 'true' && vars.NPM_PUBLISH == 'true'
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          pnpm install --frozen-lockfile
+          npm install -g npm@latest
+          npm publish --provenance --access public
+
+  publish-tag:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check the tag
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          case "$TAG" in v[0-9]*.[0-9]*.[0-9]*) ;; *) echo "Not a release tag: $TAG"; exit 1 ;; esac
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/tags/${{ inputs.tag }}
+      - name: The tag matches package.json
+        env:
+          TAG: ${{ inputs.tag }}
+        run: test "v$(node scripts/release.mjs version)" = "$TAG"
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+          registry-url: https://registry.npmjs.org
+      - name: Publish to npm
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
           pnpm install --frozen-lockfile
           npm install -g npm@latest
