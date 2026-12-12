@@ -12,6 +12,8 @@ All notable changes to this project are listed here. The format follows
 
 - `pnpm size` (part of `pnpm check`): builds small apps against `dist/` and fails when one outgrows its gzipped budget, so
   a page with one Button stays at about 1 kB of library code.
+- The Release workflow can publish an existing tag to npm when run by hand, and takes a one-time `NPM_TOKEN` for the
+  first publish (before trusted publishing can be set up). Steps in the README, Releasing.
 - Gallery Playground: one page per component (buttons, chips, avatars, form controls, notices, dialogs, navigation,
   cards, the hero, maps, compare, time slider and the explorer app) with a live control for every prop, a props table,
   and story-frame controls to change the width the component gets.

@@ -391,8 +391,16 @@ A release is a pull request that bumps `version` in `package.json` (and the tag 
 
 Once it merges and CI passes on `main`, the Release workflow tags that commit `vX.Y.Z` and publishes a GitHub release
 with the changelog section as its notes. Nobody tags by hand. Consumers pin the tag. With the repository variable
-`NPM_PUBLISH=true` and npm trusted publishing set up for this repository, the same workflow also publishes to npm (the
-package must exist on npm once before trusted publishing can be configured).
+`NPM_PUBLISH=true`, the same workflow also publishes the version to npm, with provenance.
+
+Setting up npm (once):
+
+1. Create the `earthal-labs` organization on npmjs.com (free for public packages).
+2. Make a granular access token that can publish to it, and save it as the repository secret `NPM_TOKEN`.
+3. Set the repository variable `NPM_PUBLISH` to `true`.
+4. In Actions, run **Release** by hand with the latest tag (for example `v0.54.0`): that is the first publish.
+5. On the package's npm settings, add a trusted publisher: GitHub Actions, `earthal-labs/regolith-ui`, workflow
+   `release.yml`. Then delete the `NPM_TOKEN` secret and the token: later releases sign in with the workflow's own identity.
 
 ## Licence
 
