@@ -1,4 +1,4 @@
-import type { ReactElement, ReactNode } from "react";
+import { Children, isValidElement, type ReactElement, type ReactNode } from "react";
 
 export interface CardLinkProps {
   /** Where the card goes. With `onOpen` too, a plain click calls `onOpen` and a new-tab click follows the link. */
@@ -60,7 +60,13 @@ export interface CardProps {
   /** Element for the card: `article` (default) or `li` when it sits in a list. */
   as?: "article" | "li" | "div";
   className?: string;
+  /** The card's body. Text (or paragraphs) is cut to three lines; anything else, such as a row of chips, shows whole. */
   children?: ReactNode;
+}
+
+/** True when the body is only text or paragraphs, which the card clamps to three lines. */
+function isTextBody(children: ReactNode): boolean {
+  return Children.toArray(children).every((c) => typeof c === "string" || typeof c === "number" || (isValidElement(c) && c.type === "p"));
 }
 
 /**
@@ -100,7 +106,7 @@ export function Card({
       <div className="rgl-card__body">
         {eyebrow ? <p className="rgl-card__eyebrow">{eyebrow}</p> : null}
         <Heading className="rgl-card__title">{name}</Heading>
-        {children ? <div className="rgl-card__text">{children}</div> : null}
+        {children ? <div className={isTextBody(children) ? "rgl-card__text" : "rgl-card__content"}>{children}</div> : null}
       </div>
       {footer ? <div className="rgl-card__footer">{footer}</div> : null}
     </Root>

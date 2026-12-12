@@ -229,6 +229,11 @@
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
+/* Anything but text (chips, a list, a chart) is never clamped: a line clamp cut a row of chips in half on phones. */
+.rgl-card__content {
+  margin-block-start: 0.35rem;
+  font-size: var(--rgl-font-sm);
+}
 /* Text that arrives in paragraphs keeps the card's spacing. */
 .rgl-card__text > p {
   margin: 0;

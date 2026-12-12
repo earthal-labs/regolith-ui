@@ -108,6 +108,17 @@ describe("Card", () => {
     expect(screen.getByRole("heading", { level: 3, name: "Parks" })).toBeTruthy();
     expect(screen.getByRole("article").className).toContain("rgl-card--action");
   });
+  it("clamps a text body but never cuts other content such as chips", () => {
+    const { container, rerender } = render(<Card title="Parks">Parks and open spaces.</Card>);
+    expect(container.querySelector(".rgl-card__text")).toBeTruthy();
+    rerender(
+      <Card title="Parks">
+        <span>temperature</span>
+      </Card>,
+    );
+    expect(container.querySelector(".rgl-card__text")).toBeNull();
+    expect(container.querySelector(".rgl-card__content")).toBeTruthy();
+  });
   it("is a button with onClick, and static with neither", () => {
     const onClick = vi.fn();
     const { rerender } = render(<Card title="Open" onClick={onClick} />);

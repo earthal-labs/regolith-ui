@@ -27,8 +27,8 @@
   --rgl-surface: rgb(118 118 128 / 0.12);
   --rgl-border: rgb(60 60 67 / 0.16);
   --rgl-page:
-    radial-gradient(60% 70% at 10% 10%, #7fb4ff 0%, transparent 65%), radial-gradient(55% 60% at 92% 8%, #ff9fd2 0%, transparent 65%),
-    radial-gradient(65% 65% at 80% 95%, #8ff0d0 0%, transparent 65%), radial-gradient(45% 50% at 22% 92%, #ffd28a 0%, transparent 65%) #e9eef8;
+    radial-gradient(70% 60% at 15% 0%, #dbe4f0 0%, transparent 70%), radial-gradient(60% 55% at 100% 100%, #d9dde6 0%, transparent 70%),
+    linear-gradient(180deg, #f5f6f8 0%, #e9ecf1 100%);
   --rgl-raised: rgb(255 255 255 / 0.55);
   --rgl-raised-blur: blur(30px) saturate(190%) brightness(1.06);
 
@@ -73,9 +73,7 @@
   --rgl-button-weight: 590;
   --rgl-control-radius: 999px;
 
-  --rgl-hero-bg:
-    radial-gradient(70% 90% at 15% 20%, #2f6bff 0%, transparent 70%), radial-gradient(60% 80% at 90% 10%, #b44dff 0%, transparent 70%),
-    radial-gradient(70% 90% at 70% 100%, #ff4f8b 0%, transparent 70%) #3b2bb5;
+  --rgl-hero-bg: radial-gradient(80% 120% at 20% 0%, rgb(120 150 200 / 0.28) 0%, transparent 70%), linear-gradient(165deg, #2a2f38 0%, #14171c 100%);
   --rgl-hero-text: #ffffff;
   --rgl-hero-muted: #ffffff;
 

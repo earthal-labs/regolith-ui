@@ -6,6 +6,17 @@ All notable changes to this project are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.60.1] - 2026-12-12
+
+### Fixed
+
+- `Card` no longer cuts off chips or other non-text content at the bottom on phones: only a text body is clamped to three
+  lines, anything else shows whole (class `rgl-card__content`).
+
+### Changed
+
+- The glass theme sits on a quiet light-grey page with a graphite banner instead of a multicolour wallpaper.
+
 ## [0.60.0] - 2026-12-12
 
 Themes that match real design systems. The two example themes from 0.59.0 are replaced by three that follow published
