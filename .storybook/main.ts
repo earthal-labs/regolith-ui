@@ -13,6 +13,8 @@ const config: StorybookConfig = {
         "Introduction",
         "Getting started",
         "Foundations",
+        "Theming",
+        ["Guide", "Themes"],
         "Components",
         ["Buttons", "Inputs", "Feedback", "Overlays", "Navigation", "Data display"],
         "Layout",

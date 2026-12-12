@@ -1,8 +1,22 @@
 /* Feature info: a popup on wide screens, a sheet docked to the bottom of the map on phones */
 .rgl-popup .maplibregl-popup-content {
   padding: 0.5rem 0.5rem 0.6rem 0.9rem;
+  background: var(--rgl-bg);
+  color: var(--rgl-text);
   border-radius: var(--rgl-radius);
   box-shadow: var(--rgl-shadow-md);
+}
+.rgl-popup.maplibregl-popup-anchor-top .maplibregl-popup-tip {
+  border-bottom-color: var(--rgl-bg);
+}
+.rgl-popup.maplibregl-popup-anchor-bottom .maplibregl-popup-tip {
+  border-top-color: var(--rgl-bg);
+}
+.rgl-popup.maplibregl-popup-anchor-left .maplibregl-popup-tip {
+  border-right-color: var(--rgl-bg);
+}
+.rgl-popup.maplibregl-popup-anchor-right .maplibregl-popup-tip {
+  border-left-color: var(--rgl-bg);
 }
 .rgl-dropdown {
   position: relative;
@@ -14,7 +28,9 @@
   z-index: 20;
   min-width: 10rem;
   padding: 0.25rem;
-  background: var(--rgl-bg);
+  background: var(--rgl-raised, var(--rgl-bg));
+  -webkit-backdrop-filter: var(--rgl-raised-blur, none);
+  backdrop-filter: var(--rgl-raised-blur, none);
   border: 1px solid var(--rgl-border);
   border-radius: var(--rgl-radius);
   box-shadow: var(--rgl-shadow-md);
@@ -31,7 +47,7 @@
 .rgl-menu__item {
   display: block;
   padding: 0.45rem 0.6rem;
-  border-radius: 4px;
+  border-radius: var(--rgl-radius-sm);
   cursor: pointer;
   white-space: nowrap;
   color: inherit;
@@ -72,6 +88,9 @@
 .rgl-dialog {
   padding: 0;
   border: 0;
+  background: var(--rgl-raised, var(--rgl-bg));
+  -webkit-backdrop-filter: var(--rgl-raised-blur, none);
+  backdrop-filter: var(--rgl-raised-blur, none);
   border-radius: var(--rgl-radius);
   box-shadow: var(--rgl-shadow-lg);
   font-family: var(--rgl-font);
@@ -130,7 +149,7 @@
   transform: translateX(-50%);
   z-index: 30;
   padding: 0.3rem 0.5rem;
-  border-radius: 4px;
+  border-radius: var(--rgl-radius-sm);
   background: var(--rgl-tooltip-bg);
   color: var(--rgl-tooltip-text);
   font-family: var(--rgl-font);
@@ -154,7 +173,7 @@
   place-items: center;
   inline-size: 2rem;
   block-size: 2rem;
-  border-radius: 999px;
+  border-radius: var(--rgl-radius-pill);
   background: var(--rgl-info-soft);
   color: var(--rgl-accent);
   flex: none;

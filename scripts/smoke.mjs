@@ -4,6 +4,7 @@
 //   pnpm build-storybook                        (STORYBOOK_CATALOG_URL=... to use a local catalog)
 //   node scripts/serve-static.mjs storybook-static 6006 &
 //   pnpm smoke                                  (SMOKE_ONLY=components-buttons,catalog for some stories only)
+//   SMOKE_THEME=mission pnpm smoke              (every story in a ready-made theme from src/themes, as the toolbar sets it)
 //
 // Needs Playwright with Chromium resolvable (`npm i -g playwright` or NODE_PATH pointing at it).
 import { mkdirSync, readFileSync } from "node:fs";
@@ -20,6 +21,7 @@ mkdirSync(out, { recursive: true });
 const index = await (await fetch(`${base}/index.json`)).json();
 // SMOKE_ONLY=components-buttons,catalog limits the run to stories whose id starts with one of these.
 const only = process.env.SMOKE_ONLY?.split(",").filter(Boolean);
+const theme = process.env.SMOKE_THEME;
 const stories = Object.values(index.entries).filter((e) => e.type === "story" && (!only || only.some((p) => e.id.startsWith(p))));
 const viewports = [
   { name: "desktop", width: 1280, height: 800 },
@@ -36,9 +38,9 @@ for (const story of stories) {
     const errors = [];
     page.on("pageerror", (e) => errors.push(`pageerror: ${e.message}`));
     page.on("console", (m) => m.type() === "error" && !ignore.test(m.text()) && errors.push(m.text().slice(0, 300)));
-    await page.goto(`${base}/iframe.html?id=${story.id}&viewMode=story`);
+    await page.goto(`${base}/iframe.html?id=${story.id}&viewMode=story${theme ? `&globals=theme:${theme}` : ""}`);
     await page.waitForTimeout(6000);
-    await page.screenshot({ path: `${out}/${story.id}-${vp.name}.png` });
+    await page.screenshot({ path: `${out}/${story.id}-${vp.name}${theme ? `-${theme}` : ""}.png` });
     await page.addScriptTag({ content: axeSource });
     const result = await page.evaluate(() =>
       // eslint-disable-next-line no-undef
@@ -68,7 +70,7 @@ for (const story of stories) {
       return bad;
     });
     const problems = [...errors, ...violations, ...dialogButtons];
-    console.log(`${problems.length ? "FAIL" : "ok  "} ${story.id} [${vp.name}]${problems.map((p) => `\n     ${p}`).join("")}`);
+    console.log(`${problems.length ? "FAIL" : "ok  "} ${story.id} [${vp.name}${theme ? `, ${theme}` : ""}]${problems.map((p) => `\n     ${p}`).join("")}`);
     if (problems.length) failures++;
     await page.close();
   }

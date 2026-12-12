@@ -445,7 +445,7 @@
   place-items: center;
   inline-size: 1.25rem;
   block-size: 1.25rem;
-  border-radius: 4px;
+  border-radius: var(--rgl-radius-sm);
   border: 1px solid var(--rgl-border);
   color: var(--rgl-accent);
 }

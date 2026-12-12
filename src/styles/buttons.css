@@ -67,7 +67,7 @@
 .rgl-button--danger {
   background: var(--rgl-danger);
   border-color: var(--rgl-danger);
-  color: #fff;
+  color: var(--rgl-danger-text);
 }
 .rgl-button--danger:hover:not(:disabled) {
   background: var(--rgl-danger-hover);

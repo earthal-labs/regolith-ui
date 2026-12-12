@@ -12,7 +12,7 @@ the package's `prepare` script, which builds it on install:
 ```json
 {
   "dependencies": {
-    "@earthal-labs/regolith-ui": "git+https://github.com/earthal-labs/regolith-ui.git#v0.58.0",
+    "@earthal-labs/regolith-ui": "git+https://github.com/earthal-labs/regolith-ui.git#v0.59.0",
     "maplibre-gl": "^6",
     "react": "^19",
     "react-dom": "^19"
@@ -92,7 +92,9 @@ Every class starts with `rgl-`, every component takes `className`, and every col
 ```
 
 **Foundations** lists every token with its value. `brandColorVars(accent)` works out the hover and soft shades of an accent
-for you, keeping text on it readable.
+for you, keeping text on it readable. **Theming** goes further: two ready-made themes (a dark one and frosted glass) you
+switch on with one class, typed theme objects (`themeStyle`, `themeCss`) and the tokens for page, glass surfaces and
+headings.
 
 ## Catalogs, sign-in and backends
 

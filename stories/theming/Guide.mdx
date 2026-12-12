@@ -1,0 +1,84 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+
+<Meta title="Theming/Guide" />
+
+# Theming
+
+Every component draws its colours, type, corners, depth and spacing from one set of design tokens: CSS custom
+properties named `--rgl-*`. A theme sets some of them. Components are never copied or patched to change their look,
+so a theme keeps working as the library grows. Use the **Theme** menu in the toolbar to see any story in a ready-made
+theme, or open [Themes](?path=/story/theming-themes--side-by-side) to compare them.
+
+## Three ways to theme
+
+**1. Plain CSS.** Set tokens on `:root`, or on any element to theme only what is inside it. Load it after the
+library's stylesheet.
+
+```css
+.my-site {
+  --rgl-accent: #7c3aed;
+  --rgl-accent-hover: #6d28d9;
+  --rgl-accent-soft: #f3e8ff;
+  --rgl-font: "Inter", system-ui, sans-serif;
+  --rgl-radius: 10px;
+}
+```
+
+**2. A ready-made theme.** Import its file and put its class on any ancestor.
+
+```tsx
+import "@earthal-labs/regolith-ui/style.css";
+import "@earthal-labs/regolith-ui/themes/frost.css";
+
+<div className="rgl-theme-frost">
+  <CatalogExplorerApp catalogUrl={url} />
+</div>;
+```
+
+| Theme   | Class               | Look                                                                                   |
+| ------- | ------------------- | -------------------------------------------------------------------------------------- |
+| Mission | `rgl-theme-mission` | Dark mission control: night-sky page, square corners, uppercase titles, signal orange  |
+| Frost   | `rgl-theme-frost`   | Frosted glass: translucent panels that blur the map or page behind them, round corners |
+
+Each is one rule of tokens, about 60 lines: copy one as the start of your own.
+
+**3. A typed object.** `themeStyle` turns a theme object into an element's `style`; the compiler knows every token.
+`themeCss` gives the same theme as a stylesheet rule, for a CSS file or a server-rendered `<style>`.
+[Build your own](?path=/story/theming-themes--build-your-own) shows both live.
+
+```tsx
+import { accentTheme, themeStyle, type RegolithTheme } from "@earthal-labs/regolith-ui";
+
+const brand: RegolithTheme = { ...accentTheme("#7c3aed"), font: "Georgia, serif", radius: "10px" };
+
+<div style={themeStyle(brand)}>...</div>;
+```
+
+`accentTheme(colour)` derives the accent's hover and soft fills, the focus ring and the Home band from one colour, and
+darkens it just enough to be readable on white. It suits light themes; set a dark theme's accents by hand.
+
+## The tokens
+
+| Group   | Tokens (`--rgl-` + name)                                                                                                                   |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| Type    | `font`, `heading-font`, `heading-case`, `heading-tracking`, `font-xs` to `font-lg`                                                         |
+| Colour  | `text`, `muted`, `bg`, `surface`, `border`, `accent`, `accent-text`, `accent-soft`, `accent-hover`, `focus`, `control-off`                 |
+| Status  | `error`, `success`, `warning`, each with `-soft` and `-line` fills (and `info-soft`, `info-line`); `danger`, `danger-hover`, `danger-text` |
+| Surface | `page` (behind everything), `raised` (panels, cards, menus, dialogs, sheets, map overlays), `raised-blur`                                  |
+| Depth   | `shadow-sm`, `shadow-md`, `shadow-lg`, `backdrop`, `tooltip-bg`, `tooltip-text`                                                            |
+| Shape   | `radius-sm`, `radius`, `radius-pill`, `gap`, `space-xs` to `space-xl`                                                                      |
+| Home    | `hero-bg`, `hero-text`, `hero-muted`                                                                                                       |
+
+[Foundations](?path=/docs/foundations--docs) shows each value live.
+
+## Tips
+
+- **Dark themes** set every colour token, plus `color-scheme: dark` so the browser's own scrollbars and pickers match.
+  Mission is a full example.
+- **Glass** needs something behind it: set `raised` to a translucent colour, `raised-blur` to a backdrop filter such as
+  `blur(20px) saturate(170%)`, and `page` to a gradient or image. Over a map, the map shows through. Keep `raised`
+  at least about 55% opaque so text stays readable over a busy map.
+- **Contrast stays yours.** Text on `bg` and `raised`, and `accent-text` on `accent`, need 4.5:1. The gallery's
+  accessibility checks run on any theme picked in the toolbar.
+- **Beyond tokens.** If a design needs something no token covers, ask for a token in an issue rather than restyling the
+  `rgl-` class names: those are internal and can change in any release.

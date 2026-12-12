@@ -7,7 +7,9 @@
   min-block-size: 320px;
   font-family: var(--rgl-font);
   color: var(--rgl-text);
-  background: var(--rgl-bg);
+  background: var(--rgl-raised, var(--rgl-bg));
+  -webkit-backdrop-filter: var(--rgl-raised-blur, none);
+  backdrop-filter: var(--rgl-raised-blur, none);
 }
 .rgl-compare__bar {
   display: grid;
@@ -72,7 +74,7 @@
   box-sizing: border-box;
   max-inline-size: calc(50% - 1rem);
   padding: 0.2rem 0.55rem;
-  border-radius: 999px;
+  border-radius: var(--rgl-radius-pill);
   background: rgb(28 36 48 / 0.82);
   color: #fff;
   font-size: var(--rgl-font-sm);

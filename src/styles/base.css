@@ -15,6 +15,49 @@
 .rgl-panel {
   font-family: var(--rgl-font);
 }
+/* Headings and titles take the theme's heading typeface, letter case and spacing (the optional --rgl-heading-* tokens). */
+.rgl-accordion__heading,
+.rgl-acct__title,
+.rgl-adddata__title,
+.rgl-card__title,
+.rgl-catalog__title,
+.rgl-chart__title,
+.rgl-dcard__title,
+.rgl-dialog__title,
+.rgl-discover__sidetitle,
+.rgl-downloads__title,
+.rgl-empty__heading,
+.rgl-facet__title,
+.rgl-feature__title,
+.rgl-featured__title,
+.rgl-featurededit__title,
+.rgl-flow__title,
+.rgl-formsections__heading,
+.rgl-formsections__title,
+.rgl-fsearch__title,
+.rgl-grouppage__title,
+.rgl-headerbar__title,
+.rgl-hero__title,
+.rgl-info__title,
+.rgl-item__title,
+.rgl-itemsec__title,
+.rgl-legend__title,
+.rgl-members__title,
+.rgl-menu__heading,
+.rgl-notice__title,
+.rgl-orgmembers__title,
+.rgl-pagehead__title,
+.rgl-panel__title,
+.rgl-pointcast__title,
+.rgl-portal__title,
+.rgl-portalbar__brand,
+.rgl-rows__title,
+.rgl-toast__title,
+.rgl-webmapbar__title {
+  font-family: var(--rgl-heading-font, var(--rgl-font));
+  text-transform: var(--rgl-heading-case, none);
+  letter-spacing: var(--rgl-heading-tracking, normal);
+}
 /* Scroll containers are the containing block of the visually hidden text inside them. Without this, an absolutely
    positioned label deep in a long list sits at its place in the list but escapes the list's clipping, and the whole
    page grows a scrollbar (the map viewer scrolled 73 px on desktop). */

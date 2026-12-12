@@ -1,0 +1,59 @@
+/*
+ * Frost: frosted glass. Panels, cards, menus and map overlays are translucent and blur whatever is behind them (the
+ * page's soft colour field, or the map), with large rounded corners, pill-shaped controls and soft shadows.
+ *
+ * Use it by importing this file after the library's stylesheet and adding the class to any ancestor (or <html>):
+ *   import "@earthal-labs/regolith-ui/style.css";
+ *   import "@earthal-labs/regolith-ui/themes/frost.css";
+ *   <div className="rgl-theme-frost">...</div>
+ *
+ * It only sets the library's design tokens (see tokens.css): no component's own rules are touched. Browsers without
+ * backdrop-filter show the same panels slightly more see-through, without the blur.
+ */
+.rgl-theme-frost {
+  color-scheme: light;
+  --rgl-font: -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", Roboto, sans-serif;
+  --rgl-heading-tracking: -0.01em;
+
+  --rgl-text: #10151f;
+  --rgl-muted: #475266;
+  --rgl-bg: rgb(255 255 255 / 0.72);
+  --rgl-surface: rgb(255 255 255 / 0.5);
+  --rgl-border: rgb(30 41 59 / 0.16);
+  --rgl-page:
+    radial-gradient(55% 60% at 12% 18%, #a9c8ff 0%, transparent 70%), radial-gradient(45% 55% at 88% 12%, #f7c4ea 0%, transparent 70%),
+    radial-gradient(60% 60% at 72% 92%, #b5f0dc 0%, transparent 70%), radial-gradient(40% 40% at 30% 85%, #ffe0b8 0%, transparent 70%) #eef1f8;
+  --rgl-raised: rgb(255 255 255 / 0.58);
+  --rgl-raised-blur: blur(22px) saturate(170%);
+
+  --rgl-accent: #0a63d1;
+  --rgl-accent-text: #ffffff;
+  --rgl-accent-soft: rgb(10 99 209 / 0.12);
+  --rgl-accent-hover: #0852ad;
+  --rgl-focus: #0a63d1;
+
+  --rgl-info-soft: rgb(10 99 209 / 0.1);
+  --rgl-info-line: rgb(10 99 209 / 0.25);
+  --rgl-success-soft: rgb(30 123 52 / 0.1);
+  --rgl-success-line: rgb(30 123 52 / 0.25);
+  --rgl-warning-soft: rgb(180 83 9 / 0.1);
+  --rgl-warning-line: rgb(180 83 9 / 0.25);
+  --rgl-error-soft: rgb(164 38 44 / 0.1);
+  --rgl-error-line: rgb(164 38 44 / 0.25);
+
+  --rgl-control-off: rgb(30 41 59 / 0.22);
+  --rgl-tooltip-bg: rgb(16 21 31 / 0.88);
+  --rgl-shadow-sm: 0 1px 3px rgb(31 41 85 / 0.1);
+  --rgl-shadow-md: 0 8px 28px rgb(31 41 85 / 0.14), inset 0 1px 0 rgb(255 255 255 / 0.6);
+  --rgl-shadow-lg: 0 24px 64px rgb(31 41 85 / 0.22), inset 0 1px 0 rgb(255 255 255 / 0.6);
+  --rgl-backdrop: rgb(220 228 245 / 0.35);
+
+  --rgl-radius-sm: 8px;
+  --rgl-radius: 14px;
+
+  --rgl-hero-bg: linear-gradient(135deg, #3a5bd9 0%, #7b4fd6 50%, #b0478a 100%);
+  --rgl-hero-muted: #ffffff;
+
+  background: var(--rgl-page);
+  color: var(--rgl-text);
+}

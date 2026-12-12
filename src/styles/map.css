@@ -70,8 +70,10 @@
   top: 0.6rem;
   left: 0.6rem;
   padding: 0.3rem 0.65rem;
-  border-radius: 999px;
-  background: var(--rgl-bg);
+  border-radius: var(--rgl-radius-pill);
+  background: var(--rgl-raised, var(--rgl-bg));
+  -webkit-backdrop-filter: var(--rgl-raised-blur, none);
+  backdrop-filter: var(--rgl-raised-blur, none);
   box-shadow: 0 1px 3px rgb(0 0 0 / 0.15);
   animation: rgl-fade-in 0.2s ease-out 0.4s both;
 }
@@ -252,7 +254,9 @@
   inset-inline: 0.5rem;
   inset-block-end: 0.5rem;
   padding: 0.5rem 0.5rem 0.75rem 1rem;
-  background: var(--rgl-bg);
+  background: var(--rgl-raised, var(--rgl-bg));
+  -webkit-backdrop-filter: var(--rgl-raised-blur, none);
+  backdrop-filter: var(--rgl-raised-blur, none);
   border: 1px solid var(--rgl-border);
   border-radius: var(--rgl-radius);
   box-shadow: var(--rgl-shadow-lg);
@@ -278,7 +282,7 @@
   white-space: nowrap;
   font-size: var(--rgl-font-xs);
   color: var(--rgl-muted);
-  background: rgb(255 255 255 / 0.75);
+  background: color-mix(in srgb, var(--rgl-bg) 75%, transparent);
   padding: 0.1rem 0.4rem;
   border-radius: 3px;
 }
@@ -411,7 +415,7 @@
 }
 .rgl-overlay.rgl-maploading {
   padding: 0.3rem 0.65rem;
-  border-radius: 999px;
+  border-radius: var(--rgl-radius-pill);
 }
 .rgl-maploading .rgl-loader {
   font-size: var(--rgl-font-sm);
