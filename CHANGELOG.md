@@ -6,6 +6,30 @@ All notable changes to this project are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.53.0] - 2026-12-11
+
+### Added
+
+- Gallery Playground: one page per component (buttons, chips, avatars, form controls, notices, dialogs, navigation,
+  cards, the hero, maps, compare, time slider and the explorer app) with a live control for every prop, a props table,
+  and story-frame controls to change the width the component gets.
+- Gallery toolbar: accent colour (the brand swatches), text size (87.5 to 150%), and screen sizes from a 320 px phone to
+  a 2000 px desktop.
+- `Dropdown` `labelAsText`: names the trigger with visually hidden text instead of `aria-label`, for triggers whose
+  visible content isn't their name. The account menu uses it, so its avatar initials no longer contradict its name.
+
+### Fixed
+
+- Buttons, cards, avatars, segmented controls, switches, tabs, text fields, data links, the action bar and map
+  attribution used the page's font, not the library's, when placed on their own.
+- Phones: an item page's description no longer clips when it holds a long code line (the code block scrolls and is
+  keyboard-focusable); the item header's contours no longer widen the page; a header with search wraps instead of
+  squeezing its title; facet counts stay inside the panel; compare labels no longer overlap; the Site settings logo and
+  tab-icon fields stay inside their panel at 320 px; a text field's long hint wraps instead of widening it.
+- An empty dataset-card footer draws no divider.
+- Gallery stories: the time explorer opens where its forecast layer draws, empty tool panels keep their full height, and
+  trigger buttons no longer stretch across the page.
+
 ## [0.52.0] - 2026-12-11
 
 ### Added
