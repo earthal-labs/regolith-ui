@@ -41,7 +41,7 @@ jobs:
           git fetch -q --depth 1 --filter=blob:none origin "$PORTOLAN_SPEC_SHA"
           git checkout -q FETCH_HEAD
       - run: pnpm build-gallery "$RUNNER_TEMP/portolan-spec/examples/catalog/portolan-reference"
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: storybook-static
 
