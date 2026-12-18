@@ -59,6 +59,8 @@ export type { ShortTimeOptions, TimeScale, TimeTick } from "./catalog/time";
 export { zoomRange, inZoomRange, narrowLayerZoom, animationOf } from "./catalog/zoom";
 export type { ZoomRange, AnimationSpec } from "./catalog/zoom";
 export { viewerConfig, VIEWER_TOOLS } from "./catalog/viewer";
+export { gradeCatalog } from "./catalog/grade";
+export type { CatalogGrade, CatalogAreaGrade, CatalogGradeLetter, GradeArea, GradeNote, GradeFinding } from "./catalog/grade";
 export {
   basemapKind,
   tileTemplate,

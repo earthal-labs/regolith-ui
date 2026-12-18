@@ -668,6 +668,93 @@
     border-block-start: 1px solid var(--rgl-border);
   }
 }
+.rgl-grade {
+  display: grid;
+  gap: 1rem;
+  font-family: var(--rgl-font);
+  padding: 1rem;
+  border: 1px solid var(--rgl-border);
+  border-radius: var(--rgl-radius);
+  margin-block-end: 1rem;
+}
+.rgl-grade__head {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+}
+.rgl-grade__intro {
+  display: grid;
+  gap: 0.25rem;
+}
+.rgl-grade__title,
+.rgl-grade__note {
+  margin: 0;
+}
+.rgl-grade__title {
+  font-size: var(--rgl-font-lg);
+}
+.rgl-grade__letter,
+.rgl-grade__arealetter {
+  display: inline-grid;
+  place-items: center;
+  font-weight: 700;
+  border-radius: var(--rgl-radius);
+  background: var(--rgl-surface);
+  color: var(--rgl-text, inherit);
+}
+.rgl-grade__letter {
+  flex: none;
+  inline-size: 3.5rem;
+  block-size: 3.5rem;
+  font-size: 1.75rem;
+}
+.rgl-grade__arealetter {
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+  font-size: var(--rgl-font-md);
+}
+.rgl-grade__letter--a {
+  background: var(--rgl-success-soft);
+  color: var(--rgl-success);
+}
+.rgl-grade__letter--b,
+.rgl-grade__letter--c {
+  background: var(--rgl-warning-soft);
+  color: var(--rgl-warning);
+}
+.rgl-grade__letter--d,
+.rgl-grade__letter--f {
+  background: var(--rgl-error-soft);
+  color: var(--rgl-error);
+}
+.rgl-grade__areas {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rgl-grade__area {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+}
+.rgl-grade__areaname {
+  font-weight: 600;
+}
+.rgl-grade__notes {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+  padding-inline-start: 1.25rem;
+  font-size: var(--rgl-font-md);
+}
+.rgl-health__rule {
+  margin: 0 0 0.5rem;
+  font-size: var(--rgl-font-sm);
+}
 .rgl-health__summary {
   margin: 0;
   color: var(--rgl-muted);

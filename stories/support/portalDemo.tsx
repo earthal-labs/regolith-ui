@@ -138,6 +138,7 @@ export function fullSeed(): MemoryPortalSeed {
           rule: "PTL-AST-010",
           message: `asset '${key}' has no description`,
           fix: "add a 'description' that tells a reader what this file holds",
+          requirement: "Give the asset a title and a description that tell a reader what the file holds.",
           dataset,
         })),
         { severity: "warning", rule: "PTL-VIZ-001", message: "geospatial collection has no asset with the 'thumbnail' role", dataset: "boundaries/counties" },
