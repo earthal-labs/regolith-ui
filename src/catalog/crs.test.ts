@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { assetCrs, crsConverter, epsgNumber, isLonLatCrs, knownCrs } from "./crs";
+import { parseItem } from "./load";
 import { renderPath } from "./render";
 import type { PortolanAsset, PortolanCollection } from "./types";
 
@@ -41,6 +42,25 @@ describe("CRS lookup", () => {
     expect(renderPath(collection(cog({ "proj:code": "EPSG:3857" })))).not.toHaveProperty("crs");
     expect(renderPath(collection(cog({ "proj:code": "EPSG:2056" })))).toMatchObject({ kind: "cog", crs: expect.stringContaining("somerc") as unknown });
     expect(renderPath(collection(cog({ "proj:code": "EPSG:9999" })))).toMatchObject({ kind: "none", code: "render.projection", values: { crs: "EPSG:9999" } });
+  });
+
+  it("takes the projection from the item's properties, where Portolan writes it", () => {
+    const item = parseItem(
+      {
+        type: "Feature",
+        id: "relief",
+        properties: { datetime: "2026-01-01T00:00:00Z", "proj:code": "EPSG:2056" },
+        assets: {
+          data: { href: "./relief.tif", type: "image/tiff; application=geotiff; profile=cloud-optimized", roles: ["data"] },
+          web: { href: "./relief-web.tif", type: "image/tiff; application=geotiff; profile=cloud-optimized", roles: ["visual"], "proj:code": "EPSG:3857" },
+        },
+      },
+      "https://x.test/c/relief/relief.json",
+    );
+    expect(item.assets.map((a) => a.projCode)).toEqual(["EPSG:2056", "EPSG:3857"]);
+    // The Web Mercator visual asset draws as it is; without it the data file is warped.
+    expect(renderPath(collection(item.assets[1]!))).not.toHaveProperty("crs");
+    expect(renderPath(collection(item.assets[0]!))).toMatchObject({ kind: "cog", crs: expect.stringContaining("somerc") as unknown });
   });
 
   it("tells lon/lat GeoParquet columns from projected ones", () => {

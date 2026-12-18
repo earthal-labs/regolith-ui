@@ -19,6 +19,11 @@ All notable changes to this project are listed here. The format follows
 - GeoParquet geometry in another CRS (the file's `geo` metadata) is projected to longitude and latitude as it is read;
   it used to draw in the wrong place.
 
+### Fixed
+
+- Item assets take `proj:code` (and the other projection fields) from the item's properties, where Portolan writes
+  them. Before, a raster item in another projection was taken for Web Mercator and drew nothing.
+
 ## [0.67.0] - 2026-12-18
 
 ### Added
