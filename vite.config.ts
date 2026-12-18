@@ -14,6 +14,7 @@ const external = [
   "@geomatico/maplibre-cog-protocol",
   "geotiff",
   "lucide-react",
+  "@protomaps/basemaps",
 ];
 
 export default defineConfig({

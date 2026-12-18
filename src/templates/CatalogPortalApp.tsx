@@ -12,7 +12,7 @@ import { Shell } from "../layout/Shell";
 import { EmptyState } from "../ui/Skeleton";
 import { ConfirmDialog } from "../ui/ConfirmDialog";
 import { Dropdown, type MenuItem } from "../ui/Dropdown";
-import { AppProviders, SiteBar, type AppBaseProps, type SiteLink } from "./AppFrame";
+import { AppProviders, SiteBar, SiteBasemaps, type AppBaseProps, type SiteLink } from "./AppFrame";
 import { useSiteNav, type PortalSection } from "./site";
 import { HomePage, useHomeText } from "../portal/home";
 import { AccountSettings } from "../portal/settings";
@@ -438,7 +438,18 @@ export function CatalogPortalApp({
       }}
     />
   );
-  return <AppProviders {...data}>{portal ? <PortalProvider adapter={portal}>{page}</PortalProvider> : page}</AppProviders>;
+  return (
+    <AppProviders {...data} publicBasemaps={basemaps} awaitSiteSettings={!!portal}>
+      {portal ? (
+        <PortalProvider adapter={portal}>
+          <SiteBasemaps />
+          {page}
+        </PortalProvider>
+      ) : (
+        page
+      )}
+    </AppProviders>
+  );
 }
 
 /** Reads the catalog again a few times while the CDN catches up with a change. */

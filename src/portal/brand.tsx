@@ -146,19 +146,25 @@ export function useApplySiteBrand(brand: SiteBrand, name: string | undefined) {
  * shared with the site brand. Null outside a portal, while loading, or when it can't be read.
  */
 export function useSiteFeatured(): FeaturedContent | null {
+  return useSiteFeaturedState() ?? null;
+}
+
+/** Like `useSiteFeatured`, but undefined while a portal's settings are still loading. */
+export function useSiteFeaturedState(): FeaturedContent | null | undefined {
   const portal = useOptionalPortal();
   const adapter = portal?.adapter;
   const version = portal?.version ?? 0;
-  const [state, setState] = useState<FeaturedContent | null>(null);
+  const [state, setState] = useState<{ adapter: unknown; featured: FeaturedContent | null } | null>(null);
   useEffect(() => {
-    if (!adapter) return setState(null);
+    if (!adapter) return;
     let live = true;
     featuredOnce(adapter, version)
-      .then((f) => live && setState(f))
-      .catch(() => live && setState(null));
+      .then((f) => live && setState({ adapter, featured: f }))
+      .catch(() => live && setState({ adapter, featured: null }));
     return () => {
       live = false;
     };
   }, [adapter, version]);
-  return state;
+  if (!adapter) return null;
+  return state && state.adapter === adapter ? state.featured : undefined;
 }

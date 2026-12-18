@@ -134,9 +134,10 @@ describe("BasemapGallery", () => {
   it("sets the basemap in the provider", async () => {
     render(wrap(<BasemapGallery />));
     fireEvent.click(await screen.findByRole("radio", { name: "Streets" }));
-    expect(ctx.basemap).toBe(DEFAULT_BASEMAPS[1]!.style);
+    await waitFor(() => expect(ctx.basemap).toBe(DEFAULT_BASEMAPS[1]!.style));
+    expect(ctx.basemapId).toBe("liberty");
     fireEvent.click(screen.getByRole("radio", { name: "None" }));
-    expect(ctx.basemap).toBeNull();
+    await waitFor(() => expect(ctx.basemap).toBeNull());
   });
 });
 

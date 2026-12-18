@@ -77,9 +77,19 @@ code. [`src/catalog/viewer.ts`]
   `downloads`, `bookmarks`, `basemap` and `measure`.
 - `header`: set `export` or `share` to `false` to hide those buttons.
 - `bookmarks`: fixed places in the Bookmarks panel, as `[west, south, east, north]`.
+- `basemaps`: for a site with no backend, the basemaps people can pick, the one maps open on, and whether public
+  basemaps are offered at all. See [basemaps.md](basemaps.md).
+
+```json
+"basemaps": {
+  "basemaps": [{ "id": "city", "title": "City", "url": "/basemaps/city.pmtiles", "flavor": "light" }],
+  "default": "city",
+  "allowOnline": false
+}
+```
 
 Ids are collection ids. Unknown values are dropped, never thrown. The app's props win over the catalog (`initialVisible`,
-`tools`, `layerChoices`, `headerActions`, `bookmarks`), and a shared link with layers in its URL wins over `visible`.
+`tools`, `layerChoices`, `headerActions`, `bookmarks`, `basemapSettings`), and a shared link with layers in its URL wins over `visible`.
 
 ## `regolith:webmaps`
 

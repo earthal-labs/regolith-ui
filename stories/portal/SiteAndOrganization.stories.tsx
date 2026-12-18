@@ -9,6 +9,7 @@ import {
   PortalProvider,
   SiteBar,
   SiteEditor,
+  SiteSettings,
   SitePage,
   useDemoAuth,
   usePortolan,
@@ -144,6 +145,45 @@ export const SiteBrand: Story = {
           <SiteBar links={[{ label: "Catalog", href: "#datasets" }]} />
           <main style={{ maxWidth: 1100, margin: "0 auto", padding: 24 }}>
             <SiteEditor />
+          </main>
+        </PortalProvider>
+      </PortolanProvider>
+    );
+  },
+};
+
+/**
+ * Organization > Site > Basemaps: the organization's own basemaps (an address, or an uploaded `.pmtiles` file), a
+ * preview of each, and whether the public basemaps are offered. Maps then open on the default chosen under Maps.
+ */
+export const SiteBasemaps: Story = {
+  name: "Site basemaps",
+  render: function Render() {
+    const portal = useMemo(() => {
+      const seed = sampleSeed();
+      return createMemoryPortal({
+        ...seed,
+        latency: 0,
+        featured: {
+          items: [],
+          groups: [],
+          ...seed.featured,
+          map: {
+            allowOnlineBasemaps: false,
+            basemap: "city",
+            basemaps: [
+              { id: "city", title: "City", url: "/basemaps/city.pmtiles", flavor: "grayscale" },
+              { id: "aerial", title: "Aerial photos", url: "https://tiles.example.gov/aerial/{z}/{x}/{y}.jpg", attribution: "Example county" },
+            ],
+          },
+        },
+      });
+    }, []);
+    return (
+      <PortolanProvider catalogUrl={SAMPLE_CATALOG_URL} fetch={sampleFetch}>
+        <PortalProvider adapter={portal}>
+          <main style={{ maxWidth: 900, margin: "0 auto" }}>
+            <SiteSettings />
           </main>
         </PortalProvider>
       </PortolanProvider>

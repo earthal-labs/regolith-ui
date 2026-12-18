@@ -12,6 +12,8 @@ import { BRAND_DATA_URL_MAX, brandColorOk, brandImageOk, contrastRatio, readable
 import { usePortal, usePortalQuery } from "./PortalContext";
 import type { FeaturedContent as Featured, FooterLink, HomeContent, MapDefaults, OrganizationProfile, SiteBrand } from "./types";
 import { DEFAULT_BASEMAPS, type BasemapOption } from "../tools/BasemapGallery";
+import { BasemapsFields, basemapRowProblems } from "./basemapsEditor";
+
 import { Dialog } from "../ui/Dialog";
 import { SegmentedControl } from "../ui/SegmentedControl";
 import { Switch } from "../ui/Switch";
@@ -28,6 +30,7 @@ import { INTERFACE_LANGUAGES } from "../i18n/I18n";
 import { CheckboxGroup } from "../ui/Choice";
 import { useT } from "../i18n/I18n";
 import type { MessageKey } from "../i18n/messages";
+const BUILT_IN_BASEMAP: Record<string, MessageKey> = { positron: "basemap.light", liberty: "basemap.streets", bright: "basemap.bright", none: "basemap.none" };
 
 /** Accent colours to start from, each readable on white. The first is the library's own. */
 export const BRAND_SWATCHES: { value: string; label: MessageKey }[] = [
@@ -363,11 +366,28 @@ export function SiteSettings({ homeDefaults, headingLevel = 2, basemaps = DEFAUL
   const footerBad = links.some(linkBad);
   const placed = collections.filter((c) => c.bbox && !isWebMap(c));
   const startAt = !mapDefs.bbox ? "" : (placed.find((c) => sameBox(c.bbox, mapDefs.bbox))?.id ?? "custom");
-  const basemapTitle = basemaps.find((b) => b.id === mapDefs.basemap)?.title ?? basemaps[0]?.title;
+  const ownBasemaps = mapDefs.basemaps ?? [];
+  const basemapsBad = Object.keys(basemapRowProblems(ownBasemaps)).length > 0;
+  const onlineBasemaps = mapDefs.allowOnlineBasemaps !== false;
+  const basemapChoices = [
+    ...ownBasemaps.filter((b) => b.title.trim()).map((b) => ({ id: b.id, title: b.title })),
+    ...basemaps
+      .filter((b) => onlineBasemaps || !b.online)
+      .map((b) => ({
+        id: b.id,
+        title: BUILT_IN_BASEMAP[b.id] && DEFAULT_BASEMAPS.some((d) => d.id === b.id && d.title === b.title) ? t(BUILT_IN_BASEMAP[b.id]!) : b.title,
+      })),
+  ];
+  const basemapTitle = (
+    basemapChoices.find((b) => b.id === mapDefs.basemap) ??
+    basemapChoices.find((b) => basemaps.some((p) => p.id === b.id && p.online)) ??
+    basemapChoices[0]
+  )?.title;
   const banner = draft.banner ?? { message: "" };
   const bannerBad = Object.keys(bannerProblems(banner, t)).length > 0;
   const invalid =
     bannerBad ||
+    basemapsBad ||
     imageBad ||
     footerBad ||
     !!profileBad.email ||
@@ -531,11 +551,28 @@ export function SiteSettings({ homeDefaults, headingLevel = 2, basemaps = DEFAUL
           {
             id: "featured",
             title: t("portal.site.featuredGroups"),
-            preview: draft.groups.length ? `${draft.groups.length} ${draft.groups.length === 1 ? "group" : "groups"}` : undefined,
+            preview: draft.groups.length ? t("portal.site.groupCount", { n: draft.groups.length }) : undefined,
             children: <FeaturedPicks value={draft} onChange={setDraft} headingLevel={sub} />,
           },
         ]
       : []),
+    {
+      id: "basemaps",
+      title: t("basemaps.title"),
+      preview: [ownBasemaps.length ? t("basemaps.count", { n: ownBasemaps.length }) : null, onlineBasemaps ? t("basemaps.onlineToo") : t("basemaps.ownOnly")]
+        .filter(Boolean)
+        .join(" · "),
+      invalid: basemapsBad,
+      children: (
+        <BasemapsFields
+          value={mapDefs}
+          onChange={setMap}
+          bbox={mapDefs.bbox ?? (placed.find((c) => c.bbox)?.bbox as MapDefaults["bbox"])}
+          upload={adapter.uploadBasemap?.bind(adapter)}
+          headingLevel={sub === 3 ? 3 : 4}
+        />
+      ),
+    },
     {
       id: "maps",
       title: t("portal.site.maps"),
@@ -544,9 +581,13 @@ export function SiteSettings({ homeDefaults, headingLevel = 2, basemaps = DEFAUL
         <div className="rgl-sitesettings__grid">
           <Select
             label={t("basemap.label")}
-            value={mapDefs.basemap ?? basemaps[0]?.id ?? ""}
+            value={
+              basemapChoices.some((b) => b.id === mapDefs.basemap)
+                ? mapDefs.basemap!
+                : ((basemapChoices.find((b) => basemaps.some((p) => p.id === b.id && p.online)) ?? basemapChoices[0])?.id ?? "")
+            }
             onChange={(basemap) => setMap({ basemap })}
-            options={basemaps.map((b) => ({ value: b.id, label: b.title }))}
+            options={basemapChoices.map((b) => ({ value: b.id, label: b.title }))}
           />
           <Select
             label={t("portal.site.opensOn")}

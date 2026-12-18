@@ -55,7 +55,9 @@ export interface PortolanContextValue {
 
   /** Basemap chosen at run time (BasemapGallery); undefined means the `<Map>`'s own `basemap` prop. */
   basemap: string | StyleSpecification | null | undefined;
-  setBasemap: (basemap: string | StyleSpecification | null) => void;
+  /** Id of the basemap chosen at run time, when it came from a list (BasemapGallery, saved maps). */
+  basemapId: string | undefined;
+  setBasemap: (basemap: string | StyleSpecification | null, id?: string) => void;
 
   /** A tool that has taken over map clicks (e.g. "measure"); FeatureInfo stays quiet while one is set. */
   activeTool: string | null;
@@ -241,7 +243,10 @@ export function PortolanProvider({
   const [symbologyTargets, setTargets] = useState<Record<string, SymbologyTarget>>({});
   const [filters, setFilters] = useState<Record<string, FilterSpecification | undefined>>({});
   const [activeTool, setActiveTool] = useState<string | null>(null);
-  const [basemap, setBasemap] = useState<string | StyleSpecification | null | undefined>(undefined);
+  const [basemapChoice, setBasemapChoice] = useState<{ style: string | StyleSpecification | null; id?: string } | undefined>(undefined);
+  const basemap = basemapChoice?.style;
+  const basemapId = basemapChoice?.id;
+  const setBasemap = useCallback((style: string | StyleSpecification | null, id?: string) => setBasemapChoice({ style, id }), []);
   const [time, setTimeRaw] = useState<string | null>(() => toInstant(initialTime));
   // Every time set from outside (sliders, URL state, apps) is stored canonical, so it matches item and table times.
   const [playing, setPlaying] = useState(false);
@@ -501,6 +506,7 @@ export function PortolanProvider({
       filters,
       setFilter,
       basemap,
+      basemapId,
       setBasemap,
       activeTool,
       setActiveTool,
@@ -563,6 +569,8 @@ export function PortolanProvider({
       filters,
       setFilter,
       basemap,
+      basemapId,
+      setBasemap,
       activeTool,
       styleKeys,
       setStyleKey,

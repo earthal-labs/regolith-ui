@@ -1,5 +1,5 @@
 import type { RequestTransformFunction } from "maplibre-gl";
-import { useEffect, type ReactElement, type ReactNode } from "react";
+import { useEffect, useMemo, type ReactElement, type ReactNode } from "react";
 import { AuthProvider, useAuth, useAuthFetch, type AuthAdapter, type AuthFetchOptions } from "../auth/AuthContext";
 import { UserMenu } from "../auth/components";
 import type { FetchLike } from "../catalog/load";
@@ -10,7 +10,11 @@ import { Notice } from "../layout/feedback";
 import { ErrorBoundary } from "../ui/ErrorBoundary";
 import { safeHref } from "../catalog/url";
 import { useOptionalPortal } from "../portal/PortalContext";
-import { useApplySiteBrand, useSiteBrand } from "../portal/brand";
+import { useApplySiteBrand, useSiteBrand, useSiteFeaturedState } from "../portal/brand";
+import { BasemapProvider, SiteBasemapSettings } from "../basemaps/BasemapContext";
+import type { BasemapSettings } from "../catalog/basemaps";
+import { viewerConfig } from "../catalog/viewer";
+import type { BasemapOption } from "../tools/basemapOptions";
 import { brandImageOk } from "../portal/brandCore";
 import { SiteBanner } from "../portal/SiteBanner";
 import type { MenuItem } from "../ui/Dropdown";
@@ -56,6 +60,64 @@ export interface AppBaseProps {
   messages?: Record<string, Messages>;
   /** Names for languages added through `messages`, in themselves, e.g. `{ it: "Italiano" }`. */
   languageNames?: Record<string, string>;
+  /**
+   * Basemaps for every map in the app: your own (a PMTiles file, a style, or XYZ/WMTS tiles), which one maps open on,
+   * and `allowOnline: false` to use only yours with no request to an outside basemap service. The catalog's
+   * `"regolith:viewer".basemaps` fills what this leaves out; Organization > Site > Basemaps wins over both.
+   */
+  basemapSettings?: BasemapSettings;
+}
+
+/** Passes Organization > Site > Basemaps to every map. Put it inside both the portal and the app providers. */
+export function SiteBasemaps(): ReactElement {
+  const featured = useSiteFeaturedState();
+  const map = featured?.map;
+  const settings: BasemapSettings | undefined | "pending" =
+    featured === undefined
+      ? "pending"
+      : map && (map.basemaps !== undefined || map.basemap !== undefined || map.allowOnlineBasemaps !== undefined)
+        ? { basemaps: map.basemaps, default: map.basemap, allowOnline: map.allowOnlineBasemaps }
+        : undefined;
+  return <SiteBasemapSettings settings={settings} />;
+}
+
+/** Options the templates set for AppProviders beyond AppBaseProps. */
+interface AppProviderExtras {
+  initialVisible?: string[];
+  /** The public basemaps offered while online ones are allowed. Default DEFAULT_BASEMAPS. */
+  publicBasemaps?: BasemapOption[];
+  /** A portal is present: hold maps until its basemap settings are read. */
+  awaitSiteSettings?: boolean;
+}
+
+/** The app's basemap setting, from props, the catalog and (through SiteBasemaps) the organization. */
+function AppBasemaps({
+  settings,
+  publicBasemaps,
+  awaitSite,
+  children,
+}: {
+  settings?: BasemapSettings;
+  publicBasemaps?: BasemapOption[];
+  awaitSite?: boolean;
+  children: ReactNode;
+}) {
+  const { catalog, status, catalogUrl } = usePortolan();
+  const catalogSettings = useMemo(() => viewerConfig(catalog).basemaps, [catalog]);
+  // Without basemaps in props, the catalog's own setting may decide the first basemap: wait for it.
+  const waiting = !settings?.basemaps && settings?.allowOnline === undefined && status === "loading";
+  return (
+    <BasemapProvider
+      settings={settings}
+      catalogSettings={catalogSettings}
+      publicOptions={publicBasemaps}
+      awaitSite={awaitSite}
+      waiting={waiting}
+      catalogUrl={catalogUrl}
+    >
+      {children}
+    </BasemapProvider>
+  );
 }
 
 /** The interface language follows the same choice as the catalog's: the visitor's, else the site's, else the app's. */
@@ -91,8 +153,11 @@ function DataProvider({
   refresh,
   initialVisible,
   webMaps,
+  basemapSettings,
+  publicBasemaps,
+  awaitSiteSettings,
   children,
-}: AppBaseProps & { initialVisible?: string[]; children: ReactNode }) {
+}: AppBaseProps & AppProviderExtras & { children: ReactNode }) {
   const signedFetch = useAuthFetch(authFetch);
   const auth = useAuth();
   const language = useCatalogLanguage()?.language;
@@ -106,7 +171,9 @@ function DataProvider({
       refresh={refresh}
       webMaps={webMaps}
     >
-      <ErrorBoundary fallback={(error, reset) => <AppError error={error} reset={reset} />}>{children}</ErrorBoundary>
+      <AppBasemaps settings={basemapSettings} publicBasemaps={publicBasemaps} awaitSite={awaitSiteSettings}>
+        <ErrorBoundary fallback={(error, reset) => <AppError error={error} reset={reset} />}>{children}</ErrorBoundary>
+      </AppBasemaps>
     </PortolanProvider>
   );
 }
@@ -126,7 +193,7 @@ function AppError({ error, reset }: { error: Error; reset: () => void }) {
 }
 
 /** The providers behind every template: auth (when given) around the catalog. */
-export function AppProviders(props: AppBaseProps & { initialVisible?: string[]; children: ReactNode }) {
+export function AppProviders(props: AppBaseProps & AppProviderExtras & { children: ReactNode }) {
   const data = (
     <CatalogLanguageProvider initial={props.language}>
       <InterfaceLanguage messages={props.messages} names={props.languageNames} offered={props.interfaceLanguages}>
