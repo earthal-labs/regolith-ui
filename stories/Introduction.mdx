@@ -26,7 +26,12 @@ import mapViewer from "./assets/gallery/map-viewer.jpg";
 
 Regolith-UI is a free, open-source React library that turns a [Portolan](https://github.com/portolan-sdi/portolan-spec) catalog
 into a working map portal: a searchable catalog, a page for every dataset, a map anyone can open, and the tools around it. Every
-story here is live: click, search, filter, play the time slider and restyle layers.
+story here is live: click, search, filter, play the time slider and restyle layers. Setup and guides are in the
+
+<a href="https://earthal-labs.github.io/regolith-ui/" target="_top">
+  documentation
+</a>
+.
 
 <div className="rgl-gallery">
   <a href="./index.html?path=/story/portal-site-and-organization--portal-app" target="_top">
@@ -65,7 +70,6 @@ story here is live: click, search, filter, play the time slider and restyle laye
 
 The sidebar goes from the smallest pieces up to whole apps, the same order as the package's exports.
 
-- **Getting started**: install, set up MapLibre and the stylesheet, and theme it to your site.
 - **Foundations**: colours, type, spacing and depth, as `--rgl-*` tokens you can override.
 - **Theming**: the same components dressed as a space agency's site, as translucent glass and as a US federal site, and how to write your own.
 - **Components**: buttons, inputs, feedback, overlays, navigation and data display. None of them needs a catalog.
@@ -103,8 +107,7 @@ import { PortolanProvider, CatalogBrowser, Map, CatalogLayers, FeatureInfo, Lege
 </PortolanProvider>;
 ```
 
-Install and setup are in **Getting started**; the catalog fields the library reads are in
-[catalog conventions](https://github.com/earthal-labs/regolith-ui/blob/main/docs/catalog-conventions.md). The library is in
+Install, setup and the catalog fields the library reads are in the <a href="https://earthal-labs.github.io/regolith-ui/getting-started/" target="_top">documentation</a>. The library is in
 pre-release: it is what runs every Regolith site today.
 
 The map stories read a copy of the public Portolan reference catalog. To try your own catalog, run the gallery locally with

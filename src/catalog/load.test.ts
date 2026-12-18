@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { BASE, fixtureFetch } from "../../test/fixtureFetch";
 import { flattenCollections, loadCatalog, loadItems } from "./load";
 import { downloadableAssets, renderPath } from "./render";
@@ -64,6 +64,25 @@ describe("loadCatalog on the Portolan reference catalog", () => {
 
   it("reports a missing catalog", async () => {
     await expect(loadCatalog(`${BASE}nope.json`, { fetch: fixtureFetch })).rejects.toThrow(/HTTP 404/);
+  });
+});
+
+describe("a relative catalog URL", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("resolves against the page, so child links resolve against the catalog", async () => {
+    vi.stubGlobal("location", { href: "https://site.example/portal/index.html" });
+    const docs: Record<string, unknown> = {
+      "https://site.example/portal/catalog/catalog.json": { type: "Catalog", id: "root", links: [{ rel: "child", href: "./parks/collection.json" }] },
+      "https://site.example/portal/catalog/parks/collection.json": { type: "Collection", id: "parks", title: "Parks", extent: {}, links: [] },
+    };
+    const fetch = async (input: RequestInfo | URL) => {
+      const body = docs[String(input)];
+      return body ? new Response(JSON.stringify(body)) : new Response("", { status: 404 });
+    };
+    const catalog = await loadCatalog("./catalog/catalog.json", { fetch });
+    expect(catalog.url).toBe("https://site.example/portal/catalog/catalog.json");
+    expect(flattenCollections(catalog).map((c) => c.id)).toEqual(["parks"]);
   });
 });
 

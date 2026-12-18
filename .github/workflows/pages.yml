@@ -1,8 +1,9 @@
-name: Gallery
+name: Pages
 
-# The public component gallery (Storybook) at https://earthal-labs.github.io/regolith-ui/, built from main with a demo
-# catalog beside it so the map and time stories work for every visitor. It rebuilds weekly because the demo weather is
-# dated from the hour of the build. Settings > Pages must use "GitHub Actions" as its source.
+# The public site at https://earthal-labs.github.io/regolith-ui/: the documentation (site/, pages from docs/) with the
+# component gallery (Storybook) at /gallery/ and the static site starter running at /demo/, built from main with a demo catalog beside it so the map and time stories
+# work for every visitor. It rebuilds weekly because the demo weather is dated from the hour of the build.
+# Settings > Pages must use "GitHub Actions" as its source.
 on:
   push:
     branches: [main]
@@ -14,7 +15,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: gallery
+  group: pages
   cancel-in-progress: true
 
 env:
@@ -41,9 +42,16 @@ jobs:
           git fetch -q --depth 1 --filter=blob:none origin "$PORTOLAN_SPEC_SHA"
           git checkout -q FETCH_HEAD
       - run: pnpm build-gallery "$RUNNER_TEMP/portolan-spec/examples/catalog/portolan-reference"
+      - run: pnpm --dir site install --frozen-lockfile
+      - run: pnpm --dir site build
+      - run: cp -r storybook-static site/dist/gallery
+      # The static site starter, live at /demo/, reading the gallery's copy of the reference catalog.
+      - run: node scripts/check-starter.mjs site/dist/demo
+        env:
+          VITE_CATALOG_URL: ../gallery/demo/ref/catalog.json
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: storybook-static
+          path: site/dist
 
   deploy:
     needs: build

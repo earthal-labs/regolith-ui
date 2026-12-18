@@ -1,6 +1,10 @@
 // Builds the static site starter (starter/) the way someone who copies it would, against this checkout's dist/
 // instead of a release tag, and checks the output is a static site that works from any folder. Its behaviour (loads a
 // catalog, hides what needs a backend) is tested by starter/src/App.test.tsx. Run after `pnpm build`.
+//
+//   node scripts/check-starter.mjs [out-dir]
+//
+// With an out-dir the built site is kept there: the Pages workflow publishes it as the live demo.
 import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -8,7 +12,8 @@ import { build } from "vite";
 
 const root = resolve(import.meta.dirname, "..");
 const starter = join(root, "starter");
-const outDir = mkdtempSync(join(tmpdir(), "rgl-starter-"));
+const keep = process.argv[2] ? resolve(process.argv[2]) : undefined;
+const outDir = keep ?? mkdtempSync(join(tmpdir(), "rgl-starter-"));
 const fail = (message) => {
   console.error(`FAIL starter: ${message}`);
   process.exitCode = 1;
@@ -38,5 +43,5 @@ try {
 } catch (e) {
   fail(e instanceof Error ? e.message : String(e));
 } finally {
-  rmSync(outDir, { recursive: true, force: true });
+  if (!keep) rmSync(outDir, { recursive: true, force: true });
 }

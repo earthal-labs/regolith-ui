@@ -6,6 +6,21 @@ All notable changes to this project are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.69.1] - 2026-12-18
+
+### Added
+
+- A documentation site at https://earthal-labs.github.io/regolith-ui/, built from `docs/` (search, and `llms.txt` and
+  `llms-full.txt` for AI assistants), with the gallery moved to `/gallery/` (old gallery links still open their story)
+  and the starter app running live at `/demo/`. Getting started moved from the gallery into `docs/getting-started.md`.
+- An agent skill for AI coding assistants: `npx skills add earthal-labs/regolith-ui` (`skills/regolith-ui`).
+
+### Fixed
+
+- A relative catalog URL (the starter's `./catalog/catalog.json`) loaded the root catalog but none of its children:
+  links resolved against the page instead of the catalog. `loadCatalog` now makes the URL absolute first.
+- The starter's page had the browser's 8 px margin around the full-page template.
+
 ## [0.69.0] - 2026-12-18
 
 ### Added

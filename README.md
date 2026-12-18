@@ -8,9 +8,10 @@
 <p align="center"><strong>React components that turn a Portolan catalog URL into a working map, catalog and portal.</strong></p>
 
 <p align="center">
-  <a href="https://earthal-labs.github.io/regolith-ui/">Gallery</a> ·
-  <a href="https://earthal-labs.github.io/regolith-ui/?path=/docs/getting-started--docs">Getting started</a> ·
-  <a href="docs/reference.md">Reference</a> ·
+  <a href="https://earthal-labs.github.io/regolith-ui/">Docs</a> ·
+  <a href="https://earthal-labs.github.io/regolith-ui/gallery/">Gallery</a> ·
+  <a href="https://earthal-labs.github.io/regolith-ui/demo/">Live demo</a> ·
+  <a href="https://earthal-labs.github.io/regolith-ui/reference/">Reference</a> ·
   <a href="https://www.earthallabs.com/regolith-ui">Website</a> ·
   <a href="CHANGELOG.md">Changelog</a>
 </p>
@@ -44,7 +45,7 @@ Pre-release (v0): the API may change before 1.0. Install a release tag from git 
 ```json
 {
   "dependencies": {
-    "@earthal-labs/regolith-ui": "git+https://github.com/earthal-labs/regolith-ui.git#v0.69.0",
+    "@earthal-labs/regolith-ui": "git+https://github.com/earthal-labs/regolith-ui.git#v0.69.1",
     "maplibre-gl": "^6",
     "react": "^19",
     "react-dom": "^19"
@@ -61,7 +62,8 @@ export const App = () => <CatalogExplorerApp catalogUrl="https://example.org/cat
 ```
 
 Bundler and Content Security Policy setup, composing your own app and theming are in
-[Getting started](https://earthal-labs.github.io/regolith-ui/?path=/docs/getting-started--docs).
+[Getting started](https://earthal-labs.github.io/regolith-ui/getting-started/). Coding with an AI assistant?
+`npx skills add earthal-labs/regolith-ui` teaches it the library ([more](docs/ai.md)).
 
 ## What's in it
 
@@ -76,15 +78,16 @@ Bundler and Content Security Policy setup, composing your own app and theming ar
 | **Templates**  | Whole apps from one catalog URL                                          |
 | **Theming**    | Design tokens, ready-made themes and typed theme objects                 |
 
-Headless helpers (catalog loading, styles, legends, filters, time) are also in `/core`, with no React. More:
-[catalog conventions](docs/catalog-conventions.md), [portal API](docs/portal-api.md),
-[web map API](docs/webmap-api.md) and [SECURITY.md](SECURITY.md).
+Headless helpers (catalog loading, styles, legends, filters, time) are also in `/core`, with no React. Guides and APIs
+are on the [docs site](https://earthal-labs.github.io/regolith-ui/) (sources in [docs/](docs/)); see also
+[SECURITY.md](SECURITY.md).
 
 ## Develop
 
 ```bash
 pnpm install    # also builds dist/
 pnpm dev        # the gallery at http://localhost:6006
+pnpm --dir site install && pnpm --dir site dev   # the docs site, from docs/
 pnpm check      # typecheck, lint, format, tests, build and size budget (what CI runs)
 ```
 

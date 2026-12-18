@@ -203,6 +203,9 @@ export function parseItem(json: Json, url: string): PortolanItem {
  * link to that language is read from its translation instead, and the root lists every language offered.
  */
 export async function loadCatalog(url: string, options: LoadOptions = {}): Promise<PortolanCatalog> {
+  // A relative catalog URL (./catalog/catalog.json on a static site) is read from the page's address, so make it
+  // absolute first: child links and asset hrefs resolve against it, and a relative base can't resolve anything.
+  if (typeof globalThis.location?.href === "string") url = resolveHref(url, globalThis.location.href);
   const maxDepth = options.maxDepth ?? 6;
   const seen = new Set<string>();
   const offered: CatalogLanguage[] = [];
