@@ -511,6 +511,7 @@ const messages: Messages = {
   "portal.activity.published": "a publié {name}",
   "portal.activity.removed": "a retiré {name}",
   "portal.activity.restored": "a restauré {name}",
+  "portal.activity.madeFileLinks": "a créé des liens vers les fichiers de {name} pour {days, plural, one {# jour} other {# jours}}",
   "portal.activity.restoredTo": "a restauré {name} à la version {detail}",
   "portal.activity.savedAStyleFor": "a enregistré un style pour {name}",
   "portal.activity.savedTheRole": "a enregistré le rôle {name}",

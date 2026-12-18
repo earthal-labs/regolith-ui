@@ -13,7 +13,8 @@ All notable changes to this project are listed here. The format follows
 - "Links for desktop tools" on an item page whose files are protected (`ItemSharing.protectFiles`): a dialog makes
   signed links to each of the dataset's files, for 1 or 7 days, for tools that can't sign in, and warns that anyone
   with a link can use it until then. Optional `PortalAdapter.fileLinks` (`FileLinks`); http feature `links`
-  (`POST /items/:id/links`). Exports `FileLinksDialog` and `signedFileUrl`.
+  (`POST /items/:id/links`). Exports `FileLinksDialog` and `signedFileUrl`. The activity action `item.links` (detail:
+  the days) reads "made links to Parks's files for 7 days".
 
 ## [0.73.0] - 2026-12-18
 

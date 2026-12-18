@@ -511,6 +511,7 @@ const messages: Messages = {
   "portal.activity.published": "hat {name} veröffentlicht",
   "portal.activity.removed": "hat {name} entfernt",
   "portal.activity.restored": "hat {name} wiederhergestellt",
+  "portal.activity.madeFileLinks": "hat Links zu den Dateien von {name} für {days, plural, one {# Tag} other {# Tage}} erstellt",
   "portal.activity.restoredTo": "hat {name} auf Version {detail} zurückgesetzt",
   "portal.activity.savedAStyleFor": "hat einen Stil für {name} gespeichert",
   "portal.activity.savedTheRole": "hat die Rolle {name} gespeichert",

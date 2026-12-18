@@ -286,6 +286,7 @@ export type ActivityAction =
   | "item.share"
   | "item.owner"
   | "item.restore"
+  | "item.links"
   | "item.style"
   | "item.delete"
   | "role.save"

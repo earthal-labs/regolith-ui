@@ -510,6 +510,7 @@ export const en = {
   "portal.activity.published": "published {name}",
   "portal.activity.removed": "removed {name}",
   "portal.activity.restored": "restored {name}",
+  "portal.activity.madeFileLinks": "made links to {name}'s files for {days, plural, one {# day} other {# days}}",
   "portal.activity.restoredTo": "restored {name} to version {detail}",
   "portal.activity.savedAStyleFor": "saved a style for {name}",
   "portal.activity.savedTheRole": "saved the role {name}",

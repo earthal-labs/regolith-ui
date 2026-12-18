@@ -52,6 +52,8 @@ export function activitySentence(a: ActivityEntry, t: Translate = english): stri
         : t("portal.activity.sharedWithOthers", { name });
     case "item.owner":
       return detail ? t("portal.activity.gaveTo", { name, detail }) : t("portal.activity.gaveToAnother", { name });
+    case "item.links":
+      return t("portal.activity.madeFileLinks", { name, days: Number(detail) || 0 });
     case "item.restore":
       return detail ? t("portal.activity.restoredTo", { name, detail }) : t("portal.activity.restored", { name });
     case "item.style":

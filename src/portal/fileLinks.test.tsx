@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { BASE, fixtureFetch } from "../../test/fixtureFetch";
 import type { PortolanCollection } from "../catalog/types";
 import { PortolanProvider } from "../context/PortolanContext";
+import { activitySentence } from "./activity";
 import { FileLinksAction, signedFileUrl } from "./fileLinks";
 import { createMemoryPortal } from "./memory";
 import { PortalProvider } from "./PortalContext";
@@ -64,6 +65,12 @@ describe("FileLinksAction", () => {
     // The picture isn't a file anyone needs a link to.
     expect(screen.queryByLabelText("thumbnail")).toBeNull();
     expect(screen.getByText(/Anyone with one of these links/)).toBeTruthy();
+  });
+
+  it("reads in the activity log", () => {
+    expect(activitySentence({ at: "", action: "item.links", target: { id: "parks", name: "Parks" }, detail: "7" })).toBe(
+      "made links to Parks's files for 7 days",
+    );
   });
 
   it("isn't offered for public files, or while they move", async () => {

@@ -510,6 +510,7 @@ const messages: Messages = {
   "portal.activity.published": "publicó {name}",
   "portal.activity.removed": "quitó a {name}",
   "portal.activity.restored": "restauró {name}",
+  "portal.activity.madeFileLinks": "creó enlaces a los archivos de {name} por {days, plural, one {# día} other {# días}}",
   "portal.activity.restoredTo": "restauró {name} a la versión {detail}",
   "portal.activity.savedAStyleFor": "guardó un estilo para {name}",
   "portal.activity.savedTheRole": "guardó el rol {name}",
