@@ -118,6 +118,11 @@ export interface ItemSharing {
   access: Access;
   /** Group ids. Only the groups the current user can see are listed. */
   groups: string[];
+  /**
+   * True when sharing only decides who finds the item (catalogs, search, Home), and its files stay open to anyone with
+   * a link to them. The share dialog says so when the item isn't public. Left out: the backend protects what it hides.
+   */
+  filesPublic?: boolean;
 }
 
 /** An item's owner as item pages show them. */
