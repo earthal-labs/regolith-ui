@@ -5,6 +5,7 @@
 //   node scripts/serve-static.mjs storybook-static 6006 &
 //   pnpm smoke                                  (SMOKE_ONLY=components-buttons,catalog for some stories only)
 //   SMOKE_THEME=glass pnpm smoke                (every story in a ready-made theme from src/themes, as the toolbar sets it)
+//   SMOKE_LANGUAGE=de pnpm smoke                (every story with the interface in another language)
 //
 // Needs Playwright with Chromium resolvable (`npm i -g playwright` or NODE_PATH pointing at it).
 import { mkdirSync, readFileSync } from "node:fs";
@@ -22,6 +23,9 @@ const index = await (await fetch(`${base}/index.json`)).json();
 // SMOKE_ONLY=components-buttons,catalog limits the run to stories whose id starts with one of these.
 const only = process.env.SMOKE_ONLY?.split(",").filter(Boolean);
 const theme = process.env.SMOKE_THEME;
+const language = process.env.SMOKE_LANGUAGE;
+const globals = [theme ? `theme:${theme}` : "", language ? `language:${language}` : ""].filter(Boolean).join(";");
+const suffix = [theme, language].filter(Boolean).join("-");
 const stories = Object.values(index.entries).filter((e) => e.type === "story" && (!only || only.some((p) => e.id.startsWith(p))));
 const viewports = [
   { name: "desktop", width: 1280, height: 800 },
@@ -38,9 +42,9 @@ for (const story of stories) {
     const errors = [];
     page.on("pageerror", (e) => errors.push(`pageerror: ${e.message}`));
     page.on("console", (m) => m.type() === "error" && !ignore.test(m.text()) && errors.push(m.text().slice(0, 300)));
-    await page.goto(`${base}/iframe.html?id=${story.id}&viewMode=story${theme ? `&globals=theme:${theme}` : ""}`);
+    await page.goto(`${base}/iframe.html?id=${story.id}&viewMode=story${globals ? `&globals=${globals}` : ""}`);
     await page.waitForTimeout(6000);
-    await page.screenshot({ path: `${out}/${story.id}-${vp.name}${theme ? `-${theme}` : ""}.png` });
+    await page.screenshot({ path: `${out}/${story.id}-${vp.name}${suffix ? `-${suffix}` : ""}.png` });
     await page.addScriptTag({ content: axeSource });
     const result = await page.evaluate(() =>
       // eslint-disable-next-line no-undef
@@ -93,7 +97,7 @@ for (const story of stories) {
       }
     }
     const problems = [...errors, ...violations, ...dialogButtons, ...copyButtons];
-    console.log(`${problems.length ? "FAIL" : "ok  "} ${story.id} [${vp.name}${theme ? `, ${theme}` : ""}]${problems.map((p) => `\n     ${p}`).join("")}`);
+    console.log(`${problems.length ? "FAIL" : "ok  "} ${story.id} [${vp.name}${suffix ? `, ${suffix}` : ""}]${problems.map((p) => `\n     ${p}`).join("")}`);
     if (problems.length) failures++;
     await page.close();
   }
