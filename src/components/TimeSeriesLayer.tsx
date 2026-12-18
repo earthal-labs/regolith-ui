@@ -11,6 +11,7 @@ import { narrowLayerZoom, zoomRange } from "../catalog/zoom";
 import { colorCog, getPMTiles } from "../protocols";
 import { itemsRamp, rasterRamp, type RasterRamp } from "../catalog/colormap";
 import { cogLayerSet } from "./cogLayerSet";
+import { warpedLayerSet } from "./warpedLayerSet";
 import { rasterSymbologyRamp } from "../catalog/symbology";
 import { useRasterSymbologyTarget } from "./useSymbology";
 import { useJson } from "./useJson";
@@ -76,6 +77,7 @@ async function itemSet(
     // Single-band data gets the series' ramp; visual and multi-band COGs keep their own colours.
     const own = rasterRamp(path.asset);
     const use = own && ramp ? ramp : own;
+    if (path.crs) return warpedLayerSet(path.asset.href, path.crs, collectionId, use);
     await colorCog(path.asset.href, use);
     return cogLayerSet(path.asset.href, collectionId, use);
   }
@@ -212,11 +214,11 @@ export function TimeSeriesLayer({
     const at = step && step !== "all" ? itemsAt(steps, step) : items;
     for (const item of at) {
       const p = renderPath({ assets: item.assets, columns: [], raw: {} } as unknown as PortolanCollection);
-      if (p.kind === "cog") return p.asset.href;
+      if (p.kind === "cog") return p;
     }
     return undefined;
   }, [step, steps, items]);
-  useRasterSymbologyTarget(collectionId, base, stepCog);
+  useRasterSymbologyTarget(collectionId, base, stepCog?.asset.href, stepCog?.crs);
   const summaryItem = step && timeSummary ? summaryItemAt(items, step, timeSummary.period, timeSummary.timeZone) : undefined;
   // Frames are keyed by time, or "summary:<item id>" for a whole-period summary.
   const current = summaryItem ? `summary:${summaryItem.id}` : step;

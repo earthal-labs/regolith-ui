@@ -8,7 +8,7 @@ import { gzipSync } from "node:zlib";
 import { build } from "vite";
 
 const root = resolve(import.meta.dirname, "..");
-const external = /^(react|react-dom|maplibre-gl|pmtiles|hyparquet|hyparquet-compressors|geotiff|lucide-react|@protomaps|@geomatico\/|@clerk\/)(\/|$)/;
+const external = /^(react|react-dom|maplibre-gl|pmtiles|hyparquet|hyparquet-compressors|geotiff|proj4|lucide-react|@protomaps|@geomatico\/|@clerk\/)(\/|$)/;
 
 // Budgets in kB, minified and gzipped, for the library's own code (React, MapLibre and the data readers are the app's
 // dependencies and not counted). Set with a little headroom over v0.53.0. Raise one only with a reason in the PR.
@@ -19,17 +19,19 @@ const external = /^(react|react-dom|maplibre-gl|pmtiles|hyparquet|hyparquet-comp
 // v0.65.0 raised them again by the English text of the admin screens (about 3.5 kB): one English table serves every screen.
 // v0.66.0 raised them by the basemap setting every map reads (the provider, the online guard and its English text);
 // the PMTiles basemap styles are a dependency loaded only when such a basemap is shown.
+// v0.68.0 raised them by the warp for rasters in other projections and its table of known systems (about 3 kB); the
+// projection library itself is a dependency loaded only when such a raster is drawn.
 const apps = [
   { name: "one button", code: `import { Button } from "@earthal-labs/regolith-ui"; export const x = Button;`, budget: 2 },
   {
     name: "map with catalog layers",
     code: `import { PortolanProvider, Map, CatalogLayers, Legend } from "@earthal-labs/regolith-ui"; export const x = [PortolanProvider, Map, CatalogLayers, Legend];`,
-    budget: 78,
+    budget: 82,
   },
   {
     name: "catalog explorer template",
     code: `import { CatalogExplorerApp } from "@earthal-labs/regolith-ui"; export const x = CatalogExplorerApp;`,
-    budget: 136,
+    budget: 140,
   },
   { name: "headless core", code: `import { loadCatalog } from "@earthal-labs/regolith-ui/core"; export const x = loadCatalog;`, budget: 5 },
 ];

@@ -28,7 +28,8 @@ export interface AnimatedRasterLayerProps {
 /** The single-band COG asset of an item, if it has one. */
 function itemCog(item: PortolanItem) {
   const path = renderPath({ id: item.id, assets: item.assets, columns: [], raw: {}, itemLinks: [] } as unknown as PortolanCollection);
-  return path.kind === "cog" && isCOG(path.asset) && rasterRamp(path.asset) ? path.asset : undefined;
+  // The animated layer draws Web Mercator frames only; other projections step through TimeSeriesLayer, warped.
+  return path.kind === "cog" && !path.crs && isCOG(path.asset) && rasterRamp(path.asset) ? path.asset : undefined;
 }
 
 /**

@@ -2,7 +2,8 @@ import type { StyleSpecification } from "maplibre-gl";
 import { getPMTiles, registerProtocols } from "../protocols";
 import { applyJoin, setJoinedStep } from "../components/useTableJoin";
 import type { LayerSet } from "../components/useMapLayers";
-import { itemsRamp } from "./colormap";
+import { itemsRamp, rasterRamp } from "./colormap";
+import { colorWarped, warpCog } from "./reproject";
 import type { FetchLike } from "./load";
 import { decodeRasterFrame, rampRGBA, type RasterFrame } from "./rasterFrames";
 import type { RasterRamp } from "./colormap";
@@ -253,6 +254,12 @@ async function makeThumbnail(collection: PortolanCollection, options: ThumbnailO
   if (path.kind === "pmtiles" && collection.bbox) return vectorThumbnail(path.asset.href, collection.bbox, collection, options);
   if (windOf(collection) && options.getItems) return windThumbnail(collection, await options.getItems(collection.id), options);
   if (path.kind === "items" && options.getItems) return rasterThumbnail(await options.getItems(collection.id), options);
+  if (path.kind === "cog" && path.crs) {
+    // Another projection: warp a small overview and colour it as the map does.
+    const warped = await warpCog(path.asset.href, path.crs, { readWidth: THUMB_READ_WIDTH });
+    const rgba = colorWarped(warped.source, warped.indices, rasterRamp(path.asset));
+    return rgbaToDataUrl(warped.grid.width, warped.grid.height, rgba, options.width ?? 480, options.height ?? 320);
+  }
   if (path.kind === "cog") {
     const items: PortolanItem[] = [{ id: collection.id, start: undefined, assets: [path.asset], raw: {} } as unknown as PortolanItem];
     return rasterThumbnail(items, options);

@@ -17,6 +17,8 @@ import { windOf } from "../catalog/wind";
 import { TimeSeriesLayer } from "./TimeSeriesLayer";
 import { applyJoin, useJoinTable, useTableJoin } from "./useTableJoin";
 import { cogLayerSet } from "./cogLayerSet";
+import { warpedLayerSet } from "./warpedLayerSet";
+import type { CrsDefinition } from "../catalog/crs";
 import { useJson } from "./useJson";
 import { ErrorBoundary } from "../ui/ErrorBoundary";
 import { firstBasemapSymbol, useMapLayers, type LayerSet } from "./useMapLayers";
@@ -146,12 +148,57 @@ export function COGLayer({ url, collectionId = url, opacity, ramp }: COGLayerPro
 }
 
 /** A collection's COG with the symbology in effect, registered with the Symbology panel. */
-function StaticCOG({ url, collectionId, opacity, base }: { url: string; collectionId: string; opacity?: number; base: RasterRamp | undefined }) {
+function StaticCOG({
+  url,
+  collectionId,
+  opacity,
+  base,
+  crs,
+}: {
+  url: string;
+  collectionId: string;
+  opacity?: number;
+  base: RasterRamp | undefined;
+  crs?: CrsDefinition;
+}) {
   const { symbologyFor } = usePortolan();
-  useRasterSymbologyTarget(collectionId, base, url);
+  useRasterSymbologyTarget(collectionId, base, url, crs);
   const sym = symbologyFor(collectionId);
   const ramp = useMemo(() => (base ? rasterSymbologyRamp(base, sym) : undefined), [base, sym]);
+  if (crs) return <WarpedCOGLayer url={url} crs={crs} collectionId={collectionId} opacity={opacity} ramp={ramp} />;
   return <COGLayer url={url} collectionId={collectionId} opacity={opacity} ramp={ramp} />;
+}
+
+export interface WarpedCOGLayerProps extends COGLayerProps {
+  /** The COG's coordinate reference system (see `assetCrs`). */
+  crs: CrsDefinition;
+}
+
+/**
+ * A Cloud Optimized GeoTIFF in another projection, warped to Web Mercator in the browser: an overview about a screen
+ * wide is read over range requests and drawn as one image, so zooming far in shows less detail than the file holds.
+ */
+export function WarpedCOGLayer({ url, crs, collectionId = url, opacity, ramp }: WarpedCOGLayerProps): null {
+  const t = useT();
+  const rampKey = ramp ? JSON.stringify(ramp) : "";
+  const crsKey = typeof crs === "string" ? crs : JSON.stringify(crs);
+  const [set, setSet] = useState<LayerSet | null>(null);
+  const [problem, setProblem] = useState<string | null>(null);
+  useEffect(() => {
+    let live = true;
+    warpedLayerSet(url, crs, collectionId, ramp).then(
+      (next) => live && (setSet(next), setProblem(null)),
+      (e: unknown) => live && setProblem(t("render.warpFailed", { message: e instanceof Error ? e.message : String(e) })),
+    );
+    return () => {
+      live = false;
+    };
+    // crs and ramp are compared by value through their keys.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [url, crsKey, collectionId, rampKey, t]);
+  useReportProblem(collectionId, problem);
+  useMapLayers(collectionId, set, opacity);
+  return null;
 }
 
 export interface GeoParquetLayerProps extends CommonLayerProps {
@@ -284,7 +331,7 @@ export function StaticCollectionLayer({ collectionId, styleKey, opacity: opacity
     case "geoparquet":
       return <GeoParquetLayer key={style?.href} url={path.asset.href} styleUrl={style?.href} collectionId={collectionId} opacity={opacity} filter={filter} />;
     case "cog":
-      return <StaticCOG url={path.asset.href} collectionId={collectionId} opacity={opacity} base={rasterRamp(path.asset)} />;
+      return <StaticCOG url={path.asset.href} collectionId={collectionId} opacity={opacity} base={rasterRamp(path.asset)} crs={path.crs} />;
     case "items":
       // Only reached for a single item (CollectionLayer sends two or more to TimeSeriesLayer): draw it as one step.
       return <TimeSeriesLayer collectionId={collectionId} drawSingle />;

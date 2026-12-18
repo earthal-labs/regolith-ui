@@ -40,9 +40,8 @@ describe("loadCatalog on the Portolan reference catalog", () => {
     const byId = Object.fromEntries(all.map((c) => [c.id, renderPath(c)]));
     // A multi-scene collection draws its Web Mercator overview.
     expect(byId["raster/sample-scenes"]).toMatchObject({ kind: "cog", asset: { key: "overview" } });
-    // A single UTM COG can't be drawn by the browser COG protocol.
-    expect(byId["raster/sample-cog"]).toMatchObject({ kind: "none" });
-    expect((byId["raster/sample-cog"] as { reason: string }).reason).toMatch(/EPSG:32618/);
+    // A single UTM COG is warped to Web Mercator in the browser.
+    expect(byId["raster/sample-cog"]).toMatchObject({ kind: "cog", crs: expect.stringContaining("+zone=18") as unknown });
     // Small points with no PMTiles render from the GeoParquet source.
     expect(byId["reference/natural-earth-populated-places"]).toMatchObject({ kind: "geoparquet" });
     // A table without geometry isn't drawable.
