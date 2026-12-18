@@ -39,6 +39,7 @@ All notable changes to this project are listed here. The format follows
 - The home page preview in Organization > Site ignored the interface language's direction.
 - The Account page showed a built-in role's English name in every language. An invite file can now name a built-in
   role in the interface language, and the template to download does.
+- Markdown: links listed one to a line sat closer together than the 24 px that touch targets need.
 - Gallery: the CompareMaps playground started with its divider at the far left.
 
 ## [0.78.0] - 2026-12-18
