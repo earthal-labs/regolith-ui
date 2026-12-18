@@ -205,7 +205,7 @@ function SeriesChart({ series, time, onPick }: { series: Series; time: string | 
       <figcaption id={`${id}-cap`} className="rgl-pointcast__name">
         <span>{series.title}</span>
         <span className="rgl-pointcast__now" aria-live="polite">
-          {series.status === "loading" ? t("forecast.reading") : now !== null && now !== undefined ? `${formatFigure(now)}${unit}` : t("legend.noData")}
+          {series.status === "loading" ? t("forecast.reading") : now !== null && now !== undefined ? `${formatFigure(now, locale)}${unit}` : t("legend.noData")}
         </span>
       </figcaption>
       {series.status !== "empty" ? (
@@ -226,7 +226,7 @@ function SeriesChart({ series, time, onPick }: { series: Series; time: string | 
               <>
                 <span>{label(times[0]!)}</span>
                 <span>
-                  {formatFigure(lo)}–{formatFigure(hi)}
+                  {formatFigure(lo, locale)}–{formatFigure(hi, locale)}
                   {unit}
                 </span>
                 <span>{label(times.at(-1)!)}</span>
@@ -258,7 +258,7 @@ function SeriesChart({ series, time, onPick }: { series: Series; time: string | 
                         {label(v.time)}
                       </Button>
                     </th>
-                    <td>{v.value === null ? "–" : `${formatFigure(v.value)}${unit}`}</td>
+                    <td>{v.value === null ? "–" : `${formatFigure(v.value, locale)}${unit}`}</td>
                   </tr>
                 ))}
               </tbody>

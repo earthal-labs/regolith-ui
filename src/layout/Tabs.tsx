@@ -32,8 +32,11 @@ export function Tabs({ tabs, defaultTab, label, className }: TabsProps) {
 
   const onKey = (e: KeyboardEvent, i: number) => {
     const last = tabs.length - 1;
-    const next =
-      e.key === "ArrowRight" ? (i === last ? 0 : i + 1) : e.key === "ArrowLeft" ? (i === 0 ? last : i - 1) : e.key === "Home" ? 0 : e.key === "End" ? last : -1;
+    // The arrow that points along the row moves on: the left one where the page reads right to left.
+    const rtl = e.currentTarget.closest("[dir]")?.getAttribute("dir") === "rtl";
+    const forward = rtl ? "ArrowLeft" : "ArrowRight";
+    const back = rtl ? "ArrowRight" : "ArrowLeft";
+    const next = e.key === forward ? (i === last ? 0 : i + 1) : e.key === back ? (i === 0 ? last : i - 1) : e.key === "Home" ? 0 : e.key === "End" ? last : -1;
     if (next < 0) return;
     e.preventDefault();
     setActive(tabs[next]!.id);

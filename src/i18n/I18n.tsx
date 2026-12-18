@@ -21,12 +21,22 @@ export const INTERFACE_LANGUAGES: InterfaceLanguage[] = [
   { code: "de", name: "Deutsch" },
   { code: "fr", name: "Français" },
   { code: "es", name: "Español" },
+  { code: "pt", name: "Português" },
+  { code: "zh", name: "简体中文" },
+  { code: "ja", name: "日本語" },
+  { code: "ar", name: "العربية", dir: "rtl" },
+  { code: "hi", name: "हिन्दी" },
 ];
 
 const PACKS: Record<string, () => Promise<{ default: Messages }>> = {
   de: () => import("./packs/de"),
   fr: () => import("./packs/fr"),
   es: () => import("./packs/es"),
+  pt: () => import("./packs/pt"),
+  zh: () => import("./packs/zh"),
+  ja: () => import("./packs/ja"),
+  ar: () => import("./packs/ar"),
+  hi: () => import("./packs/hi"),
 };
 
 const primary = (tag: string) => tag.toLowerCase().split(/[-_]/)[0] ?? "";
@@ -76,10 +86,13 @@ function nameOf(code: string, names?: Record<string, string>): string {
 }
 
 const RTL = new Set(["ar", "he", "fa", "ur", "ps", "dv", "yi"]);
+/** How long a first load waits for its language pack before showing English instead, in ms. */
+const PACK_WAIT = 3000;
 
 /**
  * Sets the interface language for everything inside it. Without one, components show English. Packs other than English
- * load on first use, so an app only downloads the language it shows.
+ * load on first use, so an app only downloads the language it shows; the page stays unseen for that moment instead of
+ * flashing English.
  */
 export function I18nProvider({ language, messages, names, offered, children }: I18nProviderProps): ReactElement {
   const languages = useMemo(() => {
@@ -87,24 +100,38 @@ export function I18nProvider({ language, messages, names, offered, children }: I
     for (const code of Object.keys(messages ?? {})) if (!all.some((l) => l.code === code)) all.push({ code, name: nameOf(code, names) });
     return offered?.length ? all.filter((l) => offered.some((o) => primary(o) === primary(l.code))) : all;
   }, [messages, names, offered]);
-  const locale =
+  const wanted =
     matchLanguage(
       language,
       languages.map((l) => l.code),
     ) ?? "en";
   const [loaded, setLoaded] = useState<{ code: string; messages: Messages } | null>(null);
+  // A pack that failed or is taking too long: its language shows in English rather than hold the page.
+  const [gaveUp, setGaveUp] = useState<string | null>(null);
 
   useEffect(() => {
-    const load = PACKS[primary(locale)];
-    if (!load || loaded?.code === locale) return;
+    const load = PACKS[primary(wanted)];
+    if (!load || loaded?.code === wanted) return;
     let live = true;
+    const timer = setTimeout(() => live && setGaveUp(wanted), PACK_WAIT);
     load()
-      .then((m) => live && setLoaded({ code: locale, messages: m.default }))
-      .catch((e) => console.warn("[regolith-ui] interface language", locale, e));
+      .then((m) => live && setLoaded({ code: wanted, messages: m.default }))
+      .catch((e) => {
+        console.warn("[regolith-ui] interface language", wanted, e);
+        if (live) setGaveUp(wanted);
+      });
     return () => {
       live = false;
+      clearTimeout(timer);
     };
-  }, [locale, loaded?.code]);
+  }, [wanted, loaded?.code]);
+
+  // The language on screen is the one wanted once its text is here. Until then the one already showing stays (a
+  // switch from German to French never passes through English), and on a first load the page waits, unseen.
+  const ready = !PACKS[primary(wanted)] || loaded?.code === wanted || gaveUp === wanted;
+  const [locale, setLocale] = useState(wanted);
+  if (ready && locale !== wanted) setLocale(wanted);
+  const waiting = !ready && locale === wanted;
 
   const value = useMemo<I18nState>(() => {
     const pack = loaded?.code === locale ? loaded.messages : undefined;
@@ -120,7 +147,7 @@ export function I18nProvider({ language, messages, names, offered, children }: I
 
   return (
     <I18nContext.Provider value={value}>
-      <div className="rgl-i18n" lang={locale} dir={value.dir}>
+      <div className="rgl-i18n" lang={locale} dir={value.dir} aria-busy={waiting || undefined} style={waiting ? { visibility: "hidden" } : undefined}>
         {children}
       </div>
     </I18nContext.Provider>

@@ -65,7 +65,7 @@
 }
 .rgl-table th,
 .rgl-table td {
-  text-align: left;
+  text-align: start;
   padding: 0.3rem 0.6rem;
   border-bottom: 1px solid var(--rgl-border);
   vertical-align: top;
@@ -107,7 +107,8 @@
 }
 .rgl-chart__label {
   inline-size: 40%;
-  padding: 0.2rem 0.5rem 0.2rem 0;
+  padding-block: 0.2rem;
+  padding-inline: 0 0.5rem;
   font-weight: 400;
   font-size: var(--rgl-font-md);
   text-align: start;
@@ -200,10 +201,9 @@
   outline: var(--rgl-focus-width, 2px) var(--rgl-focus-style, solid) var(--rgl-focus);
   outline-offset: 1px;
 }
-/* The copy button sits at the card's right edge: open its tooltip leftwards so it stays inside. */
+/* The copy button sits at the card's far edge: open its tooltip back towards the start so it stays inside. */
 .rgl-urls__row .rgl-tooltip {
-  left: auto;
-  right: 0;
+  inset-inline: auto 0;
   transform: none;
 }
 

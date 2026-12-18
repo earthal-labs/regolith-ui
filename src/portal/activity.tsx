@@ -106,7 +106,7 @@ function when(iso: string, t: Translate = english): string {
   if (mins < 1) return t("portal.activity.justNow");
   if (mins < 60) return t("portal.activity.minAgo", { mins });
   if (mins < 24 * 60) return t("portal.activity.hoursAgo", { hours: Math.round(mins / 60) });
-  return d.toLocaleString(undefined, {
+  return d.toLocaleString(t.locale, {
     month: "short",
     day: "numeric",
     year: d.getFullYear() === new Date().getFullYear() ? undefined : "numeric",

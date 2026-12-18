@@ -8,11 +8,16 @@ import { translate } from "./core";
 import { formatMessage, inSentence, listParts, placeholdersOf } from "./format";
 import { matchLanguage } from "./I18n";
 import { en, type MessageKey } from "./messages";
+import ar from "./packs/ar";
 import de from "./packs/de";
 import es from "./packs/es";
 import fr from "./packs/fr";
+import hi from "./packs/hi";
+import ja from "./packs/ja";
+import pt from "./packs/pt";
+import zh from "./packs/zh";
 
-const PACKS = { de, fr, es };
+const PACKS = { de, fr, es, pt, zh, ja, ar, hi };
 const KEYS = Object.keys(en) as MessageKey[];
 
 describe("maintained packs", () => {
@@ -33,6 +38,34 @@ describe("maintained packs", () => {
       expect(broken).toEqual([]);
     });
   }
+
+  it("ar gives every plural the forms Arabic counts with", () => {
+    // Arabic has its own words for one, two, 3 to 10 and 11 to 99: a plural with only "one" and "other" reads wrong.
+    const short = KEYS.filter(
+      (k) => /\{\w+, plural,/.test(ar[k] ?? "") && !["one {", "two {", "few {", "many {", "other {"].every((form) => ar[k]!.includes(form)),
+    );
+    expect(short).toEqual([]);
+  });
+
+  it("fr keeps its spacing: a no-break space before ? ! : ; and inside « », and the typographic apostrophe", () => {
+    const wrong = KEYS.filter((k) => /\S [?!:;](\s|$)|« | »|\p{L}'\p{L}/u.test(fr[k] ?? ""));
+    expect(wrong.map((k) => `${k}: ${fr[k]}`)).toEqual([]);
+  });
+
+  it("writes each language in its own script", () => {
+    // A pack pasted over another, or left in English, fails here: most strings must use the language's letters.
+    const scripts = {
+      zh: /\p{Script=Han}/u,
+      ja: /[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}]/u,
+      ar: /\p{Script=Arabic}/u,
+      hi: /\p{Script=Devanagari}/u,
+    };
+    for (const [code, letters] of Object.entries(scripts)) {
+      const pack = PACKS[code as keyof typeof scripts];
+      const own = KEYS.filter((k) => letters.test(pack[k] ?? "")).length;
+      expect(own / KEYS.length, code).toBeGreaterThan(0.95);
+    }
+  });
 });
 
 describe("formatMessage", () => {
@@ -68,6 +101,8 @@ describe("translate", () => {
   it("matches a wanted language to the nearest one on offer", () => {
     expect(matchLanguage("de-CH", ["en", "de", "fr"])).toBe("de");
     expect(matchLanguage("pt-BR", ["en", "de"])).toBeUndefined();
+    expect(matchLanguage("pt-BR", ["en", "pt"])).toBe("pt");
+    expect(matchLanguage("zh-Hans-CN", ["en", "zh", "ja"])).toBe("zh");
   });
 });
 

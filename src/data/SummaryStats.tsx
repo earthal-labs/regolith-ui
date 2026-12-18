@@ -25,10 +25,10 @@ export interface SummaryStatsProps {
 }
 
 /** Whole numbers with separators below a million, then 1.2M style. */
-export function formatFigure(n: number): string {
+export function formatFigure(n: number, locale?: string): string {
   if (Math.abs(n) >= 1e6) return formatNumber(n);
   const abs = Math.abs(n);
-  return n.toLocaleString(undefined, { maximumFractionDigits: abs < 10 ? 2 : abs < 100 ? 1 : 0 });
+  return n.toLocaleString(locale, { maximumFractionDigits: abs < 10 ? 2 : abs < 100 ? 1 : 0 });
 }
 
 const NAMES = { count: "stats.count", sum: "stats.sum", mean: "stats.mean", min: "stats.min", max: "stats.max" } as const satisfies Record<
@@ -58,11 +58,11 @@ export function SummaryStats({ collectionId, column, stats, inView = false, unit
   if (data.status === "loading") return <Loader label={t("data.readingData")} />;
 
   const figure = (s: Statistic): string => {
-    if (s === "count") return data.rows.length.toLocaleString();
+    if (s === "count") return data.rows.length.toLocaleString(t.locale);
     if (!values.length) return "—";
     const sum = values.reduce((a, b) => a + b, 0);
     const n = s === "sum" ? sum : s === "mean" ? sum / values.length : s === "min" ? Math.min(...values) : Math.max(...values);
-    return formatFigure(n);
+    return formatFigure(n, t.locale);
   };
 
   return (

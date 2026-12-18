@@ -1,13 +1,15 @@
 // Bundle-size budget: builds three small apps against dist/ the way a consumer's bundler would (minified, the
 // library's own dependencies left external) and fails when one grows past its budget. It proves apps pay only for what
 // they import: a page with one Button must not pull in the map. Run after `pnpm build`.
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { gzipSync } from "node:zlib";
 import { build } from "vite";
 
 const root = resolve(import.meta.dirname, "..");
+// The interface language packs, by file name (de, fr, es, pt, zh, ja, ar, hi...); dist names their chunks `de-<hash>`.
+const packs = new Set(readdirSync(join(root, "src/i18n/packs")).map((f) => f.replace(/\.ts$/, "")));
 const external = /^(react|react-dom|maplibre-gl|pmtiles|hyparquet|hyparquet-compressors|geotiff|proj4|lucide-react|@protomaps|@geomatico\/|@clerk\/)(\/|$)/;
 
 // Budgets in kB, minified and gzipped, for the library's own code (React, MapLibre and the data readers are the app's
@@ -25,18 +27,22 @@ const external = /^(react|react-dom|maplibre-gl|pmtiles|hyparquet|hyparquet-comp
 // v0.70.0 raised the map and explorer budgets by 1 kB: maps translate their buttons and basemap place names.
 // v0.74.0 raised the explorer's by 1 kB: item pages offer signed links to protected files.
 // v0.75.0 raised the map's by 1 kB: the English strings every bundle carries grew with access tokens.
+// v0.79.0 raised the map's and the explorer's by 1 kB: 29 messages that components had written in English moved into
+// the English table every bundle carries, and time labels follow the interface language. The five new language packs
+// load on their own, like the first three.
 const apps = [
   { name: "one button", code: `import { Button } from "@earthal-labs/regolith-ui"; export const x = Button;`, budget: 2 },
   {
     name: "map with catalog layers",
     code: `import { PortolanProvider, Map, CatalogLayers, Legend } from "@earthal-labs/regolith-ui"; export const x = [PortolanProvider, Map, CatalogLayers, Legend];`,
-    budget: 85,
+    budget: 86,
   },
   {
     name: "catalog explorer template",
     code: `import { CatalogExplorerApp } from "@earthal-labs/regolith-ui"; export const x = CatalogExplorerApp;`,
     // 143 since v0.78.0: reading a listed style's hosts for the online-basemaps guard, and per-language tab labels.
-    budget: 143,
+    // 144 since v0.79.0: see above.
+    budget: 144,
   },
   { name: "headless core", code: `import { loadCatalog } from "@earthal-labs/regolith-ui/core"; export const x = loadCatalog;`, budget: 5 },
 ];
@@ -67,7 +73,7 @@ try {
     const chunks = (Array.isArray(out) ? out : [out]).flatMap((o) => o.output).filter((f) => f.type === "chunk");
     // The GeoTIFF worker loads only when a COG is drawn, and an interface language pack only when that language is
     // shown (one at a time): neither is part of the first download.
-    const first = chunks.filter((c) => !c.fileName.includes("tiffWorker") && !(c.isDynamicEntry && /^(de|fr|es)\b/.test(c.name)));
+    const first = chunks.filter((c) => !c.fileName.includes("tiffWorker") && !(c.isDynamicEntry && packs.has(c.name.split("-")[0])));
     const kb = first.reduce((sum, c) => sum + gzipSync(c.code).length, 0) / 1024;
     const ok = kb <= app.budget;
     if (!ok) failed = true;

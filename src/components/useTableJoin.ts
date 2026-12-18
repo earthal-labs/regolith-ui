@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { joinColorExpression, loadJoinTable, type JoinedTable, type TableJoin } from "../catalog/table";
 import { stepIndexAt } from "../catalog/time";
 import { usePortolan } from "../context/PortolanContext";
+import { useT } from "../i18n/I18n";
 import type { LayerSet } from "./useMapLayers";
 
 const COLOR_PROP: Partial<Record<LayerSpecification["type"], string>> = {
@@ -107,6 +108,7 @@ export function setJoinedStep(map: MapLibreMap, set: LayerSet, join: TableJoin, 
 /** Keep a layer set's feature state in step with its join table and the shared time. Returns the table's problem, if any. */
 export function useTableJoin(collectionId: string, set: LayerSet | null, join: TableJoin | undefined): string | null {
   const { map, time, setJoin } = usePortolan();
+  const t = useT();
   const { table, error } = useJoinTable(join);
   const joinKey = join ? JSON.stringify(join) : "";
   useEffect(() => {
@@ -127,5 +129,5 @@ export function useTableJoin(collectionId: string, set: LayerSet | null, join: T
     // join is compared through its table.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [map, set, table, step]);
-  return error ? `Could not read the joined table ${join?.url}: ${error.message}` : null;
+  return error ? t("layer.joinFailed", { url: join?.url ?? "", message: error.message }) : null;
 }

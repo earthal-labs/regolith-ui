@@ -79,9 +79,9 @@ export function describeChanges(changes: string[], t: Translate = english, local
   return list.charAt(0).toLocaleUpperCase(locale) + list.slice(1);
 }
 
-function formatWhen(iso: string): string {
+function formatWhen(iso: string, locale?: string): string {
   const d = new Date(iso);
-  return Number.isNaN(d.getTime()) ? iso : d.toLocaleString(undefined, { year: "numeric", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+  return Number.isNaN(d.getTime()) ? iso : d.toLocaleString(locale, { year: "numeric", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
 }
 
 export interface ItemHistoryProps {
@@ -123,7 +123,7 @@ export function ItemHistory({ versions, loading, onRestore, title, headingLevel 
             </Chip>
           ) : undefined,
           meta: [
-            formatWhen(v.created),
+            formatWhen(v.created, locale),
             v.message ?? (v.version === first ? t("history.first") : describeChanges(v.changes, t, locale)),
             v.size ? formatBytes(v.size) : "",
           ]
@@ -145,7 +145,7 @@ export function ItemHistory({ versions, loading, onRestore, title, headingLevel 
           confirmLabel={t("history.restore")}
           onConfirm={() => onRestore(asking.version)}
         >
-          <p>{t("history.restoreText", { name: title ? `\u201c${title}\u201d` : t("history.theDataset"), when: formatWhen(asking.created) })}</p>
+          <p>{t("history.restoreText", { name: title ? `\u201c${title}\u201d` : t("history.theDataset"), when: formatWhen(asking.created, locale) })}</p>
         </ConfirmDialog>
       ) : null}
     </>

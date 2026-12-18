@@ -1,5 +1,7 @@
 // Reading a spreadsheet of people to invite: a small CSV parser, the column guessing, and the per-row checks that
 // BulkInviteDialog shows before anything is sent. Plain functions, so a backend or a script can reuse them.
+import { english, type Translate } from "../i18n/core";
+import { roleWords } from "./privileges";
 import type { Invitation, PortalRole, PortalUser } from "./types";
 
 /** The most people one file may list. */
@@ -90,10 +92,13 @@ export function downloadCsv(name: string, text: string): void {
 }
 
 /** A file to start from: the header row and an example per role, all at example.org (which is never invited). */
-export function inviteTemplateCsv(roles: PortalRole[]): string {
-  const examples = (roles.length ? roles : [{ id: "viewer", title: "Viewer" }]).slice(0, 4);
+export function inviteTemplateCsv(roles: PortalRole[], t: Translate = english): string {
+  const examples = (roles.length ? roles : [{ id: "viewer", title: "Viewer", privileges: [] }]).slice(0, 4);
   const people = ["Alex Rivera", "Sam Lee", "Jordan Patel", "Casey Morgan"];
-  return toCsv([["email", "name", "role"], ...examples.map((r, i) => [`${people[i]!.split(" ")[0]!.toLowerCase()}@example.org`, people[i], r.title])]);
+  return toCsv([
+    ["email", "name", "role"],
+    ...examples.map((r, i) => [`${people[i]!.split(" ")[0]!.toLowerCase()}@example.org`, people[i], roleWords(r, t).title]),
+  ]);
 }
 
 export type InviteRowStatus = "ready" | "member" | "invited" | "duplicate" | "error";
@@ -128,6 +133,8 @@ export interface PlanInvitesOptions {
   existing?: PortalUser[];
   /** Default MAX_CSV_INVITES. */
   maxRows?: number;
+  /** The language for the problems it reports. Default English. */
+  t?: Translate;
 }
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -170,31 +177,32 @@ function cleanEmail(raw: string): string {
  * takes `defaultRole`), not listed twice, and not already a member or invited. The file may have a header row (email,
  * name or first and last name, role, in any order, other columns ignored) or none (email, name, role).
  */
-export function planInvites(text: string, { roles, defaultRole, existing = [], maxRows = MAX_CSV_INVITES }: PlanInvitesOptions): InvitePlan {
+export function planInvites(text: string, { roles, defaultRole, existing = [], maxRows = MAX_CSV_INVITES, t = english }: PlanInvitesOptions): InvitePlan {
   const counts: Record<InviteRowStatus, number> = { ready: 0, member: 0, invited: 0, duplicate: 0, error: 0 };
   const empty = (problem: string): InvitePlan => ({ rows: [], problem, invitations: [], counts });
   const table = parseCsv(text);
-  if (!table.length) return empty("The file is empty. Add one person per row: email, name and role.");
+  if (!table.length) return empty(t("portal.csv.empty"));
 
   const head = table[0]!.map((c) => HEADERS[key(c)]);
   const hasHeader = head.includes("email");
-  if (!hasHeader && !table[0]!.some((c) => EMAIL_RE.test(cleanEmail(c))))
-    return empty("No email column found. Add a header row with email, name and role, or download the template.");
+  if (!hasHeader && !table[0]!.some((c) => EMAIL_RE.test(cleanEmail(c)))) return empty(t("portal.csv.noEmailColumn"));
   const col = (k: "email" | "name" | "first" | "last" | "role") =>
     hasHeader ? head.indexOf(k) : (({ email: 0, name: 1, role: 2 } as Record<string, number>)[k] ?? -1);
   const at = { email: col("email"), name: col("name"), first: col("first"), last: col("last"), role: col("role") };
   const body = hasHeader ? table.slice(1) : table;
-  if (!body.length) return empty("The file has a header but nobody under it.");
-  if (body.length > maxRows) return empty(`The file lists ${body.length.toLocaleString()} people. Invite at most ${maxRows.toLocaleString()} at a time.`);
+  if (!body.length) return empty(t("portal.csv.headerOnly"));
+  if (body.length > maxRows) return empty(t("portal.csv.tooMany", { count: body.length, max: maxRows }));
 
   const byKey = new Map<string, PortalRole>();
   for (const r of roles) {
     byKey.set(r.id.toLowerCase(), r);
     byKey.set(r.title.toLowerCase(), r);
+    // A built-in role also answers to its name in the interface language, as the member list shows it.
+    byKey.set(roleWords(r, t).title.toLowerCase(), r);
   }
   const known = new Map(existing.filter((u) => u.email).map((u) => [u.email!.toLowerCase(), u]));
   const seen = new Map<string, number>();
-  const roleNames = roles.map((r) => r.title).join(", ");
+  const roleNames = roles.map((r) => roleWords(r, t).title).join(", ");
   const get = (cells: string[], i: number) => (i >= 0 ? (cells[i] ?? "").trim() : "");
 
   const rows: InviteRow[] = body.map((cells, i) => {
@@ -205,16 +213,20 @@ export function planInvites(text: string, { roles, defaultRole, existing = [], m
     const role = roleText ? byKey.get(roleText.toLowerCase()) : roles.find((r) => r.id === defaultRole);
     const out = (status: InviteRowStatus, message?: string): InviteRow => ({ row, email, name, role: role?.id ?? (roleText || defaultRole), status, message });
 
-    if (!email) return out("error", "No email");
-    if (!EMAIL_RE.test(email) || email.length > 254) return out("error", "Not an email address");
-    if (EXAMPLE_DOMAIN.test(email)) return out("error", "Example address from the template");
-    if (!role) return out("error", roleText ? `Unknown role “${roleText}”. Use ${roleNames}.` : "Choose a role for rows without one");
-    if (name && name.length > MAX_NAME) return out("error", `Name is over ${MAX_NAME} characters`);
+    if (!email) return out("error", t("portal.csv.noEmail"));
+    if (!EMAIL_RE.test(email) || email.length > 254) return out("error", t("portal.csv.notAnEmail"));
+    if (EXAMPLE_DOMAIN.test(email)) return out("error", t("portal.csv.exampleAddress"));
+    if (!role) return out("error", roleText ? t("portal.csv.unknownRole", { role: roleText, roles: roleNames }) : t("portal.csv.chooseRole"));
+    if (name && name.length > MAX_NAME) return out("error", t("portal.csv.nameTooLong", { max: MAX_NAME }));
     const first = seen.get(email);
-    if (first !== undefined) return out("duplicate", `Also on row ${first}`);
+    if (first !== undefined) return out("duplicate", t("portal.csv.alsoOnRow", { row: first }));
     seen.set(email, row);
     const member = known.get(email);
-    if (member) return out(member.status === "invited" ? "invited" : "member", member.status === "invited" ? "Already invited" : "Already a member");
+    if (member)
+      return out(
+        member.status === "invited" ? "invited" : "member",
+        member.status === "invited" ? t("portal.csv.alreadyInvited") : t("portal.csv.alreadyMember"),
+      );
     return out("ready");
   });
   for (const r of rows) counts[r.status]++;

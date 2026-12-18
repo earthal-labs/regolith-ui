@@ -268,7 +268,7 @@ export function DataCatalog({
                 />
                 <IconButton
                   label={t("catalog.list")}
-                  icon={<List size={16} aria-hidden="true" />}
+                  icon={<List size={16} aria-hidden="true" className="rgl-mirror" />}
                   aria-pressed={layout === "list"}
                   onClick={() => setLayout("list")}
                 />

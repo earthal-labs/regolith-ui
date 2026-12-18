@@ -209,32 +209,45 @@ export function stepDay(iso: string, options: ShortTimeOptions = {}): string {
   return ymd(new Date(instantMs(iso)), scale === "date" ? "UTC" : options.timeZone);
 }
 
+const isEnglish = (locale: string | undefined): boolean => !locale || /^en\b/i.test(locale);
+
 /**
  * The day part of a label, always in one form: weekday and day of the month ("Wed 10"), with the month when asked
- * ("Wed Dec 10") and the year when it isn't this year ("Thu Mar 4, 1999").
+ * ("Wed Dec 10") and the year when it isn't this year ("Thu Mar 4, 1999"). Other languages keep the same parts in
+ * their own order ("Mi., 10. Dez.", "12月10日(水)").
  */
 export function shortDay(iso: string, options: ShortTimeOptions = {}): string {
   const key = stepDay(iso, options);
   const at = new Date(key + "T12:00:00Z");
   const thisYear = ymd(options.now ?? new Date()).slice(0, 4);
   const withYear = key.slice(0, 4) !== thisYear;
+  if (!isEnglish(options.locale)) {
+    const parts: Intl.DateTimeFormatOptions = { weekday: "short", day: "numeric", ...(options.withMonth || withYear ? { month: "short" } : {}) };
+    return at.toLocaleDateString(options.locale, { timeZone: "UTC", ...parts, ...(withYear ? { year: "numeric" } : {}) });
+  }
   const part = (o: Intl.DateTimeFormatOptions) => at.toLocaleDateString(options.locale ?? "en-US", { timeZone: "UTC", ...o });
   const month = options.withMonth || withYear ? `${part({ month: "short" })} ` : "";
   return `${part({ weekday: "short" })} ${month}${part({ day: "numeric" })}${withYear ? `, ${key.slice(0, 4)}` : ""}`;
 }
 
-/** The hour part of a label: "3 PM", or "3:30 PM" off the hour. */
+/** The hour part of a label: "3 PM", or "3:30 PM" off the hour. A language that writes a bare number for the hour gets "15:00". */
 export function shortHour(iso: string, options: ShortTimeOptions = {}): string {
   const d = new Date(instantMs(iso));
   const onHour = d.getUTCMinutes() === 0;
-  return d.toLocaleTimeString(options.locale ?? "en-US", { timeZone: options.timeZone, hour: "numeric", ...(onHour ? {} : { minute: "2-digit" }) });
+  const format = (minutes: boolean) =>
+    d.toLocaleTimeString(options.locale ?? "en-US", { timeZone: options.timeZone, hour: "numeric", ...(minutes ? { minute: "2-digit" } : {}) });
+  const hour = format(!onHour);
+  return /^\d+$/.test(hour) ? format(true) : hour;
 }
 
 /** A step's label in one consistent form: "Wed 10" for daily data, "Wed 10, 3 PM" for hours. */
 export function shortTime(iso: string, options: ShortTimeOptions = {}): string {
   const scale = options.scale ?? timeScale([iso]);
   const day = shortDay(iso, { ...options, scale });
-  return scale === "date" ? day : `${day}, ${shortHour(iso, options)}`;
+  // Chinese, Japanese and Korean put no comma between a date and its time; Arabic, Persian and Urdu have their own comma.
+  const locale = options.locale ?? "";
+  const between = /^(zh|ja|ko)\b/i.test(locale) ? " " : /^(ar|fa|ur)\b/i.test(locale) ? "\u060c " : ", ";
+  return scale === "date" ? day : `${day}${between}${shortHour(iso, options)}`;
 }
 
 /** Whether a list of steps spans more than about a month, so day labels need the month. */
@@ -273,6 +286,13 @@ export function timeTicks(times: string[], options: ShortTimeOptions = {}): Time
   return times.map((t, i) => ({ label: shortDay(t, opts), from: i, to: i }));
 }
 
+/** A label's length in Latin letters: Chinese, Japanese and Korean characters are about twice as wide. */
+function labelUnits(label: string): number {
+  let units = 0;
+  for (const ch of label) units += /[\u1100-\u11ff\u2e80-\u9fff\uac00-\ud7af\uf900-\ufaff\uff00-\uff60]/.test(ch) ? 1.9 : 1;
+  return units;
+}
+
 /**
  * Pick ticks that fit a slider `width` pixels wide without overlapping, centring each on the stretch it covers.
  * Labels keep an even rhythm: every tick if they fit, else every 2nd, 3rd... whole stretch. A partial first or last
@@ -292,7 +312,7 @@ export function fitTicks(ticks: TimeTick[], steps: number | number[], width: num
     const point = t.from === t.to;
     const start = px(t.from);
     const end = point ? start : t.to >= count - 1 ? px(t.to) : px(t.to + 1);
-    const w = Math.min(width, t.label.length * charWidth);
+    const w = Math.min(width, labelUnits(t.label) * charWidth);
     const centre = point ? px(t.from) : (start + end) / 2;
     const left = Math.max(0, Math.min(width - w, centre - w / 2));
     return { tick: t, left, right: left + w, point, span: end - start, partial: false, centre };

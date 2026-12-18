@@ -29,6 +29,27 @@ describe("short time labels", () => {
     expect(shortTime("2026-12-10T02:00:00Z", { now, timeZone: "America/New_York" })).toBe("Wed 9, 9 PM");
   });
 
+  it("keeps the same parts in other languages, in each language's own order", () => {
+    const o = { now, timeZone: "UTC" };
+    expect(shortDay("2026-12-09T00:00:00Z", { ...o, locale: "de" })).toBe("Mi., 9.");
+    expect(shortDay("2026-12-25T00:00:00Z", { ...o, locale: "ja", withMonth: true })).toBe("12月25日(金)");
+    expect(shortDay("1999-03-04T00:00:00Z", { ...o, locale: "zh" })).toBe("1999年3月4日周四");
+    // No comma between a date and its time in Chinese and Japanese; Arabic uses its own comma.
+    expect(shortTime("2026-12-09T15:00:00Z", { ...o, locale: "ja" })).toBe("9日(水) 15時");
+    expect(shortTime("2026-12-09T15:00:00Z", { ...o, locale: "ar" })).toContain("\u060c 3");
+    // A language that writes a bare number for the hour gets the minutes, so "15" can't be read as a day.
+    expect(shortTime("2026-12-09T15:00:00Z", { ...o, locale: "es" })).toBe("mié 9, 15:00");
+    expect(shortTime("2026-12-09T15:00:00Z", { ...o, locale: "pt" })).toBe("qua., 9, 15:00");
+  });
+
+  it("gives wide scripts the room they need on the slider", () => {
+    const days = Array.from({ length: 10 }, (_, i) => `2026-12-${String(9 + i).padStart(2, "0")}T00:00:00Z`);
+    const latin = fitTicks(timeTicks(days, { now, locale: "en" }), days.length, 420).length;
+    const cjk = fitTicks(timeTicks(days, { now, locale: "ja" }), days.length, 420).length;
+    expect(cjk).toBeLessThanOrEqual(latin);
+    expect(cjk).toBeGreaterThan(0);
+  });
+
   it("offers one tick per day under hourly steps, and fits them without overlap", () => {
     // 3 hours of the 8th, then two full days.
     const hours = Array.from({ length: 51 }, (_, h) => new Date(Date.UTC(2026, 11, 8, 21 + h)).toISOString());

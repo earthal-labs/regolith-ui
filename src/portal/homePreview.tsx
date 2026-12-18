@@ -5,7 +5,7 @@ import { useSiteBrand } from "./brand";
 import { brandImageOk } from "./brandCore";
 import { HomePage } from "./home";
 import type { HomeContent } from "./types";
-import { useT } from "../i18n/I18n";
+import { useI18n, useT } from "../i18n/I18n";
 
 /** The size the preview lays the page out at before shrinking it to fit: a laptop screen. */
 const PAGE_W = 1280;
@@ -63,9 +63,16 @@ export function HomePreview({ home, defaults }: HomePreviewProps): ReactElement 
  * rules see the frame's width. Styles added to this page later (a bundler's, the site's accent) follow it in.
  */
 function PreviewFrame({ width, height, scale, children }: { width: number; height: number; scale: number; children: ReactNode }): ReactElement {
-  const t = useT();
+  const { t, locale, dir } = useI18n();
   const frame = useRef<HTMLIFrameElement>(null);
   const [body, setBody] = useState<HTMLElement | null>(null);
+  // The frame is its own document: it needs the page's language and reading direction said again.
+  useEffect(() => {
+    const root = body?.ownerDocument.documentElement;
+    if (!root) return;
+    root.lang = locale;
+    root.dir = dir;
+  }, [body, locale, dir]);
   useEffect(() => {
     const el = frame.current;
     const doc = el?.contentDocument;

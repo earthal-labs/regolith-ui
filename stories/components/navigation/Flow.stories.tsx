@@ -28,7 +28,7 @@ export const Playground: Story = {
                 fullWidth
                 style={{ justifyContent: "space-between" }}
                 onClick={() => setOpen(n)}
-                iconEnd={<ChevronRight size={16} aria-hidden="true" />}
+                iconEnd={<ChevronRight size={16} aria-hidden="true" className="rgl-mirror" />}
               >
                 {n}
               </Button>

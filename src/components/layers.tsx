@@ -1,5 +1,5 @@
 import type { FilterSpecification, StyleSpecification } from "maplibre-gl";
-import { useEffect, useMemo, useState, type ReactElement } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactElement } from "react";
 import { readGeoParquetCached } from "../catalog/geoparquet";
 import { renderPath } from "../catalog/render";
 import { fallbackVectorLayers, namespaceFor, prepareStyle } from "../catalog/style";
@@ -65,6 +65,8 @@ export function PMTilesLayer({ url, styleUrl, collectionId = url, opacity, filte
   const [vectorLayers, setVectorLayers] = useState<string[] | null>(null);
   const [tileFields, setTileFields] = useState<Record<string, string> | undefined>(undefined);
   const [problem, setLocalProblem] = useState<string | null>(null);
+  const tr = useRef(useT());
+  tr.current = useT();
   const joinKey = join ? JSON.stringify(join) : "";
   // A join without a colour gets a ramp over its data, so wait for the table before drawing. (The table is cached,
   // so reading it here too for the Symbology panel costs nothing extra.)
@@ -89,7 +91,9 @@ export function PMTilesLayer({ url, styleUrl, collectionId = url, opacity, filte
         setTileFields(Object.assign({}, ...layers.map((l) => l.fields ?? {})) as Record<string, string>);
       })
       // With a style the layers are known anyway: a metadata failure only costs the field list.
-      .catch((e: unknown) => live && !styleUrl && setLocalProblem(`Could not read ${url}: ${String(e)}`));
+      .catch(
+        (e: unknown) => live && !styleUrl && setLocalProblem(tr.current("layer.readFailed", { url, message: e instanceof Error ? e.message : String(e) })),
+      );
     return () => {
       live = false;
     };
@@ -213,13 +217,15 @@ export function GeoParquetLayer({ url, styleUrl, collectionId = url, opacity, fi
   const style = useJson<StyleSpecification>(styleUrl);
   const [data, setData] = useState<GeoJSON.FeatureCollection | null>(null);
   const [problem, setLocalProblem] = useState<string | null>(null);
+  const tr = useRef(useT());
+  tr.current = useT();
 
   useEffect(() => {
     let live = true;
     setData(null);
     readGeoParquetCached(url)
       .then((fc) => live && setData(fc))
-      .catch((e: unknown) => live && setLocalProblem(`Could not read ${url}: ${e instanceof Error ? e.message : String(e)}`));
+      .catch((e: unknown) => live && setLocalProblem(tr.current("layer.readFailed", { url, message: e instanceof Error ? e.message : String(e) })));
     return () => {
       live = false;
     };

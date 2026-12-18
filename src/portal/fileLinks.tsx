@@ -59,7 +59,7 @@ export function FileLinksDialog({ open, onClose, collection }: FileLinksDialogPr
       throw e;
     }
   };
-  const until = links ? new Date(links.expires).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" }) : "";
+  const until = links ? new Date(links.expires).toLocaleString(t.locale, { dateStyle: "medium", timeStyle: "short" }) : "";
   return (
     <Dialog
       open={open}

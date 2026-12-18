@@ -13,6 +13,7 @@ import { CapIcon } from "../ui/CapIcon";
 import { ConfirmDialog } from "../ui/ConfirmDialog";
 import { EmptyState, Skeleton } from "../ui/Skeleton";
 import { usePortal, usePortalQuery } from "./PortalContext";
+import { roleWords } from "./privileges";
 import { AccessTokens } from "./tokens";
 import type { PortalGroup, PortalSelf, ProfileEdit } from "./types";
 import { Button, ButtonLink } from "../ui/Button";
@@ -94,8 +95,8 @@ export function AccountSettings({ accountHref, headingLevel = 2, title, classNam
         ]
       : []),
   ];
-  const roleName = role?.title ?? self.role;
-  const count = (list: unknown[] | undefined) => (list ? list.length.toLocaleString() : "–");
+  const roleName = role ? roleWords(role, t).title : self.role;
+  const count = (list: unknown[] | undefined) => (list ? list.length.toLocaleString(t.locale) : "–");
   return (
     <div className={["rgl-settings rgl-acct", className].filter(Boolean).join(" ")}>
       {head}

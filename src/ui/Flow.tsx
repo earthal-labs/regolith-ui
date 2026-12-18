@@ -42,7 +42,7 @@ export function Flow({ children, detail, detailTitle, onBack, backLabel: backLab
       {opened ? (
         <div className="rgl-flow__detail">
           <div className="rgl-flow__bar">
-            <Button variant="quiet" ref={backRef} onClick={onBack} icon={<ChevronLeft size={16} aria-hidden="true" />}>
+            <Button variant="quiet" ref={backRef} onClick={onBack} icon={<ChevronLeft size={16} aria-hidden="true" className="rgl-mirror" />}>
               {backLabel}
             </Button>
             {detailTitle ? <span className="rgl-flow__title">{detailTitle}</span> : null}

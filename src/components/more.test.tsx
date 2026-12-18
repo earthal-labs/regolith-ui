@@ -158,6 +158,25 @@ describe("layout", () => {
     expect(screen.getByRole("tabpanel").textContent).toBe("second");
   });
 
+  it("Tabs move on with the left arrow where the page reads right to left", () => {
+    render(
+      <div dir="rtl">
+        <Tabs
+          label="Data"
+          tabs={[
+            { id: "a", label: "A", content: "first" },
+            { id: "b", label: "B", content: "second" },
+            { id: "c", label: "C", content: "third" },
+          ]}
+        />
+      </div>,
+    );
+    fireEvent.keyDown(screen.getByRole("tab", { name: "A" }), { key: "ArrowLeft" });
+    expect(screen.getByRole("tab", { name: "B" }).getAttribute("aria-selected")).toBe("true");
+    fireEvent.keyDown(screen.getByRole("tab", { name: "B" }), { key: "ArrowRight" });
+    expect(screen.getByRole("tab", { name: "A" }).getAttribute("aria-selected")).toBe("true");
+  });
+
   it("ActionPanels opens one panel at a time and closes", () => {
     render(
       <ActionPanels

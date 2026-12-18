@@ -1,8 +1,20 @@
 # Interface languages
 
-The library's own text (buttons, menus, empty states, screen-reader labels) comes in English, German, French and
-Spanish. Catalog text (titles, descriptions) is the catalog's: publish translated copies of it as the Portolan spec
-describes, and the language menu offers those too.
+The library's own text (buttons, menus, empty states, screen-reader labels) comes in nine languages. Catalog text
+(titles, descriptions) is the catalog's: publish translated copies of it as the Portolan spec describes, and the
+language menu offers those too.
+
+| Tag  | Language  | Notes                                                                           |
+| ---- | --------- | ------------------------------------------------------------------------------- |
+| `en` | English   | The source text                                                                 |
+| `de` | Deutsch   | Formal address                                                                  |
+| `fr` | Français  | Formal address, French spacing before `: ; ? !`                                 |
+| `es` | Español   | Formal address                                                                  |
+| `pt` | Português | Brazilian spelling; also shown for `pt-PT`                                      |
+| `zh` | 简体中文  | Simplified Chinese; also shown for `zh-TW` and `zh-Hant` until they have a pack |
+| `ja` | 日本語    | Polite form                                                                     |
+| `ar` | العربية   | Modern Standard Arabic, right to left                                           |
+| `hi` | हिन्दी     | Formal address                                                                  |
 
 ## Use
 
@@ -14,9 +26,9 @@ Maps follow the same choice: their buttons (zoom, compass, sources) use the inte
 place names use the catalog's language where the basemap's tiles carry it (`name:de`, `name:fr` ...), else the
 basemap's own label.
 
-A catalog published in a language that has no interface pack (the Portolan reference catalog has an Arabic copy, for
-one) shows its own text in that language, in its own direction, inside an English interface. Add the language with
-`messages` (below) to translate the interface as well.
+A catalog published in a language that has no interface pack (Hebrew, say) shows its own text in that language, in
+its own direction, inside an English interface. Add the language with `messages` (below) to translate the interface
+as well.
 
 ```tsx
 <CatalogPortalApp catalogUrl="/catalog.json" language="auto" interfaceLanguages={["en", "de", "fr"]} />
@@ -37,8 +49,19 @@ Outside a template, wrap your components in `I18nProvider`:
 </I18nProvider>
 ```
 
-Without a provider everything is English. German, French and Spanish load on first use, so an app only downloads the
-language it shows.
+Without a provider everything is English. Every other language loads on first use, so an app only downloads the
+language it shows. The page stays unseen until its language arrives (three seconds at most), so it never flashes
+English.
+
+## Right to left
+
+Arabic (and any language you add whose tag is Hebrew, Persian or Urdu) sets `dir="rtl"` on the provider's wrapper,
+and the layout mirrors: panels, menus, tables, switches and the arrows that mean back and next. What shows a
+measurement stays left to right in every language, as on a printed chart: time sliders, the compare divider and its
+left and right maps, colour ramps and histograms, coordinates, the scale bar and the map itself.
+
+In your own styles, use logical properties (`margin-inline-start`, `inset-inline-end`, `text-align: start`) and they
+follow. Give an icon that points back or forward the class `rgl-mirror`.
 
 ## Change a string, or add a language
 
@@ -78,7 +101,10 @@ Keep every `{placeholder}` of the English text, and an `other` form in every plu
 1. Copy `src/i18n/packs/de.ts` to `src/i18n/packs/<tag>.ts` and translate every value.
 2. Add the language to `INTERFACE_LANGUAGES` and `PACKS` in `src/i18n/I18n.tsx`, and to `PACKS` in
    `src/i18n/i18n.test.ts`.
-3. `pnpm check`. The tests fail on a missing key, an extra key, a lost placeholder or a plural without `other`.
+3. `pnpm check`. The tests fail on a missing key, an extra key, a lost placeholder or a plural without `other`; on
+   text left in another script (Chinese, Japanese, Arabic, Hindi); on an Arabic plural without all its forms; and on
+   French that lost its spacing.
+4. Look at it: `SMOKE_LANGUAGE=<tag> pnpm smoke` runs every gallery story in the language and saves screenshots.
 
 ## Adding text to a component
 

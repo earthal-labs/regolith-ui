@@ -32,12 +32,14 @@
   border-radius: 2px;
   border: 1px solid rgb(0 0 0 / 0.2);
 }
+/* A ramp runs low to high from the left in every language, like a chart's axis, and its labels follow it. */
 .rgl-legend__ramp-labels {
   list-style: none;
   margin: 0.2rem 0 0;
   padding: 0;
   display: flex;
   justify-content: space-between;
+  direction: ltr;
   font-size: var(--rgl-font-xs);
   color: var(--rgl-muted);
 }
@@ -68,7 +70,7 @@
 .rgl-map__loading {
   position: absolute;
   top: 0.6rem;
-  left: 0.6rem;
+  inset-inline-start: 0.6rem;
   padding: 0.3rem 0.65rem;
   border-radius: var(--rgl-radius-pill);
   background: var(--rgl-raised, var(--rgl-bg));
@@ -146,6 +148,7 @@
   font-variant-numeric: tabular-nums;
   line-height: 1.2;
 }
+/* Time runs from the left in every language, like a chart's axis: the slider and its labels are not mirrored. */
 .rgl-time__range {
   display: block;
   width: 100%;
@@ -154,9 +157,11 @@
   accent-color: var(--rgl-accent);
   cursor: pointer;
   touch-action: pan-y;
+  direction: ltr;
 }
 .rgl-time__ticks {
   position: relative;
+  direction: ltr;
   height: 1.1rem;
   /* Line the ticks up with the slider's thumb travel (thumb about 16px wide). */
   margin: 0 8px;
@@ -167,6 +172,8 @@
   position: absolute;
   top: 0;
   white-space: nowrap;
+  /* Each label still reads its own way (an Arabic day before its number). */
+  unicode-bidi: plaintext;
 }
 .rgl-time__tick[data-current] {
   color: var(--rgl-text);
@@ -228,10 +235,11 @@
   font-size: var(--rgl-font-sm);
 }
 .rgl-feature__table th {
-  text-align: left;
+  text-align: start;
   font-weight: 600;
   color: var(--rgl-muted);
-  padding: 0.2rem 0.75rem 0.2rem 0;
+  padding-block: 0.2rem;
+  padding-inline: 0 0.75rem;
   vertical-align: top;
 }
 .rgl-feature__table td {
@@ -253,7 +261,8 @@
   z-index: 3;
   inset-inline: 0.5rem;
   inset-block-end: 0.5rem;
-  padding: 0.5rem 0.5rem 0.75rem 1rem;
+  padding-block: 0.5rem 0.75rem;
+  padding-inline: 1rem 0.5rem;
   background: var(--rgl-raised, var(--rgl-bg));
   -webkit-backdrop-filter: var(--rgl-raised-blur, none);
   backdrop-filter: var(--rgl-raised-blur, none);
@@ -277,6 +286,12 @@
   width: 2.5rem;
   height: 2.5rem;
 }
+/* Coordinates, the scale bar and map credits are written left to right in every language. */
+.rgl-coords,
+.rgl-map .maplibregl-ctrl-scale,
+.rgl-map .maplibregl-ctrl-attrib {
+  direction: ltr;
+}
 .rgl-coords {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -287,7 +302,7 @@
   border-radius: 3px;
 }
 .rgl-coords__zoom {
-  margin-left: 0.5rem;
+  margin-inline-start: 0.5rem;
 }
 .rgl-info__thumb {
   width: 100%;

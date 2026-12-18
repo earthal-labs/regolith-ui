@@ -72,7 +72,7 @@ export function FeatureTimeline({ collectionId, featureKey, column, unit, format
   // Choosing a day goes to the middle of that day where the viewer is, not to its midnight UTC (the evening before, in
   // the Americas), so the slider, the map and this row agree.
   // One width for every value, so the bars share a scale and long values never push past the edge.
-  const valueWidth = `${Math.max(...series.map((s) => formatFigure(s.value).length))}ch`;
+  const valueWidth = `${Math.max(...series.map((s) => formatFigure(s.value, locale).length))}ch`;
   const pick = (iso: string) => setTime(scale === "date" ? dayMidpoint(iso) : iso);
 
   return (
@@ -108,7 +108,7 @@ export function FeatureTimeline({ collectionId, featureKey, column, unit, format
                     <span className="rgl-chart__bar" style={{ inlineSize: `${((s.value - lo) / span) * 100}%` }} />
                   </span>
                   <span className="rgl-chart__value" style={{ minInlineSize: valueWidth }}>
-                    {formatFigure(s.value)}
+                    {formatFigure(s.value, locale)}
                   </span>
                 </td>
               </tr>

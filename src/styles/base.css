@@ -112,6 +112,10 @@
   color: var(--rgl-error);
   margin: 0;
 }
+/* An arrow that means back, forward, previous or next points the other way on a page that reads right to left. */
+[dir="rtl"] .rgl-mirror {
+  transform: scaleX(-1);
+}
 .rgl-visually-hidden {
   position: absolute !important;
   width: 1px;

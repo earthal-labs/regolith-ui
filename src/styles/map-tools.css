@@ -34,7 +34,8 @@
 .rgl-downloads__items > ul {
   list-style: none;
   margin: 0.4rem 0 0;
-  padding: 0 0 0 0.75rem;
+  padding-block: 0;
+  padding-inline: 0.75rem 0;
   display: grid;
   gap: 0.5rem;
 }
@@ -211,9 +212,11 @@ fieldset.rgl-symbology__ramps {
   stroke-dasharray: 3 2;
   vector-effect: non-scaling-stroke;
 }
+/* The histogram runs low to high from the left in every language, and so do its ends. */
 .rgl-symbology__range {
   display: flex;
   justify-content: space-between;
+  direction: ltr;
   font-size: var(--rgl-font-xs);
   color: var(--rgl-muted);
   margin-top: 0.15rem;
@@ -229,10 +232,12 @@ fieldset.rgl-symbology__ramps {
   text-align: start;
   font-weight: 500;
   color: var(--rgl-muted);
-  padding: 0 0.35rem 0.25rem 0;
+  padding-block: 0 0.25rem;
+  padding-inline: 0 0.35rem;
 }
 .rgl-symbology__classes td {
-  padding: 0.15rem 0.35rem 0.15rem 0;
+  padding-block: 0.15rem;
+  padding-inline: 0 0.35rem;
   vertical-align: middle;
 }
 .rgl-symbology__break {

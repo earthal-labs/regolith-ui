@@ -539,6 +539,10 @@
 .rgl-markdown :is(ul, ol) {
   padding-inline-start: 1.4em;
 }
+/* A list of links, one to a line, keeps its tap targets 24 px apart (WCAG 2.5.8). */
+.rgl-markdown li + li {
+  margin-block-start: 0.2em;
+}
 .rgl-markdown__h {
   margin-block: 1.1em 0.4em;
   line-height: 1.25;
