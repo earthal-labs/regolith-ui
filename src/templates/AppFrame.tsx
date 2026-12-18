@@ -1,5 +1,5 @@
 import type { RequestTransformFunction } from "maplibre-gl";
-import type { ReactElement, ReactNode } from "react";
+import { useEffect, type ReactElement, type ReactNode } from "react";
 import { AuthProvider, useAuth, useAuthFetch, type AuthAdapter, type AuthFetchOptions } from "../auth/AuthContext";
 import { UserMenu } from "../auth/components";
 import type { FetchLike } from "../catalog/load";
@@ -16,6 +16,7 @@ import { SiteBanner } from "../portal/SiteBanner";
 import type { MenuItem } from "../ui/Dropdown";
 import type { WebMapAdapter } from "../webmap/adapter";
 import { Button } from "../ui/Button";
+import { CatalogLanguageProvider, LanguageMenu, useCatalogLanguage } from "./LanguageMenu";
 
 /** Options every template shares: where the data is, how to reach it, and how the header looks. */
 export interface AppBaseProps {
@@ -39,6 +40,12 @@ export interface AppBaseProps {
   refresh?: number | CatalogRefreshOptions;
   /** Saved web maps (createHttpWebMaps or your own): listed beside the datasets, and saved from the map viewer. */
   webMaps?: WebMapAdapter;
+  /**
+   * The language to read a translated catalog in (Portolan's alternate-language trees): `"auto"` (default) follows the
+   * visitor's browser, or give a tag such as `de`. A site default (Organization > Site) and the visitor's own choice
+   * from the site bar's language menu win over it. Untranslated text keeps its own language.
+   */
+  language?: string;
 }
 
 function DataProvider({
@@ -53,9 +60,11 @@ function DataProvider({
 }: AppBaseProps & { initialVisible?: string[]; children: ReactNode }) {
   const signedFetch = useAuthFetch(authFetch);
   const auth = useAuth();
+  const language = useCatalogLanguage()?.language;
   return (
     <PortolanProvider
       catalogUrl={catalogUrl}
+      language={language}
       initialVisible={initialVisible}
       fetch={fetch ?? (auth ? signedFetch : undefined)}
       transformRequest={transformRequest}
@@ -82,7 +91,11 @@ function AppError({ error, reset }: { error: Error; reset: () => void }) {
 
 /** The providers behind every template: auth (when given) around the catalog. */
 export function AppProviders(props: AppBaseProps & { initialVisible?: string[]; children: ReactNode }) {
-  const data = <DataProvider {...props} />;
+  const data = (
+    <CatalogLanguageProvider initial={props.language}>
+      <DataProvider {...props} />
+    </CatalogLanguageProvider>
+  );
   return props.auth ? <AuthProvider adapter={props.auth}>{data}</AuthProvider> : data;
 }
 
@@ -172,6 +185,11 @@ export function SiteBar({
   // An administrator's brand (Organization > Site) wins over the app's own title and logo. Until the portal answers on a
   // first visit, the name waits too, so a deploy's default name never flashes before the site's own.
   const { brand: site, loading: siteLoading } = useSiteBrand();
+  // The site's default language (Organization > Site), until the visitor picks one from the menu.
+  const setSiteLanguage = useCatalogLanguage()?.setSiteDefault;
+  useEffect(() => {
+    if (!siteLoading) setSiteLanguage?.(site.language && site.language !== "auto" ? site.language : undefined);
+  }, [site.language, siteLoading, setSiteLanguage]);
   const pending = siteLoading || (!site.name && title === undefined && !catalog?.title && status === "loading");
   const name = site.name || (title ?? catalog?.title ?? "Catalog");
   useApplySiteBrand(site, pending ? undefined : typeof name === "string" ? name : undefined);
@@ -242,6 +260,7 @@ export function SiteBar({
           <div className="rgl-portalbar__actions">
             <CatalogUpdateNotice variant="inline" />
             {actions}
+            {site.languageMenu === false ? null : <LanguageMenu />}
             {auth || portal?.self ? <UserMenu items={menu} signOut={signOut} /> : null}
           </div>
         </div>

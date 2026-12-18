@@ -12,7 +12,7 @@ the package's `prepare` script, which builds it on install:
 ```json
 {
   "dependencies": {
-    "@earthal-labs/regolith-ui": "git+https://github.com/earthal-labs/regolith-ui.git#v0.62.0",
+    "@earthal-labs/regolith-ui": "git+https://github.com/earthal-labs/regolith-ui.git#v0.63.0",
     "maplibre-gl": "^6",
     "react": "^19",
     "react-dom": "^19"
@@ -114,6 +114,10 @@ to change it.
   `createHttpPortal` speaks the [portal API](https://github.com/earthal-labs/regolith-ui/blob/main/docs/portal-api.md),
   and `createMemoryPortal` runs in the browser for demos and tests. **Web maps** save through a `WebMapAdapter` the same
   way ([web map API](https://github.com/earthal-labs/regolith-ui/blob/main/docs/webmap-api.md)).
+- **Languages.** Publish translated copies of the catalog (Portolan's alternate-language trees) and a language menu
+  appears in the site bar. Interface text is English for now.
+- **Hosting.** Browsers read the catalog straight from its server, which must allow cross-origin reads and byte ranges.
+  `npx regolith-check-catalog https://your.host/catalog.json` (or `checkCatalog` from `/core`) says what is missing.
 
 ## Finding a component
 
@@ -124,9 +128,9 @@ page's props table says what every prop does and its default.
 
 - COGs draw only in Web Mercator (EPSG:3857); others are listed with their downloads. A single-band COG needs band
   `statistics` or `render:rescale` to be coloured.
-- GeoParquet is read whole in the browser, which suits files of a few MB (charts and search stop at 25 MB by default).
-  Past that, `AttributeTable` reads a page of rows at a time over ranged requests, without search or sorting. Ship large
-  vector data as PMTiles.
+- GeoParquet is read whole in the browser, which suits files of a few MB (charts, search and the map stop at 25 MB by
+  default). Past that, `AttributeTable` reads a page of rows at a time over ranged requests, without search or sorting,
+  and the map needs PMTiles. Ship large vector data as PMTiles.
 - A joined table is read once per page; a few hundred thousand rows is fine, tens of millions is not.
 - `Measure` is pointer-only, and the `basemap` prop is read once (switch at run time with `BasemapGallery`).
 - The default basemap (OpenFreeMap) and `PlaceSearch` (Photon) are outside services that see visitors' IP addresses;

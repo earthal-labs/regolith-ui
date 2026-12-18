@@ -41,6 +41,8 @@ describe("site brand rules", () => {
       accent: "#abcdef",
     });
     expect(siteBrandFields({ accent: "red", name: " " })).toEqual({});
+    expect(siteBrandFields({ language: " de-CH ", languageMenu: false })).toEqual({ language: "de-CH", languageMenu: false });
+    expect(siteBrandFields({ language: "<script>", languageMenu: true })).toEqual({});
     expect(siteBrandFields({ name: "x".repeat(200) }).name).toHaveLength(80);
   });
 

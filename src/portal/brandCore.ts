@@ -18,7 +18,7 @@ export function brandColorOk(color: string | undefined): boolean {
   return !!color && /^#[0-9a-f]{6}$/i.test(color);
 }
 
-/** Only the fields the editor knows: short plain text, safe image addresses and a #rrggbb colour. */
+/** Only the fields the editor knows: short plain text, safe image addresses, a #rrggbb colour and a language tag. */
 export function siteBrandFields(input: SiteBrand | undefined): SiteBrand {
   const text = (v: unknown, max: number) => (typeof v === "string" && v.trim() ? v.trim().slice(0, max) : undefined);
   const image = (v: unknown) => {
@@ -31,6 +31,9 @@ export function siteBrandFields(input: SiteBrand | undefined): SiteBrand {
     logo: image(input?.logo),
     favicon: image(input?.favicon),
     accent: brandColorOk(color) ? color : undefined,
+    // "auto" or a language tag (letters, digits and hyphens, as RFC 5646 allows).
+    language: typeof input?.language === "string" && /^(auto|[a-z]{2,3}(-[a-z0-9]{2,8})*)$/i.test(input.language.trim()) ? input.language.trim() : undefined,
+    languageMenu: input?.languageMenu === false ? false : undefined,
   };
   return Object.fromEntries(Object.entries(out).filter(([, v]) => v !== undefined)) as SiteBrand;
 }

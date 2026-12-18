@@ -58,6 +58,26 @@ describe("renderPath", () => {
     const c = { id: "t", assets: [], columns: [], raw: {}, itemLinks: ["./a.json"] } as unknown as PortolanCollection;
     expect(renderPath(c).kind).toBe("items");
   });
+
+  it("won't read a large GeoParquet file whole for the map, and draws from PMTiles when it has them", () => {
+    const parquet = (size: number): PortolanAsset => ({
+      key: "data",
+      href: "https://x.test/big.parquet",
+      type: "application/vnd.apache.parquet",
+      roles: ["data"],
+      size,
+      raw: { href: "x" },
+    });
+    const columns = [{ name: "geometry", type: "geometry" }];
+    const small = { id: "s", assets: [parquet(2e6)], columns, raw: {}, itemLinks: [] } as unknown as PortolanCollection;
+    const big = { id: "b", assets: [parquet(687e6)], columns, raw: {}, itemLinks: [] } as unknown as PortolanCollection;
+    expect(renderPath(small).kind).toBe("geoparquet");
+    const none = renderPath(big);
+    expect(none.kind).toBe("none");
+    expect(none.kind === "none" && none.reason).toContain("687 MB");
+    const tiles: PortolanAsset = { key: "tiles", href: "https://x.test/big.pmtiles", type: "application/vnd.pmtiles", roles: ["visual"], raw: { href: "x" } };
+    expect(renderPath({ ...big, assets: [...big.assets, tiles] } as PortolanCollection).kind).toBe("pmtiles");
+  });
 });
 
 describe("renderPath with a table join", () => {

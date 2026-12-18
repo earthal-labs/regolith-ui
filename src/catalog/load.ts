@@ -4,6 +4,7 @@ import type {
   BBox,
   ClassificationClass,
   PortolanAsset,
+  CatalogLanguage,
   PortolanCatalog,
   PortolanCollection,
   PortolanItem,
@@ -24,6 +25,12 @@ export interface LoadOptions {
   signal?: AbortSignal;
   /** HTTP cache mode for each request, e.g. "no-store" to re-read a catalog a pipeline has just updated. */
   cache?: RequestCache;
+  /**
+   * Read the catalog in this language (an RFC 5646 tag such as `de`) where it has a translation: every catalog and
+   * collection with an `alternate` link to that language (Portolan's alternate-language trees) is read from it.
+   * Anything not translated keeps its own language.
+   */
+  language?: string;
 }
 
 type Json = Record<string, unknown>;
@@ -43,6 +50,48 @@ function asString(value: unknown): string | undefined {
 
 function links(json: Json): StacLink[] {
   return Array.isArray(json.links) ? (json.links as StacLink[]).filter((l) => l && typeof l.href === "string") : [];
+}
+
+/** The language an object declares (STAC Language extension), if any. */
+export function languageOf(json: Json): CatalogLanguage | undefined {
+  const l = json.language as Json | undefined;
+  const code = l && asString(l.code);
+  if (!code) return undefined;
+  return { code, name: asString(l.name), dir: l.dir === "rtl" ? "rtl" : undefined };
+}
+
+/** Whether a language tag matches a wanted one: `de-CH` matches `de`, and `de` matches `de-CH`. */
+export function sameLanguage(a: string, b: string): boolean {
+  const x = a.toLowerCase();
+  const y = b.toLowerCase();
+  return x === y || x.split("-")[0] === y.split("-")[0];
+}
+
+/** The languages an object is offered in: its own, its `languages` list and its `alternate` links' `hreflang`. */
+function languagesOf(json: Json): CatalogLanguage[] {
+  const out: CatalogLanguage[] = [];
+  const own = languageOf(json);
+  if (own) out.push(own);
+  for (const l of Array.isArray(json.languages) ? (json.languages as Json[]) : []) {
+    const code = l && asString(l.code);
+    if (code) out.push({ code, name: asString(l.name), dir: l.dir === "rtl" ? "rtl" : undefined });
+  }
+  for (const link of links(json)) {
+    const code = link.rel === "alternate" ? asString(link.hreflang) : undefined;
+    if (code && isJsonLink(link)) out.push({ code });
+  }
+  return out;
+}
+
+const isJsonLink = (l: StacLink) => !l.type || /json/i.test(l.type);
+
+/** Add languages to a list, one entry per tag, keeping the first name given for each. */
+function mergeLanguages(into: CatalogLanguage[], more: CatalogLanguage[]) {
+  for (const l of more) {
+    const known = into.find((k) => k.code.toLowerCase() === l.code.toLowerCase());
+    if (!known) into.push({ ...l });
+    else if (!known.name && l.name) known.name = l.name;
+  }
 }
 
 /** Parse one STAC asset into the library's shape, resolving its href against `base`. */
@@ -122,6 +171,7 @@ export function parseCollection(json: Json, url: string, path: string[] = []): P
       .map((l) => resolveHref(l.href, url)),
     columns,
     path,
+    language: languageOf(json),
     raw: json,
   };
 }
@@ -145,11 +195,32 @@ export function parseItem(json: Json, url: string): PortolanItem {
 
 /**
  * Load a Portolan (or plain STAC) catalog and every nested catalog and collection under it.
- * Follows `child` links only; `alternate` (translations) and `item` links are not walked.
+ * Follows `child` links; `item` links are not walked. With `language`, a catalog or collection that has an `alternate`
+ * link to that language is read from its translation instead, and the root lists every language offered.
  */
 export async function loadCatalog(url: string, options: LoadOptions = {}): Promise<PortolanCatalog> {
   const maxDepth = options.maxDepth ?? 6;
   const seen = new Set<string>();
+  const offered: CatalogLanguage[] = [];
+  const wanted = options.language;
+
+  /** The object in the wanted language: itself, or the translation its `alternate` link points to. */
+  async function translated(href: string, json: Json): Promise<{ href: string; json: Json }> {
+    mergeLanguages(offered, languagesOf(json));
+    const own = languageOf(json);
+    if (!wanted || (own && sameLanguage(own.code, wanted))) return { href, json };
+    const link = links(json).find((l) => l.rel === "alternate" && isJsonLink(l) && typeof l.hreflang === "string" && sameLanguage(l.hreflang, wanted));
+    if (!link) return { href, json };
+    const altHref = resolveHref(link.href, href);
+    try {
+      const alt = await fetchJson(altHref, options);
+      mergeLanguages(offered, languagesOf(alt));
+      return { href: altHref, json: alt };
+    } catch (e) {
+      console.warn("[regolith-ui]", e);
+      return { href, json };
+    }
+  }
 
   async function walk(catalogUrl: string, json: Json, depth: number, path: string[]): Promise<PortolanCatalog> {
     const title = asString(json.title) ?? asString(json.id) ?? catalogUrl;
@@ -160,6 +231,7 @@ export async function loadCatalog(url: string, options: LoadOptions = {}): Promi
       url: catalogUrl,
       catalogs: [],
       collections: [],
+      language: languageOf(json),
       raw: json,
     };
     if (depth >= maxDepth) return node;
@@ -174,7 +246,7 @@ export async function loadCatalog(url: string, options: LoadOptions = {}): Promi
         console.warn("[regolith-ui]", result.reason);
         continue;
       }
-      const { href, c } = result.value;
+      const { href, json: c } = await translated(result.value.href, result.value.c);
       if (c.type === "Collection") {
         node.collections.push(await withGroupedItems(parseCollection(c, href, path), options));
       } else if (c.type === "Catalog") {
@@ -186,20 +258,24 @@ export async function loadCatalog(url: string, options: LoadOptions = {}): Promi
   }
 
   seen.add(url);
-  const root = await fetchJson(url, options);
+  const first = await translated(url, await fetchJson(url, options));
+  const root = first.json;
+  url = first.href;
+  const withLanguages = (c: PortolanCatalog): PortolanCatalog => (offered.length > 1 ? { ...c, languages: offered } : c);
   if (root.type === "Collection") {
     // A collection URL on its own: wrap it so callers always get a catalog.
-    return {
+    return withLanguages({
       id: asString(root.id) ?? url,
       title: asString(root.title) ?? url,
       description: asString(root.description),
       url,
       catalogs: [],
       collections: [await withGroupedItems(parseCollection(root, url), options)],
+      language: languageOf(root),
       raw: root,
-    };
+    });
   }
-  return walk(url, root, 0, []);
+  return withLanguages(await walk(url, root, 0, []));
 }
 
 /**

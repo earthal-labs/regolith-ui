@@ -23,6 +23,7 @@ import { HomePreview } from "./homePreview";
 import { isWebMap } from "../catalog/webmap";
 import { BannerFields, bannerDraft, bannerProblems, bannerSummary, bannerToSave } from "./bannerEditor";
 import { Button, IconButton } from "../ui/Button";
+import { languageName } from "../templates/LanguageMenu";
 
 /** Accent colours to start from, each readable on white. The first is the library's own. */
 export const BRAND_SWATCHES: { value: string; label: string }[] = [
@@ -362,6 +363,7 @@ export function SiteSettings({ homeDefaults, headingLevel = 2, basemaps = DEFAUL
     [site.logo, site.favicon].some((v) => !!v?.trim() && !brandImageOk(v.trim()));
   const fallbackName = catalog?.title ?? "Catalog";
 
+  const offered = catalog?.languages ?? [];
   const featuring = home.featured !== false;
   const sub = Math.min(headingLevel + 1, 4) as 3 | 4;
   const sections: FormSection[] = [
@@ -383,6 +385,37 @@ export function SiteSettings({ homeDefaults, headingLevel = 2, basemaps = DEFAUL
           <AccentPicker value={site.accent} onChange={(accent) => setSite({ accent })} hex={false} hint={null} />
           <BrandImageField label="Logo" value={site.logo ?? ""} onChange={(logo) => setSite({ logo })} />
           <BrandImageField label="Tab icon" value={site.favicon ?? ""} onChange={(favicon) => setSite({ favicon })} shape="icon" />
+        </div>
+      ),
+    },
+    {
+      id: "language",
+      title: "Language",
+      preview: site.language && site.language !== "auto" ? languageName({ code: site.language }) : "Visitor's browser",
+      children: (
+        <div className="rgl-sitesettings__grid">
+          <Select
+            label="Opens in"
+            hint={
+              offered.length > 1
+                ? "For visitors who haven't picked a language. Anything not translated keeps its own language."
+                : "The catalog is in one language. Publish translated copies of it to offer more."
+            }
+            value={site.language ?? "auto"}
+            onChange={(language) => setSite({ language })}
+            options={[
+              { value: "auto", label: "Visitor's browser" },
+              ...offered.map((l) => ({ value: l.code, label: languageName(l) })),
+              ...(site.language && site.language !== "auto" && !offered.some((l) => l.code === site.language)
+                ? [{ value: site.language, label: site.language }]
+                : []),
+            ]}
+          />
+          <Switch
+            label="Language menu in the site bar"
+            checked={site.languageMenu !== false}
+            onChange={(on) => setSite({ languageMenu: on ? undefined : false })}
+          />
         </div>
       ),
     },

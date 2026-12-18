@@ -133,6 +133,7 @@ export function ItemDetails({ collectionId, headingLevel = 2, onOpenInMap, actio
       content: (
         <Expandable className="rgl-item__prose" height="11rem" fill fillTo={itemSideColumn}>
           <ItemOverview
+            language={c.language}
             headingLevel={(headingLevel + 1) as 2 | 3 | 4}
             summary={textField(c.raw, "regolith:summary", 300) ?? firstSentence(c.description)}
             description={readme ?? c.description}
@@ -202,7 +203,9 @@ export function ItemDetails({ collectionId, headingLevel = 2, onOpenInMap, actio
             </span>
             <AccessBadge collection={c} />
           </p>
-          <Heading className="rgl-item__title">{c.title}</Heading>
+          <Heading className="rgl-item__title" lang={c.language?.code} dir={c.language?.dir}>
+            {c.title}
+          </Heading>
           {who || freshness ? (
             <p className="rgl-item__byline">
               {who ? (

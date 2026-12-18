@@ -350,6 +350,7 @@ export type { AddDataDialogProps } from "./webmap/AddData";
 
 export { AppProviders, SiteBar } from "./templates/AppFrame";
 export type { AppBaseProps, SiteLink, SiteHome } from "./templates/AppFrame";
+export { LanguageMenu, CatalogLanguageProvider, useCatalogLanguage, languageName } from "./templates/LanguageMenu";
 export { SitePage, useSiteNav, portalHash } from "./templates/site";
 export type { SitePageProps, SiteNavOptions, SiteNav, SiteSection, PortalSection } from "./templates/site";
 export { SiteFooter } from "./portal/SiteFooter";

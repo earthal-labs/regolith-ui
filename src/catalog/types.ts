@@ -61,6 +61,16 @@ export interface TableColumn {
   unit?: string;
 }
 
+/** A language a catalog or collection is in, from the STAC Language extension. */
+export interface CatalogLanguage {
+  /** RFC 5646 tag, e.g. `de` or `fr-CH`. */
+  code: string;
+  /** The language's name in itself, e.g. `Deutsch`. */
+  name?: string;
+  /** `rtl` for a right-to-left language. */
+  dir?: "ltr" | "rtl";
+}
+
 export interface PortolanCollection {
   /** STAC id, e.g. `boundaries/us-counties`. Unique within a catalog. */
   id: string;
@@ -86,6 +96,8 @@ export interface PortolanCollection {
   columns: TableColumn[];
   /** Titles of the catalogs above this collection, outermost first (root excluded). */
   path: string[];
+  /** The language its text is in, when the catalog says (STAC Language extension). */
+  language?: CatalogLanguage;
   raw: Record<string, unknown>;
 }
 
@@ -96,6 +108,13 @@ export interface PortolanCatalog {
   url: string;
   catalogs: PortolanCatalog[];
   collections: PortolanCollection[];
+  /** The language its text is in, when the catalog says (STAC Language extension). */
+  language?: CatalogLanguage;
+  /**
+   * On the root: every language the catalog offers anywhere in its tree (each object's own language and its
+   * translations), for a language menu. Empty or absent for a catalog in one language.
+   */
+  languages?: CatalogLanguage[];
   raw: Record<string, unknown>;
 }
 

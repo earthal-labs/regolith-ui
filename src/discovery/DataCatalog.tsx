@@ -182,14 +182,24 @@ export function DataCatalog({
     </div>
   );
 
+  // The catalog's own words carry its language, so screen readers speak them right in an interface of another language.
+  const inCatalogLanguage = (text: string | undefined) =>
+    text && catalog?.language ? (
+      <span lang={catalog.language.code} dir={catalog.language.dir}>
+        {text}
+      </span>
+    ) : (
+      text
+    );
+
   return (
     <div className={["rgl-discover", className].filter(Boolean).join(" ")}>
       {heroProps ? (
         <CatalogHero
           // While the page's own title is on its way, hold its place instead of flashing the catalog's.
-          title={heroProps.loading ? undefined : (heroProps.title ?? catalog?.title)}
+          title={heroProps.loading ? undefined : (heroProps.title ?? inCatalogLanguage(catalog?.title))}
           headingLevel={heroProps.headingLevel}
-          text={heroProps.loading ? undefined : (heroProps.text ?? firstSentence(catalog?.description))}
+          text={heroProps.loading ? undefined : (heroProps.text ?? inCatalogLanguage(firstSentence(catalog?.description)))}
           query={query}
           onQuery={setQuery}
           topics={heroProps.topics ?? topics.map((t) => t.value)}
