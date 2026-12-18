@@ -1,6 +1,15 @@
 import type { RequestTransformFunction, StyleSpecification } from "maplibre-gl";
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactElement, type ReactNode } from "react";
-import { basemapKind, basemapOrigins, basemapRequestAllowed, originOf, rasterTilesStyle, type BasemapSettings, type BasemapSpec } from "../catalog/basemaps";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactElement, type ReactNode } from "react";
+import {
+  basemapKind,
+  basemapOrigins,
+  basemapRequestAllowed,
+  originOf,
+  rasterTilesStyle,
+  styleOrigins,
+  type BasemapSettings,
+  type BasemapSpec,
+} from "../catalog/basemaps";
 import { pmtilesBasemapStyle } from "../catalog/protomaps";
 import { useT } from "../i18n/I18n";
 import type { BasemapOption, BasemapStyle } from "../tools/basemapOptions";
@@ -69,13 +78,21 @@ const PREVIEW: Record<string, string> = {
 };
 
 /** A basemap spec as an option the basemap list and maps understand. */
-export function basemapOption(spec: BasemapSpec, opts: { lang?: string; allowOnline?: boolean; base?: string } = {}): BasemapOption {
+export function basemapOption(
+  spec: BasemapSpec,
+  opts: { lang?: string; allowOnline?: boolean; base?: string; learnOrigins?: (origins: string[]) => void } = {},
+): BasemapOption {
   const kind = spec.kind ?? basemapKind(spec.url);
   const base = opts.base ?? (typeof location === "undefined" ? undefined : location.href);
   let style: BasemapStyle;
   if (kind === "pmtiles") style = () => pmtilesBasemapStyle(spec, { lang: opts.lang, allowOnline: opts.allowOnline, base });
   else if (kind === "tiles") style = rasterTilesStyle(spec);
-  else style = originOf(spec.url, base) && base ? new URL(spec.url, base).href : spec.url;
+  else {
+    const href = originOf(spec.url, base) && base ? new URL(spec.url, base).href : spec.url;
+    const learn = opts.learnOrigins;
+    // With online basemaps off, read the style first: the hosts it keeps its tiles, fonts and icons on are part of it.
+    style = opts.allowOnline === false && learn ? async () => (learn(await styleOrigins(href)), href) : href;
+  }
   return { id: spec.id, title: spec.title, style, online: false, preview: PREVIEW[kind === "pmtiles" ? (spec.flavor ?? "light") : kind] };
 }
 
@@ -114,12 +131,15 @@ export function BasemapProvider({
   }, [catalogSettings, settings, site]);
   const allowOnline = effective.allowOnline ?? true;
   const own = useMemo(() => effective.basemaps ?? [], [effective.basemaps]);
+  // Hosts the organization's own styles load from, learned as each style is opened.
+  const learned = useRef(new Set<string>());
+  const learnOrigins = useCallback((origins: string[]) => origins.forEach((o) => learned.current.add(o)), []);
   const options = useMemo(() => {
-    const mine = own.map((s) => basemapOption(s, { lang, allowOnline }));
+    const mine = own.map((s) => basemapOption(s, { lang, allowOnline, learnOrigins }));
     const shared = allowOnline ? publicOptions : publicOptions.filter((o) => !o.online);
     const list = [...mine, ...shared.filter((o) => !mine.some((m) => m.id === o.id))];
     return list.length ? list : publicOptions.filter((o) => o.style === null).slice(0, 1);
-  }, [own, lang, allowOnline, publicOptions]);
+  }, [own, lang, allowOnline, publicOptions, learnOrigins]);
   const defaultId = useMemo(() => {
     if (effective.default && options.some((o) => o.id === effective.default)) return effective.default;
     return (options.find((o) => o.online && o.style !== null) ?? options.find((o) => o.style !== null) ?? options[0])?.id;
@@ -136,8 +156,9 @@ export function BasemapProvider({
     (inner?: RequestTransformFunction): RequestTransformFunction | undefined => {
       if (allowOnline) return inner;
       return (url, resourceType) => {
-        if (!basemapRequestAllowed(url, resourceType, allowed, typeof location === "undefined" ? undefined : location.href))
-          return { url: emptyFor(resourceType) };
+        const base = typeof location === "undefined" ? undefined : location.href;
+        const origin = originOf(url, base);
+        if (!(origin && learned.current.has(origin)) && !basemapRequestAllowed(url, resourceType, allowed, base)) return { url: emptyFor(resourceType) };
         return inner ? inner(url, resourceType) : { url };
       };
     },

@@ -22,6 +22,13 @@ one) shows its own text in that language, in its own direction, inside an Englis
 <CatalogPortalApp catalogUrl="/catalog.json" language="auto" interfaceLanguages={["en", "de", "fr"]} />
 ```
 
+Your own tabs in the site bar (`links`) can carry a label per language; the tab follows the language menu, and a
+language without its own label falls back to its base language, then English:
+
+```tsx
+<CatalogPortalApp links={[{ label: { en: "About", de: "Über uns", fr: "À propos" }, href: "/about" }]} />
+```
+
 Outside a template, wrap your components in `I18nProvider`:
 
 ```tsx

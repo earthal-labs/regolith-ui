@@ -197,6 +197,7 @@ export { BasemapGallery, DEFAULT_BASEMAPS } from "./tools/BasemapGallery";
 export type { BasemapGalleryProps, BasemapOption } from "./tools/BasemapGallery";
 export type { BasemapStyle } from "./tools/basemapOptions";
 export { BasemapProvider, SiteBasemapSettings, useBasemaps, basemapOption, resolveBasemapStyle } from "./basemaps/BasemapContext";
+export { styleOrigins } from "./catalog/basemaps";
 export type { BasemapContextValue, BasemapProviderProps } from "./basemaps/BasemapContext";
 export { BasemapPreview } from "./basemaps/BasemapPreview";
 export type { BasemapPreviewProps } from "./basemaps/BasemapPreview";
@@ -385,7 +386,7 @@ export type { AddDataDialogProps } from "./webmap/AddData";
 // Templates: whole apps from a catalog URL, and the site bar they share
 // ---------------------------------------------------------------------------------------------------------------------
 
-export { AppProviders, SiteBar } from "./templates/AppFrame";
+export { AppProviders, SiteBar, textIn } from "./templates/AppFrame";
 export type { AppBaseProps, SiteLink, SiteHome } from "./templates/AppFrame";
 export { LanguageMenu, CatalogLanguageProvider, useCatalogLanguage, languageName } from "./templates/LanguageMenu";
 export { I18nProvider, useT, useI18n, INTERFACE_LANGUAGES, matchLanguage } from "./i18n/I18n";

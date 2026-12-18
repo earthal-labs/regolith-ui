@@ -8,7 +8,7 @@ the package's `prepare` script, which builds it on install:
 ```json
 {
   "dependencies": {
-    "@earthal-labs/regolith-ui": "git+https://github.com/earthal-labs/regolith-ui.git#v0.77.0",
+    "@earthal-labs/regolith-ui": "git+https://github.com/earthal-labs/regolith-ui.git#v0.78.0",
     "maplibre-gl": "^6",
     "react": "^19",
     "react-dom": "^19"
@@ -16,6 +16,11 @@ the package's `prepare` script, which builds it on install:
   "pnpm": { "onlyBuiltDependencies": ["@earthal-labs/regolith-ui"] }
 }
 ```
+
+Keep the `git+https://` address. pnpm can write a GitHub dependency into the lockfile as an SSH address
+(`git@github.com:...`), for example after it was added as `github:` or with SSH credentials on the machine; a CI runner
+without an SSH key then fails to install. After changing the version, check `pnpm-lock.yaml` names the package by an
+`https://` URL.
 
 ## Set up
 

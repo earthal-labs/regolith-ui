@@ -35,7 +35,8 @@ const apps = [
   {
     name: "catalog explorer template",
     code: `import { CatalogExplorerApp } from "@earthal-labs/regolith-ui"; export const x = CatalogExplorerApp;`,
-    budget: 142,
+    // 143 since v0.78.0: reading a listed style's hosts for the online-basemaps guard, and per-language tab labels.
+    budget: 143,
   },
   { name: "headless core", code: `import { loadCatalog } from "@earthal-labs/regolith-ui/core"; export const x = loadCatalog;`, budget: 5 },
 ];

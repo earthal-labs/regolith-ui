@@ -35,7 +35,9 @@ id made from the title.
 
 `allowOnline: false` hides the public basemaps, and a guard on every map answers any basemap request (style, tiles,
 fonts, icons) to another host with an empty response. Requests may go to the site itself, the catalog's host and the
-hosts of the organization's own basemaps. Data layers are not affected.
+hosts of the organization's own basemaps. A listed style may keep its tiles, fonts and icons on other hosts: the map
+reads the style first and allows the hosts it names (and the tiles of any TileJSON it points to), so the style draws in
+full. Data layers are not affected.
 
 ## In code
 
