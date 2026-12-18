@@ -6,6 +6,22 @@ All notable changes to this project are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.70.0] - 2026-12-18
+
+### Added
+
+- Maps speak the interface language: zoom, compass, sources and the other map buttons in German, French and Spanish
+  (they were always English), relabelled in place when the language changes. Basemap place names follow the catalog's
+  language where the basemap's tiles carry it (`name:de`, `name:fr` ...), falling back to the basemap's own label.
+
+### Fixed
+
+- Item page on phones: the blue band was cut to the page margins while its content kept the full-width spacing, so the
+  text sat against the band's edge, and the picture's frame pushed it past the column. The band now runs edge to edge
+  with even padding, and the picture fits a shorter 2:1 frame.
+- Tables in descriptions no longer squeeze a column to one letter per line on a phone: words and code stay whole, and a
+  table wider than the page scrolls sideways.
+
 ## [0.69.1] - 2026-12-18
 
 ### Added

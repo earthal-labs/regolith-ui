@@ -7,6 +7,7 @@ import { registerProtocols } from "../protocols";
 import type { BBox } from "../catalog/types";
 import { useT } from "../i18n/I18n";
 import { useBasemaps } from "../basemaps/BasemapContext";
+import { forgetBasemapLabels, localizeBasemapLabels, mapLocale, relabelMap } from "./mapLocale";
 
 /** OpenFreeMap's light basemap: free, no key, OpenStreetMap data. */
 export const DEFAULT_BASEMAP = "https://tiles.openfreemap.org/styles/positron";
@@ -75,12 +76,16 @@ export function Map({
   children,
 }: MapProps) {
   const container = useRef<HTMLDivElement>(null);
-  const { setMap, setViewBBox, transformRequest: requestHook, basemap: chosenBasemap, setBasemap, map: liveMap } = usePortolan();
+  const { setMap, setViewBBox, transformRequest: requestHook, basemap: chosenBasemap, setBasemap, map: liveMap, catalog } = usePortolan();
   const setting = useBasemaps();
   const transformRequest = setting ? setting.guard(requestHook) : requestHook;
   const settingReady = setting?.ready ?? true;
   const t = useT();
   const label = labelGiven ?? t("map.label");
+  // Place names follow the catalog's language when it names one (a translated catalog), else the interface's.
+  const labelLanguage = catalog?.language?.code ?? t.locale ?? "en";
+  const labelLanguageRef = useRef(labelLanguage);
+  labelLanguageRef.current = labelLanguage;
   const [loaded, setLoaded] = useState(false);
   const onLoadRef = useRef(onLoad);
   onLoadRef.current = onLoad;
@@ -105,7 +110,13 @@ export function Map({
       ...(bounds ? { bounds: bounds as [number, number, number, number], fitBoundsOptions: { padding: 24 } } : {}),
       transformRequest,
       attributionControl: { compact: true },
+      locale: mapLocale(t),
       ...options,
+    });
+    // Each style (the first, and every basemap swap) gets its place names in the reader's language.
+    map.on("style.load", () => {
+      forgetBasemapLabels(map);
+      localizeBasemapLabels(map, labelLanguageRef.current);
     });
     const { zoom: showZoom = true, scale = true, fullscreen = false, geolocate = false, attributionOpen = false } = controls;
     if (showZoom) map.addControl(new maplibregl.NavigationControl({ visualizePitch: false }), "top-right");
@@ -161,6 +172,13 @@ export function Map({
     // The map is created once (when the basemap setting is known); later prop changes are applied by the effects below.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [settingReady]);
+
+  // A language change relabels the open map: its buttons and its place names.
+  useEffect(() => {
+    if (!liveMap) return;
+    relabelMap(liveMap, mapLocale(t));
+    if (liveMap.isStyleLoaded()) localizeBasemapLabels(liveMap, labelLanguage);
+  }, [liveMap, t, labelLanguage]);
 
   // A changed basemap setting (online basemaps switched off) applies to the open map's requests too.
   useEffect(() => {

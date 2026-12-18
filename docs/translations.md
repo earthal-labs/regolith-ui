@@ -10,6 +10,14 @@ The templates do it for you. One language choice drives both the interface and t
 the site bar's menu, else the site's default (Organization > Site > Language), else the app's `language` prop, else
 the browser's. A language without a pack shows the interface in English.
 
+Maps follow the same choice: their buttons (zoom, compass, sources) use the interface language, and the basemap's
+place names use the catalog's language where the basemap's tiles carry it (`name:de`, `name:fr` ...), else the
+basemap's own label.
+
+A catalog published in a language that has no interface pack (the Portolan reference catalog has an Arabic copy, for
+one) shows its own text in that language, in its own direction, inside an English interface. Add the language with
+`messages` (below) to translate the interface as well.
+
 ```tsx
 <CatalogPortalApp catalogUrl="/catalog.json" language="auto" interfaceLanguages={["en", "de", "fr"]} />
 ```
