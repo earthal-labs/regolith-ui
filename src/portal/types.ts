@@ -130,6 +130,8 @@ export interface ItemSharing {
   protectFiles?: boolean;
   /** True while the backend is moving the item's files after a change of protectFiles. */
   filesMoving?: boolean;
+  /** True when the last move of its files didn't finish: saving again tries again. */
+  filesFailed?: boolean;
 }
 
 /** An item's owner as item pages show them. */
@@ -474,7 +476,7 @@ export interface PortalAdapter {
 
   /** Null when the item doesn't exist or the user may not see its sharing. */
   getSharing(itemId: string): Promise<ItemSharing | null>;
-  setSharing(itemId: string, sharing: Pick<ItemSharing, "access" | "groups" | "protectFiles">): Promise<ItemSharing>;
+  setSharing(itemId: string, sharing: Pick<ItemSharing, "access" | "groups" | "protectFiles"> & { shareLayers?: boolean }): Promise<ItemSharing>;
   /** Ids of the items the current user owns. */
   myItems(): Promise<string[]>;
   /**
@@ -565,11 +567,21 @@ export interface ItemDetailsEdit {
   license?: string;
 }
 
+/** A layer of a web map that isn't shared as widely as the map would be (PortalError.layers). */
+export interface NarrowerLayer {
+  id: string;
+  title?: string;
+  access: Access;
+}
+
 /** An error with a message fit to show, and the HTTP-like status that caused it. */
+
 export class PortalError extends Error {
   constructor(
     message: string,
     readonly status: number = 400,
+    /** Set when a web map can't be shared wider than its layers: the layers that are shared more narrowly. */
+    readonly layers?: NarrowerLayer[],
   ) {
     super(message);
     this.name = "PortalError";

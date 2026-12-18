@@ -1,7 +1,7 @@
 // A PortalAdapter that speaks the REST contract in docs/portal-api.md. A backend implements those routes once and
 // every portal component works against it.
 import type { FetchLike } from "../catalog/load";
-import { PortalError, type PortalAdapter } from "./types";
+import { PortalError, type NarrowerLayer, type PortalAdapter } from "./types";
 
 export interface HttpPortalOptions {
   /** Where the routes live, e.g. "/api/portal" or "https://example.org/api/portal". */
@@ -53,7 +53,9 @@ export function jsonCall(baseUrl: string, doFetch: FetchLike) {
     if (!res.ok) {
       const message =
         json && typeof json === "object" && typeof (json as { message?: unknown }).message === "string" ? (json as { message: string }).message : "";
-      throw new PortalError(message || statusMessage(res.status), res.status);
+      const layers =
+        json && typeof json === "object" && Array.isArray((json as { layers?: unknown }).layers) ? (json as { layers: NarrowerLayer[] }).layers : undefined;
+      throw new PortalError(message || statusMessage(res.status), res.status, layers);
     }
     return json as T;
   };

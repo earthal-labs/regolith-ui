@@ -441,6 +441,10 @@ const messages: Messages = {
   "portal.ShareDialog.protectFilesHint":
     "Nur die Personen, mit denen es geteilt ist, können die Dateien öffnen. Links von außerhalb dieser Website funktionieren dann nicht mehr.",
   "portal.ShareDialog.filesMoving": "Die Dateien werden verschoben. Das dauert ein bis zwei Minuten; laden Sie die Seite neu, um die Änderung zu sehen.",
+  "portal.ShareDialog.layersNarrower":
+    "Einige Ebenen dieser Karte sind nicht so weit freigegeben wie die Karte. Wer eine Karte öffnen kann, muss alle ihre Ebenen sehen können. Geben Sie diese Ebenen ebenfalls frei, oder brechen Sie ab, um die Karte unverändert zu lassen.",
+  "portal.ShareDialog.shareLayersToo": "Ebenen ebenfalls freigeben",
+  "portal.ShareDialog.filesFailed": "Das Verschieben der Dateien wurde nicht abgeschlossen. Speichern Sie erneut, um es noch einmal zu versuchen.",
   "portal.ShareDialog.filesStayPublic":
     "Es erscheint nicht im öffentlichen Katalog, in der Suche und auf der Startseite, aber seine Dateien bleiben öffentlich: Wer einen Link zu ihnen hat, kann sie weiterhin öffnen.",
   "portal.ShareDialog.onlyYouPlusAny": "Nur Sie und die Gruppen, die Sie unten wählen.",

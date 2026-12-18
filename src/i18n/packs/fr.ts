@@ -441,6 +441,10 @@ const messages: Messages = {
   "portal.ShareDialog.protectFilesHint":
     "Seules les personnes avec qui il est partagé peuvent ouvrir ses fichiers. Les liens vers ceux-ci depuis l'extérieur du site cessent de fonctionner.",
   "portal.ShareDialog.filesMoving": "Ses fichiers sont en cours de déplacement. Cela prend une minute ou deux ; rechargez la page pour voir le changement.",
+  "portal.ShareDialog.layersNarrower":
+    "Certaines couches de cette carte ne sont pas partagées aussi largement que la carte. Toute personne pouvant ouvrir une carte doit pouvoir voir toutes ses couches. Partagez aussi ces couches, ou annulez pour laisser la carte telle quelle.",
+  "portal.ShareDialog.shareLayersToo": "Partager aussi les couches",
+  "portal.ShareDialog.filesFailed": "Le déplacement de ses fichiers n'a pas abouti. Enregistrez de nouveau pour réessayer.",
   "portal.ShareDialog.filesStayPublic":
     "Il n'apparaît plus dans le catalogue public, la recherche ni l'accueil, mais ses fichiers restent publics : toute personne qui en a le lien peut encore les ouvrir.",
   "portal.ShareDialog.onlyYouPlusAny": "Vous seul, plus les groupes choisis ci-dessous.",

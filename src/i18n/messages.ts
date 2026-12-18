@@ -441,6 +441,10 @@ export const en = {
   "portal.ShareDialog.protectFiles": "Protect its files too",
   "portal.ShareDialog.protectFilesHint": "Only the people it's shared with can open its files. Links to them from outside this site stop working.",
   "portal.ShareDialog.filesMoving": "Its files are moving. This takes a minute or two; reload to see the change.",
+  "portal.ShareDialog.layersNarrower":
+    "Some of this map's layers aren't shared as widely as the map would be. Everyone who can open a map must be able to see all of its layers. Share these layers too, or cancel to leave the map as it is.",
+  "portal.ShareDialog.shareLayersToo": "Share the layers too",
+  "portal.ShareDialog.filesFailed": "Moving its files didn't finish. Save again to try again.",
   "portal.ShareDialog.filesStayPublic":
     "It's left out of the public catalog, search and Home, but its files stay public: anyone with a link to them can still open them.",
   "portal.ShareDialog.onlyYouPlusAny": "Only you, plus any groups you pick below.",

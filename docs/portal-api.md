@@ -147,6 +147,13 @@ out when the backend protects what it hides.
 A backend that can also protect an item's files sends `protectFiles` (`true` or `false`) with the sharing, and
 `filesMoving: true` while it moves them after a change. The share dialog then offers "Protect its files too" for any
 level but public, and `PUT .../sharing` carries `protectFiles` back. Making the item public opens its files again.
+`filesFailed: true` says the last move didn't finish; saving again retries.
+
+A web map can't be shared wider than its layers: everyone who can open it must see every layer. A backend that checks
+this answers `PUT .../sharing` for a map with 409 and `{ message, layers: [{ id, title, access }] }`, the layers shared
+more narrowly. The share dialog lists them and offers "Share the layers too", which sends the same sharing with
+`shareLayers: true`; the backend then widens each layer the caller may change, or refuses the whole change. Cancel
+leaves the map as it was.
 
 `POST /users/bulk` invites several people at once (the `BulkInviteDialog`, from a CSV file). Each invitation stands
 alone: the answer is `{ email, ok: true, user }` or `{ email, ok: false, message, status }` for each, and the valid ones

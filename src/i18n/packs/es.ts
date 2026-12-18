@@ -440,6 +440,10 @@ const messages: Messages = {
   "portal.ShareDialog.protectFilesHint":
     "Solo las personas con quienes se comparte pueden abrir sus archivos. Los enlaces a ellos desde fuera de este sitio dejan de funcionar.",
   "portal.ShareDialog.filesMoving": "Sus archivos se están moviendo. Tarda uno o dos minutos; recargue la página para ver el cambio.",
+  "portal.ShareDialog.layersNarrower":
+    "Algunas capas de este mapa no se comparten tan ampliamente como el mapa. Quien pueda abrir un mapa debe poder ver todas sus capas. Comparta también estas capas, o cancele para dejar el mapa como está.",
+  "portal.ShareDialog.shareLayersToo": "Compartir también las capas",
+  "portal.ShareDialog.filesFailed": "El traslado de sus archivos no terminó. Guarde de nuevo para volver a intentarlo.",
   "portal.ShareDialog.filesStayPublic":
     "Deja de aparecer en el catálogo público, la búsqueda y el inicio, pero sus archivos siguen siendo públicos: cualquiera que tenga un enlace a ellos puede abrirlos.",
   "portal.ShareDialog.onlyYouPlusAny": "Solo usted, más los grupos que elija abajo.",

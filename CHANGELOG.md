@@ -12,6 +12,9 @@ All notable changes to this project are listed here. The format follows
 
 - `ShareDialog` offers "Protect its files too" when the backend can protect an item's files (`ItemSharing.protectFiles`),
   for any level but public, and says while the files are moving (`filesMoving`). `setSharing` may carry `protectFiles`.
+- Web maps share all or nothing: when a backend refuses to share a map wider than its layers (409 with `layers`), the
+  share dialog lists those layers and offers "Share the layers too" (`shareLayers: true`), or Cancel to keep the map as
+  it was. `PortalError.layers` carries the list; `ItemSharing.filesFailed` says a move of files didn't finish.
 
 ## [0.71.0] - 2026-12-18
 
