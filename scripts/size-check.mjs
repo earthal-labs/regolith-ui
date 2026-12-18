@@ -24,12 +24,13 @@ const external = /^(react|react-dom|maplibre-gl|pmtiles|hyparquet|hyparquet-comp
 // v0.69.0 raised the map budget by 1 kB: the catalog's viewer settings now read site settings for static sites.
 // v0.70.0 raised the map and explorer budgets by 1 kB: maps translate their buttons and basemap place names.
 // v0.74.0 raised the explorer's by 1 kB: item pages offer signed links to protected files.
+// v0.75.0 raised the map's by 1 kB: the English strings every bundle carries grew with access tokens.
 const apps = [
   { name: "one button", code: `import { Button } from "@earthal-labs/regolith-ui"; export const x = Button;`, budget: 2 },
   {
     name: "map with catalog layers",
     code: `import { PortolanProvider, Map, CatalogLayers, Legend } from "@earthal-labs/regolith-ui"; export const x = [PortolanProvider, Map, CatalogLayers, Legend];`,
-    budget: 84,
+    budget: 85,
   },
   {
     name: "catalog explorer template",

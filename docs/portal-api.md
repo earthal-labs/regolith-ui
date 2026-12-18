@@ -199,6 +199,9 @@ first three; the rest touch the catalog's files, which only the backend can.
 |            | `POST /health`            |                         | `HealthReport` with `state: "running"`; poll `GET` until done                                                                 |
 | `usage`    | `GET /usage`              |                         | `UsageReport`: counts, catalog bytes, a billing link                                                                          |
 | `links`    | `POST /items/:id/links`   | `{ days }`              | `FileLinks`: a signed query string for every file of a protected item, and when it stops working; 409 if the files are public |
+| `tokens`   | `GET /me/tokens`          |                         | `AccessToken[]`: the caller's tokens, never their secrets                                                                     |
+|            | `POST /me/tokens`         | `{ name, days }`        | `NewAccessToken`, the secret in `token` (shown once); sent later as `Authorization: Bearer <token>`                           |
+|            | `DELETE /me/tokens/:id`   |                         | 204; the token stops working at once                                                                                          |
 | `basemaps` | `POST /basemaps`          | `{ name, size }`        | `{ upload, url, headers? }`: PUT the `.pmtiles` file to `upload`; `url` is its address on the site (administrators)           |
 
 A `HealthReport` finding carries `severity`, `message`, and when the checker says: `rule` (the validator's id, such as `PTL-AST-010`), `fix`, `requirement` (the rule in plain words), `remediation` (`auto`, `instruct` or `external`) and `dataset`. The Catalog page grades the catalog from these and the catalog's own JSON (`gradeCatalog`).

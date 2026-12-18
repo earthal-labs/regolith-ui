@@ -6,6 +6,15 @@ All notable changes to this project are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.75.0] - 2026-12-18
+
+### Added
+
+- `AccessTokens` on the Account page: a person's access tokens for scripts and tools that can't sign in, with New token
+  (name and 30, 90 or 365 days; the secret shown once) and Revoke. Optional `PortalAdapter.listTokens`, `createToken`,
+  `revokeToken` (`AccessToken`, `NewAccessToken`); http feature `tokens`. Activity actions `token.create` and
+  `token.revoke`.
+
 ## [0.74.0] - 2026-12-18
 
 ### Added
