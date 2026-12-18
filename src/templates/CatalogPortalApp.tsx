@@ -446,7 +446,10 @@ export function CatalogPortalApp({
           {page}
         </PortalProvider>
       ) : (
-        page
+        <>
+          <SiteBasemaps />
+          {page}
+        </>
       )}
     </AppProviders>
   );

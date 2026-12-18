@@ -6,6 +6,68 @@ All notable changes to this project are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.69.1] - 2026-12-18
+
+### Added
+
+- A documentation site at https://earthal-labs.github.io/regolith-ui/, built from `docs/` (search, and `llms.txt` and
+  `llms-full.txt` for AI assistants), with the gallery moved to `/gallery/` (old gallery links still open their story)
+  and the starter app running live at `/demo/`. Getting started moved from the gallery into `docs/getting-started.md`.
+- An agent skill for AI coding assistants: `npx skills add earthal-labs/regolith-ui` (`skills/regolith-ui`).
+
+### Fixed
+
+- A relative catalog URL (the starter's `./catalog/catalog.json`) loaded the root catalog but none of its children:
+  links resolved against the page instead of the catalog. `loadCatalog` now makes the URL absolute first.
+- The starter's page had the browser's 8 px margin around the full-page template.
+
+## [0.69.0] - 2026-12-18
+
+### Added
+
+- Static sites as a first-class path: a starter app in `starter/` that builds a full data portal (Home, catalog, item
+  pages, map) from one Portolan catalog to plain files, with a GitHub Pages workflow. CI builds it and runs it against a
+  sample catalog (`pnpm starter:check`, `starter/src/App.test.tsx`). docs/static-sites.md.
+- Site settings without a backend: every template takes a `site` prop, and the root catalog may carry
+  `"regolith:viewer".site`, with the same JSON a portal keeps on Organization > Site (name, logo, accent, languages,
+  Home, featured datasets, footer links, banner, map defaults). The prop wins key by key; a portal's own settings win
+  over both (`cleanSiteContent`, `StaticSiteProvider`, `useStaticSite`).
+
+### Changed
+
+- Without a portal, the site banner, footer, Home text, brand and basemap list follow those settings instead of
+  showing nothing.
+
+## [0.68.0] - 2026-12-18
+
+### Added
+
+- COGs in other projections draw on the map: warped to Web Mercator in the browser from an overview about a screen
+  wide, read over range requests (`WarpedCOGLayer`, `warpCog`, `colorWarped`). Single-band data takes its ramp and the
+  Symbology panel, palette files their palette, RGB files their own colours; thumbnails are drawn the same way.
+- The projection comes from `proj:projjson`, a built-in definition for `proj:code` (UTM on WGS 84, NAD83 and ETRS89,
+  common national and regional grids, longitude/latitude), or `proj:wkt2` (`assetCrs`, `knownCrs`, `crsConverter`;
+  docs/projections.md). The projection library loads only when a map needs it.
+- GeoParquet geometry in another CRS (the file's `geo` metadata) is projected to longitude and latitude as it is read;
+  it used to draw in the wrong place.
+
+### Fixed
+
+- Item assets take `proj:code` (and the other projection fields) from the item's properties, where Portolan writes
+  them. Before, a raster item in another projection was taken for Web Mercator and drew nothing.
+
+## [0.67.0] - 2026-12-18
+
+### Added
+
+- A catalog grade on Organization > Catalog (`gradeCatalog` in the core, `CatalogGradeCard`), after the Portolan catalog
+  rubric: an overall letter and one for each of the five areas a program can check (machine-readable metadata,
+  documentation, thumbnails and styles, names and structure, upkeep), each with what kept it from an A. The validator's
+  errors cap it at D, an unchecked catalog at C. Honesty, examples and wording are left to a person, and the card says so.
+- Health findings may carry the rule in plain words (`requirement`) and who can fix it (`remediation`), as the Portolan
+  validator reports them; the Catalog page shows the rule under each kind of finding.
+- `CatalogPanel` is exported.
+
 ## [0.66.0] - 2026-12-18
 
 ### Added

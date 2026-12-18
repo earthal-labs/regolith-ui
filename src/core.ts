@@ -26,6 +26,12 @@ export {
   isWebMercator,
   MAX_DRAW_BYTES,
 } from "./catalog/render";
+export { cleanSiteContent, siteFeatured } from "./catalog/siteContent";
+export type { SiteContent } from "./catalog/siteContent";
+export { assetCrs, knownCrs, epsgNumber, isLonLatCrs, crsConverter, WEB_MERCATOR_CODES } from "./catalog/crs";
+export type { CrsDefinition, CrsConverter } from "./catalog/crs";
+export { warpCog, warpGrid, warpIndices, colorWarped, MAX_WARP_SIZE, WARP_READ_WIDTH } from "./catalog/reproject";
+export type { SourceRaster, WarpGrid, WarpedRaster } from "./catalog/reproject";
 export { prepareStyle, fallbackVectorLayers, namespaceFor, LAYER_META_KEY } from "./catalog/style";
 export type { PreparedStyle } from "./catalog/style";
 export { legendFromLayers, legendFromColor, legendFromClasses, formatValue } from "./catalog/legend";
@@ -59,6 +65,8 @@ export type { ShortTimeOptions, TimeScale, TimeTick } from "./catalog/time";
 export { zoomRange, inZoomRange, narrowLayerZoom, animationOf } from "./catalog/zoom";
 export type { ZoomRange, AnimationSpec } from "./catalog/zoom";
 export { viewerConfig, VIEWER_TOOLS } from "./catalog/viewer";
+export { gradeCatalog } from "./catalog/grade";
+export type { CatalogGrade, CatalogAreaGrade, CatalogGradeLetter, GradeArea, GradeNote, GradeFinding } from "./catalog/grade";
 export {
   basemapKind,
   tileTemplate,

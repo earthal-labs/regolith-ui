@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { BASE, fixtureFetch } from "../../test/fixtureFetch";
 import { flattenCollections, loadCatalog, loadItems } from "./load";
 import { downloadableAssets, renderPath } from "./render";
@@ -40,9 +40,8 @@ describe("loadCatalog on the Portolan reference catalog", () => {
     const byId = Object.fromEntries(all.map((c) => [c.id, renderPath(c)]));
     // A multi-scene collection draws its Web Mercator overview.
     expect(byId["raster/sample-scenes"]).toMatchObject({ kind: "cog", asset: { key: "overview" } });
-    // A single UTM COG can't be drawn by the browser COG protocol.
-    expect(byId["raster/sample-cog"]).toMatchObject({ kind: "none" });
-    expect((byId["raster/sample-cog"] as { reason: string }).reason).toMatch(/EPSG:32618/);
+    // A single UTM COG is warped to Web Mercator in the browser.
+    expect(byId["raster/sample-cog"]).toMatchObject({ kind: "cog", crs: expect.stringContaining("+zone=18") as unknown });
     // Small points with no PMTiles render from the GeoParquet source.
     expect(byId["reference/natural-earth-populated-places"]).toMatchObject({ kind: "geoparquet" });
     // A table without geometry isn't drawable.
@@ -65,6 +64,25 @@ describe("loadCatalog on the Portolan reference catalog", () => {
 
   it("reports a missing catalog", async () => {
     await expect(loadCatalog(`${BASE}nope.json`, { fetch: fixtureFetch })).rejects.toThrow(/HTTP 404/);
+  });
+});
+
+describe("a relative catalog URL", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("resolves against the page, so child links resolve against the catalog", async () => {
+    vi.stubGlobal("location", { href: "https://site.example/portal/index.html" });
+    const docs: Record<string, unknown> = {
+      "https://site.example/portal/catalog/catalog.json": { type: "Catalog", id: "root", links: [{ rel: "child", href: "./parks/collection.json" }] },
+      "https://site.example/portal/catalog/parks/collection.json": { type: "Collection", id: "parks", title: "Parks", extent: {}, links: [] },
+    };
+    const fetch = async (input: RequestInfo | URL) => {
+      const body = docs[String(input)];
+      return body ? new Response(JSON.stringify(body)) : new Response("", { status: 404 });
+    };
+    const catalog = await loadCatalog("./catalog/catalog.json", { fetch });
+    expect(catalog.url).toBe("https://site.example/portal/catalog/catalog.json");
+    expect(flattenCollections(catalog).map((c) => c.id)).toEqual(["parks"]);
   });
 });
 

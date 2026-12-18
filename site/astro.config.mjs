@@ -1,5 +1,5 @@
 // The documentation site at https://earthal-labs.github.io/regolith-ui/. Pages come from ../docs (scripts/sync-docs.mjs);
-// the component gallery (Storybook) is built into /gallery/ beside it by the Pages workflow.
+// the component gallery (Storybook) and the starter's live demo are built into /gallery/ and /demo/ by the Pages workflow.
 import { defineConfig } from "astro/config";
 import starlight from "@astrojs/starlight";
 import llmsTxt from "starlight-llms-txt";
@@ -26,8 +26,11 @@ export default defineConfig({
       head: [{ tag: "script", content: galleryRedirect }],
       plugins: [llmsTxt({ projectName: "regolith-ui", description: "React components for Portolan catalogs: maps, catalogs and portals from a catalog URL." })],
       sidebar: [
-        { label: "Start here", items: ["getting-started", { label: "Gallery", link: "/gallery/", attrs: { target: "_self" } }, "ai"] },
-        { label: "Guides", items: ["catalog-conventions", "basemaps", "translations"] },
+        {
+          label: "Start here",
+          items: ["getting-started", { label: "Gallery", link: "/gallery/" }, { label: "Live demo", link: "/demo/" }, "ai"],
+        },
+        { label: "Guides", items: ["static-sites", "catalog-conventions", "projections", "basemaps", "translations"] },
         { label: "Backends", items: ["portal-api", "webmap-api"] },
         { label: "Reference", items: ["reference", { label: "Changelog", link: "https://github.com/earthal-labs/regolith-ui/blob/main/CHANGELOG.md" }] },
       ],

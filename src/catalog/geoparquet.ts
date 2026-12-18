@@ -1,5 +1,6 @@
 import { openParquet } from "./parquetFile";
-import type { FeatureCollection, Feature, Geometry } from "geojson";
+import type { FeatureCollection, Feature, Geometry, Position } from "geojson";
+import { crsConverter, isLonLatCrs } from "./crs";
 
 export interface ReadGeoParquetOptions {
   /** Extra request options, e.g. headers for a private catalog. */
@@ -31,8 +32,11 @@ export async function readGeoParquet(url: string, options: ReadGeoParquetOptions
     openParquet(url, options.requestInit),
   ]);
   const geoKv = metadata.key_value_metadata?.find((kv) => kv.key === "geo")?.value;
-  const geo = geoKv ? (JSON.parse(geoKv) as { primary_column?: string; columns?: Record<string, unknown> }) : undefined;
+  const geo = geoKv ? (JSON.parse(geoKv) as { primary_column?: string; columns?: Record<string, { crs?: unknown } | undefined> }) : undefined;
   const geometryColumn = geo?.primary_column ?? Object.keys(geo?.columns ?? {})[0];
+  // The map takes longitude and latitude: project other coordinates back (an absent crs means lon/lat; null, unknown).
+  const crs = geometryColumn ? geo?.columns?.[geometryColumn]?.crs : undefined;
+  const toLonLat = crs && typeof crs === "object" && !isLonLatCrs(crs) ? (await crsConverter(crs as Record<string, unknown>)).inverse : undefined;
   if (!geometryColumn && !options.allowPlain) throw new Error(`${url} has no GeoParquet geometry column.`);
   const skip = new Set([...(geometryColumn ? [geometryColumn] : []), ...Object.keys(geo?.columns ?? {}), "bbox"]);
 
@@ -52,9 +56,29 @@ export async function readGeoParquet(url: string, options: ReadGeoParquetOptions
       if (skip.has(key) || (value !== null && typeof value === "object" && !(value instanceof Date))) continue;
       properties[key] = plain(value);
     }
-    features.push({ type: "Feature", id: i, geometry: geometry ?? (null as unknown as Geometry), properties });
+    const drawn = geometry && toLonLat ? mapGeometry(geometry, toLonLat) : geometry;
+    features.push({ type: "Feature", id: i, geometry: drawn ?? (null as unknown as Geometry), properties });
   });
   return { type: "FeatureCollection", features };
+}
+
+/** A geometry with every position passed through `fn` (only x and y; any z is kept). */
+export function mapGeometry(geometry: Geometry, fn: (xy: [number, number]) => [number, number]): Geometry {
+  const at = (p: Position): Position => [...fn([p[0]!, p[1]!]), ...p.slice(2)];
+  switch (geometry.type) {
+    case "Point":
+      return { ...geometry, coordinates: at(geometry.coordinates) };
+    case "MultiPoint":
+    case "LineString":
+      return { ...geometry, coordinates: geometry.coordinates.map(at) };
+    case "MultiLineString":
+    case "Polygon":
+      return { ...geometry, coordinates: geometry.coordinates.map((ring) => ring.map(at)) };
+    case "MultiPolygon":
+      return { ...geometry, coordinates: geometry.coordinates.map((poly) => poly.map((ring) => ring.map(at))) };
+    case "GeometryCollection":
+      return { ...geometry, geometries: geometry.geometries.map((g) => mapGeometry(g, fn)) };
+  }
 }
 
 const cache = new Map<string, Promise<FeatureCollection>>();

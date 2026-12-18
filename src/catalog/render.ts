@@ -1,6 +1,7 @@
 import { joinFromCollection } from "./table";
 import type { BBox, PortolanAsset, PortolanCollection, RenderPath, RenderReason } from "./types";
 import { english } from "../i18n/core";
+import { assetCrs } from "./crs";
 
 export const isPMTiles = (a: PortolanAsset) => a.type === "application/vnd.pmtiles" || /\.pmtiles(\?|#|$)/i.test(a.href);
 
@@ -15,7 +16,7 @@ export const isGeoParquet = (a: PortolanAsset) =>
  */
 export const MAX_DRAW_BYTES = 25_000_000;
 
-/** COGs can only be drawn in the browser when they are already Web Mercator. */
+/** COGs draw tile by tile when they are already Web Mercator; others are warped as one image (see `assetCrs`). */
 export const isWebMercator = (a: PortolanAsset) => !a.projCode || /^EPSG:(3857|900913|3785)$/i.test(a.projCode);
 
 /** Whether the collection's table columns (STAC table extension) include geometry. */
@@ -42,6 +43,10 @@ export function renderPath(collection: PortolanCollection, getCollection?: (id: 
   const cogs = [...visual, ...data].filter(isCOG);
   const drawable = cogs.find(isWebMercator);
   if (drawable) return { kind: "cog", asset: drawable };
+  for (const asset of cogs) {
+    const crs = assetCrs(asset);
+    if (crs) return { kind: "cog", asset, crs };
+  }
 
   const hasGeometry = collectionHasGeometry(collection);
   const parquet = data.find(isGeoParquet);

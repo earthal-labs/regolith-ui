@@ -1,5 +1,6 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { brandColorVars, brandImageOk } from "./brandCore";
+import { useStaticSite } from "./StaticSite";
 import { useOptionalPortal } from "./PortalContext";
 import type { FeaturedContent, PortalAdapter, SiteBrand } from "./types";
 
@@ -68,6 +69,7 @@ export function useSiteBrand(): { brand: SiteBrand; loading: boolean } {
     () => preview,
     () => null,
   );
+  const fallback = useStaticSite()?.site ?? null;
   useEffect(() => {
     if (!adapter) return setState({ brand: null, loading: false });
     let live = true;
@@ -83,6 +85,8 @@ export function useSiteBrand(): { brand: SiteBrand; loading: boolean } {
     };
   }, [adapter, version]);
   if (draft) return { brand: draft, loading: false };
+  // No portal: the site's settings come from the app's props or the catalog.
+  if (!adapter) return { brand: fallback ?? {}, loading: false };
   if (state.loading) return cached ? { brand: cached, loading: false } : { brand: {}, loading: true };
   return { brand: state.brand ?? {}, loading: false };
 }
@@ -143,7 +147,8 @@ export function useApplySiteBrand(brand: SiteBrand, name: string | undefined) {
 
 /**
  * The site's public settings (FeaturedContent: profile, map defaults, footer links) from the portal, with one request
- * shared with the site brand. Null outside a portal, while loading, or when it can't be read.
+ * shared with the site brand. Without a portal, the settings from the app's `site` prop or the catalog
+ * (`"regolith:viewer".site`). Null when there are none, while loading, or when they can't be read.
  */
 export function useSiteFeatured(): FeaturedContent | null {
   return useSiteFeaturedState() ?? null;
@@ -151,6 +156,7 @@ export function useSiteFeatured(): FeaturedContent | null {
 
 /** Like `useSiteFeatured`, but undefined while a portal's settings are still loading. */
 export function useSiteFeaturedState(): FeaturedContent | null | undefined {
+  const fallback = useStaticSite();
   const portal = useOptionalPortal();
   const adapter = portal?.adapter;
   const version = portal?.version ?? 0;
@@ -165,6 +171,6 @@ export function useSiteFeaturedState(): FeaturedContent | null | undefined {
       live = false;
     };
   }, [adapter, version]);
-  if (!adapter) return null;
+  if (!adapter) return fallback;
   return state && state.adapter === adapter ? state.featured : undefined;
 }

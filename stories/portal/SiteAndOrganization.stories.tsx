@@ -3,6 +3,7 @@ import { useMemo } from "react";
 import {
   AccountSettings,
   CatalogExplorerApp,
+  CatalogPanel,
   CatalogPortalApp,
   createMemoryPortal,
   HomeStats,
@@ -184,6 +185,26 @@ export const SiteBasemaps: Story = {
         <PortalProvider adapter={portal}>
           <main style={{ maxWidth: 900, margin: "0 auto" }}>
             <SiteSettings />
+          </main>
+        </PortalProvider>
+      </PortolanProvider>
+    );
+  },
+};
+
+/**
+ * Organization > Catalog: usage, the last Portolan check grouped by kind of finding, and the catalog's automatic grade
+ * on the five areas of the Portolan catalog rubric a program can check.
+ */
+export const CatalogHealth: Story = {
+  name: "Catalog health",
+  render: function Render() {
+    const portal = useMemo(() => createMemoryPortal({ ...fullSeed(), latency: 0 }), []);
+    return (
+      <PortolanProvider catalogUrl={SAMPLE_CATALOG_URL} fetch={sampleFetch}>
+        <PortalProvider adapter={portal}>
+          <main style={{ maxWidth: 900, margin: "0 auto" }}>
+            <CatalogPanel />
           </main>
         </PortalProvider>
       </PortolanProvider>

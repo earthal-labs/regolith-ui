@@ -28,6 +28,8 @@ https://earthal-labs.github.io/regolith-ui/gallery/.
   map), `DataViewerApp`, `TimeViewerApp`, `DashboardApp`, `StoryMapApp`, `EmbedMapApp`. Each takes `catalogUrl`.
 - Your own layout: wrap pieces in `PortolanProvider catalogUrl=...`; inside it `Map`, `CatalogLayers`, `CatalogBrowser`,
   `Legend`, `FeatureInfo`, `TimeSlider`, `AttributeTable` and the rest share catalog, layers, time and filters.
+- A static site with no backend (GitHub Pages, a bucket): copy `starter/` from the repository and point
+  `src/config.ts` at the catalog (see the static sites page).
 - No React (Node, workers, tests): the headless helpers in `@earthal-labs/regolith-ui/core`.
 - Find a component in the reference (https://earthal-labs.github.io/regolith-ui/reference/) before writing one. Use the
   library's `Button`, `TextField`, `Select`, `Card` and other base components instead of raw controls.

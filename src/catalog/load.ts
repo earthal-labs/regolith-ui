@@ -117,11 +117,14 @@ export function parseAsset(key: string, asset: StacAsset, base: string): Portola
   };
 }
 
-function parseAssets(json: Json, base: string): PortolanAsset[] {
+/** Projection fields an item's properties give all of its assets (STAC: an asset's own value wins). */
+const PROJ_FIELDS = ["proj:code", "proj:epsg", "proj:projjson", "proj:wkt2"];
+
+function parseAssets(json: Json, base: string, inherited: Json = {}): PortolanAsset[] {
   const assets = (json.assets ?? {}) as Record<string, StacAsset>;
   return Object.entries(assets)
     .filter(([, a]) => a && typeof a.href === "string")
-    .map(([key, a]) => parseAsset(key, a, base));
+    .map(([key, a]) => parseAsset(key, { ...inherited, ...a }, base));
 }
 
 function firstBBox(json: Json): BBox | undefined {
@@ -188,7 +191,8 @@ export function parseItem(json: Json, url: string): PortolanItem {
     // Canonical UTC ISO strings (see toInstant), so times from any producer compare equal.
     start: toInstant(props.datetime) ?? toInstant(props.start_datetime) ?? undefined,
     end: toInstant(props.end_datetime) ?? toInstant(props.datetime) ?? undefined,
-    assets: parseAssets(json, url),
+    // Portolan writes proj:code on the item's properties, not on each asset.
+    assets: parseAssets(json, url, Object.fromEntries(PROJ_FIELDS.filter((k) => props[k] !== undefined && props[k] !== null).map((k) => [k, props[k]]))),
     raw: json,
   };
 }
@@ -199,6 +203,9 @@ export function parseItem(json: Json, url: string): PortolanItem {
  * link to that language is read from its translation instead, and the root lists every language offered.
  */
 export async function loadCatalog(url: string, options: LoadOptions = {}): Promise<PortolanCatalog> {
+  // A relative catalog URL (./catalog/catalog.json on a static site) is read from the page's address, so make it
+  // absolute first: child links and asset hrefs resolve against it, and a relative base can't resolve anything.
+  if (typeof globalThis.location?.href === "string") url = resolveHref(url, globalThis.location.href);
   const maxDepth = options.maxDepth ?? 6;
   const seen = new Set<string>();
   const offered: CatalogLanguage[] = [];

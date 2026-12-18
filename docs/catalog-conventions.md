@@ -40,6 +40,12 @@ These need no `regolith:` field. They are listed so you know what to publish.
 - **Raster colours.** A single-band data COG is coloured from its band `statistics` (or `render:rescale`), `nodata` and
   `render:colormap_name` (viridis by default; matplotlib names, `_r` reverses), with one range across a time series.
   [`src/catalog/colormap.ts`]
+- **Projections.** A COG in Web Mercator draws tile by tile. A COG in another projection is warped to Web Mercator in
+  the browser from an overview about a screen wide, so zooming far in shows less detail than the file has. Its
+  projection comes from the asset's `proj:projjson`, else a built-in definition for `proj:code` (UTM, national grids,
+  common equal-area systems), else `proj:wkt2`. GeoParquet geometry in another CRS (the file's `geo` metadata) is
+  projected back to longitude and latitude. Details: [projections.md](projections.md). [`src/catalog/crs.ts`,
+  `src/catalog/reproject.ts`]
 - **Thumbnails.** A `thumbnail` asset is used when there is one. Without it, a thumbnail is drawn from the data when its
   card or row scrolls into view. [`src/catalog/thumbnails.ts`]
 - **Animated thumbnails.** An asset with roles `["thumbnail", "animated"]` (a GIF, animated WebP or APNG, e.g. a
@@ -87,6 +93,9 @@ code. [`src/catalog/viewer.ts`]
   "allowOnline": false
 }
 ```
+
+- `site`: a site with no backend's settings (name and logo, language, Home, featured datasets, footer, banner, map
+  defaults), the same JSON a Regolith deploy keeps on Organization > Site. See [static-sites.md](static-sites.md).
 
 Ids are collection ids. Unknown values are dropped, never thrown. The app's props win over the catalog (`initialVisible`,
 `tools`, `layerChoices`, `headerActions`, `bookmarks`, `basemapSettings`), and a shared link with layers in its URL wins over `visible`.

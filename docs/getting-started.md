@@ -8,7 +8,7 @@ the package's `prepare` script, which builds it on install:
 ```json
 {
   "dependencies": {
-    "@earthal-labs/regolith-ui": "git+https://github.com/earthal-labs/regolith-ui.git#v0.66.0",
+    "@earthal-labs/regolith-ui": "git+https://github.com/earthal-labs/regolith-ui.git#v0.69.1",
     "maplibre-gl": "^6",
     "react": "^19",
     "react-dom": "^19"
@@ -122,8 +122,8 @@ page's props table says what every prop does and its default.
 
 ## Limits in v0
 
-- COGs draw only in Web Mercator (EPSG:3857); others are listed with their downloads. A single-band COG needs band
-  `statistics` or `render:rescale` to be coloured.
+- COGs in another projection than Web Mercator draw from one overview, warped in the browser ([projections](projections.md)). A
+  single-band COG needs band `statistics` or `render:rescale` to be coloured.
 - GeoParquet is read whole in the browser, which suits files of a few MB (charts, search and the map stop at 25 MB by
   default). Past that, `AttributeTable` reads a page of rows at a time over ranged requests, without search or sorting,
   and the map needs PMTiles. Ship large vector data as PMTiles.

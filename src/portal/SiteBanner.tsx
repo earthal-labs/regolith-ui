@@ -63,7 +63,8 @@ export interface SiteBannerProps {
  * The organization's banner (Organization > Site > Banner) under the site bar on every page, while it is on and inside
  * its showing window. People can close it when the administrator allows; it returns when its words change. SiteBar
  * draws it, so apps rarely place it themselves. Its height is published as `--rgl-sitebanner-h` on the root element,
- * so a one-screen page (Home) can still fit the window. Nothing without a portal.
+ * so a one-screen page (Home) can still fit the window. Without a portal, the banner comes from the app's `site` prop or
+ * the catalog's `"regolith:viewer".site`.
  */
 export function SiteBanner({ fluid, className }: SiteBannerProps): ReactElement | null {
   const portal = useOptionalPortal();
@@ -71,13 +72,14 @@ export function SiteBanner({ fluid, className }: SiteBannerProps): ReactElement 
   const [early] = useState(() => (portal ? cached() : null));
   const [now, setNow] = useState(() => Date.now());
   const [dismissed, setDismissed] = useState(() => read(DISMISSED));
-  const banner = !portal ? null : featured ? (featured.banner ?? null) : early;
+  // Without a portal, the banner from the app's `site` prop or the catalog.
+  const banner = featured ? (featured.banner ?? null) : early;
   const ref = useRef<HTMLDivElement>(null);
 
   // Remember what everyone sees; an administrator's draft (off) is not for this device's next visit.
   useEffect(() => {
-    if (featured) write(CACHE, featured.banner?.enabled ? JSON.stringify(featured.banner) : null);
-  }, [featured]);
+    if (featured && portal) write(CACHE, featured.banner?.enabled ? JSON.stringify(featured.banner) : null);
+  }, [featured, portal]);
 
   // Wake at the next edge of the showing window, so an open page picks up a start or an end without a reload.
   useEffect(() => setNow(Date.now()), [banner]);

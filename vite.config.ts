@@ -15,6 +15,7 @@ const external = [
   "geotiff",
   "lucide-react",
   "@protomaps/basemaps",
+  "proj4",
 ];
 
 export default defineConfig({
