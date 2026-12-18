@@ -18,16 +18,18 @@ import { accessLabel, can, shareLevels } from "./privileges";
 import type { Access, ItemSharing } from "./types";
 import { Button, ButtonLink } from "../ui/Button";
 import { safeHref } from "../catalog/url";
+import { useT } from "../i18n/I18n";
+import { english, type Translate } from "../i18n/core";
 
 const ACCESS_ICON = { private: Lock, org: Building2, public: Globe2 } as const;
 /** Cards per page: four rows of three on a laptop. */
 const CONTENT_PAGE = 12;
 
 /** Who an item is shared with, in a few words: "Organization, 2 groups". */
-export function sharingSummary(s: Pick<ItemSharing, "access" | "groups">): string {
+export function sharingSummary(s: Pick<ItemSharing, "access" | "groups">, t: Translate = english): string {
   const groups = s.groups.length ? `${s.groups.length} group${s.groups.length === 1 ? "" : "s"}` : "";
-  if (s.access === "private") return groups || "Owner only";
-  return groups ? `${accessLabel(s.access)}, ${groups}` : accessLabel(s.access);
+  if (s.access === "private") return groups || t("access.ownerOnly");
+  return groups ? `${accessLabel(s.access, "item", t)}, ${groups}` : accessLabel(s.access, "item", t);
 }
 
 export interface MyContentProps {
@@ -49,6 +51,7 @@ export interface MyContentProps {
  * few at once. Administrators see their own items here too; every item is reachable from its page.
  */
 export function MyContent({ onOpen, itemHref, addHref, headingLevel = 2, className }: MyContentProps) {
+  const t = useT();
   const { self, can: allowed, version } = usePortal();
   const { getCollection, collections, status } = usePortolan();
   const [scope, setScope] = useState<"mine" | "all">("mine");
@@ -90,7 +93,7 @@ export function MyContent({ onOpen, itemHref, addHref, headingLevel = 2, classNa
       .filter((r) => !q || `${r.c?.title ?? r.id} ${(r.c?.keywords ?? []).join(" ")}`.toLowerCase().includes(q))
       .sort((a, b) => (a.c?.title ?? a.id).localeCompare(b.c?.title ?? b.id));
   }, [ids, text, getCollection]);
-  const paged = usePaged(rows, CONTENT_PAGE, "Content pages", `${scope}:${text}`);
+  const paged = usePaged(rows, CONTENT_PAGE, t("portal.content.contentPages"), `${scope}:${text}`);
 
   if (!self) return null;
   const loading = scope === "mine" ? mine.loading && !mine.data : status === "loading" && !collections.length;
@@ -98,28 +101,35 @@ export function MyContent({ onOpen, itemHref, addHref, headingLevel = 2, classNa
   const add =
     addHref && allowed("content:create") ? (
       <ButtonLink variant="primary" href={safeHref(addHref)} icon={<Plus size={16} aria-hidden="true" />}>
-        Add content
+        {t("portal.content.addContent")}
       </ButtonLink>
     ) : null;
 
   return (
     <section className={["rgl-groups rgl-content", className].filter(Boolean).join(" ")} aria-labelledby={headId}>
-      <PageHeader id={headId} level={headingLevel} title="My content" count={loading ? undefined : rows.length} actions={add} />
+      <PageHeader id={headId} level={headingLevel} title={t("site.myContent")} count={loading ? undefined : rows.length} actions={add} />
       <div className="rgl-groups__toolbar">
         <SegmentedControl
-          label="Show"
+          label={t("portal.groups.show")}
           hideLabel
           options={[
-            { value: "mine", label: "My content" },
-            { value: "all", label: "All content" },
+            { value: "mine", label: t("site.myContent") },
+            { value: "all", label: t("portal.content.allContent") },
           ]}
           value={scope}
           onChange={setScope}
         />
-        <SearchBox size="lg" className="rgl-groups__search" label="Search content" value={text} onChange={setText} placeholder="Search content" />
+        <SearchBox
+          size="lg"
+          className="rgl-groups__search"
+          label={t("portal.content.searchContent")}
+          value={text}
+          onChange={setText}
+          placeholder={t("portal.content.searchContent")}
+        />
         {scope === "mine" && (mine.data?.length ?? 0) > 1 ? (
           <Button onClick={() => setBulk(true)} icon={<Share2 size={16} aria-hidden="true" />}>
-            Share several
+            {t("portal.content.shareSeveral")}
           </Button>
         ) : null}
       </div>
@@ -150,8 +160,8 @@ export function MyContent({ onOpen, itemHref, addHref, headingLevel = 2, classNa
                   <span
                     className="rgl-badge rgl-content__access rgl-content__access--icon"
                     role="img"
-                    aria-label={`Shared with: ${sharingSummary(s)}`}
-                    title={sharingSummary(s)}
+                    aria-label={t("portal.content.sharedWith", { sharingSummary: sharingSummary(s, t) })}
+                    title={sharingSummary(s, t)}
                   >
                     <Icon size={14} aria-hidden="true" />
                   </span>
@@ -168,7 +178,7 @@ export function MyContent({ onOpen, itemHref, addHref, headingLevel = 2, classNa
                       {...(badge ? { badge } : {})}
                     />
                   ) : (
-                    <DatasetCard title={id} description="Not in the catalog yet: it appears once it is published." layout="grid" headingLevel={cardLevel} />
+                    <DatasetCard title={id} description={t("portal.content.notInTheCatalog")} layout="grid" headingLevel={cardLevel} />
                   )}
                 </li>
               );
@@ -179,16 +189,18 @@ export function MyContent({ onOpen, itemHref, addHref, headingLevel = 2, classNa
       ) : (
         <EmptyState
           icon={<FolderOpen size={28} />}
-          heading={text ? "Nothing matches" : scope === "mine" ? "You haven't added anything yet" : "Nothing here yet"}
+          heading={
+            text ? t("portal.activity.nothingMatches") : scope === "mine" ? t("portal.content.youHaventAddedAnything") : t("portal.content.nothingHereYet")
+          }
           headingLevel={cardLevel}
-          action={scope === "mine" && !text ? <Button onClick={() => setScope("all")}>Browse all content</Button> : undefined}
+          action={scope === "mine" && !text ? <Button onClick={() => setScope("all")}>{t("portal.content.browseAllContent")}</Button> : undefined}
         >
           {text
-            ? "Try another word."
+            ? t("portal.content.tryAnotherWord")
             : scope === "mine"
               ? allowed("content:create")
-                ? "Datasets and maps you add appear here."
-                : "Your role can't add data. Ask an administrator."
+                ? t("portal.content.datasetsAndMapsYou")
+                : t("portal.content.yourRoleCantAdd")
               : null}
         </EmptyState>
       )}
@@ -221,6 +233,7 @@ export interface BulkShareDialogProps {
  * bulk change never takes a share away by accident.
  */
 export function BulkShareDialog({ open, onClose, itemIds: given, choices, onDone }: BulkShareDialogProps) {
+  const t = useT();
   const [chosen, setChosen] = useState<string[]>(given);
   const { adapter, self, changed } = usePortal();
   const groups = usePortalQuery((a) => (open && self ? a.listGroups({ member: true }) : Promise.resolve([])), [open, self?.id]);
@@ -247,7 +260,7 @@ export function BulkShareDialog({ open, onClose, itemIds: given, choices, onDone
     for (const id of itemIds) {
       try {
         const now = await adapter.getSharing(id);
-        if (!now) throw new Error("not shareable");
+        if (!now) throw new Error("not shareable"); // i18n: never shown; the item is only counted as failed
         await adapter.setSharing(id, { access: access === "keep" ? now.access : access, groups: [...new Set([...now.groups, ...add])] });
       } catch (e) {
         failed.push(`${id}: ${e instanceof Error ? e.message : String(e)}`);
@@ -266,41 +279,48 @@ export function BulkShareDialog({ open, onClose, itemIds: given, choices, onDone
     <Dialog
       open={open}
       onClose={onClose}
-      heading={choices ? "Share several items" : `Share ${itemIds.length} item${itemIds.length === 1 ? "" : "s"}`}
+      heading={choices ? t("portal.content.shareSeveralItems") : t("portal.content.shareItems", { n: itemIds.length })}
       footer={
         <>
-          <Button onClick={onClose}>Cancel</Button>
+          <Button onClick={onClose}>{t("ui.cancel")}</Button>
           <ActionButton
             kind="primary"
             onClick={apply}
             disabled={!itemIds.length || (access === "keep" && !add.length)}
-            busyLabel={`Sharing ${done} of ${itemIds.length}`}
+            busyLabel={t("portal.content.sharingOf", { done, total: itemIds.length })}
           >
-            Share
+            {t("app.share")}
           </ActionButton>
         </>
       }
     >
       <div className="rgl-share">
-        {choices ? <CheckboxGroup label="Items" value={chosen} onChange={setChosen} options={choices.map((c) => ({ value: c.id, label: c.title }))} /> : null}
+        {choices ? (
+          <CheckboxGroup
+            label={t("portal.content.items")}
+            value={chosen}
+            onChange={setChosen}
+            options={choices.map((c) => ({ value: c.id, label: c.title }))}
+          />
+        ) : null}
         <RadioGroup
           variant="cards"
           size="sm"
-          label="Who can see them"
+          label={t("portal.content.whoCanSeeThem")}
           value={access}
           onChange={setAccess}
           options={(["keep", "private", "org", "public"] as const).map((a) => {
             const ok = a === "keep" || levels.includes(a);
             return {
               value: a,
-              label: a === "keep" ? "Leave as it is" : accessLabel(a),
-              description: ok ? undefined : "Your role doesn't allow sharing this widely.",
+              label: a === "keep" ? t("portal.content.leaveAsItIs") : accessLabel(a, "item", t),
+              description: ok ? undefined : t("portal.ShareDialog.yourRoleDoesntAllow2"),
               disabled: !ok,
             };
           })}
         />
         <fieldset className="rgl-share__groups" disabled={!can(self, "share:groups")}>
-          <legend className="rgl-share__legend">Also share with groups</legend>
+          <legend className="rgl-share__legend">{t("portal.content.alsoShareWithGroups")}</legend>
           {groups.data?.length ? (
             <ul className="rgl-share__grouplist">
               {groups.data.map((g) => (
@@ -312,10 +332,10 @@ export function BulkShareDialog({ open, onClose, itemIds: given, choices, onDone
           ) : groups.loading ? (
             <Skeleton lines={2} />
           ) : (
-            <p className="rgl-muted">You aren&rsquo;t in any groups yet.</p>
+            <p className="rgl-muted">{t("portal.content.youArentInAny")}</p>
           )}
         </fieldset>
-        {access === "public" ? <Notice kind="warning">Anyone on the internet will be able to find, view and download them.</Notice> : null}
+        {access === "public" ? <Notice kind="warning">{t("portal.content.anyoneOnTheInternet")}</Notice> : null}
         {error ? <Notice kind="error">{error}</Notice> : null}
       </div>
     </Dialog>

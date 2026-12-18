@@ -15,9 +15,12 @@ import { TextField } from "../ui/TextField";
 import { SegmentedControl } from "../ui/SegmentedControl";
 import { BulkInviteDialog } from "./bulkInvite";
 import { usePortal, usePortalQuery } from "./PortalContext";
-import { privilegesOf, rolesWithin } from "./privileges";
+import { privilegesOf, roleWords, rolesWithin } from "./privileges";
 import type { PortalRole, PortalUser } from "./types";
 import { Button } from "../ui/Button";
+import { useT } from "../i18n/I18n";
+import type { MessageKey } from "../i18n/messages";
+import { english, type Translate } from "../i18n/core";
 
 export interface RoleSelectProps {
   /** The selected role's id. */
@@ -39,7 +42,9 @@ export interface RoleSelectProps {
 }
 
 /** Pick one of the organization's roles. The chosen role's description says what it allows. */
-export function RoleSelect({ value, onChange, roles, label = "Role", hideLabel, disabled, describe = !hideLabel, className }: RoleSelectProps) {
+export function RoleSelect({ value, onChange, roles, label: labelProp, hideLabel, disabled, describe = !hideLabel, className }: RoleSelectProps) {
+  const t = useT();
+  const label = labelProp ?? t("portal.members.role");
   const role = roles.find((r) => r.id === value);
   return (
     <Select
@@ -49,8 +54,8 @@ export function RoleSelect({ value, onChange, roles, label = "Role", hideLabel, 
       disabled={disabled}
       value={value}
       onChange={onChange}
-      options={[...roles.map((r) => ({ value: r.id, label: r.title })), ...(!role ? [{ value, label: value }] : [])]}
-      message={describe ? role?.description : undefined}
+      options={[...roles.map((r) => ({ value: r.id, label: roleWords(r, t).title })), ...(!role ? [{ value, label: value }] : [])]}
+      message={describe && role ? roleWords(role, t).description || undefined : undefined}
     />
   );
 }
@@ -69,17 +74,21 @@ export interface MembersTableProps {
   className?: string;
 }
 
-const STATUS_LABEL = { active: "Active", invited: "Invited", disabled: "Disabled" } as const;
+const STATUS_LABEL: Record<"active" | "invited" | "disabled", MessageKey> = {
+  active: "portal.members.active",
+  invited: "portal.members.invited",
+  disabled: "portal.members.disabled",
+};
 
-function seen(iso: string | undefined): string {
-  if (!iso) return "Never";
-  const t = Date.parse(iso);
-  if (!Number.isFinite(t)) return "Never";
-  const days = Math.floor((Date.now() - t) / 86_400_000);
-  if (days < 1) return "Today";
-  if (days < 2) return "Yesterday";
-  if (days < 30) return `${days} days ago`;
-  return new Date(t).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+function seen(iso: string | undefined, t: Translate = english): string {
+  if (!iso) return t("portal.members.never");
+  const at = Date.parse(iso);
+  if (!Number.isFinite(at)) return t("portal.members.never");
+  const days = Math.floor((Date.now() - at) / 86_400_000);
+  if (days < 1) return t("portal.members.today");
+  if (days < 2) return t("portal.members.yesterday");
+  if (days < 30) return t("portal.members.daysAgo", { days });
+  return new Date(at).toLocaleDateString(t.locale, { year: "numeric", month: "short", day: "numeric" });
 }
 
 /**
@@ -87,6 +96,7 @@ function seen(iso: string | undefined): string {
  * administrators ("members:manage") also see emails, invite people, change roles, and disable or remove members.
  */
 export function MembersTable({ headingLevel = 2, pageTitle, toolbarStart, className }: MembersTableProps) {
+  const t = useT();
   const { adapter, self, roles, can, changed, refresh } = usePortal();
   const [text, setText] = useState("");
   const [roleFilter, setRoleFilter] = useState("");
@@ -97,7 +107,10 @@ export function MembersTable({ headingLevel = 2, pageTitle, toolbarStart, classN
   const manage = can("members:manage");
   const filterId = useId();
   const H = `h${headingLevel}` as "h2" | "h3" | "h4";
-  const titleOf = (r: string) => roles.find((x) => x.id === r)?.title ?? r;
+  const titleOf = (r: string) => {
+    const found = roles.find((x) => x.id === r);
+    return found ? roleWords(found, t).title : r;
+  };
   // Only roles within the person's own privileges can be given, and a member whose role holds more can't be changed.
   const giveable = useMemo(() => rolesWithin(roles, self), [roles, self]);
   const canChange = (u: PortalUser) => giveable.some((r) => r.id === u.role);
@@ -112,7 +125,7 @@ export function MembersTable({ headingLevel = 2, pageTitle, toolbarStart, classN
       .filter((u) => (!roleFilter || u.role === roleFilter) && (!q || `${u.name ?? ""} ${u.email ?? ""}`.toLowerCase().includes(q)))
       .sort((a, b) => (a.name ?? a.email ?? "").localeCompare(b.name ?? b.email ?? ""));
   }, [users.data, text, roleFilter]);
-  const page = usePaged(shown, 25, "Member pages", `${roleFilter}:${text}`);
+  const page = usePaged(shown, 25, t("portal.groups.memberPages"), `${roleFilter}:${text}`);
 
   const run = async (fn: () => Promise<unknown>, after?: () => void) => {
     setError(null);
@@ -128,7 +141,7 @@ export function MembersTable({ headingLevel = 2, pageTitle, toolbarStart, classN
   if (!can("members:view")) return null;
   const invite = manage ? (
     <Button variant="primary" onClick={() => setInviting(true)} icon={<UserPlus size={16} aria-hidden="true" />}>
-      Invite members
+      {t("portal.members.inviteMembers")}
     </Button>
   ) : null;
 
@@ -140,7 +153,8 @@ export function MembersTable({ headingLevel = 2, pageTitle, toolbarStart, classN
       ) : (
         <div className="rgl-orgmembers__head">
           <H id={filterId + "h"} className="rgl-orgmembers__title">
-            Members{users.data ? <span className="rgl-members__count"> ({users.data.length})</span> : null}
+            {t("portal.organization.members")}
+            {users.data ? <span className="rgl-members__count"> ({users.data.length})</span> : null}
           </H>
           {invite}
         </div>
@@ -151,13 +165,13 @@ export function MembersTable({ headingLevel = 2, pageTitle, toolbarStart, classN
         <Select
           className="rgl-orgmembers__role"
           size="lg"
-          label="Show role"
+          label={t("portal.members.showRole")}
           hideLabel
           value={roleFilter}
           onChange={setRoleFilter}
-          options={[{ value: "", label: "All roles" }, ...roles.map((r) => ({ value: r.id, label: r.title }))]}
+          options={[{ value: "", label: t("portal.members.allRoles") }, ...roles.map((r) => ({ value: r.id, label: roleWords(r, t).title }))]}
         />
-        <SearchBox size="lg" label="Search members" value={text} onChange={setText} placeholder="Search by name or email" />
+        <SearchBox size="lg" label={t("portal.members.searchMembers")} value={text} onChange={setText} placeholder={t("portal.members.searchByNameOr")} />
       </div>
       {error ? <Notice kind="error">{error}</Notice> : null}
       {users.error ? <Notice kind="error">{users.error}</Notice> : null}
@@ -169,20 +183,20 @@ export function MembersTable({ headingLevel = 2, pageTitle, toolbarStart, classN
             <table className="rgl-orgmembers__table rgl-orgmembers__table--people">
               <thead>
                 <tr>
-                  <th scope="col">Name</th>
-                  <th scope="col">Role</th>
-                  {manage ? <th scope="col">Status</th> : null}
-                  {manage ? <th scope="col">Last sign-in</th> : null}
+                  <th scope="col">{t("catalog.sortName")}</th>
+                  <th scope="col">{t("portal.members.role")}</th>
+                  {manage ? <th scope="col">{t("portal.members.status")}</th> : null}
+                  {manage ? <th scope="col">{t("portal.members.lastSignIn")}</th> : null}
                   {manage ? (
                     <th scope="col">
-                      <span className="rgl-visually-hidden">Actions</span>
+                      <span className="rgl-visually-hidden">{t("portal.members.actions")}</span>
                     </th>
                   ) : null}
                 </tr>
               </thead>
               <tbody>
                 {page.items.map((u) => {
-                  const name = u.name ?? u.email ?? "Unnamed member";
+                  const name = u.name ?? u.email ?? t("portal.groups.unnamedMember");
                   const isSelf = u.id === self?.id;
                   // Every site keeps an administrator: the only one's role can't be changed, and they can't be disabled or
                   // removed (the server refuses it too).
@@ -190,10 +204,13 @@ export function MembersTable({ headingLevel = 2, pageTitle, toolbarStart, classN
                   const items: MenuItem[] = [];
                   if (manage && !isSelf && !onlyAdmin) {
                     if (u.status === "disabled")
-                      items.push({ label: "Enable", onSelect: () => void run(() => adapter.updateUser(u.id, { status: "active" })) });
+                      items.push({ label: t("portal.members.enable"), onSelect: () => void run(() => adapter.updateUser(u.id, { status: "active" })) });
                     else if (u.status === "active")
-                      items.push({ label: "Disable", onSelect: () => void run(() => adapter.updateUser(u.id, { status: "disabled" })) });
-                    items.push({ label: u.status === "invited" ? "Cancel invitation" : "Remove from organization", onSelect: () => setRemoving(u) });
+                      items.push({ label: t("portal.members.disable"), onSelect: () => void run(() => adapter.updateUser(u.id, { status: "disabled" })) });
+                    items.push({
+                      label: u.status === "invited" ? t("portal.members.cancelInvitation") : t("portal.members.removeFromOrganization"),
+                      onSelect: () => setRemoving(u),
+                    });
                   }
                   return (
                     <tr key={u.id} className={u.status === "disabled" ? "rgl-orgmembers__row--off" : undefined}>
@@ -203,7 +220,7 @@ export function MembersTable({ headingLevel = 2, pageTitle, toolbarStart, classN
                           <span className="rgl-orgmembers__who">
                             <span className="rgl-orgmembers__name">
                               {name}
-                              {isSelf ? <span className="rgl-muted"> (you)</span> : null}
+                              {isSelf ? <span className="rgl-muted"> {t("portal.you")}</span> : null}
                             </span>
                             {manage && u.name && u.email ? <span className="rgl-orgmembers__email">{u.email}</span> : null}
                           </span>
@@ -211,14 +228,14 @@ export function MembersTable({ headingLevel = 2, pageTitle, toolbarStart, classN
                       </th>
                       <td className="rgl-orgmembers__rolecell">
                         {manage && onlyAdmin ? (
-                          <span className="rgl-orgmembers__locked" title="Every site needs an administrator">
+                          <span className="rgl-orgmembers__locked" title={t("portal.members.everySiteNeedsAn")}>
                             {titleOf(u.role)}
                             <Lock size={14} aria-hidden="true" />
-                            <span className="rgl-visually-hidden"> (the only administrator, so this role can&rsquo;t change)</span>
+                            <span className="rgl-visually-hidden"> {t("portal.members.onlyAdministrator")}</span>
                           </span>
                         ) : manage && canChange(u) ? (
                           <RoleSelect
-                            label={`Role of ${name}`}
+                            label={t("portal.members.roleOf", { name })}
                             hideLabel
                             roles={giveable}
                             value={u.role}
@@ -229,17 +246,21 @@ export function MembersTable({ headingLevel = 2, pageTitle, toolbarStart, classN
                         )}
                       </td>
                       {manage ? (
-                        <td className={`rgl-orgmembers__status${u.status === "active" ? " rgl-orgmembers__status--active" : ""}`}>{STATUS_LABEL[u.status]}</td>
+                        <td className={`rgl-orgmembers__status${u.status === "active" ? " rgl-orgmembers__status--active" : ""}`}>
+                          {t(STATUS_LABEL[u.status])}
+                        </td>
                       ) : null}
                       {manage ? (
                         <td className={`rgl-orgmembers__seen${u.status === "invited" ? " rgl-orgmembers__seen--none" : ""}`}>
-                          <span className="rgl-orgmembers__seenlabel">Last sign-in </span>
-                          {u.status === "invited" ? "—" : seen(u.lastSeen)}
+                          <span className="rgl-orgmembers__seenlabel">{t("portal.members.lastSignIn")} </span>
+                          {u.status === "invited" ? "—" : seen(u.lastSeen, t)}
                         </td>
                       ) : null}
                       {manage ? (
                         <td className="rgl-orgmembers__actions">
-                          {items.length ? <Dropdown label={`Change ${name}`} trigger={<MoreHorizontal size={18} aria-hidden="true" />} items={items} /> : null}
+                          {items.length ? (
+                            <Dropdown label={t("portal.groups.change", { name })} trigger={<MoreHorizontal size={18} aria-hidden="true" />} items={items} />
+                          ) : null}
                         </td>
                       ) : null}
                     </tr>
@@ -251,8 +272,12 @@ export function MembersTable({ headingLevel = 2, pageTitle, toolbarStart, classN
           {page.pagination}
         </>
       ) : (
-        <EmptyState icon={<Users size={28} />} heading="No members match" headingLevel={headingLevel === 4 ? 4 : ((headingLevel + 1) as 3 | 4)}>
-          Try another name or role.
+        <EmptyState
+          icon={<Users size={28} />}
+          heading={t("portal.members.noMembersMatch")}
+          headingLevel={headingLevel === 4 ? 4 : ((headingLevel + 1) as 3 | 4)}
+        >
+          {t("portal.members.tryAnotherNameOr")}
         </EmptyState>
       )}
       {manage ? <InviteMembersDialog open={inviting} onClose={() => setInviting(false)} /> : null}
@@ -262,14 +287,14 @@ export function MembersTable({ headingLevel = 2, pageTitle, toolbarStart, classN
         kind="danger"
         heading={
           removing?.status === "invited"
-            ? `Cancel the invitation to ${removing.email ?? "them"}?`
-            : `Remove ${removing?.name ?? removing?.email ?? "this member"}?`
+            ? t("portal.members.cancelTheInvitationTo", { email: removing.email ?? t("portal.members.them") })
+            : t("portal.groups.remove", { removing: removing?.name ?? removing?.email ?? t("portal.thisMember") })
         }
-        confirmLabel={removing?.status === "invited" ? "Cancel invitation" : "Remove"}
-        cancelLabel="Keep"
+        confirmLabel={removing?.status === "invited" ? t("portal.members.cancelInvitation") : t("portal.site.remove")}
+        cancelLabel={t("portal.members.keep")}
         onConfirm={() => run(() => adapter.removeUser(removing!.id))}
       >
-        {removing?.status === "invited" ? "The link in their email stops working." : "They can no longer sign in, and leave every group."}
+        {removing?.status === "invited" ? t("portal.members.theLinkInTheir") : t("portal.members.theyCanNoLonger")}
       </ConfirmDialog>
     </section>
   );
@@ -293,6 +318,7 @@ export interface InviteDialogProps {
  * many takes a CSV file (BulkInviteDialog), checked row by row before anything is sent.
  */
 export function InviteMembersDialog({ open, onClose }: { open: boolean; onClose: () => void }): ReactElement {
+  const t = useT();
   const [mode, setModeState] = useState<"one" | "many">("one");
   // Switching closes one dialog and opens the other; the browser then reports the first as closed. Only the dialog in
   // use may close the whole thing.
@@ -309,12 +335,12 @@ export function InviteMembersDialog({ open, onClose }: { open: boolean; onClose:
   };
   const lead = (
     <SegmentedControl
-      label="Who to invite"
+      label={t("portal.members.whoToInvite")}
       hideLabel
       className="rgl-invitemode"
       options={[
-        { value: "one", label: "One person" },
-        { value: "many", label: "Many, from a file" },
+        { value: "one", label: t("portal.members.onePerson") },
+        { value: "many", label: t("portal.members.manyFromAFile") },
       ]}
       value={mode}
       onChange={setMode}
@@ -322,14 +348,16 @@ export function InviteMembersDialog({ open, onClose }: { open: boolean; onClose:
   );
   return (
     <>
-      <InviteDialog open={open && mode === "one"} onClose={closeFrom("one")} lead={lead} heading="Invite members" />
-      <BulkInviteDialog open={open && mode === "many"} onClose={closeFrom("many")} lead={lead} heading="Invite members" />
+      <InviteDialog open={open && mode === "one"} onClose={closeFrom("one")} lead={lead} heading={t("portal.members.inviteMembers")} />
+      <BulkInviteDialog open={open && mode === "many"} onClose={closeFrom("many")} lead={lead} heading={t("portal.members.inviteMembers")} />
     </>
   );
 }
 
 /** Invite someone by email with a role. How the invitation is delivered is up to the backend. */
-export function InviteDialog({ open, onClose, onInvited, lead, heading = "Invite a member" }: InviteDialogProps) {
+export function InviteDialog({ open, onClose, onInvited, lead, heading: headingProp }: InviteDialogProps) {
+  const t = useT();
+  const heading = headingProp ?? t("portal.members.inviteAMember");
   const { adapter, self, roles: all, changed } = usePortal();
   const roles = useMemo(() => rolesWithin(all, self), [all, self]);
   const [email, setEmail] = useState("");
@@ -366,9 +394,9 @@ export function InviteDialog({ open, onClose, onInvited, lead, heading = "Invite
       size={lead ? "md" : "sm"}
       footer={
         <>
-          <Button onClick={onClose}>Cancel</Button>
-          <ActionButton kind="primary" onClick={submit} disabled={!email.trim()} busyLabel="Inviting">
-            Send invitation
+          <Button onClick={onClose}>{t("ui.cancel")}</Button>
+          <ActionButton kind="primary" onClick={submit} disabled={!email.trim()} busyLabel={t("portal.members.inviting")}>
+            {t("portal.members.sendInvitation")}
           </ActionButton>
         </>
       }
@@ -381,8 +409,8 @@ export function InviteDialog({ open, onClose, onInvited, lead, heading = "Invite
           if (email.trim()) void submit().catch(() => undefined);
         }}
       >
-        <TextField label="Email" type="email" value={email} onChange={setEmail} required autoComplete="off" inputMode="email" />
-        <TextField label="Name" value={name} onChange={setName} />
+        <TextField label={t("portal.members.email")} type="email" value={email} onChange={setEmail} required autoComplete="off" inputMode="email" />
+        <TextField label={t("catalog.sortName")} value={name} onChange={setName} />
         <RoleSelect roles={roles} value={role} onChange={setRole} />
         {error ? <Notice kind="error">{error}</Notice> : null}
       </form>

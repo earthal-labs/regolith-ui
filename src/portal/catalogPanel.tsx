@@ -12,47 +12,49 @@ import { usePortal, usePortalQuery } from "./PortalContext";
 import type { HealthFinding, HealthReport } from "./types";
 import { ButtonLink } from "../ui/Button";
 import { safeHref } from "../catalog/url";
+import { useT } from "../i18n/I18n";
+import { english, type Translate } from "../i18n/core";
 
 const SEVERITY = { error: 0, warning: 1, info: 2 } as const;
-const ICONS = {
-  error: <XCircle size={18} className="rgl-health__icon rgl-health__icon--error" aria-label="Error" />,
-  warning: <AlertTriangle size={18} className="rgl-health__icon rgl-health__icon--warning" aria-label="Warning" />,
-  info: <Info size={18} className="rgl-health__icon rgl-health__icon--info" aria-label="Note" />,
-};
+const ICONS = (t: Translate) => ({
+  error: <XCircle size={18} className="rgl-health__icon rgl-health__icon--error" aria-label={t("portal.catalogPanel.error")} />,
+  warning: <AlertTriangle size={18} className="rgl-health__icon rgl-health__icon--warning" aria-label={t("banner.warning")} />,
+  info: <Info size={18} className="rgl-health__icon rgl-health__icon--info" aria-label={t("portal.catalogPanel.note")} />,
+});
 
-function checkedLabel(report: HealthReport | undefined): string {
+function checkedLabel(report: HealthReport | undefined, t: Translate = english): string {
   if (!report) return "";
-  if (report.state === "running") return "Checking…";
-  if (!report.checked) return report.state === "failed" ? "" : "Never checked";
+  if (report.state === "running") return t("portal.catalogPanel.checking");
+  if (!report.checked) return report.state === "failed" ? "" : t("portal.catalogPanel.neverChecked");
   const d = new Date(report.checked);
-  return `Checked ${d.toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}`;
+  return t("portal.catalogPanel.checkedAt", { when: d.toLocaleString(t.locale, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) });
 }
 
 /** A finding's message with its specifics ('blockgroups', a host name) taken out, so like findings group together. */
 const general = (message: string) => message.replace(/'[^']*'/g, "'…'");
 
 /** Plain names for the findings a catalog most often has; anything else keeps the checker's own words. */
-function groupTitle(f: HealthFinding): string {
+function groupTitle(f: HealthFinding, t: Translate = english): string {
   const m = f.message;
   switch (f.rule) {
     case "PTL-LIV-001":
-      return "Host doesn't offer range reads";
+      return t("portal.catalogPanel.hostDoesntOfferRange");
     case "PTL-PRV-001":
-      return "No providers";
+      return t("portal.catalogPanel.noProviders");
     case "PTL-VIZ-001":
-      return "No thumbnail";
+      return t("portal.catalogPanel.noThumbnail");
     case "PTL-AST-010":
-      return m.endsWith("description") ? "Files without a description" : "Files without a title";
+      return m.endsWith("description") ? t("portal.catalogPanel.filesWithoutADescription") : t("portal.catalogPanel.filesWithoutATitle");
     case "PTL-FIL-005":
-      return m.includes("provenance") ? "README doesn't give the source" : "README doesn't give the licence";
+      return m.includes("provenance") ? t("portal.catalogPanel.readmeDoesntGiveThe") : t("portal.catalogPanel.readmeDoesntGiveThe2");
     case "PTL-PRO-001":
-      return "No link back to the original source";
+      return t("portal.catalogPanel.noLinkBackTo");
     case "PTL-PRO-002":
-      return "No link to the source's own catalog";
+      return t("portal.catalogPanel.noLinkToThe");
     case "PTL-PRO-003":
-      return "No last-updated date";
+      return t("portal.catalogPanel.noLastUpdatedDate");
     case "PTL-CAT-001":
-      return "Long flat list of items";
+      return t("portal.catalogPanel.longFlatListOf");
   }
   // The checker's own words, without the advice it adds after a semicolon.
   const g = m.split(";")[0]!.trim().replace(/\.$/, "");
@@ -79,11 +81,11 @@ interface FindingGroup {
 }
 
 /** Findings grouped by rule and message, worst first, then the biggest groups. */
-function groupFindings(findings: HealthFinding[]): FindingGroup[] {
+function groupFindings(findings: HealthFinding[], t: Translate): FindingGroup[] {
   const groups = new Map<string, FindingGroup>();
   for (const f of findings) {
     const key = `${f.rule ?? ""}|${f.severity}|${general(f.message)}`;
-    const g = groups.get(key) ?? { severity: f.severity, title: groupTitle(f), findings: [] };
+    const g = groups.get(key) ?? { severity: f.severity, title: groupTitle(f, t), findings: [] };
     g.findings.push(f);
     groups.set(key, g);
   }
@@ -108,6 +110,7 @@ export interface CatalogPanelProps {
  * adapter offers it.
  */
 export function CatalogPanel({ headingLevel = 2, className }: CatalogPanelProps): ReactElement | null {
+  const t = useT();
   const { adapter, can } = usePortal();
   const portolan = useOptionalPortolan();
   const usage = usePortalQuery((a) => (a.usage ? a.usage() : Promise.resolve(null)), []);
@@ -124,14 +127,14 @@ export function CatalogPanel({ headingLevel = 2, className }: CatalogPanelProps)
   const u = usage.data;
   const stats: [string, string | ReactElement | undefined][] = u
     ? [
-        ["Datasets", u.datasets?.toLocaleString()],
-        ["Maps", u.maps?.toLocaleString()],
-        ["Members", u.members?.toLocaleString()],
-        ["Groups", u.groups?.toLocaleString()],
-        ["Storage", formatBytes(u.storageBytes)],
+        [t("catalog.datasets"), u.datasets?.toLocaleString(t.locale)],
+        [t("portal.site.maps"), u.maps?.toLocaleString(t.locale)],
+        [t("portal.organization.members"), u.members?.toLocaleString(t.locale)],
+        [t("app.groups"), u.groups?.toLocaleString(t.locale)],
+        [t("portal.catalogPanel.storage"), formatBytes(u.storageBytes)],
       ]
     : [];
-  const title = (id?: string) => (id ? (portolan?.getCollection(id)?.title ?? id) : "Catalog");
+  const title = (id?: string) => (id ? (portolan?.getCollection(id)?.title ?? id) : t("site.catalog"));
   const findings = [...(health.data?.findings ?? [])].sort((a, b) => SEVERITY[a.severity] - SEVERITY[b.severity]);
   // Kinds of finding an administrator accepted for this catalog: listed apart, out of the counts.
   const accepted = settings.data?.acceptedFindings ?? [];
@@ -163,11 +166,11 @@ export function CatalogPanel({ headingLevel = 2, className }: CatalogPanelProps)
         <section className="rgl-catalogpanel__section" aria-labelledby="rgl-usage-h">
           <div className="rgl-orgmembers__head">
             <H id="rgl-usage-h" className="rgl-orgmembers__title">
-              Usage
+              {t("portal.catalogPanel.usage")}
             </H>
             {u?.billingHref ? (
               <ButtonLink href={safeHref(u.billingHref)} external>
-                Billing
+                {t("portal.catalogPanel.billing")}
               </ButtonLink>
             ) : null}
           </div>
@@ -191,17 +194,17 @@ export function CatalogPanel({ headingLevel = 2, className }: CatalogPanelProps)
           <div className="rgl-orgmembers__head">
             <span className="rgl-catalogpanel__heading">
               <H id="rgl-health-h" className="rgl-orgmembers__title">
-                Health
+                {t("portal.catalogPanel.health")}
               </H>
-              <span className="rgl-muted">{checkedLabel(health.data ?? undefined)}</span>
+              <span className="rgl-muted">{checkedLabel(health.data ?? undefined, t)}</span>
             </span>
             {adapter.checkCatalog ? (
               <ActionButton
                 icon={<RefreshCw size={16} aria-hidden="true" />}
                 disabled={running}
-                busyLabel="Starting"
-                successLabel="Started"
-                errorLabel="Couldn't start"
+                busyLabel={t("portal.catalogPanel.starting")}
+                successLabel={t("portal.catalogPanel.started")}
+                errorLabel={t("portal.catalogPanel.couldntStart")}
                 onClick={async () => {
                   // A new check asks again about every kind of finding: what was accepted comes back to accept or fix.
                   if (canAccept && accepted.length) await setAccepted([]);
@@ -209,7 +212,7 @@ export function CatalogPanel({ headingLevel = 2, className }: CatalogPanelProps)
                   health.reload();
                 }}
               >
-                {running ? "Checking" : "Check now"}
+                {running ? t("portal.catalogPanel.checking2") : t("portal.catalogPanel.checkNow")}
               </ActionButton>
             ) : null}
           </div>
@@ -229,7 +232,7 @@ export function CatalogPanel({ headingLevel = 2, className }: CatalogPanelProps)
                     .join(", ")}
                 </p>
               ) : (
-                <EmptyState icon={<CheckCircle2 size={20} />} heading="No problems found" headingLevel={3} compact>
+                <EmptyState icon={<CheckCircle2 size={20} />} heading={t("portal.catalogPanel.noProblemsFound")} headingLevel={3} compact>
                   {null}
                 </EmptyState>
               )}
@@ -237,13 +240,13 @@ export function CatalogPanel({ headingLevel = 2, className }: CatalogPanelProps)
                 className="rgl-health"
                 headingLevel={headingLevel === 2 ? 3 : 4}
                 sections={[
-                  ...groupFindings(open).map((g, i) => {
+                  ...groupFindings(open, t).map((g, i) => {
                     const rows = datasetRows(g);
                     const rule = g.findings[0]?.rule;
                     return {
                       // The id lands in element ids: the group's key has spaces and quotes, its place doesn't.
                       id: `group-${i}`,
-                      icon: ICONS[g.severity],
+                      icon: ICONS(t)[g.severity],
                       title: g.title,
                       preview: preview(rows.map((r) => r.title)),
                       children: (
@@ -252,8 +255,12 @@ export function CatalogPanel({ headingLevel = 2, className }: CatalogPanelProps)
                           <PagedRows label={g.title} items={rows} />
                           {canAccept && rule ? (
                             <div className="rgl-health__accept">
-                              <ActionButton busyLabel="Accepting" errorLabel="Couldn't accept" onClick={() => setAccepted([...accepted, rule])}>
-                                Accept
+                              <ActionButton
+                                busyLabel={t("portal.catalogPanel.accepting")}
+                                errorLabel={t("portal.catalogPanel.couldntAccept")}
+                                onClick={() => setAccepted([...accepted, rule])}
+                              >
+                                {t("portal.catalogPanel.accept")}
                               </ActionButton>
                             </div>
                           ) : null}
@@ -265,11 +272,11 @@ export function CatalogPanel({ headingLevel = 2, className }: CatalogPanelProps)
               />
             </>
           ) : health.data?.state === "failed" && !health.data.checked ? null : health.data?.checked ? (
-            <EmptyState icon={<CheckCircle2 size={20} />} heading="No problems found" headingLevel={3} compact>
+            <EmptyState icon={<CheckCircle2 size={20} />} heading={t("portal.catalogPanel.noProblemsFound")} headingLevel={3} compact>
               {null}
             </EmptyState>
           ) : (
-            <EmptyState icon={<Info size={20} />} heading="Not checked yet" headingLevel={3} compact>
+            <EmptyState icon={<Info size={20} />} heading={t("portal.catalogPanel.notCheckedYet")} headingLevel={3} compact>
               {null}
             </EmptyState>
           )}

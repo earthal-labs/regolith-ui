@@ -473,7 +473,7 @@ function VectorOptions({
           ) : null}
           {loaded.scope === "view" ? (
             <p className="rgl-muted rgl-symbology__scope">
-              From this view.{" "}
+              {t("sym.fromThisView")}{" "}
               <Button variant="quiet" onClick={() => setNonce((n) => n + 1)}>
                 {t("sym.readAgain")}
               </Button>
@@ -709,7 +709,7 @@ function RasterOptions({
       />
       {stats ? (
         <p className="rgl-muted rgl-symbology__scope">
-          From this time step.{" "}
+          {t("sym.fromThisStep")}{" "}
           <Button variant="quiet" onClick={() => setNonce((n) => n + 1)}>
             {t("sym.readAgain")}
           </Button>

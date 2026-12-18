@@ -1,3 +1,5 @@
+import { english, type Translate } from "../i18n/core";
+import type { MessageKey } from "../i18n/messages";
 import type { Access, GroupMember, ItemSharing, PortalGroup, PortalRole, PortalSelf, Privilege } from "./types";
 
 /**
@@ -88,10 +90,27 @@ export function widerAccess(a: Access, b: Access): Access {
 }
 
 /** Plain words for an access level, for an item or a group. */
-export function accessLabel(access: Access, of: "item" | "group" = "item"): string {
-  if (access === "public") return "Everyone";
-  if (access === "org") return "Organization";
-  return of === "group" ? "Members only" : "Owner only";
+export function accessLabel(access: Access, of: "item" | "group" = "item", t: Translate = english): string {
+  if (access === "public") return t("access.everyone");
+  if (access === "org") return t("site.organization");
+  return of === "group" ? t("access.membersOnly") : t("access.ownerOnly");
+}
+
+const BUILT_IN_WORDS: Record<string, [MessageKey, MessageKey]> = {
+  viewer: ["role.viewer", "role.viewerAbout"],
+  contributor: ["role.contributor", "role.contributorAbout"],
+  publisher: ["role.publisher", "role.publisherAbout"],
+  administrator: ["role.administrator", "role.administratorAbout"],
+};
+
+/** A role's name and description in the interface language. Built-in roles are translated while they keep their English words; a renamed or custom role shows its own. */
+export function roleWords(role: PortalRole, t: Translate = english): { title: string; description: string } {
+  const keys = BUILT_IN_WORDS[role.id];
+  const builtIn = BUILT_IN_ROLES.find((r) => r.id === role.id);
+  return {
+    title: keys && builtIn && role.title === builtIn.title ? t(keys[0]) : role.title,
+    description: keys && builtIn && (role.description ?? "") === (builtIn.description ?? "") ? t(keys[1]) : (role.description ?? ""),
+  };
 }
 
 /** The roles this person may give: those whose every privilege they hold themselves (all of them, for an administrator). */

@@ -9,6 +9,8 @@ import { MarkdownEditor } from "../ui/MarkdownEditor";
 import { TextField } from "../ui/TextField";
 import { itemDetailsFields, parseTags, SUMMARY_MAX } from "./itemDetails";
 import type { ItemDetailsEdit, ThumbnailUpload } from "./types";
+import { useT } from "../i18n/I18n";
+import { english, type Translate } from "../i18n/core";
 
 export interface ItemDetailsEditorProps {
   /** Show the dialog. */
@@ -34,10 +36,10 @@ export const THUMBNAIL_MAX_BYTES = 1024 * 1024;
 const THUMBNAIL_TYPES = ["image/png", "image/jpeg", "image/webp", "image/gif"] as const;
 
 /** A chosen image file as a ThumbnailUpload, or a message saying why it can't be one. */
-export async function thumbnailUpload(file: File): Promise<ThumbnailUpload | string> {
+export async function thumbnailUpload(file: File, t: Translate = english): Promise<ThumbnailUpload | string> {
   const type = (THUMBNAIL_TYPES as readonly string[]).includes(file.type) ? (file.type as ThumbnailUpload["contentType"]) : null;
-  if (!type) return "Use a PNG, JPEG, WebP or GIF image.";
-  if (file.size > THUMBNAIL_MAX_BYTES) return "Use an image under 1 MB.";
+  if (!type) return t("portal.itemEditor.useAPngJpeg");
+  if (file.size > THUMBNAIL_MAX_BYTES) return t("portal.itemEditor.useAnImageUnder");
   const bytes = new Uint8Array(await file.arrayBuffer());
   let bin = "";
   for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
@@ -51,16 +53,8 @@ const ALL_FIELDS: (keyof ItemDetailsEdit)[] = ["title", "summary", "description"
  * fields are Markdown with a formatting tool bar and a preview. Show it only to people who may edit the item; the
  * backend checks again.
  */
-export function ItemDetailsEditor({
-  open,
-  onClose,
-  value,
-  onSave,
-  kind = "item",
-  fields = ALL_FIELDS,
-  thumbnail,
-  onThumbnail,
-}: ItemDetailsEditorProps): ReactElement {
+export function ItemDetailsEditor({ open, onClose, value, onSave, kind, fields = ALL_FIELDS, thumbnail, onThumbnail }: ItemDetailsEditorProps): ReactElement {
+  const t = useT();
   const [image, setImage] = useState<File[]>([]);
   const imageUrl = useMemo(() => (image[0] && typeof URL.createObjectURL === "function" ? URL.createObjectURL(image[0]) : undefined), [image]);
   useEffect(() => () => (imageUrl ? URL.revokeObjectURL(imageUrl) : undefined), [imageUrl]);
@@ -87,7 +81,7 @@ export function ItemDetailsEditor({
     <Dialog
       open={open}
       onClose={onClose}
-      heading={`Edit ${kind} details`}
+      heading={kind ? t("portal.itemEditor.editDetails", { kind }) : t("portal.itemEditor.editItemDetails")}
       size="lg"
       className="rgl-itemedit"
       footer={
@@ -98,7 +92,7 @@ export function ItemDetailsEditor({
             setError(null);
             try {
               if (onThumbnail && image[0]) {
-                const upload = await thumbnailUpload(image[0]);
+                const upload = await thumbnailUpload(image[0], t);
                 if (typeof upload === "string") throw new Error(upload);
                 await onThumbnail(upload);
               }
@@ -122,18 +116,18 @@ export function ItemDetailsEditor({
             has("title")
               ? {
                   id: "title",
-                  title: "Title",
+                  title: t("webmap.title"),
                   preview: draft.title,
                   invalid: titleMissing,
                   children: (
                     <TextField
-                      label="Title"
+                      label={t("webmap.title")}
                       hideLabel
                       value={draft.title ?? ""}
                       onChange={(title) => set({ title })}
                       required
                       status={titleMissing ? "invalid" : "idle"}
-                      message={titleMissing ? "Give it a title." : undefined}
+                      message={titleMissing ? t("portal.itemEditor.giveItATitle") : undefined}
                     />
                   ),
                 }
@@ -141,8 +135,8 @@ export function ItemDetailsEditor({
             onThumbnail
               ? {
                   id: "thumbnail",
-                  title: "Thumbnail",
-                  preview: image[0] ? image[0].name : thumbnail ? "Current picture" : "None",
+                  title: t("portal.itemEditor.thumbnail"),
+                  preview: image[0] ? image[0].name : thumbnail ? t("portal.itemEditor.currentPicture") : t("basemap.none"),
                   children: (
                     <div className="rgl-itemedit__thumb">
                       {imageUrl || safeHref(thumbnail) ? <img className="rgl-itemedit__thumbimg" src={imageUrl ?? safeHref(thumbnail)} alt="" /> : null}
@@ -152,7 +146,7 @@ export function ItemDetailsEditor({
                         accept="image/png,image/jpeg,image/webp,image/gif"
                         multiple={false}
                         maxSize={THUMBNAIL_MAX_BYTES}
-                        listLabel="Chosen image"
+                        listLabel={t("portal.itemEditor.chosenImage")}
                       />
                     </div>
                   ),
@@ -161,17 +155,17 @@ export function ItemDetailsEditor({
             has("summary")
               ? {
                   id: "summary",
-                  title: "Summary",
+                  title: t("app.summary"),
                   preview: draft.summary,
                   invalid: summaryLong,
                   children: (
                     <TextField
-                      label="Summary"
+                      label={t("app.summary")}
                       hideLabel
                       value={draft.summary ?? ""}
                       onChange={(summary) => set({ summary })}
                       status={summaryLong ? "invalid" : "idle"}
-                      message={summaryLong ? `Keep it to ${SUMMARY_MAX} characters.` : undefined}
+                      message={summaryLong ? t("portal.itemEditor.keepItToCharacters", { max: SUMMARY_MAX }) : undefined}
                     />
                   ),
                 }
@@ -179,11 +173,11 @@ export function ItemDetailsEditor({
             has("description")
               ? {
                   id: "description",
-                  title: "Description",
+                  title: t("fields.description"),
                   preview: plain(draft.description),
                   children: (
                     <MarkdownEditor
-                      label="Description"
+                      label={t("fields.description")}
                       hideLabel
                       value={draft.description ?? ""}
                       onChange={(description) => set({ description })}
@@ -196,21 +190,28 @@ export function ItemDetailsEditor({
             has("terms")
               ? {
                   id: "terms",
-                  title: "Terms of use",
+                  title: t("item.termsOfUse"),
                   preview: plain(draft.terms),
                   children: (
-                    <MarkdownEditor label="Terms of use" hideLabel value={draft.terms ?? ""} onChange={(terms) => set({ terms })} rows={5} maxLength={10_000} />
+                    <MarkdownEditor
+                      label={t("item.termsOfUse")}
+                      hideLabel
+                      value={draft.terms ?? ""}
+                      onChange={(terms) => set({ terms })}
+                      rows={5}
+                      maxLength={10_000}
+                    />
                   ),
                 }
               : null,
             has("acknowledgements")
               ? {
                   id: "acknowledgements",
-                  title: "Acknowledgements",
+                  title: t("item.acknowledgements"),
                   preview: plain(draft.acknowledgements),
                   children: (
                     <MarkdownEditor
-                      label="Acknowledgements"
+                      label={t("item.acknowledgements")}
                       hideLabel
                       value={draft.acknowledgements ?? ""}
                       onChange={(acknowledgements) => set({ acknowledgements })}
@@ -223,26 +224,26 @@ export function ItemDetailsEditor({
             has("keywords")
               ? {
                   id: "tags",
-                  title: "Tags",
+                  title: t("item.tags"),
                   preview: parseTags(tags).join(", "),
-                  children: <TextField label="Tags" hideLabel value={tags} onChange={setTags} placeholder="weather, heat, forecast" />,
+                  children: <TextField label={t("item.tags")} hideLabel value={tags} onChange={setTags} placeholder={t("webmap.weatherHeatForecast")} />,
                 }
               : null,
             has("license")
               ? {
                   id: "licence",
-                  title: "Licence",
+                  title: t("info.licence"),
                   preview: draft.license,
                   invalid: licenceBad,
                   children: (
                     <TextField
-                      label="Licence"
+                      label={t("info.licence")}
                       hideLabel
                       value={draft.license ?? ""}
                       onChange={(license) => set({ license })}
-                      placeholder="CC-BY-4.0"
+                      placeholder="CC-BY-4.0" // i18n: a licence id
                       status={licenceBad ? "invalid" : "idle"}
-                      message={licenceBad ? "Letters, digits, dots, plus and hyphens only, such as CC-BY-4.0." : undefined}
+                      message={licenceBad ? t("portal.itemEditor.lettersDigitsDotsPlus") : undefined}
                     />
                   ),
                 }

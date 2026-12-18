@@ -19,6 +19,7 @@ import { EmptyState } from "../ui/Skeleton";
 import { TextField } from "../ui/TextField";
 import { useWebMapSession } from "./session";
 import { Button } from "../ui/Button";
+import { useT } from "../i18n/I18n";
 
 /** Datasets that can go on a map: listed, drawable, not web maps themselves. */
 function addable(collections: PortolanCollection[], getCollection: (id: string) => PortolanCollection | undefined): PortolanCollection[] {
@@ -26,6 +27,7 @@ function addable(collections: PortolanCollection[], getCollection: (id: string) 
 }
 
 function Row({ c, added, onAdd }: { c: PortolanCollection; added: boolean; onAdd: () => void }) {
+  const t = useT();
   const f = datasetFacts(c);
   const meta = [f.kind, f.providers[0]].filter(Boolean).join(" · ");
   return (
@@ -40,11 +42,11 @@ function Row({ c, added, onAdd }: { c: PortolanCollection; added: boolean; onAdd
           <CapIcon>
             <Check size={16} aria-hidden="true" />
           </CapIcon>
-          <span className="rgl-trim">Added</span>
+          <span className="rgl-trim">{t("webmap.addData.added")}</span>
         </span>
       ) : (
-        <Button onClick={onAdd} aria-label={`Add ${c.title}`} icon={<Plus size={16} aria-hidden="true" />}>
-          Add
+        <Button onClick={onAdd} aria-label={t("webmap.addData.add2", { title: c.title })} icon={<Plus size={16} aria-hidden="true" />}>
+          {t("webmap.addData.add")}
         </Button>
       )}
     </li>
@@ -62,6 +64,7 @@ export interface AddDataDialogProps {
 
 /** Pick data for the map: search the catalog, or add a STAC collection by URL. Added layers go on the map at once. */
 export function AddDataDialog({ open, onClose, fromUrl = true }: AddDataDialogProps): ReactElement {
+  const t = useT();
   const { collections, getCollection, visible, setVisible, map, addFromUrl } = usePortolan();
   const session = useWebMapSession();
   const [tab, setTab] = useState<"catalog" | "url">("catalog");
@@ -97,30 +100,30 @@ export function AddDataDialog({ open, onClose, fromUrl = true }: AddDataDialogPr
   };
 
   return (
-    <Dialog open={open} onClose={onClose} heading="Add data" size="lg" className="rgl-adddata">
+    <Dialog open={open} onClose={onClose} heading={t("app.addData")} size="lg" className="rgl-adddata">
       {fromUrl ? (
         <SegmentedControl
-          label="Add from"
+          label={t("webmap.addData.addFrom")}
           hideLabel
           value={tab}
           onChange={setTab}
           options={[
-            { value: "catalog", label: "Catalog" },
-            { value: "url", label: "URL" },
+            { value: "catalog", label: t("site.catalog") },
+            { value: "url", label: "URL" }, // i18n: the same in every language offered
           ]}
         />
       ) : null}
       {tab === "catalog" ? (
         <div className="rgl-adddata__pane">
-          <SearchBox label="Search the catalog" placeholder={`Search ${all.length} datasets`} value={query} onChange={setQuery} />
+          <SearchBox label={t("catalog.searchRegion")} placeholder={t("webmap.addData.searchDatasets", { n: all.length })} value={query} onChange={setQuery} />
           {hits.length ? (
-            <ul className="rgl-plain-list rgl-adddata__list" aria-label="Datasets">
+            <ul className="rgl-plain-list rgl-adddata__list" aria-label={t("catalog.datasets")}>
               {hits.map((c) => (
                 <Row key={c.id} c={c} added={inMap.has(c.id)} onAdd={() => add(c)} />
               ))}
             </ul>
           ) : (
-            <p className="rgl-muted">{query.trim() ? <>No datasets match &ldquo;{query}&rdquo;.</> : "The catalog has no datasets to map yet."}</p>
+            <p className="rgl-muted">{query.trim() ? <>No datasets match &ldquo;{query}&rdquo;.</> : t("webmap.addData.theCatalogHasNo")}</p>
           )}
         </div>
       ) : (
@@ -133,7 +136,7 @@ export function AddDataDialog({ open, onClose, fromUrl = true }: AddDataDialogPr
             }}
           >
             <TextField
-              label="URL"
+              label="URL" // i18n: the same in every language offered
               value={url}
               onChange={setUrl}
               type="url"
@@ -142,12 +145,12 @@ export function AddDataDialog({ open, onClose, fromUrl = true }: AddDataDialogPr
               status={urlError ? "invalid" : undefined}
               message={urlError ?? undefined}
             />
-            <ActionButton kind="primary" type="submit" status={reading ? "busy" : "idle"} disabled={!url.trim()} busyLabel="Reading">
-              Add
+            <ActionButton kind="primary" type="submit" status={reading ? "busy" : "idle"} disabled={!url.trim()} busyLabel={t("webmap.addData.reading")}>
+              {t("webmap.addData.add")}
             </ActionButton>
           </form>
           {fromAddress.length > 1 ? (
-            <ul className="rgl-plain-list rgl-adddata__list" aria-label="Collections at that address">
+            <ul className="rgl-plain-list rgl-adddata__list" aria-label={t("webmap.addData.collectionsAtThatAddress")}>
               {fromAddress.map((c) => (
                 <Row key={c.id} c={c} added={inMap.has(c.id)} onAdd={() => add(c)} />
               ))}
@@ -164,25 +167,26 @@ export function AddDataDialog({ open, onClose, fromUrl = true }: AddDataDialogPr
  * A new map starts empty.
  */
 export function MapLayersPanel({ fromUrl = true }: { fromUrl?: boolean }): ReactElement {
+  const t = useT();
   const session = useWebMapSession();
   const [adding, setAdding] = useState(false);
   const empty = !session || session.layers.length === 0;
   const addButton = (
     <Button variant="primary" className="rgl-maplayers__add" onClick={() => setAdding(true)} icon={<Plus size={16} aria-hidden="true" />}>
-      Add data
+      {t("app.addData")}
     </Button>
   );
   if (session?.status === "loading") {
     return (
       <p className="rgl-muted" role="status">
-        Opening the map&hellip;
+        {t("webmap.addData.openingTheMap")}
       </p>
     );
   }
   return (
     <div className="rgl-maplayers">
       {empty ? (
-        <EmptyState compact icon={<LayersIcon size={22} aria-hidden="true" />} heading="No layers yet" headingLevel={3} action={addButton} />
+        <EmptyState compact icon={<LayersIcon size={22} aria-hidden="true" />} heading={t("webmap.addData.noLayersYet")} headingLevel={3} action={addButton} />
       ) : (
         <>
           {addButton}

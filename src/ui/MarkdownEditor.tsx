@@ -3,6 +3,7 @@ import { useId, useRef, useState, type ReactElement, type ReactNode } from "reac
 import { IconButton } from "./Button";
 import { Markdown } from "./Markdown";
 import { SegmentedControl } from "./SegmentedControl";
+import { useT } from "../i18n/I18n";
 
 export interface MarkdownEditorProps {
   /** Visible label. */
@@ -63,6 +64,7 @@ function block(v: string, a: number, b: number, body: string, select: [number, n
   return { text: before + pre + body + post + after, start: at + select[0], end: at + select[1] };
 }
 
+// i18n: Markdown source; the selection offsets below depend on this exact text.
 const TABLE = "| Column | Column |\n| --- | --- |\n| Text | Text |";
 const HEADING = /^#{1,6}\s+/;
 
@@ -83,6 +85,7 @@ export function MarkdownEditor({
   headingBase = 3,
   className,
 }: MarkdownEditorProps): ReactElement {
+  const t = useT();
   const id = useId();
   const area = useRef<HTMLTextAreaElement>(null);
   const [mode, setMode] = useState<"write" | "preview">("write");
@@ -98,27 +101,27 @@ export function MarkdownEditor({
     });
   };
   const tools: { label: string; key?: string; icon: ReactNode; run: (v: string, a: number, b: number) => Edit; gap?: boolean }[] = [
-    { label: "Heading", icon: <Heading2 size={16} />, run: (v, a, b) => prefixLines(v, a, b, () => "## ", HEADING) },
-    { label: "Subheading", icon: <Heading3 size={16} />, run: (v, a, b) => prefixLines(v, a, b, () => "### ", HEADING) },
-    { label: "Bold", key: "b", icon: <Bold size={16} />, run: (v, a, b) => wrap(v, a, b, "**", "bold text"), gap: true },
-    { label: "Italic", key: "i", icon: <Italic size={16} />, run: (v, a, b) => wrap(v, a, b, "_", "italic text") },
-    { label: "Strikethrough", icon: <Strikethrough size={16} />, run: (v, a, b) => wrap(v, a, b, "~~", "text") },
-    { label: "Code", icon: <Code size={16} />, run: (v, a, b) => wrap(v, a, b, "`", "code") },
+    { label: t("ui.markdown.heading"), icon: <Heading2 size={16} />, run: (v, a, b) => prefixLines(v, a, b, () => "## ", HEADING) },
+    { label: t("ui.markdown.subheading"), icon: <Heading3 size={16} />, run: (v, a, b) => prefixLines(v, a, b, () => "### ", HEADING) },
+    { label: t("ui.markdown.bold"), key: "b", icon: <Bold size={16} />, run: (v, a, b) => wrap(v, a, b, "**", t("ui.markdown.boldText")), gap: true },
+    { label: t("ui.markdown.italic"), key: "i", icon: <Italic size={16} />, run: (v, a, b) => wrap(v, a, b, "_", t("ui.markdown.italicText")) },
+    { label: t("ui.markdown.strikethrough"), icon: <Strikethrough size={16} />, run: (v, a, b) => wrap(v, a, b, "~~", "text") },
+    { label: t("embed.codeShort"), icon: <Code size={16} />, run: (v, a, b) => wrap(v, a, b, "`", "code") },
     {
-      label: "Link",
+      label: t("share.link"),
       key: "k",
       icon: <Link size={16} />,
       run: (v, a, b) => {
-        const text = v.slice(a, b) || "link text";
+        const text = v.slice(a, b) || t("ui.markdown.linkText");
         const ins = `[${text}](https://)`;
         return { text: v.slice(0, a) + ins + v.slice(b), start: a + text.length + 3, end: a + text.length + 11 };
       },
     },
-    { label: "Bulleted list", icon: <List size={16} />, run: (v, a, b) => prefixLines(v, a, b, () => "- ", /^\s*[-*+]\s+/), gap: true },
-    { label: "Numbered list", icon: <ListOrdered size={16} />, run: (v, a, b) => prefixLines(v, a, b, (i) => `${i + 1}. `, /^\s*\d+[.)]\s+/) },
-    { label: "Quote", icon: <Quote size={16} />, run: (v, a, b) => prefixLines(v, a, b, () => "> ", /^\s*>\s?/) },
-    { label: "Table", icon: <Table size={16} />, run: (v, a, b) => block(v, a, b, TABLE, [2, 8]), gap: true },
-    { label: "Divider", icon: <Minus size={16} />, run: (v, a, b) => block(v, a, b, "---", [3, 3]) },
+    { label: t("ui.markdown.bulletedList"), icon: <List size={16} />, run: (v, a, b) => prefixLines(v, a, b, () => "- ", /^\s*[-*+]\s+/), gap: true },
+    { label: t("ui.markdown.numberedList"), icon: <ListOrdered size={16} />, run: (v, a, b) => prefixLines(v, a, b, (i) => `${i + 1}. `, /^\s*\d+[.)]\s+/) },
+    { label: t("ui.markdown.quote"), icon: <Quote size={16} />, run: (v, a, b) => prefixLines(v, a, b, () => "> ", /^\s*>\s?/) },
+    { label: t("markdown.table"), icon: <Table size={16} />, run: (v, a, b) => block(v, a, b, TABLE, [2, 8]), gap: true },
+    { label: t("ui.markdown.divider"), icon: <Minus size={16} />, run: (v, a, b) => block(v, a, b, "---", [3, 3]) },
   ];
 
   return (
@@ -128,11 +131,11 @@ export function MarkdownEditor({
           {label}
         </label>
         <SegmentedControl
-          label={`${label}: write or preview`}
+          label={t("ui.markdown.writeOrPreview", { label })}
           hideLabel
           options={[
-            { value: "write", label: "Write" },
-            { value: "preview", label: "Preview" },
+            { value: "write", label: t("ui.markdown.write") },
+            { value: "preview", label: t("embed.preview") },
           ]}
           value={mode}
           onChange={setMode}
@@ -145,15 +148,15 @@ export function MarkdownEditor({
       ) : null}
       {mode === "write" ? (
         <div className="rgl-mdedit__box">
-          <div className="rgl-mdedit__tools" role="toolbar" aria-label={`Format ${label.toLowerCase()}`} aria-controls={`${id}-text`}>
-            {tools.map((t) => (
-              <span key={t.label} className={t.gap ? "rgl-mdedit__tool rgl-mdedit__tool--gap" : "rgl-mdedit__tool"}>
+          <div className="rgl-mdedit__tools" role="toolbar" aria-label={t("ui.markdown.format", { label })} aria-controls={`${id}-text`}>
+            {tools.map((tool) => (
+              <span key={tool.label} className={tool.gap ? "rgl-mdedit__tool rgl-mdedit__tool--gap" : "rgl-mdedit__tool"}>
                 <IconButton
-                  label={t.label}
-                  icon={<span aria-hidden="true">{t.icon}</span>}
-                  title={t.key ? `${t.label} (Ctrl+${t.key.toUpperCase()})` : t.label}
+                  label={tool.label}
+                  icon={<span aria-hidden="true">{tool.icon}</span>}
+                  title={tool.key ? t("ui.markdown.ctrl", { label: tool.label, key: tool.key.toUpperCase() }) : tool.label}
                   onMouseDown={(e) => e.preventDefault()}
-                  onClick={() => apply(t.run)}
+                  onClick={() => apply(tool.run)}
                 />
               </span>
             ))}
@@ -179,7 +182,7 @@ export function MarkdownEditor({
         </div>
       ) : (
         <div className="rgl-mdedit__preview" aria-labelledby={`${id}-label`} role="region">
-          {value.trim() ? <Markdown headingBase={headingBase}>{value}</Markdown> : <p className="rgl-muted">Nothing to preview yet.</p>}
+          {value.trim() ? <Markdown headingBase={headingBase}>{value}</Markdown> : <p className="rgl-muted">{t("ui.markdown.nothingToPreviewYet")}</p>}
         </div>
       )}
     </div>

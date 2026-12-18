@@ -16,17 +16,18 @@ const external = /^(react|react-dom|maplibre-gl|pmtiles|hyparquet|hyparquet-comp
 // and a page with one Button then pulled in 45 kB.
 // v0.64.0 raised the map and explorer budgets by the English interface text (about 7 kB), which every translated
 // component shares; the other languages load on their own when shown and aren't counted.
+// v0.65.0 raised them again by the English text of the admin screens (about 3.5 kB): one English table serves every screen.
 const apps = [
   { name: "one button", code: `import { Button } from "@earthal-labs/regolith-ui"; export const x = Button;`, budget: 2 },
   {
     name: "map with catalog layers",
     code: `import { PortolanProvider, Map, CatalogLayers, Legend } from "@earthal-labs/regolith-ui"; export const x = [PortolanProvider, Map, CatalogLayers, Legend];`,
-    budget: 72,
+    budget: 76,
   },
   {
     name: "catalog explorer template",
     code: `import { CatalogExplorerApp } from "@earthal-labs/regolith-ui"; export const x = CatalogExplorerApp;`,
-    budget: 128,
+    budget: 132,
   },
   { name: "headless core", code: `import { loadCatalog } from "@earthal-labs/regolith-ui/core"; export const x = loadCatalog;`, budget: 5 },
 ];

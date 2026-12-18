@@ -77,9 +77,22 @@ describe("translate", () => {
 // an `i18n: <reason>` comment on the line above or the same line.
 
 const root = resolve(import.meta.dirname, "../..");
-const CHECKED = ["src/ui", "src/layout", "src/discovery", "src/data", "src/components", "src/tools", "src/templates", "src/places", "src/auth", "src/webmap"];
-// Screens still in English, translated in a later release: the administrator's and the portal's.
-const NOT_YET = new Set(["src/webmap/AddData.tsx", "src/ui/MarkdownEditor.tsx"]);
+const CHECKED = [
+  "src/ui",
+  "src/layout",
+  "src/discovery",
+  "src/data",
+  "src/components",
+  "src/tools",
+  "src/templates",
+  "src/places",
+  "src/auth",
+  "src/webmap",
+  "src/portal",
+  "src/context",
+];
+// Screens still in English, to translate in a later release. Keep this empty where you can.
+const NOT_YET = new Set<string>([]);
 
 function files(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
@@ -94,6 +107,8 @@ const ATTR =
 const OPTION = /\b(label|heading|title|placeholder|group):\s*"([^"]*[A-Za-z]{2}[^"]*)"/g;
 const INLINE_TEXT = />([A-Z][a-z][^<>{}]*)</g;
 const LINE_TEXT = /^\s*([A-Z][a-z][^<>{}=;()`"]*[a-z.!?…:)])\s*$/;
+// Text that runs into an expression: "Members{count}" or "From this view.{" "}".
+const TEXT_BEFORE_EXPR = /^\s*([A-Z][a-z][^<>{}=;()`"]*[a-z.!?…:)])\{/;
 
 /** The English strings written straight into one file, with their line numbers. */
 function hardCoded(source: string): string[] {
@@ -103,12 +118,14 @@ function hardCoded(source: string): string[] {
     if (/i18n:/.test(line) || /i18n:/.test(lines[i - 1] ?? "")) return;
     const trimmed = line.trim();
     if (trimmed.startsWith("//") || trimmed.startsWith("*") || trimmed.startsWith("/*") || trimmed.startsWith("import ")) return;
-    const text = (s: string) => !/^[a-z]+\.[A-Za-z_]+$/.test(s) && /[A-Z]|\s/.test(s);
+    const text = (s: string) => !/^[a-z]+(\.[A-Za-z0-9_]+)+$/.test(s) && /[A-Z]|\s/.test(s);
     for (const m of line.matchAll(ATTR)) if (text(m[2]!)) found.push(`${i + 1}: ${m[2]}`);
     for (const m of line.matchAll(OPTION)) if (text(m[2]!)) found.push(`${i + 1}: ${m[2]}`);
     for (const m of line.matchAll(INLINE_TEXT)) found.push(`${i + 1}: ${m[1]}`);
     const own = LINE_TEXT.exec(line);
     if (own && (lines[i - 1] ?? "").trimEnd().endsWith(">")) found.push(`${i + 1}: ${own[1]}`);
+    const before = TEXT_BEFORE_EXPR.exec(line);
+    if (before && (lines[i - 1] ?? "").trimEnd().endsWith(">")) found.push(`${i + 1}: ${before[1]}`);
   });
   return found;
 }
@@ -131,6 +148,7 @@ describe("interface text", () => {
     expect(hardCoded('options={[{ value: "a", label: "All values" }]}')).toEqual(["1: All values"]);
     expect(hardCoded("<p>No layers yet.</p>")).toEqual(["1: No layers yet."]);
     expect(hardCoded("<p>\n  No layers yet.\n</p>")).toEqual(["2: No layers yet."]);
+    expect(hardCoded("<h2>\n  Members{n ? <span>({n})</span> : null}\n</h2>")).toEqual(["2: Members"]);
     expect(hardCoded('<Button label={t("form.save")} />')).toEqual([]);
   });
 });

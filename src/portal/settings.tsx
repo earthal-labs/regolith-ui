@@ -15,6 +15,7 @@ import { EmptyState, Skeleton } from "../ui/Skeleton";
 import { usePortal, usePortalQuery } from "./PortalContext";
 import type { PortalGroup, PortalSelf, ProfileEdit } from "./types";
 import { Button, ButtonLink } from "../ui/Button";
+import { useT } from "../i18n/I18n";
 
 export interface AccountSettingsProps {
   /** Where people change their name, password or sign-in (your identity provider's account page). */
@@ -31,9 +32,6 @@ export interface AccountSettingsProps {
   className?: string;
 }
 
-const dateFormat = new Intl.DateTimeFormat(undefined, { year: "numeric", month: "long", day: "numeric" });
-const timeFormat = new Intl.DateTimeFormat(undefined, { year: "numeric", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
-
 const validDate = (iso: string | undefined) => {
   const d = iso ? new Date(iso) : null;
   return d && !Number.isNaN(d.getTime()) ? d : null;
@@ -44,6 +42,7 @@ const validDate = (iso: string | undefined) => {
  * Sign out; role, dates, items, groups) and Delete account when the backend offers it.
  */
 export function AccountSettings({ accountHref, headingLevel = 2, title, className }: AccountSettingsProps): ReactElement {
+  const t = useT();
   const { self, roles, adapter, refresh } = usePortal();
   const auth = useAuth();
   const groups = usePortalQuery((a) => (self ? a.listGroups({ member: true }) : Promise.resolve([])), [self?.id]);
@@ -63,8 +62,8 @@ export function AccountSettings({ accountHref, headingLevel = 2, title, classNam
     return (
       <div className={["rgl-settings", className].filter(Boolean).join(" ")}>
         {head}
-        <EmptyState heading="Sign in to see your account" headingLevel={headingLevel}>
-          <p>Your profile and groups show here.</p>
+        <EmptyState heading={t("portal.settings.signInToSee")} headingLevel={headingLevel}>
+          <p>{t("portal.settings.yourProfileAndGroups")}</p>
         </EmptyState>
       </div>
     );
@@ -77,8 +76,22 @@ export function AccountSettings({ accountHref, headingLevel = 2, title, classNam
   const signedIn = auth?.status === "signed-in";
   const deleteAccount = adapter.deleteAccount?.bind(adapter);
   const facts: [string, string][] = [
-    ...(since ? [["Member since", dateFormat.format(since)] as [string, string]] : []),
-    ...(seen ? [["Last sign-in", timeFormat.format(seen)] as [string, string]] : []),
+    ...(since
+      ? [
+          [t("portal.settings.memberSince"), new Intl.DateTimeFormat(t.locale, { year: "numeric", month: "long", day: "numeric" }).format(since)] as [
+            string,
+            string,
+          ],
+        ]
+      : []),
+    ...(seen
+      ? [
+          [
+            t("portal.members.lastSignIn"),
+            new Intl.DateTimeFormat(t.locale, { year: "numeric", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }).format(seen),
+          ] as [string, string],
+        ]
+      : []),
   ];
   const roleName = role?.title ?? self.role;
   const count = (list: unknown[] | undefined) => (list ? list.length.toLocaleString() : "–");
@@ -87,7 +100,7 @@ export function AccountSettings({ accountHref, headingLevel = 2, title, classNam
       {head}
       <section className="rgl-acct__section" aria-labelledby="rgl-account-profile">
         <H id="rgl-account-profile" className="rgl-acct__title">
-          Profile
+          {t("portal.settings.profile")}
         </H>
         <div className="rgl-acct__card">
           <div className="rgl-acct__person">
@@ -99,24 +112,24 @@ export function AccountSettings({ accountHref, headingLevel = 2, title, classNam
             <div className="rgl-acct__buttons">
               {adapter.updateMe ? (
                 <Button onClick={() => setAsk("profile")} icon={<Pencil size={16} aria-hidden="true" />}>
-                  Edit profile
+                  {t("portal.settings.editProfile")}
                 </Button>
               ) : null}
               {accountHref ? (
                 <ButtonLink href={safeHref(accountHref)} external className="rgl-acct__link" iconEnd={<ExternalLink size={14} aria-hidden="true" />}>
-                  Change password
+                  {t("portal.settings.changePassword")}
                 </ButtonLink>
               ) : null}
               {signedIn ? (
                 <Button onClick={() => setAsk("signout")} icon={<LogOut size={16} aria-hidden="true" />}>
-                  Sign out
+                  {t("app.signOut")}
                 </Button>
               ) : null}
             </div>
           </div>
           <dl className="rgl-acct__rows">
             <div>
-              <dt>Role</dt>
+              <dt>{t("portal.members.role")}</dt>
               <dd>
                 <span className="rgl-settings__rolepill">
                   <CapIcon>
@@ -133,11 +146,11 @@ export function AccountSettings({ accountHref, headingLevel = 2, title, classNam
               </div>
             ))}
             <div>
-              <dt>Items</dt>
+              <dt>{t("portal.content.items")}</dt>
               <dd>{count(items.data)}</dd>
             </div>
             <div>
-              <dt>Groups</dt>
+              <dt>{t("app.groups")}</dt>
               <dd>{count(groups.data)}</dd>
             </div>
           </dl>
@@ -147,13 +160,13 @@ export function AccountSettings({ accountHref, headingLevel = 2, title, classNam
       {deleteAccount ? (
         <section className="rgl-acct__section" aria-labelledby="rgl-account-delete">
           <H id="rgl-account-delete" className="rgl-acct__title">
-            Delete account
+            {t("portal.settings.deleteAccount")}
           </H>
           <div className="rgl-acct__card rgl-acct__card--danger">
             <div className="rgl-acct__action">
-              <span>Leave this site and delete your sign-in</span>
+              <span>{t("portal.settings.leaveThisSiteAnd")}</span>
               <Button variant="danger" onClick={() => setAsk("delete")} icon={<Trash2 size={16} aria-hidden="true" />}>
-                Delete account
+                {t("portal.settings.deleteAccount")}
               </Button>
             </div>
           </div>
@@ -173,16 +186,22 @@ export function AccountSettings({ accountHref, headingLevel = 2, title, classNam
         />
       ) : null}
       {signedIn ? (
-        <ConfirmDialog open={ask === "signout"} onClose={() => setAsk(null)} heading="Sign out?" confirmLabel="Sign out" onConfirm={() => auth.signOut()}>
-          <p>You&rsquo;ll need to sign in again to see your content and groups on this device.</p>
+        <ConfirmDialog
+          open={ask === "signout"}
+          onClose={() => setAsk(null)}
+          heading={t("app.signOutQ")}
+          confirmLabel={t("app.signOut")}
+          onConfirm={() => auth.signOut()}
+        >
+          <p>{t("app.youllNeedToSign")}</p>
         </ConfirmDialog>
       ) : null}
       {deleteAccount ? (
         <ConfirmDialog
           open={ask === "delete"}
           onClose={() => setAsk(null)}
-          heading="Delete your account?"
-          confirmLabel="Delete account"
+          heading={t("portal.settings.deleteYourAccount")}
+          confirmLabel={t("portal.settings.deleteAccount")}
           kind="danger"
           onConfirm={async () => {
             await deleteAccount();
@@ -190,10 +209,7 @@ export function AccountSettings({ accountHref, headingLevel = 2, title, classNam
             if (signedIn) auth.signOut();
           }}
         >
-          <p>
-            You leave the organization and every group, and your sign-in is deleted. This can&rsquo;t be undone. Items and groups you own must go to someone
-            else first.
-          </p>
+          <p>{t("portal.settings.deleteAccountWarning")}</p>
         </ConfirmDialog>
       ) : null}
     </div>
@@ -217,6 +233,7 @@ function ProfileDialog({
   fallbackName: string;
   onSave: (patch: ProfileEdit) => Promise<void>;
 }) {
+  const t = useT();
   const [name, setName] = useState("");
   const [picture, setPicture] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -235,7 +252,7 @@ function ProfileDialog({
     <Dialog
       open={open}
       onClose={onClose}
-      heading="Edit profile"
+      heading={t("portal.settings.editProfile")}
       size="sm"
       footer={
         <FormActions
@@ -260,22 +277,22 @@ function ProfileDialog({
           <Avatar name={name.trim() || fallbackName} src={shown} size="xl" decorative />
         </div>
         <TextField
-          label="Name"
+          label={t("catalog.sortName")}
           value={name}
           onChange={setName}
           required
           autoComplete="name"
           status={nameMissing ? "invalid" : "idle"}
-          message={nameMissing ? "Give your name." : undefined}
+          message={nameMissing ? t("portal.settings.giveYourName") : undefined}
         />
         <TextField
-          label="Picture"
+          label={t("portal.settings.picture")}
           value={picture}
           onChange={setPicture}
           inputMode="url"
           placeholder="https://…"
           status={pictureBad ? "invalid" : "idle"}
-          message={pictureBad ? "Use an https:// address." : undefined}
+          message={pictureBad ? t("portal.settings.useAnHttpsAddress") : undefined}
         />
         {error ? <Notice kind="error">{error}</Notice> : null}
       </div>

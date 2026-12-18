@@ -9,6 +9,7 @@ import { RoleSelect } from "./members";
 import { usePortal, usePortalQuery } from "./PortalContext";
 import { accessLabel } from "./privileges";
 import type { Access, OrganizationSettings } from "./types";
+import { useT } from "../i18n/I18n";
 
 export interface AccessSettingsProps {
   /**
@@ -31,6 +32,7 @@ const DOMAIN_SPLIT = /[\s,;]+/;
  * start with, and how new content starts out. One form, one Save.
  */
 export function AccessSettings({ domainJoin = true, licence = true, headingLevel = 2, className }: AccessSettingsProps): ReactElement | null {
+  const t = useT();
   const { adapter, can, roles, changed } = usePortal();
   const saved = usePortalQuery((a) => (a.getSettings ? a.getSettings() : Promise.resolve({} as OrganizationSettings)), []);
   const [draft, setDraft] = useState<OrganizationSettings>({});
@@ -76,29 +78,33 @@ export function AccessSettings({ domainJoin = true, licence = true, headingLevel
       ? [
           {
             id: "join",
-            title: "Joining",
-            preview: list.length ? `Invitation, or an email at ${list.length === 1 ? list[0] : `${list.length} domains`}` : "Invitation only",
+            title: t("portal.access.joining"),
+            preview: list.length
+              ? list.length === 1
+                ? t("portal.access.invitationOrDomain", { domain: list[0]! })
+                : t("portal.access.invitationOrDomains", { n: list.length })
+              : t("portal.access.invitationOnly"),
             invalid: domainsBad,
             children: (
               <div className="rgl-sitesettings__grid">
                 <SegmentedControl
-                  label="Who can join"
+                  label={t("portal.access.whoCanJoin")}
                   options={[
-                    { value: "invite", label: "Invitation only" },
-                    { value: "domain", label: "Email domain too" },
+                    { value: "invite", label: t("portal.access.invitationOnly") },
+                    { value: "domain", label: t("portal.access.emailDomainToo") },
                   ]}
                   value={open ? "domain" : "invite"}
                   onChange={(v) => setOpen(v === "domain")}
                 />
                 {open ? (
                   <TextField
-                    label="Email domains"
+                    label={t("portal.access.emailDomains")}
                     value={domains}
                     onChange={setDomains}
                     placeholder="example.gov"
                     autoComplete="off"
                     status={domainsBad && domains.trim() ? "invalid" : "idle"}
-                    message={domainsBad && domains.trim() ? "Use domains like example.gov, separated by commas." : undefined}
+                    message={domainsBad && domains.trim() ? t("portal.access.useDomainsLikeExample") : undefined}
                   />
                 ) : null}
               </div>
@@ -108,11 +114,11 @@ export function AccessSettings({ domainJoin = true, licence = true, headingLevel
       : []),
     {
       id: "role",
-      title: "New members",
+      title: t("portal.access.newMembers"),
       preview: roleTitle,
       children: (
         <RoleSelect
-          label="Starting role"
+          label={t("portal.access.startingRole")}
           value={role}
           onChange={(defaultRole) => setDraft((d) => ({ ...d, defaultRole }))}
           roles={roles.filter((r) => !list.length || !r.privileges.includes("members:manage"))}
@@ -121,25 +127,25 @@ export function AccessSettings({ domainJoin = true, licence = true, headingLevel
     },
     {
       id: "content",
-      title: "New content",
-      preview: [accessLabel(access), licence ? draft.defaultLicense : ""].filter(Boolean).join(" · "),
+      title: t("portal.access.newContent"),
+      preview: [accessLabel(access, "item", t), licence ? draft.defaultLicense : ""].filter(Boolean).join(" · "),
       invalid: licenceBad,
       children: (
         <div className="rgl-sitesettings__grid">
           <SegmentedControl
-            label="Shared with"
-            options={(["private", "org", "public"] as Access[]).map((value) => ({ value, label: accessLabel(value) }))}
+            label={t("portal.access.sharedWith")}
+            options={(["private", "org", "public"] as Access[]).map((value) => ({ value, label: accessLabel(value, "item", t) }))}
             value={access}
             onChange={(defaultAccess) => setDraft((d) => ({ ...d, defaultAccess }))}
           />
           {licence ? (
             <TextField
-              label="Licence"
+              label={t("info.licence")}
               value={draft.defaultLicense ?? ""}
               onChange={(defaultLicense) => setDraft((d) => ({ ...d, defaultLicense: defaultLicense || undefined }))}
-              placeholder="CC-BY-4.0"
+              placeholder="CC-BY-4.0" // i18n: a licence id
               status={licenceBad ? "invalid" : "idle"}
-              message={licenceBad ? "Use a licence id such as CC-BY-4.0." : undefined}
+              message={licenceBad ? t("portal.access.useALicenceId") : undefined}
             />
           ) : null}
         </div>
@@ -149,7 +155,7 @@ export function AccessSettings({ domainJoin = true, licence = true, headingLevel
   const H = `h${headingLevel}` as "h2" | "h3";
   return (
     <div className={cls}>
-      <H className="rgl-visually-hidden">Access</H>
+      <H className="rgl-visually-hidden">{t("portal.access.access")}</H>
       <FormSections sections={sections} headingLevel={sub} />
       {error ? <Notice kind="error">{error}</Notice> : null}
       <FormActions

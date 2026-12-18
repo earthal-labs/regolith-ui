@@ -26,16 +26,18 @@ import { Button, IconButton } from "../ui/Button";
 import { languageName, menuLanguages } from "../templates/LanguageMenu";
 import { INTERFACE_LANGUAGES } from "../i18n/I18n";
 import { CheckboxGroup } from "../ui/Choice";
+import { useT } from "../i18n/I18n";
+import type { MessageKey } from "../i18n/messages";
 
 /** Accent colours to start from, each readable on white. The first is the library's own. */
-export const BRAND_SWATCHES: { value: string; label: string }[] = [
-  { value: "#1d5fb8", label: "Blue" },
-  { value: "#0f6f74", label: "Teal" },
-  { value: "#2c6e3f", label: "Green" },
-  { value: "#5b3fb3", label: "Violet" },
-  { value: "#a8325e", label: "Rose" },
-  { value: "#b3401b", label: "Rust" },
-  { value: "#3b4a5c", label: "Slate" },
+export const BRAND_SWATCHES: { value: string; label: MessageKey }[] = [
+  { value: "#1d5fb8", label: "portal.site.blue" },
+  { value: "#0f6f74", label: "portal.site.teal" },
+  { value: "#2c6e3f", label: "portal.site.green" },
+  { value: "#5b3fb3", label: "portal.site.violet" },
+  { value: "#a8325e", label: "portal.site.rose" },
+  { value: "#b3401b", label: "portal.site.rust" },
+  { value: "#3b4a5c", label: "portal.site.slate" },
 ];
 const DEFAULT_ACCENT = BRAND_SWATCHES[0]!.value;
 
@@ -54,6 +56,7 @@ export interface BrandImageFieldProps {
 
 /** A picture as an address, or a small file read in as a data: image (kept with the site's settings). */
 export function BrandImageField({ label, hint, value, onChange, shape = "logo" }: BrandImageFieldProps): ReactElement {
+  const t = useT();
   const fileRef = useRef<HTMLInputElement>(null);
   const [fileError, setFileError] = useState<string | null>(null);
   const inline = value.startsWith("data:");
@@ -61,14 +64,14 @@ export function BrandImageField({ label, hint, value, onChange, shape = "logo" }
   const pick = (file: File | undefined) => {
     setFileError(null);
     if (!file) return;
-    if (!/^image\/(png|jpeg|gif|webp|svg\+xml)$/.test(file.type)) return setFileError("Use a PNG, JPEG, GIF, WebP or SVG file.");
+    if (!/^image\/(png|jpeg|gif|webp|svg\+xml)$/.test(file.type)) return setFileError(t("portal.site.useAnImageFile"));
     const reader = new FileReader();
     reader.onload = () => {
       const url = String(reader.result ?? "");
-      if (url.length > BRAND_DATA_URL_MAX) setFileError("That file is too big to keep here (about 30 KB at most). Put it on the web and paste its address.");
+      if (url.length > BRAND_DATA_URL_MAX) setFileError(t("portal.site.fileTooBig"));
       else onChange(url);
     };
-    reader.onerror = () => setFileError("That file couldn't be read.");
+    reader.onerror = () => setFileError(t("portal.site.fileUnreadable"));
     reader.readAsDataURL(file);
   };
   const pictureOk = brandImageOk(value.trim());
@@ -81,13 +84,18 @@ export function BrandImageField({ label, hint, value, onChange, shape = "logo" }
         </span>
       ) : null}
       <IconButton
-        label={`Upload a file for ${label.toLowerCase()}`}
+        label={t("portal.site.uploadAFileFor", { label })}
         icon={<ImageUp size={16} aria-hidden="true" />}
         onClick={() => fileRef.current?.click()}
-        title="Upload"
+        title={t("portal.site.upload")}
       />
       {value ? (
-        <IconButton label={`Remove ${label.toLowerCase()}`} icon={<X size={16} aria-hidden="true" />} onClick={() => onChange("")} title="Remove" />
+        <IconButton
+          label={t("portal.site.remove2", { label })}
+          icon={<X size={16} aria-hidden="true" />}
+          onClick={() => onChange("")}
+          title={t("portal.site.remove")}
+        />
       ) : null}
     </span>
   );
@@ -96,13 +104,13 @@ export function BrandImageField({ label, hint, value, onChange, shape = "logo" }
       <TextField
         label={label}
         hint={hint}
-        value={inline ? "Uploaded file" : value}
+        value={inline ? t("portal.site.uploadedFile") : value}
         readOnly={inline}
         onChange={onChange}
         inputMode="url"
         placeholder="https://…"
         status={!inline && bad ? "invalid" : "idle"}
-        message={!inline && bad ? "Use an https:// address or a path such as /images/logo.svg." : undefined}
+        message={!inline && bad ? t("portal.site.useAnHttpsAddress") : undefined}
         suffix={tools}
       />
       <FilePicker ref={fileRef} accept="image/png,image/jpeg,image/gif,image/webp,image/svg+xml" onFiles={(files) => pick(files?.[0])} />
@@ -124,6 +132,7 @@ export interface AccentPickerProps {
 
 /** The accent colour: a row of ready-made swatches, or any colour. Shows when a colour is darkened to stay readable. */
 export function AccentPicker({ value, onChange, hex: hexField = true, hint = null }: AccentPickerProps): ReactElement {
+  const t = useT();
   const id = useId();
   const current = brandColorOk(value) ? value!.toLowerCase() : DEFAULT_ACCENT;
   const [hex, setHex] = useState(current);
@@ -133,17 +142,17 @@ export function AccentPicker({ value, onChange, hex: hexField = true, hint = nul
     <SwatchPicker
       className="rgl-accent"
       shape="circle"
-      label="Accent colour"
+      label={t("portal.site.accentColour")}
       hint={hint}
       value={current}
       onChange={(v) => onChange(v === DEFAULT_ACCENT ? undefined : v)}
-      options={BRAND_SWATCHES.map((sw) => ({ value: sw.value, label: sw.label, swatch: sw.value }))}
+      options={BRAND_SWATCHES.map((sw) => ({ value: sw.value, label: t(sw.label), swatch: sw.value }))}
       anyColor={{ value: current, onChange: (v) => onChange(v) }}
     >
       {hexField ? (
         <div className="rgl-accent__hex">
           <TextField
-            label="Hex"
+            label={t("portal.site.hex")}
             id={`${id}-hex`}
             value={hex}
             onChange={(v) => {
@@ -153,14 +162,12 @@ export function AccentPicker({ value, onChange, hex: hexField = true, hint = nul
               if (full) onChange(full === DEFAULT_ACCENT ? undefined : full);
             }}
             status={/^#?[0-9a-f]{6}$/i.test(hex.trim()) ? "idle" : "invalid"}
-            message={/^#?[0-9a-f]{6}$/i.test(hex.trim()) ? undefined : "Six hex digits, such as #1d5fb8."}
+            message={/^#?[0-9a-f]{6}$/i.test(hex.trim()) ? undefined : t("portal.site.sixHexDigitsSuch")}
           />
         </div>
       ) : null}
       {shown !== current ? (
-        <InputMessage status="warning">
-          Shown as {shown}, a little darker, so white text on it and links in it stay readable ({contrastRatio(shown, "#ffffff").toFixed(1)}:1).
-        </InputMessage>
+        <InputMessage status="warning">{t("portal.site.shownDarker", { shown, ratio: contrastRatio(shown, "#ffffff").toFixed(1) })}</InputMessage>
       ) : null}
     </SwatchPicker>
   );
@@ -168,11 +175,12 @@ export function AccentPicker({ value, onChange, hex: hexField = true, hint = nul
 
 /** A small, non-interactive picture of the site bar, a button and a link in the draft brand. */
 function BrandPreview({ brand, fallbackName }: { brand: SiteBrand; fallbackName: string }) {
+  const t = useT();
   const accent = readableAccent(brandColorOk(brand.accent) ? brand.accent! : DEFAULT_ACCENT);
   const logo = brand.logo?.trim();
   const icon = brand.favicon?.trim();
   return (
-    <figure className="rgl-brandpreview" aria-label="Preview">
+    <figure className="rgl-brandpreview" aria-label={t("embed.preview")}>
       <div className="rgl-brandpreview__tab" aria-hidden="true">
         <span className="rgl-brandpreview__favicon">{icon && brandImageOk(icon) ? <img src={icon} alt="" /> : null}</span>
         <span className="rgl-trim">{brand.name?.trim() || fallbackName}</span>
@@ -181,18 +189,18 @@ function BrandPreview({ brand, fallbackName }: { brand: SiteBrand; fallbackName:
         {logo && brandImageOk(logo) ? <img className="rgl-brandpreview__logo" src={logo} alt="" /> : null}
         <span className="rgl-brandpreview__name rgl-trim">{brand.name?.trim() || fallbackName}</span>
         <span className="rgl-brandpreview__tabitem" style={{ background: `color-mix(in srgb, ${accent} 10%, var(--rgl-bg))` }}>
-          Catalog
+          {t("site.catalog")}
         </span>
       </div>
       <div className="rgl-brandpreview__body" aria-hidden="true">
         <span className="rgl-brandpreview__button" style={{ background: accent }}>
-          Browse catalog
+          {t("home.browseCatalog")}
         </span>
         <span className="rgl-brandpreview__link" style={{ color: accent }}>
-          A link
+          {t("portal.site.aLink")}
         </span>
       </div>
-      <figcaption className="rgl-visually-hidden">Preview</figcaption>
+      <figcaption className="rgl-visually-hidden">{t("embed.preview")}</figcaption>
     </figure>
   );
 }
@@ -209,6 +217,7 @@ export interface SiteEditorProps {
  * icon and the accent colour. The page itself previews the draft while it is open; saving makes it everyone's.
  */
 export function SiteEditor({ headingLevel = 2, className }: SiteEditorProps): ReactElement | null {
+  const t = useT();
   const { adapter, can, changed } = usePortal();
   const { catalog } = usePortolan();
   const featured = usePortalQuery((a) => a.getFeatured(), []);
@@ -232,18 +241,18 @@ export function SiteEditor({ headingLevel = 2, className }: SiteEditorProps): Re
   const H = `h${headingLevel}` as "h2" | "h3";
   const set = (patch: Partial<SiteBrand>) => setDraft((d) => ({ ...d, ...patch }));
   const invalid = [draft.logo, draft.favicon].some((v) => !!v?.trim() && !brandImageOk(v.trim()));
-  const fallbackName = catalog?.title ?? "Catalog";
+  const fallbackName = catalog?.title ?? t("site.catalog");
 
   return (
     <section className={["rgl-featurededit rgl-siteedit", className].filter(Boolean).join(" ")} aria-labelledby="rgl-site-edit">
       <H id="rgl-site-edit" className="rgl-featurededit__title">
-        Site
+        {t("app.site")}
       </H>
       <div className="rgl-siteedit__cols">
         <div className="rgl-homefields">
-          <TextField label="Site name" value={draft.name ?? ""} onChange={(name) => set({ name })} placeholder={fallbackName} />
-          <BrandImageField label="Logo" value={draft.logo ?? ""} onChange={(logo) => set({ logo })} />
-          <BrandImageField label="Tab icon" value={draft.favicon ?? ""} onChange={(favicon) => set({ favicon })} shape="icon" />
+          <TextField label={t("portal.site.siteName")} value={draft.name ?? ""} onChange={(name) => set({ name })} placeholder={fallbackName} />
+          <BrandImageField label={t("portal.site.logo")} value={draft.logo ?? ""} onChange={(logo) => set({ logo })} />
+          <BrandImageField label={t("portal.site.tabIcon")} value={draft.favicon ?? ""} onChange={(favicon) => set({ favicon })} shape="icon" />
           <AccentPicker value={draft.accent} onChange={(accent) => set({ accent })} />
         </div>
         <BrandPreview brand={draft} fallbackName={fallbackName} />
@@ -305,6 +314,7 @@ const sameBox = (a?: number[], b?: number[]) => !!a && !!b && a.length === b.len
  * previews the brand as you change it; Preview Home shows the Home page as a laptop would.
  */
 export function SiteSettings({ homeDefaults, headingLevel = 2, basemaps = DEFAULT_BASEMAPS, className }: SiteSettingsProps): ReactElement | null {
+  const t = useT();
   const { adapter, can, changed } = usePortal();
   const { catalog, collections } = usePortolan();
   const featured = usePortalQuery((a) => a.getFeatured(), []);
@@ -355,7 +365,7 @@ export function SiteSettings({ homeDefaults, headingLevel = 2, basemaps = DEFAUL
   const startAt = !mapDefs.bbox ? "" : (placed.find((c) => sameBox(c.bbox, mapDefs.bbox))?.id ?? "custom");
   const basemapTitle = basemaps.find((b) => b.id === mapDefs.basemap)?.title ?? basemaps[0]?.title;
   const banner = draft.banner ?? { message: "" };
-  const bannerBad = Object.keys(bannerProblems(banner)).length > 0;
+  const bannerBad = Object.keys(bannerProblems(banner, t)).length > 0;
   const invalid =
     bannerBad ||
     imageBad ||
@@ -363,7 +373,7 @@ export function SiteSettings({ homeDefaults, headingLevel = 2, basemaps = DEFAUL
     !!profileBad.email ||
     !!profileBad.url ||
     [site.logo, site.favicon].some((v) => !!v?.trim() && !brandImageOk(v.trim()));
-  const fallbackName = catalog?.title ?? "Catalog";
+  const fallbackName = catalog?.title ?? t("site.catalog");
 
   const offered = catalog?.languages ?? [];
   const pickable = menuLanguages(INTERFACE_LANGUAGES, offered);
@@ -372,42 +382,38 @@ export function SiteSettings({ homeDefaults, headingLevel = 2, basemaps = DEFAUL
   const sections: FormSection[] = [
     {
       id: "banner",
-      title: "Banner",
-      preview: bannerSummary(banner),
+      title: t("portal.site.banner"),
+      preview: bannerSummary(banner, t),
       invalid: bannerBad,
       children: <BannerFields value={banner} onChange={(b) => setDraft((d) => ({ ...d, banner: b }))} />,
     },
     {
       id: "brand",
-      title: "Brand",
+      title: t("portal.site.brand"),
       preview: site.name || fallbackName,
       invalid: [site.logo, site.favicon].some((v) => !!v?.trim() && !brandImageOk(v.trim())),
       children: (
         <div className="rgl-sitesettings__grid">
-          <TextField label="Site name" value={site.name ?? ""} onChange={(name) => setSite({ name })} placeholder={fallbackName} />
+          <TextField label={t("portal.site.siteName")} value={site.name ?? ""} onChange={(name) => setSite({ name })} placeholder={fallbackName} />
           <AccentPicker value={site.accent} onChange={(accent) => setSite({ accent })} hex={false} hint={null} />
-          <BrandImageField label="Logo" value={site.logo ?? ""} onChange={(logo) => setSite({ logo })} />
-          <BrandImageField label="Tab icon" value={site.favicon ?? ""} onChange={(favicon) => setSite({ favicon })} shape="icon" />
+          <BrandImageField label={t("portal.site.logo")} value={site.logo ?? ""} onChange={(logo) => setSite({ logo })} />
+          <BrandImageField label={t("portal.site.tabIcon")} value={site.favicon ?? ""} onChange={(favicon) => setSite({ favicon })} shape="icon" />
         </div>
       ),
     },
     {
       id: "language",
-      title: "Language",
-      preview: site.language && site.language !== "auto" ? languageName({ code: site.language }) : "Visitor's browser",
+      title: t("app.language"),
+      preview: site.language && site.language !== "auto" ? languageName({ code: site.language }) : t("portal.site.visitorsBrowser"),
       children: (
         <div className="rgl-sitesettings__grid">
           <Select
-            label="Opens in"
-            hint={
-              offered.length > 1
-                ? "For visitors who haven't picked a language: the interface and the catalog. Anything not translated keeps its own language."
-                : "For visitors who haven't picked a language. The catalog is in one language; publish translated copies of it to offer more."
-            }
+            label={t("portal.site.opensIn")}
+            hint={offered.length > 1 ? t("portal.site.forVisitorsWhoHavent") : t("portal.site.forVisitorsWhoHavent2")}
             value={site.language ?? "auto"}
             onChange={(language) => setSite({ language })}
             options={[
-              { value: "auto", label: "Visitor's browser" },
+              { value: "auto", label: t("portal.site.visitorsBrowser") },
               ...pickable.map((l) => ({ value: l.code, label: languageName(l) })),
               ...(site.language && site.language !== "auto" && !pickable.some((l) => l.code === site.language)
                 ? [{ value: site.language, label: site.language }]
@@ -415,13 +421,13 @@ export function SiteSettings({ homeDefaults, headingLevel = 2, basemaps = DEFAUL
             ]}
           />
           <CheckboxGroup
-            label="Interface languages in the menu"
+            label={t("portal.site.interfaceLanguagesInThe")}
             value={site.languages ?? INTERFACE_LANGUAGES.map((l) => l.code)}
             onChange={(codes) => codes.length && setSite({ languages: codes.length === INTERFACE_LANGUAGES.length ? undefined : codes })}
             options={INTERFACE_LANGUAGES.map((l) => ({ value: l.code, label: l.name }))}
           />
           <Switch
-            label="Language menu in the site bar"
+            label={t("portal.site.languageMenuInThe")}
             checked={site.languageMenu !== false}
             onChange={(on) => setSite({ languageMenu: on ? undefined : false })}
           />
@@ -430,70 +436,90 @@ export function SiteSettings({ homeDefaults, headingLevel = 2, basemaps = DEFAUL
     },
     {
       id: "organization",
-      title: "Organization",
+      title: t("site.organization"),
       preview: profile.name,
       invalid: !!profileBad.email || !!profileBad.url,
       children: (
         <div className="rgl-sitesettings__grid">
-          <TextField label="Name" value={profile.name ?? ""} onChange={(name) => setProfile({ name })} placeholder="City of Example" />
           <TextField
-            label="Contact email"
+            label={t("catalog.sortName")}
+            value={profile.name ?? ""}
+            onChange={(name) => setProfile({ name })}
+            placeholder={t("portal.site.cityOfExample")}
+          />
+          <TextField
+            label={t("portal.site.contactEmail")}
             value={profile.email ?? ""}
             onChange={(email) => setProfile({ email })}
             inputMode="email"
             placeholder="data@example.gov"
             status={profileBad.email ? "invalid" : "idle"}
-            message={profileBad.email ? "Enter an address like data@example.gov." : undefined}
+            message={profileBad.email ? t("portal.site.enterAnAddressLike") : undefined}
           />
           <TextField
-            label="Website"
+            label={t("portal.site.website")}
             value={profile.url ?? ""}
             onChange={(url) => setProfile({ url })}
             inputMode="url"
             placeholder="https://example.gov"
             status={profileBad.url ? "invalid" : "idle"}
-            message={profileBad.url ? "Use an https:// address." : undefined}
+            message={profileBad.url ? t("portal.settings.useAnHttpsAddress") : undefined}
           />
-          <TextField label="Credit line" value={profile.credit ?? ""} onChange={(credit) => setProfile({ credit })} placeholder="Data: City of Example" />
+          <TextField
+            label={t("portal.site.creditLine")}
+            value={profile.credit ?? ""}
+            onChange={(credit) => setProfile({ credit })}
+            placeholder={t("portal.site.dataCityOfExample")}
+          />
         </div>
       ),
     },
     {
       id: "home",
-      title: "Home page",
+      title: t("portal.site.homePage"),
       preview: home.title || homeDefaults?.title || fallbackName,
       invalid: imageBad,
       children: (
         <>
           <div className="rgl-sitesettings__grid">
-            <TextField label="Headline" value={home.title ?? ""} onChange={(title) => setHome({ title })} placeholder={homeDefaults?.title ?? fallbackName} />
-            <TextField label="Tagline" value={home.tagline ?? ""} onChange={(tagline) => setHome({ tagline })} placeholder={homeDefaults?.tagline} />
             <TextField
-              label="Background picture"
+              label={t("portal.site.headline")}
+              value={home.title ?? ""}
+              onChange={(title) => setHome({ title })}
+              placeholder={homeDefaults?.title ?? fallbackName}
+            />
+            <TextField
+              label={t("portal.site.tagline")}
+              value={home.tagline ?? ""}
+              onChange={(tagline) => setHome({ tagline })}
+              placeholder={homeDefaults?.tagline}
+            />
+            <TextField
+              label={t("portal.site.backgroundPicture")}
               value={home.image ?? ""}
               onChange={(image) => setHome({ image })}
               inputMode="url"
               placeholder="https://…"
               status={imageBad ? "invalid" : "idle"}
-              message={imageBad ? "Use an https:// address or a path such as /images/home.jpg." : undefined}
+              message={imageBad ? t("portal.home.useAnHttpsAddress") : undefined}
             />
             <SegmentedControl
-              label="Text position"
+              label={t("portal.site.textPosition")}
               options={[
-                { value: "start", label: "Left" },
-                { value: "center", label: "Centre" },
+                { value: "start", label: t("compare.left") },
+                { value: "center", label: t("portal.site.centre") },
               ]}
               value={home.align ?? "start"}
               onChange={(align) => setHome({ align })}
             />
           </div>
           <div className="rgl-sitesettings__switches">
-            <Switch label="Dataset search" checked={home.search !== false} onChange={(search) => setHome({ search })} />
-            <Switch label="Featured groups" checked={featuring} onChange={(on) => setHome({ featured: on })} />
+            <Switch label={t("portal.site.datasetSearch")} checked={home.search !== false} onChange={(search) => setHome({ search })} />
+            <Switch label={t("portal.site.featuredGroups")} checked={featuring} onChange={(on) => setHome({ featured: on })} />
           </div>
           <div>
             <Button onClick={() => setPreviewing(true)} icon={<Eye size={16} aria-hidden="true" />}>
-              Preview Home
+              {t("portal.site.previewHome")}
             </Button>
           </div>
         </>
@@ -504,7 +530,7 @@ export function SiteSettings({ homeDefaults, headingLevel = 2, basemaps = DEFAUL
       ? [
           {
             id: "featured",
-            title: "Featured groups",
+            title: t("portal.site.featuredGroups"),
             preview: draft.groups.length ? `${draft.groups.length} ${draft.groups.length === 1 ? "group" : "groups"}` : undefined,
             children: <FeaturedPicks value={draft} onChange={setDraft} headingLevel={sub} />,
           },
@@ -512,31 +538,31 @@ export function SiteSettings({ homeDefaults, headingLevel = 2, basemaps = DEFAUL
       : []),
     {
       id: "maps",
-      title: "Maps",
-      preview: [basemapTitle, mapDefs.units === "imperial" ? "Imperial" : "Metric"].filter(Boolean).join(" · "),
+      title: t("portal.site.maps"),
+      preview: [basemapTitle, mapDefs.units === "imperial" ? t("measure.imperial") : t("measure.metric")].filter(Boolean).join(" · "),
       children: (
         <div className="rgl-sitesettings__grid">
           <Select
-            label="Basemap"
+            label={t("basemap.label")}
             value={mapDefs.basemap ?? basemaps[0]?.id ?? ""}
             onChange={(basemap) => setMap({ basemap })}
             options={basemaps.map((b) => ({ value: b.id, label: b.title }))}
           />
           <Select
-            label="Opens on"
+            label={t("portal.site.opensOn")}
             value={startAt}
             onChange={(id) => setMap({ bbox: id ? (placed.find((c) => c.id === id)?.bbox as MapDefaults["bbox"]) : undefined })}
             options={[
-              { value: "", label: "All the data" },
-              ...(startAt === "custom" ? [{ value: "custom", label: "The area set before" }] : []),
+              { value: "", label: t("portal.site.allTheData") },
+              ...(startAt === "custom" ? [{ value: "custom", label: t("portal.site.theAreaSetBefore") }] : []),
               ...placed.map((c) => ({ value: c.id, label: c.title })),
             ]}
           />
           <SegmentedControl
-            label="Units"
+            label={t("measure.units")}
             options={[
-              { value: "metric", label: "Metric" },
-              { value: "imperial", label: "Imperial" },
+              { value: "metric", label: t("measure.metric") },
+              { value: "imperial", label: t("measure.imperial") },
             ]}
             value={mapDefs.units ?? "metric"}
             onChange={(units) => setMap({ units })}
@@ -546,7 +572,7 @@ export function SiteSettings({ homeDefaults, headingLevel = 2, basemaps = DEFAUL
     },
     {
       id: "footer",
-      title: "Footer links",
+      title: t("portal.site.footerLinks"),
       preview: footerOf(links)
         .map((l) => l.label)
         .filter(Boolean)
@@ -557,22 +583,22 @@ export function SiteSettings({ homeDefaults, headingLevel = 2, basemaps = DEFAUL
           {links.map((l, i) => (
             <div key={i} className="rgl-footeredit__row">
               <TextField
-                label="Label"
+                label={t("portal.site.label")}
                 value={l.label}
                 onChange={(label) => setLinks(links.map((x, j) => (j === i ? { ...x, label } : x)))}
-                placeholder="Privacy"
+                placeholder={t("portal.site.privacy")}
               />
               <TextField
-                label="Address"
+                label={t("portal.site.address")}
                 value={l.href}
                 onChange={(href) => setLinks(links.map((x, j) => (j === i ? { ...x, href } : x)))}
                 inputMode="url"
                 placeholder="https://example.gov/privacy"
                 status={linkBad(l) && l.href.trim() ? "invalid" : "idle"}
-                message={linkBad(l) && l.href.trim() ? "Use https://, mailto: or a path such as /terms." : undefined}
+                message={linkBad(l) && l.href.trim() ? t("portal.site.useHttpsMailtoOr") : undefined}
               />
               <IconButton
-                label={`Remove ${l.label || "link"}`}
+                label={t("portal.site.remove3", { label: l.label || "link" })}
                 icon={<X size={16} aria-hidden="true" />}
                 className="rgl-footeredit__remove"
                 onClick={() => setLinks(links.filter((_, j) => j !== i))}
@@ -582,7 +608,7 @@ export function SiteSettings({ homeDefaults, headingLevel = 2, basemaps = DEFAUL
           {links.length < 6 ? (
             <div>
               <Button onClick={() => setLinks([...links, { label: "", href: "" }])} icon={<Plus size={16} aria-hidden="true" />}>
-                Add link
+                {t("portal.site.addLink")}
               </Button>
             </div>
           ) : null}
@@ -593,7 +619,7 @@ export function SiteSettings({ homeDefaults, headingLevel = 2, basemaps = DEFAUL
 
   return (
     <div className={cls}>
-      <H className="rgl-visually-hidden">Site settings</H>
+      <H className="rgl-visually-hidden">{t("portal.site.siteSettings")}</H>
       <FormSections sections={sections} headingLevel={sub} />
       {error ? <Notice kind="error">{error}</Notice> : null}
       <FormActions
@@ -624,7 +650,7 @@ export function SiteSettings({ homeDefaults, headingLevel = 2, basemaps = DEFAUL
         }}
       />
       {previewing ? (
-        <Dialog open onClose={() => setPreviewing(false)} heading="Home page preview" size="lg" className="rgl-sitesettings__preview">
+        <Dialog open onClose={() => setPreviewing(false)} heading={t("portal.site.homePagePreview")} size="lg" className="rgl-sitesettings__preview">
           <HomePreview home={home} defaults={homeDefaults} />
         </Dialog>
       ) : null}

@@ -10,6 +10,9 @@ import { usePortal } from "./PortalContext";
 import { rolesWithin } from "./privileges";
 import { PortalError, type Invitation, type InviteOutcome, type PortalAdapter, type PortalUser } from "./types";
 import { Button } from "../ui/Button";
+import { useT } from "../i18n/I18n";
+import type { MessageKey } from "../i18n/messages";
+import { english, type Translate } from "../i18n/core";
 
 export interface BulkInviteDialogProps {
   /** Show the dialog. */
@@ -42,6 +45,7 @@ export async function sendInvitations(
   list: Invitation[],
   onProgress?: (done: number) => void,
   batch = BATCH,
+  t: Translate = english,
 ): Promise<InviteOutcome[]> {
   const out: InviteOutcome[] = [];
   for (let i = 0; i < list.length; i += batch) {
@@ -61,7 +65,8 @@ export async function sendInvitations(
       // The request itself failed (offline, signed out, server error): nothing after it is sent.
       const message = e instanceof Error ? e.message : String(e);
       const sent = new Set(out.map((o) => o.email));
-      for (const inv of list.slice(i)) if (!sent.has(inv.email)) out.push({ email: inv.email, ok: false, message: `Not sent: ${message}` });
+      for (const inv of list.slice(i))
+        if (!sent.has(inv.email)) out.push({ email: inv.email, ok: false, message: t("portal.bulkInvite.notSent", { message }) });
       onProgress?.(list.length);
       return out;
     }
@@ -81,22 +86,22 @@ function download(name: string, text: string) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-const STATUS: Record<InviteRow["status"], string> = {
-  ready: "Ready",
-  member: "Skipped",
-  invited: "Skipped",
-  duplicate: "Skipped",
-  error: "Needs fixing",
+const STATUS: Record<InviteRow["status"], MessageKey> = {
+  ready: "portal.bulkInvite.ready",
+  member: "portal.bulkInvite.skipped",
+  invited: "portal.bulkInvite.skipped",
+  duplicate: "portal.bulkInvite.skipped",
+  error: "form.needsFixing",
 };
-
-const plural = (n: number, one: string, many = `${one}s`) => `${n.toLocaleString()} ${n === 1 ? one : many}`;
 
 /**
  * Invite many people from a CSV file: download a template, choose a file, check every row before anything is sent
  * (bad emails, unknown roles, people listed twice, people already in the organization), then send and see what
  * happened to each. Rows that weren't invited can be downloaded to fix and upload again.
  */
-export function BulkInviteDialog({ open, onClose, onInvited, lead, heading = "Invite members from a file" }: BulkInviteDialogProps): ReactElement {
+export function BulkInviteDialog({ open, onClose, onInvited, lead, heading: headingProp }: BulkInviteDialogProps): ReactElement {
+  const t = useT();
+  const heading = headingProp ?? t("portal.bulkInvite.inviteMembersFromA");
   const { adapter, self, roles, changed } = usePortal();
   const giveable = useMemo(() => rolesWithin(roles, self), [roles, self]);
   const [files, setFiles] = useState<File[]>([]);
@@ -157,12 +162,14 @@ export function BulkInviteDialog({ open, onClose, onInvited, lead, heading = "In
     const total = plan.invitations.length;
     const id = runId.current;
     setStep({ at: "sending", done: 0, total });
-    const results = await sendInvitations(adapter, plan.invitations, (done) => id === runId.current && setStep({ at: "sending", done, total }));
+    const results = await sendInvitations(adapter, plan.invitations, (done) => id === runId.current && setStep({ at: "sending", done, total }), undefined, t);
     const rowOf = new Map(plan.rows.map((r) => [r.email, r]));
     const outcomes: Outcome[] = [
       ...results.map((o) => ({ ...o, row: rowOf.get(o.email) })),
       // Rows the file check stopped: they belong in the "to fix" download too.
-      ...plan.rows.filter((r) => r.status === "error").map((r): Outcome => ({ email: r.email, ok: false, message: r.message ?? "Needs fixing", row: r })),
+      ...plan.rows
+        .filter((r) => r.status === "error")
+        .map((r): Outcome => ({ email: r.email, ok: false, message: r.message ?? t("form.needsFixing"), row: r })),
     ];
     if (results.some((o) => o.ok)) changed();
     onInvited?.(results);
@@ -181,9 +188,9 @@ export function BulkInviteDialog({ open, onClose, onInvited, lead, heading = "In
     body = (
       <div className="rgl-form">
         <p className="rgl-bulkinvite__intro">
-          One person per row with an email, and optionally a name and a role.{" "}
+          {t("portal.bulkInvite.onePersonPerRow")}{" "}
           <Button variant="link" icon={<Download size={14} aria-hidden="true" />} onClick={() => download("invite-members.csv", inviteTemplateCsv(roles))}>
-            Download a template
+            {t("portal.bulkInvite.downloadATemplate")}
           </Button>
         </p>
         <FileDrop
@@ -191,22 +198,22 @@ export function BulkInviteDialog({ open, onClose, onInvited, lead, heading = "In
           multiple={false}
           accept=".csv,.txt,text/csv,text/plain"
           maxSize={MAX_FILE}
-          listLabel="Chosen file"
-          hint="A CSV file, up to 1,000 people"
+          listLabel={t("portal.bulkInvite.chosenFile")}
+          hint={t("portal.bulkInvite.aCsvFileUp")}
           onChange={(f) => {
             setFiles(f);
             setError(null);
           }}
         />
-        <RoleSelect label="Role for rows without one" roles={giveable} value={role} onChange={setRole} />
+        <RoleSelect label={t("portal.bulkInvite.roleForRowsWithout")} roles={giveable} value={role} onChange={setRole} />
         {error ? <Notice kind="error">{error}</Notice> : null}
       </div>
     );
     footer = (
       <>
-        <Button onClick={close}>Cancel</Button>
+        <Button onClick={close}>{t("ui.cancel")}</Button>
         <Button variant="primary" disabled={!files[0] || !!error} onClick={() => files[0] && void read(files[0], role)}>
-          Review
+          {t("portal.bulkInvite.review")}
         </Button>
       </>
     );
@@ -218,7 +225,7 @@ export function BulkInviteDialog({ open, onClose, onInvited, lead, heading = "In
     const rows = [...plan.rows].sort((a, b) => order(a) - order(b) || a.row - b.row);
     body = (
       <div className="rgl-bulkinvite">
-        <ul className="rgl-bulkinvite__summary" id={summaryId} aria-label={`Checked ${step.fileName}`}>
+        <ul className="rgl-bulkinvite__summary" id={summaryId} aria-label={t("portal.bulkInvite.checked", { fileName: step.fileName })}>
           <li>
             <strong>{c.ready.toLocaleString()}</strong> to invite
           </li>
@@ -235,18 +242,18 @@ export function BulkInviteDialog({ open, onClose, onInvited, lead, heading = "In
         </ul>
         {c.error ? (
           <Notice kind="warning" announce={false}>
-            Rows to fix are left out. Invite the rest now and download them afterwards, or fix the file and choose it again.
+            {t("portal.bulkInvite.rowsToFixAre")}
           </Notice>
         ) : null}
         <div className="rgl-bulkinvite__scroll" tabIndex={0} role="region" aria-labelledby={summaryId}>
           <table className="rgl-orgmembers__table rgl-bulkinvite__table">
             <thead>
               <tr>
-                <th scope="col">Row</th>
-                <th scope="col">Email</th>
-                <th scope="col">Name</th>
-                <th scope="col">Role</th>
-                <th scope="col">Status</th>
+                <th scope="col">{t("portal.bulkInvite.row")}</th>
+                <th scope="col">{t("portal.members.email")}</th>
+                <th scope="col">{t("catalog.sortName")}</th>
+                <th scope="col">{t("portal.members.role")}</th>
+                <th scope="col">{t("portal.members.status")}</th>
               </tr>
             </thead>
             <tbody>
@@ -259,7 +266,7 @@ export function BulkInviteDialog({ open, onClose, onInvited, lead, heading = "In
                   <td>{r.name ?? ""}</td>
                   <td>{titleOf(r.role)}</td>
                   <td className="rgl-bulkinvite__status">
-                    <span className="rgl-bulkinvite__state">{STATUS[r.status]}</span>
+                    <span className="rgl-bulkinvite__state">{t(STATUS[r.status])}</span>
                     {r.message ? <span className="rgl-bulkinvite__why">{r.message}</span> : null}
                   </td>
                 </tr>
@@ -277,10 +284,10 @@ export function BulkInviteDialog({ open, onClose, onInvited, lead, heading = "In
             setStep({ at: "choose" });
           }}
         >
-          Choose another file
+          {t("portal.bulkInvite.chooseAnotherFile")}
         </Button>
         <Button variant="primary" disabled={!c.ready} onClick={() => void send(plan)}>
-          {c.ready ? `Invite ${plural(c.ready, "person", "people")}` : "Nobody to invite"}
+          {c.ready ? t("portal.bulkInvite.inviteCount", { n: c.ready }) : t("portal.bulkInvite.nobodyToInvite")}
         </Button>
       </>
     );
@@ -288,37 +295,37 @@ export function BulkInviteDialog({ open, onClose, onInvited, lead, heading = "In
     body = (
       <div className="rgl-bulkinvite">
         <ProgressBar
-          label="Sending invitations"
+          label={t("portal.bulkInvite.sendingInvitations")}
           value={step.total ? step.done / step.total : undefined}
           text={`${step.done.toLocaleString()} of ${step.total.toLocaleString()}`}
         />
-        <p className="rgl-muted">Closing this doesn't stop it: the rest are still sent.</p>
+        <p className="rgl-muted">{t("portal.bulkInvite.closingThisDoesntStop")}</p>
       </div>
     );
-    footer = <Button onClick={close}>Close</Button>;
+    footer = <Button onClick={close}>{t("ui.close")}</Button>;
   } else {
     const ok = step.outcomes.filter((o) => o.ok).length;
     const failed = step.outcomes.filter((o): o is Extract<Outcome, { ok: false }> => !o.ok);
     body = (
       <div className="rgl-bulkinvite">
         {ok ? (
-          <Notice kind="success" title={`Invited ${plural(ok, "person", "people")}`}>
-            They appear under Members as Invited until they first sign in.
+          <Notice kind="success" title={t("portal.bulkInvite.invitedCount", { n: ok })}>
+            {t("portal.bulkInvite.theyAppearUnderMembers")}
           </Notice>
         ) : null}
         {failed.length ? (
           <>
-            <Notice kind={ok ? "warning" : "error"} title={`${plural(failed.length, "row")} not invited`} announce={!ok}>
-              Download them with the reason for each, fix the file and choose it again.
+            <Notice kind={ok ? "warning" : "error"} title={t("portal.bulkInvite.notInvitedCount", { n: failed.length })} announce={!ok}>
+              {t("portal.bulkInvite.downloadThemWithThe")}
             </Notice>
-            <ul className="rgl-bulkinvite__failed" aria-label="Not invited">
+            <ul className="rgl-bulkinvite__failed" aria-label={t("portal.bulkInvite.notInvited")}>
               {failed.slice(0, 50).map((o, i) => (
                 <li key={`${o.email}-${i}`}>
-                  <span className="rgl-bulkinvite__email">{o.email || `Row ${o.row?.row ?? "?"}`}</span>
+                  <span className="rgl-bulkinvite__email">{o.email || t("portal.bulkInvite.row2", { row: o.row?.row ?? "?" })}</span>
                   <span className="rgl-bulkinvite__why">{o.message}</span>
                 </li>
               ))}
-              {failed.length > 50 ? <li className="rgl-muted">and {plural(failed.length - 50, "more row")} in the download</li> : null}
+              {failed.length > 50 ? <li className="rgl-muted">{t("portal.bulkInvite.moreRows", { n: failed.length - 50 })}</li> : null}
             </ul>
           </>
         ) : null}
@@ -339,11 +346,11 @@ export function BulkInviteDialog({ open, onClose, onInvited, lead, heading = "In
             }
             icon={<Download size={16} aria-hidden="true" />}
           >
-            Download rows to fix
+            {t("portal.bulkInvite.downloadRowsToFix")}
           </Button>
         ) : null}
         <Button variant="primary" onClick={close}>
-          Done
+          {t("ui.done")}
         </Button>
       </>
     );

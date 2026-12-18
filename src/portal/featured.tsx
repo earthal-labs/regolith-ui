@@ -13,6 +13,7 @@ import { usePortal, usePortalQuery } from "./PortalContext";
 import type { FeaturedContent as Featured, HomeContent, PortalGroup } from "./types";
 import type { PortolanCollection } from "../catalog/types";
 import { IconButton } from "../ui/Button";
+import { useT } from "../i18n/I18n";
 
 export interface FeaturedContentProps {
   /** Opens a featured dataset. */
@@ -30,6 +31,7 @@ export interface FeaturedContentProps {
  * nothing is featured. Only items and groups everyone can see are ever featured.
  */
 export function FeaturedContent({ onOpenItem, onOpenGroup, headingLevel = 2, className }: FeaturedContentProps) {
+  const t = useT();
   const { getCollection } = usePortolan();
   const featured = usePortalQuery((a) => a.getFeatured(), []);
   const groups = usePortalQuery((a) => (onOpenGroup && featured.data?.groups.length ? a.listGroups() : Promise.resolve([])), [featured.data, !!onOpenGroup]);
@@ -45,7 +47,7 @@ export function FeaturedContent({ onOpenItem, onOpenGroup, headingLevel = 2, cla
       {items.length ? (
         <section className="rgl-featured__row" aria-labelledby="rgl-featured-items">
           <H id="rgl-featured-items" className="rgl-featured__title">
-            Featured
+            {t("home.featured")}
           </H>
           <ul className="rgl-featured__grid">
             {items.map((c) => (
@@ -59,7 +61,7 @@ export function FeaturedContent({ onOpenItem, onOpenGroup, headingLevel = 2, cla
       {shownGroups.length && onOpenGroup ? (
         <section className="rgl-featured__row" aria-labelledby="rgl-featured-groups">
           <H id="rgl-featured-groups" className="rgl-featured__title">
-            Featured groups
+            {t("portal.site.featuredGroups")}
           </H>
           <ul className="rgl-featured__grid">
             {shownGroups.map((g) => (
@@ -88,6 +90,7 @@ export interface FeaturedEditorProps {
  * can see: public datasets and public groups.
  */
 export function FeaturedEditor({ headingLevel = 2, homeDefaults, className }: FeaturedEditorProps) {
+  const t = useT();
   const { adapter, can, changed } = usePortal();
   const featured = usePortalQuery((a) => a.getFeatured(), []);
   const [draft, setDraft] = useState<Featured>({ items: [], groups: [] });
@@ -104,7 +107,7 @@ export function FeaturedEditor({ headingLevel = 2, homeDefaults, className }: Fe
   return (
     <section className={["rgl-featurededit", className].filter(Boolean).join(" ")} aria-labelledby="rgl-featured-edit">
       <H id="rgl-featured-edit" className="rgl-featurededit__title">
-        Home page
+        {t("portal.site.homePage")}
       </H>
       <div className="rgl-homeedit__cols">
         <HomeFields value={draft.home ?? {}} onChange={(home) => setDraft((d) => ({ ...d, home }))} headingLevel={(headingLevel + 1) as 3 | 4} />
@@ -129,8 +132,8 @@ export function FeaturedEditor({ headingLevel = 2, homeDefaults, className }: Fe
         }}
       />
       {!featured.data?.items.length && !featured.data?.groups.length && !draft.items.length && !draft.groups.length ? (
-        <EmptyState heading="Nothing featured yet" headingLevel={(headingLevel + 1) as 3 | 4}>
-          The catalog opens straight on its search until you feature something.
+        <EmptyState heading={t("portal.featured.nothingFeaturedYet")} headingLevel={(headingLevel + 1) as 3 | 4}>
+          {t("portal.featured.theCatalogOpensStraight")}
         </EmptyState>
       ) : null}
     </section>
@@ -148,6 +151,7 @@ export interface FeaturedPicksProps {
 
 /** The featured groups, in order: move up or down, remove, or add one that everyone can see. Their items are what is featured. */
 export function FeaturedPicks({ value: draft, onChange: setDraft, headingLevel = 3 }: FeaturedPicksProps): ReactElement {
+  const t = useT();
   const groups = usePortalQuery((a) => a.listGroups(), []);
   const [groupQuery, setGroupQuery] = useState("");
   const groupTitle = (id: string) => groups.data?.find((g) => g.id === id)?.title ?? id;
@@ -157,26 +161,26 @@ export function FeaturedPicks({ value: draft, onChange: setDraft, headingLevel =
   const H2 = `h${headingLevel}` as "h3" | "h4";
   return (
     <div className="rgl-featurededit__col">
-      <H2 className="rgl-visually-hidden">Featured groups</H2>
+      <H2 className="rgl-visually-hidden">{t("portal.site.featuredGroups")}</H2>
       {draft.groups.length ? (
         <ol className="rgl-picklist">
           {draft.groups.map((id, i) => (
             <li key={id} className="rgl-picklist__row">
               <span className="rgl-picklist__name">{groupTitle(id)}</span>
               <IconButton
-                label={`Move ${groupTitle(id)} up`}
+                label={t("portal.featured.moveUp", { groupTitle: groupTitle(id) })}
                 icon={<ArrowUp size={16} aria-hidden="true" />}
                 disabled={i === 0}
                 onClick={() => setDraft((d) => ({ ...d, groups: move(d.groups, i, i - 1) }))}
               />
               <IconButton
-                label={`Move ${groupTitle(id)} down`}
+                label={t("portal.featured.moveDown", { groupTitle: groupTitle(id) })}
                 icon={<ArrowDown size={16} aria-hidden="true" />}
                 disabled={i === draft.groups.length - 1}
                 onClick={() => setDraft((d) => ({ ...d, groups: move(d.groups, i, i + 1) }))}
               />
               <IconButton
-                label={`Stop featuring ${groupTitle(id)}`}
+                label={t("portal.featured.stopFeaturing", { groupTitle: groupTitle(id) })}
                 icon={<X size={16} aria-hidden="true" />}
                 onClick={() => setDraft((d) => ({ ...d, groups: d.groups.filter((x) => x !== id) }))}
               />
@@ -185,8 +189,8 @@ export function FeaturedPicks({ value: draft, onChange: setDraft, headingLevel =
         </ol>
       ) : null}
       <Combobox
-        label="Add a group"
-        placeholder="Search public groups"
+        label={t("portal.featured.addAGroup")}
+        placeholder={t("portal.featured.searchPublicGroups")}
         query={groupQuery}
         onQueryChange={setGroupQuery}
         options={groupOptions.map((g) => ({ key: g.id, title: g.title }))}
@@ -195,7 +199,7 @@ export function FeaturedPicks({ value: draft, onChange: setDraft, headingLevel =
           if (g) setDraft((d) => ({ ...d, groups: [...d.groups, g.id] }));
           setGroupQuery("");
         }}
-        emptyText="No other public groups match."
+        emptyText={t("portal.featured.noOtherPublicGroups")}
       />
     </div>
   );
