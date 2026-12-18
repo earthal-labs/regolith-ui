@@ -12,7 +12,7 @@ the package's `prepare` script, which builds it on install:
 ```json
 {
   "dependencies": {
-    "@earthal-labs/regolith-ui": "git+https://github.com/earthal-labs/regolith-ui.git#v0.61.0",
+    "@earthal-labs/regolith-ui": "git+https://github.com/earthal-labs/regolith-ui.git#v0.62.0",
     "maplibre-gl": "^6",
     "react": "^19",
     "react-dom": "^19"
@@ -32,6 +32,9 @@ import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
 
 setWorkerUrl(workerUrl);
 ```
+
+The full-page templates fill the window: give the page no margin (`body { margin: 0 }`), or the browser's default
+8 px shows as a white edge around them.
 
 Under a Content Security Policy, allow `worker-src 'self' blob:` and `'wasm-unsafe-eval'` in `script-src`: animated
 rasters and wind decode their frames in a worker, and COGs decode with WebAssembly. Without the worker everything still
@@ -94,7 +97,8 @@ Every class starts with `rgl-`, every component takes `className`, and every col
 **Foundations** lists every token with its value. `brandColorVars(accent)` works out the hover and soft shades of an accent
 for you, keeping text on it readable. **Theming** goes further: three ready-made themes (a space agency, glass, US federal) you
 switch on with one class, typed theme objects (`themeStyle`, `themeCss`) and the tokens for page, glass surfaces and
-headings.
+headings. Pages keep their content in a centred column 80rem wide; set `--rgl-page-width` (`none` for the whole window)
+to change it.
 
 ## Catalogs, sign-in and backends
 
@@ -120,8 +124,9 @@ page's props table says what every prop does and its default.
 
 - COGs draw only in Web Mercator (EPSG:3857); others are listed with their downloads. A single-band COG needs band
   `statistics` or `render:rescale` to be coloured.
-- GeoParquet is read whole in the browser, which suits files of a few MB (tables, charts and search stop at 25 MB by
-  default). Ship large vector data as PMTiles.
+- GeoParquet is read whole in the browser, which suits files of a few MB (charts and search stop at 25 MB by default).
+  Past that, `AttributeTable` reads a page of rows at a time over ranged requests, without search or sorting. Ship large
+  vector data as PMTiles.
 - A joined table is read once per page; a few hundred thousand rows is fine, tens of millions is not.
 - `Measure` is pointer-only, and the `basemap` prop is read once (switch at run time with `BasemapGallery`).
 - The default basemap (OpenFreeMap) and `PlaceSearch` (Photon) are outside services that see visitors' IP addresses;

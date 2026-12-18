@@ -394,6 +394,12 @@
   line-height: 1.2;
   white-space: nowrap;
 }
+/* A chip in a list (tags, topics) is never wider than the list: a list item would otherwise grow to a long tag's whole
+   text and run out of its card. The label is cut with an ellipsis and the chip's tooltip shows it whole. */
+:where(li):has(> .rgl-tag) {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
 .rgl-tag--sm {
   font-size: var(--rgl-font-xs);
 }

@@ -5,7 +5,9 @@ import { isGeoParquet } from "../catalog/render";
 import { formatValue } from "../catalog/legend";
 import { usePortolan } from "../context/PortolanContext";
 import { Loader, Notice } from "../layout/feedback";
-import { guessLabelColumn, useFeatureRows, zoomToRow } from "./useFeatureRows";
+import { guessLabelColumn, useFeatureRows, zoomToRow, type FeatureRow } from "./useFeatureRows";
+import { openParquetPager, type ParquetPager } from "../catalog/parquetPages";
+import type { FitsBounds } from "../catalog/geo";
 import { IconButton } from "../ui/Button";
 import { Checkbox } from "../ui/Choice";
 import { Pagination } from "../ui/Pagination";
@@ -20,7 +22,10 @@ export interface AttributeTableProps {
   columns?: string[];
   /** Start with "only rows in the map view" on. Default false. */
   defaultInView?: boolean;
-  /** Largest file (bytes) to read in the browser. Default 25 MB. */
+  /**
+   * Largest file (bytes) to read whole in the browser. Default 25 MB. A larger GeoParquet file is read a page at a time
+   * (only the rows shown, without geometry), as long as one page fetches no more than this.
+   */
   maxBytes?: number;
   /** Extra class names on the outer element, for your own styles. */
   className?: string;
@@ -36,7 +41,7 @@ function long(value: unknown, column?: string): string | undefined {
 
 /**
  * The rows of a collection's GeoParquet data as a sortable, searchable, paged table, filtered like the map.
- * Zoom to any row. The file is read whole in the browser, so this suits small and medium files.
+ * Zoom to any row. A small or medium file is read whole in the browser; a larger one a page at a time.
  */
 export function AttributeTable({ collectionId, pageSize = 25, columns: only, defaultInView = false, maxBytes = 25_000_000, className }: AttributeTableProps) {
   const { map, filters } = usePortolan();
@@ -93,11 +98,16 @@ export function AttributeTable({ collectionId, pageSize = 25, columns: only, def
     );
   if (status === "too-big")
     return (
-      <PanelBox className={classes}>
-        <Notice kind="info" title="Too large to open in the browser">
-          The data file is {(asset.size! / 1e6).toFixed(0)} MB. Download it from the files list to explore it.
-        </Notice>
-      </PanelBox>
+      <PagedRows
+        className={classes}
+        title={collection.title}
+        href={asset.href}
+        size={asset.size}
+        pageSize={pageSize}
+        columns={only ?? (collection.columns.length ? columns : undefined)}
+        describe={describe}
+        maxBytes={maxBytes}
+      />
     );
   if (error)
     return (
@@ -123,55 +133,185 @@ export function AttributeTable({ collectionId, pageSize = 25, columns: only, def
           {shown.length.toLocaleString()} of {data.all.length.toLocaleString()} rows{data.filtered ? " (filtered)" : ""}
         </span>
       </div>
-      <div className="rgl-attrtable__scroll" tabIndex={0} role="region" aria-label={`${collection.title} table`}>
-        <table className="rgl-table">
-          <thead>
-            <tr>
-              <th scope="col">
-                <span className="rgl-visually-hidden">Zoom</span>
-              </th>
-              {columns.map((c) => {
-                const dir = sort?.column === c ? sort.dir : 0;
-                return (
-                  <th key={c} scope="col" aria-sort={dir === 1 ? "ascending" : dir === -1 ? "descending" : undefined}>
-                    {/* base-components: a sortable column header (aria-sort on the th); the library has no base table yet. */}
-                    <button
-                      type="button"
-                      className="rgl-attrtable__sort"
-                      title={describe.get(c)}
-                      onClick={() => setSort(dir === 1 ? { column: c, dir: -1 } : dir === -1 ? null : { column: c, dir: 1 })}
-                    >
+      <RowsTable
+        title={collection.title}
+        columns={columns}
+        rows={current}
+        describe={describe}
+        labelColumn={labelColumn}
+        map={map}
+        sort={sort}
+        onSort={(column) => {
+          const dir = sort?.column === column ? sort.dir : 0;
+          setSort(dir === 1 ? { column, dir: -1 } : dir === -1 ? null : { column, dir: 1 });
+        }}
+      />
+      <Pagination className="rgl-attrtable__pages" label="Table pages" page={page} pages={pages} onPage={setPage} />
+    </PanelBox>
+  );
+}
+
+interface RowsTableProps {
+  title: string;
+  columns: string[];
+  rows: FeatureRow[];
+  describe: Map<string, string | undefined>;
+  labelColumn: string | undefined;
+  map: FitsBounds | null;
+  /** The sorted column; with `onSort`, the headers sort. */
+  sort?: { column: string; dir: 1 | -1 } | null;
+  onSort?: (column: string) => void;
+  busy?: boolean;
+}
+
+/** The scrolling table itself: a zoom button and one line per row. */
+function RowsTable({ title, columns, rows, describe, labelColumn, map, sort, onSort, busy }: RowsTableProps) {
+  return (
+    <div className="rgl-attrtable__scroll" tabIndex={0} role="region" aria-label={`${title} table`} aria-busy={busy || undefined}>
+      <table className="rgl-table">
+        <thead>
+          <tr>
+            <th scope="col">
+              <span className="rgl-visually-hidden">Zoom</span>
+            </th>
+            {columns.map((c) => {
+              const dir = sort?.column === c ? sort.dir : 0;
+              return (
+                <th
+                  key={c}
+                  scope="col"
+                  aria-sort={dir === 1 ? "ascending" : dir === -1 ? "descending" : undefined}
+                  title={onSort ? undefined : describe.get(c)}
+                >
+                  {onSort ? (
+                    // base-components: a sortable column header (aria-sort on the th); the library has no base table yet.
+                    <button type="button" className="rgl-attrtable__sort" title={describe.get(c)} onClick={() => onSort(c)}>
                       {c}
                       {dir === 1 ? <ArrowUp size={14} aria-hidden="true" /> : dir === -1 ? <ArrowDown size={14} aria-hidden="true" /> : null}
                     </button>
-                  </th>
-                );
-              })}
-            </tr>
-          </thead>
-          <tbody>
-            {current.map((r) => (
-              <tr key={r.id}>
-                <td>
-                  <IconButton
-                    label={`Zoom to ${labelColumn ? cell(r.props[labelColumn], labelColumn) : `row ${r.id + 1}`}`}
-                    icon={<Crosshair size={16} aria-hidden="true" />}
-                    disabled={!map || !r.bbox}
-                    onClick={() => zoomToRow(map, r)}
-                  />
+                  ) : (
+                    c
+                  )}
+                </th>
+              );
+            })}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr key={r.id}>
+              <td>
+                <IconButton
+                  label={`Zoom to ${labelColumn ? cell(r.props[labelColumn], labelColumn) : `row ${r.id + 1}`}`}
+                  icon={<Crosshair size={16} aria-hidden="true" />}
+                  disabled={!map || !r.bbox}
+                  onClick={() => zoomToRow(map, r)}
+                />
+              </td>
+              {columns.map((c) => (
+                // One line per row: a long value is cut with an ellipsis and shown whole on hover.
+                <td key={c} title={long(r.props[c], c)}>
+                  {cell(r.props[c], c)}
                 </td>
-                {columns.map((c) => (
-                  // One line per row: a long value is cut with an ellipsis and shown whole on hover.
-                  <td key={c} title={long(r.props[c], c)}>
-                    {cell(r.props[c], c)}
-                  </td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function TooBig({ className, bytes }: { className: string; bytes: number | undefined }) {
+  return (
+    <PanelBox className={className}>
+      <Notice kind="info" title="Too large to open in the browser">
+        {bytes ? `The data file is ${(bytes / 1e6).toFixed(0)} MB. ` : null}Download it from the files list to explore it.
+      </Notice>
+    </PanelBox>
+  );
+}
+
+interface PagedRowsProps {
+  className: string;
+  title: string;
+  href: string;
+  size: number | undefined;
+  pageSize: number;
+  columns?: string[];
+  describe: Map<string, string | undefined>;
+  maxBytes: number;
+}
+
+/**
+ * A file too large to read whole, read a page at a time: the footer first, then only the byte ranges of the rows on
+ * the page (geometry left out). Search, sorting and the map's filters need every row, so they are not offered here.
+ * When a page would still mean fetching more than `maxBytes` (a file written as one huge row group), or the server
+ * can't serve ranges, it falls back to the download notice.
+ */
+function PagedRows({ className, title, href, size, pageSize, columns: only, describe, maxBytes }: PagedRowsProps) {
+  const { map } = usePortolan();
+  const [pager, setPager] = useState<ParquetPager | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [page, setPage] = useState(0);
+  const [rows, setRows] = useState<FeatureRow[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let live = true;
+    setPager(null);
+    setFailed(false);
+    openParquetPager(href)
+      .then((p) => live && setPager(p))
+      .catch(() => live && setFailed(true));
+    return () => {
+      live = false;
+    };
+  }, [href]);
+
+  const start = page * pageSize;
+  const end = pager ? Math.min(start + pageSize, pager.numRows) : start;
+  const fits = !!pager && pager.bytesFor(start, end) <= maxBytes;
+  useEffect(() => {
+    if (!pager || !fits) return;
+    let live = true;
+    setError(null);
+    pager
+      .read(start, end)
+      .then((page) => live && setRows(page.map((r, i) => ({ id: start + i, props: r.props, bbox: r.bbox }))))
+      .catch((e: unknown) => live && setError(e instanceof Error ? e.message : String(e)));
+    return () => {
+      live = false;
+    };
+  }, [pager, fits, start, end]);
+
+  if (failed || (pager && !fits)) return <TooBig className={className} bytes={size} />;
+  if (error)
+    return (
+      <PanelBox className={className}>
+        <Notice kind="error" title="Couldn't read the data">
+          {error}
+        </Notice>
+      </PanelBox>
+    );
+  if (!pager || !rows)
+    return (
+      <PanelBox className={className}>
+        <Loader label={`Reading ${title}`} />
+      </PanelBox>
+    );
+  const columns = only ?? pager.columns;
+  const loading = rows[0]?.id !== start;
+  return (
+    <PanelBox className={`${className} rgl-attrtable--paged`}>
+      <div className="rgl-attrtable__toolbar">
+        <span className="rgl-muted" role="status">
+          Rows {(start + 1).toLocaleString()}–{end.toLocaleString()} of {pager.numRows.toLocaleString()}
+        </span>
+        <span className="rgl-muted">Large file: read one page at a time. Download it to search or sort.</span>
       </div>
-      <Pagination className="rgl-attrtable__pages" label="Table pages" page={page} pages={pages} onPage={setPage} />
+      <RowsTable title={title} columns={columns} rows={rows} describe={describe} labelColumn={guessLabelColumn(columns)} map={map} busy={loading} />
+      <Pagination className="rgl-attrtable__pages" label="Table pages" page={page} pages={Math.ceil(pager.numRows / pageSize)} onPage={setPage} />
     </PanelBox>
   );
 }

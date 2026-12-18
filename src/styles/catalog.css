@@ -24,7 +24,7 @@
   display: grid;
   grid-template-columns: 15rem minmax(0, 1fr);
   gap: 1.75rem;
-  max-inline-size: 80rem;
+  max-inline-size: var(--rgl-page-width, 80rem);
   margin-inline: auto;
   padding: 1.5rem 1.25rem 3rem;
   align-items: start;
@@ -170,7 +170,7 @@
   }
 }
 .rgl-discover__featured {
-  max-inline-size: 80rem;
+  max-inline-size: var(--rgl-page-width, 80rem);
   margin-inline: auto;
   padding: 1.75rem 1.25rem 0;
 }
@@ -272,6 +272,9 @@
 .rgl-facet__option .rgl-check__text {
   flex: 1;
   min-inline-size: 0;
+  /* The checkbox text is a grid; its default auto column grows to the whole value, so a long name ran past the side
+     panel under the cards and pushed its count out of sight. One shrinkable column lets the name cut with an ellipsis. */
+  grid-template-columns: minmax(0, 1fr);
 }
 .rgl-facet__option .rgl-check__label {
   display: flex;

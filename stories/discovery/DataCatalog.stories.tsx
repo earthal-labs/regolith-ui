@@ -54,7 +54,7 @@ export const Facets: Story = {
   name: "FacetGroup",
   parameters: { layout: "padded" },
   render: function Render() {
-    const [on, setOn] = useState<string[]>(["NOAA"]);
+    const [on, setOn] = useState<string[]>(["NOAA", "Department of Natural Resources, Division of Water Quality Monitoring"]);
     const options = [
       { value: "NOAA", count: 5 },
       { value: "USGS", count: 3 },
@@ -64,6 +64,8 @@ export const Facets: Story = {
       { value: "US Census Bureau", count: 1 },
       { value: "Copernicus", count: 1 },
       { value: "State of Texas", count: 1 },
+      // A long name, as real publishers have: cut with an ellipsis, whole on hover, its count still in view.
+      { value: "Department of Natural Resources, Division of Water Quality Monitoring", count: 14 },
     ];
     return (
       <div className="rgl-discover" style={{ maxWidth: 260 }}>

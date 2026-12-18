@@ -51,7 +51,7 @@
   }
 }
 .rgl-hero__inner {
-  max-inline-size: 80rem;
+  max-inline-size: var(--rgl-page-width, 80rem);
   margin-inline: auto;
   padding: 3rem 1.25rem 2.25rem;
   display: grid;
@@ -348,7 +348,7 @@
 .rgl-home--image.rgl-home--center .rgl-home__hero::before {
   background: rgb(2 8 23 / 0.6);
 }
-/* Same 80rem column as the site bar, so the title lines up under the site's name. */
+/* Same column as the site bar (--rgl-page-width), so the title lines up under the site's name. */
 .rgl-home__inner {
   display: grid;
   justify-items: start;
@@ -356,7 +356,7 @@
   gap: 0.75rem;
   flex: 1 1 auto;
   min-inline-size: 0;
-  max-inline-size: 80rem;
+  max-inline-size: var(--rgl-page-width, 80rem);
   margin-inline: auto;
   padding: 2rem 1.25rem;
 }
@@ -391,7 +391,7 @@
   border-block-start: 1px solid var(--rgl-border);
 }
 .rgl-home__featuredinner {
-  max-inline-size: 80rem;
+  max-inline-size: var(--rgl-page-width, 80rem);
   margin-inline: auto;
   padding: 1rem 1.25rem 1.25rem;
 }
@@ -542,7 +542,7 @@
     grid-template-columns: minmax(0, 1fr) 28rem;
     align-items: center;
     column-gap: 3rem;
-    padding-inline: max(1.25rem, calc((100% - 80rem) / 2));
+    padding-inline: max(1.25rem, calc((100% - var(--rgl-page-width, 80rem)) / 2));
   }
   .rgl-home__hero:has(.rgl-home__recent) .rgl-home__inner {
     max-inline-size: none;

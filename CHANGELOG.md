@@ -6,6 +6,29 @@ All notable changes to this project are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.62.0] - 2026-12-17
+
+Fixes from the first deployment outside our own.
+
+### Added
+
+- `AttributeTable` reads a GeoParquet file too large to read whole a page of rows at a time, over ranged requests:
+  only the file's footer and the rows on the page, without geometry. Search, sorting and the map's filters need every
+  row, so that mode leaves them out and says so. It falls back to the download notice when the server can't serve byte
+  ranges or one page would still fetch more than `maxBytes` (a file written as one huge row group). The reader is
+  exported as `openParquetPager`.
+- `--rgl-page-width` (theme key `pageWidth`): the width of the centred content column on the site bar, hero, catalog,
+  item and portal pages. 80rem by default; `none` runs them the width of the window.
+
+### Fixed
+
+- A long value in a catalog filter (a publisher's full name) ran past the side panel under the cards and hid its count.
+  It is now cut with an ellipsis and shown whole on hover. A long tag no longer runs out of the item page's Tags card
+  either: chips in a list stay inside it, cut the same way.
+- The Fields and Data tabs on an item page stopped at 360 px, leaving blank card below them. On desktop the table now
+  fills the card down to the foot of the side column and scrolls inside it.
+- Data tables no longer show a WKB geometry column (described as `binary` in the catalog) as a column of dashes.
+
 ## [0.61.0] - 2026-12-12
 
 A documentation pass: every prop of every component now says what it does, and the gallery has a reference of the whole

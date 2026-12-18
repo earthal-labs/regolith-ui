@@ -31,6 +31,7 @@ export function FacetGroup({ title, options, selected, onToggle, limit = 6, form
       <ul className="rgl-facet__list" id={id}>
         {shown.map((o) => {
           const on = selected.includes(o.value);
+          const name = format ? format(o.value) : o.value;
           return (
             <li key={o.value}>
               <Checkbox
@@ -39,7 +40,10 @@ export function FacetGroup({ title, options, selected, onToggle, limit = 6, form
                 onChange={() => onToggle(o.value)}
                 label={
                   <>
-                    <span className="rgl-facet__name">{format ? format(o.value) : o.value}</span>
+                    {/* A long name is cut with an ellipsis; the tooltip shows it whole. */}
+                    <span className="rgl-facet__name" title={typeof name === "string" ? name : o.value}>
+                      {name}
+                    </span>
                     <span className="rgl-facet__count">
                       {o.count}
                       <span className="rgl-visually-hidden"> datasets</span>
