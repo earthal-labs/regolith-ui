@@ -3,6 +3,7 @@ import { PortalProvider, useOptionalPortal } from "../portal/PortalContext";
 import type { PortalAdapter } from "../portal/types";
 import type { MenuItem } from "../ui/Dropdown";
 import { AppProviders, SiteBar, type AppBaseProps, type SiteHome, type SiteLink } from "./AppFrame";
+import { useT } from "../i18n/I18n";
 
 /** The app's pages: Datasets as the site bar's tab, Home behind the site's name, and pages in the user menu (the rest). */
 export type SiteSection = "home" | "datasets" | "map" | "notifications" | "content" | "groups" | "organization" | "settings";
@@ -71,6 +72,7 @@ export function useSiteNav({
   links = [],
 }: SiteNavOptions): SiteNav {
   const portal = useOptionalPortal();
+  const t = useT();
   const self = portal?.self;
   const at = (s: PortalSection) => (portalHref ?? "") + portalHash(s, home) || "./";
   const handler = (s: SiteSection) =>
@@ -86,17 +88,17 @@ export function useSiteNav({
 
   const tabs: SiteLink[] = [];
   // One tab: Catalog (the datasets page). The site's name leads Home, and maps open from their items, so neither needs a tab.
-  if (portalHref !== undefined) tabs.push(tab("datasets", "Catalog", at("datasets")));
+  if (portalHref !== undefined) tabs.push(tab("datasets", t("site.catalog"), at("datasets")));
 
   const menu: MenuItem[] = [];
   if (self) {
     // Account first, then the person's things, then the organization's.
-    if (settingsHref !== undefined || portalHref !== undefined) menu.push(item("settings", "Account", settingsHref ?? at("settings")));
-    if (notificationsHref !== undefined) menu.push(item("notifications", "Notifications", notificationsHref));
+    if (settingsHref !== undefined || portalHref !== undefined) menu.push(item("settings", t("app.account"), settingsHref ?? at("settings")));
+    if (notificationsHref !== undefined) menu.push(item("notifications", t("site.notifications"), notificationsHref));
     if (portalHref !== undefined) {
-      menu.push(item("content", "My content", at("content")));
-      menu.push(item("groups", "Groups", at("groups")));
-      if (portal.can("members:view") || portal.can("portal:configure")) menu.push(item("organization", "Organization", at("organization")));
+      menu.push(item("content", t("site.myContent"), at("content")));
+      menu.push(item("groups", t("app.groups"), at("groups")));
+      if (portal.can("members:view") || portal.can("portal:configure")) menu.push(item("organization", t("site.organization"), at("organization")));
     }
   }
   const first: PortalSection = home ? "home" : "datasets";

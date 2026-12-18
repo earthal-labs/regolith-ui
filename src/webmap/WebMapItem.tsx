@@ -18,6 +18,7 @@ import { formatCoverage } from "../data/ItemDetails";
 import { Thumbnail } from "../ui/Thumbnail";
 import { Dropdown, type MenuItem } from "../ui/Dropdown";
 import { Button, ButtonLink } from "../ui/Button";
+import { useT } from "../i18n/I18n";
 
 export interface WebMapItemProps {
   /** The web map's id (as listed in the catalog's collections). */
@@ -42,9 +43,9 @@ export interface WebMapItemProps {
   className?: string;
 }
 
-function formatDate(iso: string): string {
+function formatDate(iso: string, locale?: string): string {
   const d = new Date(iso);
-  return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+  return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString(locale, { year: "numeric", month: "short", day: "numeric" });
 }
 
 /** A web map's item page: what it shows, who made it, its layers, and a button to open it in the map viewer. */
@@ -60,6 +61,7 @@ export function WebMapItem({
   owner: portalOwner,
   className,
 }: WebMapItemProps): ReactElement | null {
+  const t = useT();
   const c = useCollection(mapId);
   const { getCollection, webMaps, reloadWebMaps } = usePortolan();
   const [deleting, setDeleting] = useState(false);
@@ -76,18 +78,18 @@ export function WebMapItem({
   const topFirst = [...map.layers].reverse();
   // Plain facts in the side card, as on any item page: what it is, what's in it, who made it and when.
   const owner = portalOwner ?? byline?.name ?? record.owner?.name ?? info.publisher?.name;
-  const menu: MenuItem[] = [...more, ...(canDelete ? [{ label: "Delete", onSelect: () => setDeleting(true) }] : [])];
+  const menu: MenuItem[] = [...more, ...(canDelete ? [{ label: t("ui.delete"), onSelect: () => setDeleting(true) }] : [])];
   // A map published in the catalog has only a summary: it is the description too, as on a dataset.
   const description = map.description ?? map.summary;
   // The same rows as a dataset's Details, with Layers in place of format and size.
   const facts: [string, string | undefined][] = [
-    ["Type", "Web map"],
-    ["Owner", owner],
-    ["Published", info.created ? formatDate(info.created) : undefined],
-    ["Updated", info.updated ? formatDate(info.updated) : undefined],
-    ["Covers", c.temporal ? formatCoverage(c.temporal[0], c.temporal[1]) : undefined],
-    ["Layers", map.layers.length.toLocaleString()],
-    ["Licence", c.license],
+    [t("item.type"), t("kind.map")],
+    [t("item.owner"), owner],
+    [t("item.published"), info.created ? formatDate(info.created, t.locale) : undefined],
+    [t("item.updated"), info.updated ? formatDate(info.updated, t.locale) : undefined],
+    [t("item.covers"), c.temporal ? formatCoverage(c.temporal[0], c.temporal[1]) : undefined],
+    [t("layers.label"), map.layers.length.toLocaleString(t.locale)],
+    [t("info.licence"), c.license],
   ];
   // Where the map opens, as a full address people can copy and send, like a dataset's data URLs.
   const link = openHref && typeof document !== "undefined" ? new URL(openHref, document.baseURI).href : undefined;
@@ -117,9 +119,9 @@ export function WebMapItem({
                 <span>{name}</span>
               )}
               {!dataset ? (
-                <span className="rgl-muted"> (no longer in the catalog)</span>
+                <span className="rgl-muted"> {t("webmap.layerGone")}</span>
               ) : l.visible === false ? (
-                <span className="rgl-muted"> (off at start)</span>
+                <span className="rgl-muted"> {t("webmap.layerOff")}</span>
               ) : null}
             </span>
           </li>
@@ -131,7 +133,7 @@ export function WebMapItem({
   const tabs = [
     {
       id: "overview",
-      label: "Overview",
+      label: t("item.overview"),
       content: (
         <Expandable className="rgl-item__prose" height="11rem" fill fillTo={itemSideColumn}>
           <ItemOverview
@@ -145,12 +147,12 @@ export function WebMapItem({
     },
     {
       id: "layers",
-      label: "Layers",
-      content: map.layers.length ? layerList : <p className="rgl-muted">This map has no layers yet.</p>,
+      label: t("layers.label"),
+      content: map.layers.length ? layerList : <p className="rgl-muted">{t("webmap.thisMapHasNo")}</p>,
     },
     {
       id: "terms",
-      label: "Terms",
+      label: t("item.terms"),
       content: <ItemTerms headingLevel={(headingLevel + 1) as 2 | 3 | 4} licence={c.license} terms={textField(c.raw, "regolith:terms")} />,
     },
   ];
@@ -162,7 +164,7 @@ export function WebMapItem({
           <p className="rgl-item__kind">
             <span className="rgl-item__kindpill">
               <MapIcon size={14} aria-hidden="true" />
-              <span className="rgl-trim">Web map</span>
+              <span className="rgl-trim">{t("webmap.webMap")}</span>
             </span>
             <AccessBadge collection={c} />
           </p>
@@ -191,17 +193,17 @@ export function WebMapItem({
                 onClick={onOpen ? (e) => (e.preventDefault(), onOpen()) : undefined}
                 icon={<MapIcon size={16} aria-hidden="true" />}
               >
-                View
+                {t("item.view")}
               </ButtonLink>
             ) : onOpen ? (
               <Button variant="primary" onClick={onOpen} icon={<MapIcon size={16} aria-hidden="true" />}>
-                View
+                {t("item.view")}
               </Button>
             ) : null}
             {actions}
             {menu.length ? (
               <Dropdown
-                label="More actions"
+                label={t("app.moreActions")}
                 triggerVariant="secondary"
                 triggerClassName="rgl-item__more"
                 trigger={<MoreHorizontal size={18} aria-hidden="true" />}
@@ -214,13 +216,13 @@ export function WebMapItem({
       </header>
       <div className="rgl-item__body">
         <div className="rgl-item__main">
-          <Tabs label="Map" tabs={tabs} />
+          <Tabs label={t("kind.map")} tabs={tabs} />
         </div>
-        <aside className="rgl-item__side" aria-label="About this map">
+        <aside className="rgl-item__side" aria-label={t("webmap.aboutThisMap")}>
           <ItemFacts rows={facts} headingLevel={(headingLevel + 1) as 2 | 3 | 4} />
           <ItemTags tags={map.tags ?? []} headingLevel={(headingLevel + 1) as 2 | 3 | 4} />
           {link ? (
-            <CopyList className="rgl-item__card" heading="Share" headingLevel={(headingLevel + 1) as 2 | 3 | 4}>
+            <CopyList className="rgl-item__card" heading={t("app.share")} headingLevel={(headingLevel + 1) as 2 | 3 | 4}>
               <CopyRow name="Map link" url={link} />
             </CopyList>
           ) : null}
@@ -231,8 +233,8 @@ export function WebMapItem({
           open={deleting}
           onClose={() => setDeleting(false)}
           kind="danger"
-          heading="Delete this map?"
-          confirmLabel="Delete map"
+          heading={t("app.deleteThisMap")}
+          confirmLabel={t("app.deleteMap")}
           onConfirm={async () => {
             await webMaps!.remove(record.id);
             await reloadWebMaps();

@@ -1,5 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactElement, type ReactNode } from "react";
 import { english, translate, type Messages, type Translate } from "./core";
+import type { MessageValues } from "./format";
+import type { MessageKey } from "./messages";
 
 export type { Messages, Translate } from "./core";
 
@@ -110,7 +112,7 @@ export function I18nProvider({ language, messages, names, offered, children }: I
     return {
       locale,
       dir: RTL.has(primary(locale)) ? "rtl" : "ltr",
-      t: (key, values) => translate(key, values, merged, locale),
+      t: Object.assign((key: MessageKey, values?: MessageValues) => translate(key, values, merged, locale), { locale }),
       languages,
     };
   }, [locale, loaded, messages, languages]);

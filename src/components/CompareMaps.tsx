@@ -6,6 +6,7 @@ import { MapScope, usePortolan } from "../context/PortolanContext";
 import { SegmentedControl } from "../ui/SegmentedControl";
 import { CatalogLayers } from "./layers";
 import { DEFAULT_BASEMAP, Map } from "./Map";
+import { useT } from "../i18n/I18n";
 
 export type CompareMode = "swipe" | "side-by-side";
 export type CompareSide = "left" | "right";
@@ -72,12 +73,14 @@ export function CompareMaps({
   bounds,
   center,
   zoom,
-  label = "Compare maps",
+  label: labelGiven,
   overlay,
   syncVisible = true,
   className,
 }: CompareMapsProps) {
   const { collections, titleOf, setVisibleOrder } = usePortolan();
+  const t = useT();
+  const label = labelGiven ?? t("compare.label");
   const [mode, setMode] = useState<CompareMode>(initialMode);
   const [position, setPosition] = useState(clamp(initialPosition));
   const [leftIds, setLeftIds] = useState<string[]>(left.layers ?? []);
@@ -163,8 +166,8 @@ export function CompareMaps({
   };
 
   const nameOf = (side: CompareSideOptions, ids: string[], fallback: string) => side.label ?? (ids.length ? ids.map(titleOf).join(" + ") : fallback);
-  const leftName = nameOf(left, leftIds, "Left");
-  const rightName = nameOf(right, rightIds, "Right");
+  const leftName = nameOf(left, leftIds, t("compare.left"));
+  const rightName = nameOf(right, rightIds, t("compare.right"));
 
   const picker = (side: CompareSide, ids: string[], set: (ids: string[]) => void) =>
     options.length > 0 ? (
@@ -172,11 +175,11 @@ export function CompareMaps({
         className="rgl-compare__pick"
         size="sm"
         hideLabel
-        label={side === "left" ? "Left map layer" : "Right map layer"}
+        label={side === "left" ? t("compare.leftLayer") : t("compare.rightLayer")}
         value={ids.length === 1 ? ids[0]! : ids.length ? "__fixed" : ""}
         onChange={(v) => set(v ? [v] : [])}
         options={[
-          { value: "", label: "Pick a layer" },
+          { value: "", label: t("compare.pick") },
           ...(ids.length > 1 ? [{ value: "__fixed", label: ids.map(titleOf).join(" + "), disabled: true }] : []),
           ...options.map((o) => ({ value: o.id, label: o.title })),
         ]}
@@ -191,7 +194,7 @@ export function CompareMaps({
           bounds={bounds}
           center={center}
           zoom={zoom}
-          label={`${side === "left" ? "Left" : "Right"} map: ${name}`}
+          label={t(side === "left" ? "compare.leftMap" : "compare.rightMap", { name })}
           // One set of zoom buttons and one scale bar is enough: the right map carries them.
           controls={side === "left" ? { zoom: false, scale: false } : {}}
           onLoad={(m) => setMaps((s) => ({ ...s, [side]: m }))}
@@ -217,13 +220,13 @@ export function CompareMaps({
         <div className="rgl-compare__side">{picker("left", leftIds, setLeftIds)}</div>
         {showModeSwitch ? (
           <SegmentedControl<CompareMode>
-            label="Compare by"
+            label={t("compare.by")}
             hideLabel
             value={mode}
             onChange={setMode}
             options={[
-              { value: "swipe", label: "Swipe" },
-              { value: "side-by-side", label: "Side by side" },
+              { value: "swipe", label: t("compare.swipe") },
+              { value: "side-by-side", label: t("compare.sideBySide") },
             ]}
           />
         ) : null}
@@ -237,12 +240,12 @@ export function CompareMaps({
             className="rgl-compare__divider"
             role="slider"
             tabIndex={0}
-            aria-label="Divider between the two maps"
+            aria-label={t("compare.divider")}
             aria-orientation="horizontal"
             aria-valuemin={0}
             aria-valuemax={100}
             aria-valuenow={Math.round(position)}
-            aria-valuetext={`${Math.round(position)}% ${leftName}, ${100 - Math.round(position)}% ${rightName}`}
+            aria-valuetext={t("compare.at", { left: Math.round(position), leftName, right: 100 - Math.round(position), rightName })}
             onPointerDown={onPointerDown}
             onPointerMove={onPointerMove}
             onPointerUp={onPointerUp}

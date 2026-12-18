@@ -50,9 +50,9 @@ interface Provider {
   roles?: string[];
 }
 
-function formatDate(iso: string): string {
+function formatDate(iso: string, locale?: string): string {
   const d = new Date(iso);
-  return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+  return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString(locale, { year: "numeric", month: "short", day: "numeric" });
 }
 
 const KIND_ICONS = { Raster: Grid3x3, Vector: Shapes, Table: Table2, "Time series": LineChart, Files };
@@ -121,8 +121,8 @@ export function ItemDetails({ collectionId, headingLevel = 2, onOpenInMap, actio
   const facts: [string, string | undefined][] = [
     [t("item.type"), kindLabel(info.kind, t)],
     [t("item.owner"), owner ?? byline?.name ?? info.publisher?.name ?? producer?.name],
-    [t("item.published"), info.created ? formatDate(info.created) : undefined],
-    [t("item.updated"), info.updated ? formatDate(info.updated) : undefined],
+    [t("item.published"), info.created ? formatDate(info.created, t.locale) : undefined],
+    [t("item.updated"), info.updated ? formatDate(info.updated, t.locale) : undefined],
     [t("item.covers"), formatCoverage(start, end, t)],
     [t("item.format"), formats.join(", ") || undefined],
     [t("item.size"), totalSize ? formatBytes(totalSize) : undefined],

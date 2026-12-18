@@ -3,6 +3,8 @@ import { PanelBox } from "../layout/Panel";
 import { SwatchPicker } from "../ui/SwatchPicker";
 import type { StyleSpecification } from "maplibre-gl";
 import { usePortolan } from "../context/PortolanContext";
+import { useT } from "../i18n/I18n";
+import type { MessageKey } from "../i18n/messages";
 
 export interface BasemapOption {
   id: string;
@@ -31,6 +33,8 @@ export const DEFAULT_BASEMAPS: BasemapOption[] = [
   { id: "none", title: "None", style: null, preview: "#eef1f5" },
 ];
 
+const BUILT_IN: Record<string, MessageKey> = { positron: "basemap.light", liberty: "basemap.streets", bright: "basemap.bright", none: "basemap.none" };
+
 export interface BasemapGalleryProps {
   /** Basemaps to offer. Default `DEFAULT_BASEMAPS`. */
   options?: BasemapOption[];
@@ -43,11 +47,12 @@ export interface BasemapGalleryProps {
 /** Choose the basemap under the data. Data layers, filters and opacity carry over. */
 export function BasemapGallery({ options = DEFAULT_BASEMAPS, defaultValue, className }: BasemapGalleryProps): ReactElement {
   const { basemap, setBasemap } = usePortolan();
+  const t = useT();
   const current = options.find((o) => o.style === basemap)?.id ?? defaultValue ?? options[0]?.id;
   return (
     <PanelBox className={["rgl-basemaps", className].filter(Boolean).join(" ")}>
       <SwatchPicker
-        label="Basemap"
+        label={t("basemap.label")}
         hideLabel
         value={current}
         onChange={(id) => {
@@ -56,7 +61,7 @@ export function BasemapGallery({ options = DEFAULT_BASEMAPS, defaultValue, class
         }}
         options={options.map((o) => ({
           value: o.id,
-          label: o.title,
+          label: BUILT_IN[o.id] && DEFAULT_BASEMAPS.some((d) => d.id === o.id && d.title === o.title) ? t(BUILT_IN[o.id]!) : o.title,
           swatch: (o.preview?.includes("://") ? `center / cover url(${o.preview})` : o.preview) ?? "var(--rgl-surface)",
         }))}
       />

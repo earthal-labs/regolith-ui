@@ -64,9 +64,9 @@ export function formatValue(value: unknown, column?: string, t: Translate = engl
   if (typeof value === "number") {
     if (!Number.isFinite(value)) return String(value);
     if (isLabelNumberColumn(column) && Number.isInteger(value)) return String(value);
-    if (Number.isInteger(value)) return value.toLocaleString();
+    if (Number.isInteger(value)) return value.toLocaleString(t.locale);
     const abs = Math.abs(value);
-    return abs !== 0 && abs < 0.01 ? String(+value.toPrecision(3)) : value.toLocaleString(undefined, { maximumFractionDigits: abs < 1 ? 4 : 2 });
+    return abs !== 0 && abs < 0.01 ? String(+value.toPrecision(3)) : value.toLocaleString(t.locale, { maximumFractionDigits: abs < 1 ? 4 : 2 });
   }
   if (typeof value === "boolean") return value ? t("ui.yes") : t("ui.no");
   if (value instanceof Date) {

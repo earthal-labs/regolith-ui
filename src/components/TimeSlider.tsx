@@ -19,6 +19,7 @@ import {
 } from "../catalog/time";
 import { animationOf, inZoomRange, zoomRange } from "../catalog/zoom";
 import { useItems, usePortolan } from "../context/PortolanContext";
+import { useI18n } from "../i18n/I18n";
 
 export interface TimeSliderProps {
   /** Take the steps from this collection's items (their `datetime` or `start_datetime`). */
@@ -83,7 +84,7 @@ export function TimeTicks({ ticks, steps, current }: { ticks: TimeTick[]; steps:
 export function TimeSlider({
   collectionId,
   times: given,
-  label = "Time",
+  label: labelGiven,
   interval = 700,
   format: formatProp,
   timeZone,
@@ -93,6 +94,8 @@ export function TimeSlider({
   className,
 }: TimeSliderProps): ReactElement {
   const { time, setTime, playing, setPlaying, setPlayInterval } = usePortolan();
+  const { t, locale } = useI18n();
+  const label = labelGiven ?? t("time.label");
   const { items, loading } = useItems(given ? undefined : collectionId);
   const times = useMemo(() => (given ? canonicalTimes(given) : itemTimes(items)), [given, items]);
   const id = useId();
@@ -100,8 +103,8 @@ export function TimeSlider({
   const current = times[index];
   const scale = useMemo(() => timeScale(times), [times]);
   const withMonth = needsMonth(times);
-  const format = formatProp ?? ((t: string) => shortTime(t, { scale, timeZone, withMonth }));
-  const ticks = useMemo(() => timeTicks(times, { scale, timeZone, withMonth }), [times, scale, timeZone, withMonth]);
+  const format = formatProp ?? ((iso: string) => shortTime(iso, { scale, timeZone, withMonth, locale }));
+  const ticks = useMemo(() => timeTicks(times, { scale, timeZone, withMonth, locale }), [times, scale, timeZone, withMonth, locale]);
 
   // Snap the shared time onto a step once steps are known: the nearest one, or the start when there is no time yet.
   useEffect(() => {
@@ -149,7 +152,7 @@ export function TimeSlider({
     return (
       <PanelBox className={classes} aria-busy="true">
         <p className="rgl-muted" role="status">
-          Loading dates&hellip;
+          {t("time.loading")}
         </p>
       </PanelBox>
     );
@@ -157,7 +160,7 @@ export function TimeSlider({
   if (times.length === 0) {
     return (
       <PanelBox className={classes}>
-        <p className="rgl-muted">No dates to step through.</p>
+        <p className="rgl-muted">{t("time.none")}</p>
       </PanelBox>
     );
   }

@@ -4,6 +4,7 @@ import { shortTime, stepIndexAt, timeScale } from "../catalog/time";
 import { formatFigure } from "../data/SummaryStats";
 import { usePortolan } from "../context/PortolanContext";
 import { useJoinTable } from "./useTableJoin";
+import { useI18n } from "../i18n/I18n";
 
 export interface FeatureTimelineProps {
   /** Collection whose table join holds the values over time. */
@@ -29,6 +30,7 @@ export interface FeatureTimelineProps {
  */
 export function FeatureTimeline({ collectionId, featureKey, column, unit, format, heading, className }: FeatureTimelineProps): ReactElement | null {
   const { joins, time, setTime } = usePortolan();
+  const { t, locale } = useI18n();
   const join = joins[collectionId];
   const { table } = useJoinTable(join?.timeColumn ? join : undefined);
   const id = useId();
@@ -62,7 +64,7 @@ export function FeatureTimeline({ collectionId, featureKey, column, unit, format
 
   if (series.length < 2) return null;
   const scale = timeScale(series.map((s) => s.time));
-  const label = format ?? ((iso: string) => shortTime(iso, { scale }));
+  const label = format ?? ((iso: string) => shortTime(iso, { scale, locale }));
   const values = series.map((s) => s.value);
   const lo = Math.min(0, ...values);
   const hi = Math.max(...values);
@@ -76,14 +78,14 @@ export function FeatureTimeline({ collectionId, featureKey, column, unit, format
   return (
     <figure className={["rgl-chart rgl-timeline", className].filter(Boolean).join(" ")} aria-labelledby={`${id}-cap`}>
       <figcaption id={`${id}-cap`} className="rgl-chart__title">
-        {heading ?? `${col} over time`}
+        {heading ?? t("feature.overTime", { column: col })}
         {unit ? <span className="rgl-chart__unit">{` (${unit})`}</span> : null}
       </figcaption>
       <div className="rgl-timeline__scroll" ref={scroller}>
         <table className="rgl-chart__table">
           <thead className="rgl-visually-hidden">
             <tr>
-              <th scope="col">Time</th>
+              <th scope="col">{t("time.label")}</th>
               <th scope="col">{col}</th>
             </tr>
           </thead>
@@ -91,7 +93,13 @@ export function FeatureTimeline({ collectionId, featureKey, column, unit, format
             {series.map((s, i) => (
               <tr key={s.time} aria-current={i === current ? "true" : undefined} className={i === current ? "rgl-timeline__current" : undefined}>
                 <th scope="row" className="rgl-chart__label">
-                  <Button variant="link" size="sm" className="rgl-timeline__pick" onClick={() => pick(s.time)} aria-label={`Show ${label(s.time)} on the map`}>
+                  <Button
+                    variant="link"
+                    size="sm"
+                    className="rgl-timeline__pick"
+                    onClick={() => pick(s.time)}
+                    aria-label={t("time.showOnMap", { time: label(s.time) })}
+                  >
                     {label(s.time)}
                   </Button>
                 </th>

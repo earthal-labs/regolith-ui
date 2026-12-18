@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactElement } from "react";
 import { usePortolan } from "../context/PortolanContext";
 import { Loader } from "../layout/feedback";
 import { MapOverlay, type OverlayPosition } from "../layout/MapOverlay";
+import { useT } from "../i18n/I18n";
 
 export interface MapLoadingProps {
   /** Corner of the map. Default top-left. */
@@ -16,6 +17,7 @@ export interface MapLoadingProps {
  */
 export function MapLoading({ position = "top-left", delay = 400 }: MapLoadingProps): ReactElement | null {
   const { map, loadingLayers, visible } = usePortolan();
+  const t = useT();
   const [tiles, setTiles] = useState(false);
   const [shown, setShown] = useState(false);
 
@@ -49,7 +51,7 @@ export function MapLoading({ position = "top-left", delay = 400 }: MapLoadingPro
   if (!map || !shown) return null;
   return (
     <MapOverlay position={position} className="rgl-maploading">
-      <Loader label="Loading map data" variant="inline" />
+      <Loader label={t("map.loadingData")} variant="inline" />
     </MapOverlay>
   );
 }

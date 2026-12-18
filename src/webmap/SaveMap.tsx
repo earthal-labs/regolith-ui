@@ -9,6 +9,7 @@ import { useWebMapSession, type WebMapMeta } from "./session";
 import { useAuth } from "../auth/AuthContext";
 import { EmptyState } from "../ui/Skeleton";
 import { Button } from "../ui/Button";
+import { useT } from "../i18n/I18n";
 
 export interface SaveMapDialogProps {
   /** Show the dialog. */
@@ -30,6 +31,7 @@ const tagList = (s: string) => [
 
 /** Name a map and save it: title (required), summary, description and tags. */
 export function SaveMapDialog({ open, onClose, mode }: SaveMapDialogProps): ReactElement | null {
+  const t = useT();
   const session = useWebMapSession();
   const [title, setTitle] = useState("");
   const [summary, setSummary] = useState("");
@@ -42,7 +44,7 @@ export function SaveMapDialog({ open, onClose, mode }: SaveMapDialogProps): Reac
   useEffect(() => {
     if (!open || !saved) return;
     const isNew = !session?.record;
-    setTitle(mode === "copy" ? `Copy of ${saved.title}` : isNew && saved.title === "Untitled map" ? "" : saved.title);
+    setTitle(mode === "copy" ? t("webmap.copyOf", { title: saved.title }) : isNew && saved.title === "Untitled map" ? "" : saved.title);
     setSummary(saved.summary ?? "");
     setDescription(saved.description ?? "");
     setTags((saved.tags ?? []).join(", "));
@@ -67,13 +69,13 @@ export function SaveMapDialog({ open, onClose, mode }: SaveMapDialogProps): Reac
       throw e;
     }
   };
-  const heading = mode === "copy" ? "Save as" : mode === "details" ? "Map details" : "Save map";
+  const heading = mode === "copy" ? t("webmap.saveAs") : mode === "details" ? t("webmap.details") : t("webmap.saveMap");
   return (
     <Dialog
       open={open}
       onClose={onClose}
       heading={heading}
-      footer={<FormActions onCancel={onClose} onSave={submit} saveLabel={mode === "copy" ? "Save copy" : "Save"} />}
+      footer={<FormActions onCancel={onClose} onSave={submit} saveLabel={mode === "copy" ? t("webmap.saveCopy") : t("form.save")} />}
     >
       <form
         className="rgl-form"
@@ -83,17 +85,17 @@ export function SaveMapDialog({ open, onClose, mode }: SaveMapDialogProps): Reac
         }}
       >
         <TextField
-          label="Title"
+          label={t("webmap.title")}
           value={title}
           onChange={setTitle}
           required
           onBlur={() => setTouched(true)}
           status={touched && missingTitle ? "invalid" : undefined}
-          message={touched && missingTitle ? "Give the map a title." : undefined}
+          message={touched && missingTitle ? t("webmap.needTitle") : undefined}
         />
-        <TextField label="Summary" value={summary} onChange={setSummary} />
-        <TextField label="Description" multiline value={description} onChange={setDescription} />
-        <TextField label="Tags" value={tags} onChange={setTags} placeholder="weather, heat, forecast" />
+        <TextField label={t("app.summary")} value={summary} onChange={setSummary} />
+        <TextField label={t("fields.description")} multiline value={description} onChange={setDescription} />
+        <TextField label={t("item.tags")} value={tags} onChange={setTags} placeholder={t("webmap.weatherHeatForecast")} />
         {error ? (
           <p className="rgl-error" role="alert">
             {error}
@@ -109,6 +111,7 @@ export function SaveMapDialog({ open, onClose, mode }: SaveMapDialogProps): Reac
 /** Save, Save as, Map details and New map for the open map: the state and actions behind the Save panel. */
 function useSaving(newMapHref?: string) {
   const session = useWebMapSession();
+  const t = useT();
   const [dialog, setDialog] = useState<SaveMapDialogProps["mode"] | null>(null);
   const [status, setStatus] = useState("");
   if (!session || session.status !== "ready") return null;
@@ -118,9 +121,9 @@ function useSaving(newMapHref?: string) {
     setStatus("");
     try {
       await session.save();
-      setStatus("Map saved");
+      setStatus(t("webmap.saved"));
     } catch (e) {
-      setStatus(e instanceof Error ? e.message : "The map couldn't be saved.");
+      setStatus(e instanceof Error ? e.message : t("webmap.saveFailed"));
       throw e;
     }
   };
@@ -133,9 +136,9 @@ function useSaving(newMapHref?: string) {
     return saveNow();
   };
   const more: MenuItem[] = [
-    ...(canCreate ? [{ label: isNew ? "Save as new map" : "Save as", onSelect: () => setDialog(isNew ? "save" : "copy") }] : []),
-    ...(canSave && !isNew ? [{ label: "Map details", onSelect: () => setDialog("details") }] : []),
-    ...(newMapHref ? [{ label: "New map", onSelect: () => window.location.assign(newMapHref) }] : []),
+    ...(canCreate ? [{ label: isNew ? t("webmap.saveAsNew") : t("webmap.saveAs"), onSelect: () => setDialog(isNew ? "save" : "copy") }] : []),
+    ...(canSave && !isNew ? [{ label: t("webmap.mapDetails"), onSelect: () => setDialog("details") }] : []),
+    ...(newMapHref ? [{ label: t("webmap.newMap"), onSelect: () => window.location.assign(newMapHref) }] : []),
   ];
   const dialogs = (
     <>
@@ -150,6 +153,7 @@ function useSaving(newMapHref?: string) {
 
 /** The open map's title, with "Unsaved changes" when there are some. Shown in a map viewer's header. */
 export function WebMapTitle(): ReactElement | null {
+  const t = useT();
   const session = useWebMapSession();
   if (!session || session.status !== "ready") return null;
   return (
@@ -158,7 +162,7 @@ export function WebMapTitle(): ReactElement | null {
         <span className="rgl-webmapbar__name" title={session.saved.title}>
           {session.saved.title}
         </span>
-        {session.dirty ? <span className="rgl-webmapbar__state rgl-trim">Unsaved changes</span> : null}
+        {session.dirty ? <span className="rgl-webmapbar__state rgl-trim">{t("webmap.unsavedChanges")}</span> : null}
       </p>
     </div>
   );
@@ -169,6 +173,7 @@ export function WebMapTitle(): ReactElement | null {
  * place to save maps it says so.
  */
 export function WebMapSavePanel({ newMapHref }: { newMapHref?: string }): ReactElement | null {
+  const t = useT();
   const saving = useSaving(newMapHref);
   const auth = useAuth();
   if (!saving) return null;
@@ -180,30 +185,30 @@ export function WebMapSavePanel({ newMapHref }: { newMapHref?: string }): ReactE
       <EmptyState
         compact
         icon={<Save size={22} />}
-        heading={signedOut ? "Sign in to save" : "Saving is off"}
+        heading={signedOut ? t("webmap.signInToSave") : t("webmap.savingOff")}
         action={
           signedOut && auth ? (
             <Button variant="primary" onClick={() => auth.signIn()}>
-              Sign in
+              {t("app.signIn")}
             </Button>
           ) : undefined
         }
       >
-        <p>{signedOut ? "Keep this map's layers and view." : "Ask an administrator for access."}</p>
+        <p>{signedOut ? t("webmap.signInText") : t("webmap.askAdmin")}</p>
       </EmptyState>
     );
   }
   return (
     <div className="rgl-savepanel">
-      <p className="rgl-savepanel__state">{isNew ? "This map hasn't been saved yet." : session.dirty ? "You have unsaved changes." : "All changes saved."}</p>
+      <p className="rgl-savepanel__state">{isNew ? t("webmap.notSaved") : session.dirty ? t("webmap.dirty") : t("webmap.allSaved")}</p>
       <ActionButton
         kind={session.dirty || isNew ? "primary" : "secondary"}
         onClick={quickSave}
-        busyLabel="Saving"
-        successLabel="Saved"
+        busyLabel={t("form.saving")}
+        successLabel={t("form.saved")}
         icon={<Save size={16} aria-hidden="true" />}
       >
-        {canSave || isNew ? "Save" : "Save as"}
+        {canSave || isNew ? t("form.save") : t("webmap.saveAs")}
       </ActionButton>
       {more.length ? (
         <ul className="rgl-savepanel__more">
@@ -226,6 +231,7 @@ export function WebMapSavePanel({ newMapHref }: { newMapHref?: string }): ReactE
  * template now puts Save in its tool bar (WebMapSavePanel) and only the title (WebMapTitle) in the header.
  */
 export function WebMapControls({ newMapHref }: { newMapHref?: string }): ReactElement | null {
+  const t = useT();
   const saving = useSaving(newMapHref);
   if (!saving) return null;
   const { session, isNew, quickSave, more, dialogs, canSave, canCreate } = saving;
@@ -236,22 +242,22 @@ export function WebMapControls({ newMapHref }: { newMapHref?: string }): ReactEl
         <span className="rgl-webmapbar__name" title={saved.title}>
           {saved.title}
         </span>
-        {dirty ? <span className="rgl-webmapbar__state rgl-trim">Unsaved changes</span> : null}
+        {dirty ? <span className="rgl-webmapbar__state rgl-trim">{t("webmap.unsavedChanges")}</span> : null}
       </p>
       {canSave || canCreate ? (
         <div className="rgl-webmapbar__save">
           <ActionButton
             kind={dirty || isNew ? "primary" : "secondary"}
             onClick={quickSave}
-            busyLabel="Saving"
-            successLabel="Saved"
+            busyLabel={t("form.saving")}
+            successLabel={t("form.saved")}
             icon={<Save size={16} aria-hidden="true" />}
           >
-            {canSave || isNew ? "Save" : "Save as"}
+            {canSave || isNew ? t("form.save") : t("webmap.saveAs")}
           </ActionButton>
           {more.length ? (
             <Dropdown
-              label="More save options"
+              label={t("webmap.moreSaveOptions")}
               triggerVariant="secondary"
               triggerClassName="rgl-webmapbar__more"
               trigger={<ChevronDown size={16} aria-hidden="true" />}

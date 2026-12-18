@@ -2,6 +2,7 @@ import { Link2 } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { CopyButton } from "../ui/CopyButton";
 import { usePortolan } from "../context/PortolanContext";
+import { useT } from "../i18n/I18n";
 
 interface UrlState {
   zoom?: number;
@@ -120,9 +121,11 @@ export interface ShareButtonProps {
  * Copy a link to the current view. Pair it with `<UrlStateSync />` so the link restores the view. On success the button
  * itself shows it (a tick, a success colour) for a moment: no text appears beside it, so nothing moves.
  */
-export function ShareButton({ label = "Copy link to this view", className }: ShareButtonProps) {
+export function ShareButton({ label: labelGiven, className }: ShareButtonProps) {
+  const t = useT();
+  const label = labelGiven ?? t("share.label");
   return (
-    <CopyButton value={() => window.location.href} what="Link" icon={<Link2 size={16} aria-hidden="true" />} collapse className={className}>
+    <CopyButton value={() => window.location.href} what={t("share.link")} icon={<Link2 size={16} aria-hidden="true" />} collapse className={className}>
       {label}
     </CopyButton>
   );

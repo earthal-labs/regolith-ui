@@ -31,24 +31,24 @@ export function ringArea(points: [number, number][]): number {
   return Math.abs((total * EARTH_RADIUS_M * EARTH_RADIUS_M) / 2);
 }
 
-export function formatDistance(metres: number, units: "metric" | "imperial" = "metric"): string {
+export function formatDistance(metres: number, units: "metric" | "imperial" = "metric", locale?: string): string {
   if (units === "imperial") {
     const feet = metres * 3.28084;
-    return feet < 5280 ? `${Math.round(feet).toLocaleString()} ft` : `${(feet / 5280).toLocaleString(undefined, { maximumFractionDigits: 2 })} mi`;
+    return feet < 5280 ? `${Math.round(feet).toLocaleString(locale)} ft` : `${(feet / 5280).toLocaleString(locale, { maximumFractionDigits: 2 })} mi`;
   }
-  return metres < 1000 ? `${Math.round(metres).toLocaleString()} m` : `${(metres / 1000).toLocaleString(undefined, { maximumFractionDigits: 2 })} km`;
+  return metres < 1000 ? `${Math.round(metres).toLocaleString(locale)} m` : `${(metres / 1000).toLocaleString(locale, { maximumFractionDigits: 2 })} km`;
 }
 
-export function formatArea(sqm: number, units: "metric" | "imperial" = "metric"): string {
+export function formatArea(sqm: number, units: "metric" | "imperial" = "metric", locale?: string): string {
   if (units === "imperial") {
     const acres = sqm / 4046.8564224;
     return acres < 640
-      ? `${acres.toLocaleString(undefined, { maximumFractionDigits: 1 })} acres`
-      : `${(acres / 640).toLocaleString(undefined, { maximumFractionDigits: 2 })} sq mi`;
+      ? `${acres.toLocaleString(locale, { maximumFractionDigits: 1 })} acres`
+      : `${(acres / 640).toLocaleString(locale, { maximumFractionDigits: 2 })} sq mi`;
   }
   return sqm < 1_000_000
-    ? `${(sqm / 10_000).toLocaleString(undefined, { maximumFractionDigits: 2 })} ha`
-    : `${(sqm / 1_000_000).toLocaleString(undefined, { maximumFractionDigits: 2 })} km²`;
+    ? `${(sqm / 10_000).toLocaleString(locale, { maximumFractionDigits: 2 })} ha`
+    : `${(sqm / 1_000_000).toLocaleString(locale, { maximumFractionDigits: 2 })} km²`;
 }
 
 /** Bounding box of any GeoJSON geometry. */

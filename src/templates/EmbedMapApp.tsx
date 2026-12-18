@@ -12,6 +12,7 @@ import { parseEmbedHash } from "../tools/embed";
 import { UrlStateSync } from "../tools/ShareLink";
 import { AppProviders, type AppBaseProps } from "./AppFrame";
 import { ButtonLink } from "../ui/Button";
+import { useT } from "../i18n/I18n";
 
 export interface EmbedMapAppProps extends Omit<AppBaseProps, "subtitle" | "logo" | "refresh" | "webMaps"> {
   /** Layers shown when the URL names none, bottom first. Default: the catalog's own opening layers. */
@@ -27,6 +28,7 @@ export interface EmbedMapAppProps extends Omit<AppBaseProps, "subtitle" | "logo"
 }
 
 function Inner({ bounds, legend, openUrl, featureInfo, title }: Pick<EmbedMapAppProps, "bounds" | "legend" | "openUrl" | "featureInfo" | "title">) {
+  const t = useT();
   const { catalog } = usePortolan();
   const fromUrl = useMemo(() => (typeof location === "undefined" ? { legend: true } : parseEmbedHash(location.hash)), []);
   const showLegend = legend !== false && fromUrl.legend !== false;
@@ -34,10 +36,10 @@ function Inner({ bounds, legend, openUrl, featureInfo, title }: Pick<EmbedMapApp
   return (
     <div className="rgl-embed">
       {/* The host page names the frame; this names the document inside it. */}
-      <h1 className="rgl-visually-hidden">{title ?? catalog?.title ?? "Map"}</h1>
+      <h1 className="rgl-visually-hidden">{title ?? catalog?.title ?? t("map.label")}</h1>
       <UrlStateSync />
       <Map
-        label={typeof title === "string" ? title : "Map"}
+        label={typeof title === "string" ? title : t("map.label")}
         bounds={bounds}
         controls={{ fullscreen: true }}
         // Page scrolling passes over the map; two fingers (or Ctrl + scroll) move it.
@@ -49,7 +51,7 @@ function Inner({ bounds, legend, openUrl, featureInfo, title }: Pick<EmbedMapApp
         {href ? (
           <MapOverlay position="bottom-right" card={false}>
             <ButtonLink className="rgl-embed__open" href={href} external icon={<ExternalLink size={16} aria-hidden="true" />}>
-              Open full map
+              {t("app.openFullMap")}
             </ButtonLink>
           </MapOverlay>
         ) : null}

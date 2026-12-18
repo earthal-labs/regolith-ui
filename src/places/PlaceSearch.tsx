@@ -4,6 +4,7 @@ import type { BBox } from "../catalog/types";
 import { usePortolan } from "../context/PortolanContext";
 import { Combobox } from "../ui/Combobox";
 import { PLACE_ZOOM, photonGeocoder, type Geocoder, type PlaceResult } from "./geocoder";
+import { useT } from "../i18n/I18n";
 
 export interface PlaceSearchProps {
   /** The geocoding service. Default Photon's public instance (OpenStreetMap data); queries are sent there. */
@@ -47,8 +48,8 @@ export function PlaceSearch({
   geocoder,
   biasToView = true,
   bounds,
-  label = "Find a place",
-  placeholder = "Address or place",
+  label: labelGiven,
+  placeholder: placeholderGiven,
   minLength = 3,
   maxResults = 6,
   debounce = 250,
@@ -57,6 +58,9 @@ export function PlaceSearch({
   className,
 }: PlaceSearchProps): ReactElement {
   const { map } = usePortolan();
+  const t = useT();
+  const label = labelGiven ?? t("places.label");
+  const placeholder = placeholderGiven ?? t("places.placeholder");
   const service = useMemo(() => geocoder ?? photonGeocoder(), [geocoder]);
   const [query, setQuery] = useState("");
   const [picked, setPicked] = useState<string | null>(null);
@@ -104,12 +108,12 @@ export function PlaceSearch({
 
   const short = query.trim().length < minLength;
   const emptyText = short
-    ? `Type at least ${minLength} characters`
+    ? t("places.typeMore", { n: minLength })
     : status === "searching"
-      ? "Searching…"
+      ? t("places.searching")
       : status === "error"
-        ? "Place search isn't available right now"
-        : "No places found";
+        ? t("places.unavailable")
+        : t("places.none");
   return (
     <Combobox
       className={className}

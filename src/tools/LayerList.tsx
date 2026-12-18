@@ -12,6 +12,7 @@ import { EmptyState } from "../ui/Skeleton";
 import { SymbologyPanel } from "./SymbologyPanel";
 import { drawOrderFor, moveTo, reconcileOrder } from "./layerOrder";
 import { IconButton } from "../ui/Button";
+import { useT } from "../i18n/I18n";
 
 export interface LayerListProps {
   /** Offer Opacity in each layer's ⋯ menu. Default true. */
@@ -94,6 +95,7 @@ function LayerRow({
   move,
 }: RowProps) {
   const { getCollection, opacity, setOpacity, setVisible, problems, map, titleOf, setLayerTitle } = usePortolan();
+  const t = useT();
   const collection = getCollection(id);
   const [hidden, setHidden] = useState(false);
   const [lastOpacity, setLastOpacity] = useState(1);
@@ -113,11 +115,11 @@ function LayerRow({
   };
 
   const items: MenuItem[] = [
-    { label: "Zoom to", onSelect: () => zoomToBBox(map, bbox, { padding: 40 }), disabled: !map || !bbox },
-    { label: "Rename", onSelect: () => setRenaming(true) },
-    ...(onSymbology ? [{ label: "Symbology", onSelect: onSymbology, disabled: !on }] : []),
-    ...(showOpacity ? [{ label: showSlider ? "Hide opacity" : "Opacity", onSelect: () => setShowSlider(!showSlider), disabled: !on }] : []),
-    ...(removable && (onRemove || !toggle) ? [{ label: "Remove from map", onSelect: onRemove ?? (() => setVisible(id, false)) }] : []),
+    { label: t("ui.zoomTo"), onSelect: () => zoomToBBox(map, bbox, { padding: 40 }), disabled: !map || !bbox },
+    { label: t("layers.rename"), onSelect: () => setRenaming(true) },
+    ...(onSymbology ? [{ label: t("layers.symbology"), onSelect: onSymbology, disabled: !on }] : []),
+    ...(showOpacity ? [{ label: showSlider ? t("layers.hideOpacity") : t("layers.opacity"), onSelect: () => setShowSlider(!showSlider), disabled: !on }] : []),
+    ...(removable && (onRemove || !toggle) ? [{ label: t("layers.remove"), onSelect: onRemove ?? (() => setVisible(id, false)) }] : []),
   ];
 
   return (
@@ -130,7 +132,7 @@ function LayerRow({
       <div className="rgl-layerrow__head">
         {count > 1 ? (
           <IconButton
-            label={`Reorder ${title}: drag, or use the up and down arrow keys`}
+            label={t("layers.reorder", { name: title })}
             icon={<GripVertical size={16} aria-hidden="true" />}
             className="rgl-layerrow__handle"
             onPointerDown={onHandleDown}
@@ -155,7 +157,7 @@ function LayerRow({
         <div className="rgl-layerrow__buttons">
           {toggle ? null : (
             <IconButton
-              label={hidden ? `Show ${title}` : `Hide ${title}`}
+              label={hidden ? t("layers.show", { name: title }) : t("layers.hide", { name: title })}
               icon={hidden ? <EyeOff size={16} aria-hidden="true" /> : <Eye size={16} aria-hidden="true" />}
               aria-pressed={hidden}
               onClick={() => {
@@ -168,15 +170,15 @@ function LayerRow({
               }}
             />
           )}
-          <Dropdown trigger={<MoreHorizontal size={16} aria-hidden="true" />} label={`Options for ${title}`} items={items} />
-          {toggle ? <Switch checked={on} onChange={onSwitch} aria-label={`Show ${title} on the map`} /> : null}
+          <Dropdown trigger={<MoreHorizontal size={16} aria-hidden="true" />} label={t("layers.options", { name: title })} items={items} />
+          {toggle ? <Switch checked={on} onChange={onSwitch} aria-label={t("browser.show", { name: title })} /> : null}
         </div>
       </div>
       {on && problems[id] ? <p className="rgl-collection__note">{problems[id]}</p> : null}
       {showOpacity && showSlider && on ? (
         <Slider
           className="rgl-layerrow__opacity"
-          label="Opacity"
+          label={t("layers.opacity")}
           min={0}
           max={100}
           step={5}
@@ -191,6 +193,7 @@ function LayerRow({
 
 /** An inline name field: Enter or leaving it keeps the name, Escape cancels (null). An empty name restores the original. */
 function RenameField({ initial, onDone }: { initial: string; onDone: (name: string | null) => void }) {
+  const t = useT();
   const [text, setText] = useState(initial);
   const ref = useRef<HTMLInputElement & HTMLTextAreaElement>(null);
   const done = useRef(false);
@@ -209,7 +212,7 @@ function RenameField({ initial, onDone }: { initial: string; onDone: (name: stri
       size="sm"
       hideLabel
       className="rgl-layerrow__rename"
-      label="Layer name"
+      label={t("layers.name")}
       value={text}
       onChange={setText}
       onBlur={() => finish(text.trim())}
@@ -231,6 +234,7 @@ function RenameField({ initial, onDone }: { initial: string; onDone: (name: stri
 export function LayerList({ opacity = true, removable = true, symbology = true, choices, onRemove, className }: LayerListProps) {
   const [styling, setStyling] = useState<string | null>(null);
   const { visible, getCollection, setVisible, setVisibleOrder, layerOrder, setLayerOrder } = usePortolan();
+  const t = useT();
   // The provider lists draw order bottom first; people expect the top layer first.
   const topFirst = useMemo(() => [...visible].reverse(), [visible]);
   const off = useMemo(
@@ -323,12 +327,12 @@ export function LayerList({ opacity = true, removable = true, symbology = true, 
     <PanelBox className={["rgl-layerlist", className].filter(Boolean).join(" ")}>
       <Flow
         onBack={() => setStyling(null)}
-        backLabel="Layers"
-        detailTitle={stylingId ? `Symbology: ${titleOf(stylingId)}` : undefined}
+        backLabel={t("layers.label")}
+        detailTitle={stylingId ? t("layers.symbologyFor", { name: titleOf(stylingId) }) : undefined}
         detail={stylingId ? <SymbologyPanel collectionId={stylingId} /> : undefined}
       >
         {order.length === 0 ? (
-          <EmptyState compact icon={<Layers size={22} />} heading="No layers on" headingLevel={3} />
+          <EmptyState compact icon={<Layers size={22} />} heading={t("legend.empty")} headingLevel={3} />
         ) : (
           <ol className="rgl-layerlist__list" ref={list} data-dragging={drag ? "" : undefined}>
             {order.map((id, i) => (

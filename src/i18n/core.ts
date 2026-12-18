@@ -10,8 +10,8 @@ export function translate(key: MessageKey, values: MessageValues | undefined, me
   return formatMessage(text, values, locale);
 }
 
-/** A translate function: `t("site.signIn")`, `t("legend.count", { count: 3 })`. */
-export type Translate = (key: MessageKey, values?: MessageValues) => string;
+/** A translate function: `t("site.signIn")`, `t("legend.count", { count: 3 })`. `locale` is its language, for number and date formats. */
+export type Translate = ((key: MessageKey, values?: MessageValues) => string) & { locale?: string };
 
 /** English, for headless code called without a translate function. */
 export const english: Translate = (key, values) => translate(key, values, undefined, "en");

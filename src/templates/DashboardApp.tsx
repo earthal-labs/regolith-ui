@@ -11,8 +11,9 @@ import { FeatureSearch } from "../data/FeatureSearch";
 import { SummaryStats } from "../data/SummaryStats";
 import { Panel } from "../layout/Panel";
 import { Shell } from "../layout/Shell";
-import { AppHeader, AppProviders, type AppBaseProps } from "./AppFrame";
+import { AppHeader, AppProviders, Translated, type AppBaseProps } from "./AppFrame";
 import type { BBox } from "../catalog/types";
+import { useT } from "../i18n/I18n";
 
 export interface DashboardAppProps extends AppBaseProps {
   /** The collection the dashboard summarises. */
@@ -40,6 +41,7 @@ function Header({
   logo,
   searchDetailColumn,
 }: Pick<DashboardAppProps, "collectionId" | "title" | "subtitle" | "logo" | "searchDetailColumn">) {
+  const t = useT();
   const c = useCollection(collectionId);
   return (
     <AppHeader
@@ -47,7 +49,7 @@ function Header({
       fallbackTitle={c?.title}
       subtitle={subtitle}
       logo={logo}
-      actions={<FeatureSearch collectionId={collectionId} detailColumn={searchDetailColumn} label="Find a place" className="rgl-headerbar__search" />}
+      actions={<FeatureSearch collectionId={collectionId} detailColumn={searchDetailColumn} label={t("app.findAPlace")} className="rgl-headerbar__search" />}
     />
   );
 }
@@ -73,41 +75,45 @@ export function DashboardApp({
 }: DashboardAppProps): ReactElement {
   return (
     <AppProviders {...data} initialVisible={[collectionId]}>
-      <Shell
-        header={<Header collectionId={collectionId} title={title} subtitle={subtitle} logo={logo} searchDetailColumn={searchDetailColumn} />}
-        startLabel="Filter"
-        startIcon={ListFilter}
-        endLabel={followMap ? "In view" : "Summary"}
-        endIcon={ChartColumn}
-        start={
-          <Panel heading="Filter">
-            <FeatureFilter collectionId={collectionId} />
-          </Panel>
-        }
-        end={
-          <Panel heading={followMap ? "In view" : "Summary"}>
-            <div className="rgl-dashboard">
-              <SummaryStats
-                collectionId={collectionId}
-                column={statColumn}
-                stats={statColumn ? ["count", "sum"] : ["count"]}
-                unit={statUnit}
-                columnLabel={statLabel}
-                inView={followMap}
-              />
-              {charts.map((c) => (
-                <Chart key={`${c.column}-${c.valueColumn ?? ""}`} collectionId={collectionId} inView={followMap} {...c} />
-              ))}
-              <Legend headingLevel={3} />
-            </div>
-          </Panel>
-        }
-      >
-        <Map label="Dashboard map" bounds={bounds} controls={{ fullscreen: true }}>
-          <CollectionLayer collectionId={collectionId} />
-          <FeatureInfo />
-        </Map>
-      </Shell>
+      <Translated>
+        {(t) => (
+          <Shell
+            header={<Header collectionId={collectionId} title={title} subtitle={subtitle} logo={logo} searchDetailColumn={searchDetailColumn} />}
+            startLabel={t("app.filter")}
+            startIcon={ListFilter}
+            endLabel={followMap ? t("app.inView") : t("app.summary")}
+            endIcon={ChartColumn}
+            start={
+              <Panel heading={t("app.filter")}>
+                <FeatureFilter collectionId={collectionId} />
+              </Panel>
+            }
+            end={
+              <Panel heading={followMap ? t("app.inView") : t("app.summary")}>
+                <div className="rgl-dashboard">
+                  <SummaryStats
+                    collectionId={collectionId}
+                    column={statColumn}
+                    stats={statColumn ? ["count", "sum"] : ["count"]}
+                    unit={statUnit}
+                    columnLabel={statLabel}
+                    inView={followMap}
+                  />
+                  {charts.map((c) => (
+                    <Chart key={`${c.column}-${c.valueColumn ?? ""}`} collectionId={collectionId} inView={followMap} {...c} />
+                  ))}
+                  <Legend headingLevel={3} />
+                </div>
+              </Panel>
+            }
+          >
+            <Map label={t("app.dashboardMap")} bounds={bounds} controls={{ fullscreen: true }}>
+              <CollectionLayer collectionId={collectionId} />
+              <FeatureInfo />
+            </Map>
+          </Shell>
+        )}
+      </Translated>
     </AppProviders>
   );
 }

@@ -7,6 +7,7 @@ import type { PortolanAsset, PortolanCollection } from "../catalog/types";
 import { useItems, usePortolan } from "../context/PortolanContext";
 import { safeHref } from "../catalog/url";
 import { EmptyState } from "../ui/Skeleton";
+import { useT } from "../i18n/I18n";
 
 export interface DownloadPanelProps {
   /** Which collections: the visible ones (default), every one, or a list of ids. */
@@ -40,19 +41,18 @@ function AssetList({ assets, collection }: { assets: PortolanAsset[]; collection
 
 function ItemFiles({ collection, inView, maxItems }: { collection: PortolanCollection; inView: boolean; maxItems: number }) {
   const { viewBBox, time } = usePortolan();
+  const t = useT();
   const { items, loading } = useItems(collection.itemLinks.length ? collection.id : undefined);
   const shown = useMemo(
     () => itemsAt(items, time).filter((item) => !inView || !viewBBox || !item.bbox || bboxIntersects(item.bbox, viewBBox)),
     [items, time, inView, viewBBox],
   );
   if (collection.itemLinks.length === 0) return null;
-  if (loading) return <p className="rgl-muted">Loading items&hellip;</p>;
-  if (shown.length === 0) return <p className="rgl-muted">No items in view.</p>;
+  if (loading) return <p className="rgl-muted">{t("downloads.loadingItems")}</p>;
+  if (shown.length === 0) return <p className="rgl-muted">{t("downloads.noItems")}</p>;
   return (
     <details className="rgl-downloads__items">
-      <summary>
-        {shown.length} {shown.length === 1 ? "item" : "items"} {inView ? "in view" : ""}
-      </summary>
+      <summary>{t(inView ? "downloads.itemsInView" : "kindLine.items", { n: shown.length })}</summary>
       <ul>
         {shown.slice(0, maxItems).map((item) => (
           <li key={item.url}>
@@ -61,7 +61,7 @@ function ItemFiles({ collection, inView, maxItems }: { collection: PortolanColle
           </li>
         ))}
       </ul>
-      {shown.length > maxItems ? <p className="rgl-muted">and {shown.length - maxItems} more</p> : null}
+      {shown.length > maxItems ? <p className="rgl-muted">{t("downloads.more", { n: shown.length - maxItems })}</p> : null}
     </details>
   );
 }
@@ -76,6 +76,7 @@ export function DownloadPanel({
   className,
 }: DownloadPanelProps) {
   const { collections, visible, getCollection, viewBBox } = usePortolan();
+  const t = useT();
   const Heading = `h${headingLevel}` as ElementType;
 
   const list = useMemo(() => {
@@ -89,14 +90,14 @@ export function DownloadPanel({
         <EmptyState
           compact
           icon={<Download size={22} />}
-          heading={which === "visible" ? "No downloads yet" : "Nothing in view"}
+          heading={which === "visible" ? t("downloads.none") : t("downloads.nothingInView")}
           headingLevel={Math.min(headingLevel, 4) as 2 | 3 | 4}
         />
       ) : (
         list.map((c) => (
           <section key={c.id} className="rgl-downloads__block">
             <Heading className="rgl-downloads__title">{c.title}</Heading>
-            {c.license ? <p className="rgl-muted">Licence: {c.license}</p> : null}
+            {c.license ? <p className="rgl-muted">{t("downloads.licence", { licence: c.license })}</p> : null}
             <AssetList assets={downloadableAssets(c)} collection={c} />
             {includeItems ? <ItemFiles collection={c} inView={inView} maxItems={maxItems} /> : null}
           </section>

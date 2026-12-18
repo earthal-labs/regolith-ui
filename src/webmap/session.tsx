@@ -9,6 +9,7 @@ import { catalogWebMaps, checkWebMap, isWebMap, newWebMap, type WebMap, type Web
 import { EXTERNAL_FIELD, isExternal, usePortolan, type PortolanContextValue } from "../context/PortolanContext";
 import { useOptionalPortal } from "../portal/PortalContext";
 import { reconcileOrder } from "../tools/layerOrder";
+import { useT } from "../i18n/I18n";
 
 /** The details a person gives a map when saving it. */
 export type WebMapMeta = Pick<WebMap, "title" | "summary" | "description" | "tags">;
@@ -106,6 +107,7 @@ export interface WebMapSessionProviderProps {
 export function WebMapSessionProvider({ id = null, onSaved, children }: WebMapSessionProviderProps) {
   const ctx = usePortolan();
   const portal = useOptionalPortal();
+  const t = useT();
   const { catalog, status: catalogStatus, webMaps, getCollection, map, reloadWebMaps } = ctx;
   const ctxRef = useRef(ctx);
   ctxRef.current = ctx;
@@ -180,7 +182,7 @@ export function WebMapSessionProvider({ id = null, onSaved, children }: WebMapSe
           found = await webMaps.get(openId);
         } catch (e) {
           if (!live) return;
-          setError(e instanceof Error ? e.message : "The map couldn't be opened.");
+          setError(e instanceof Error ? e.message : t("webmap.openFailed"));
           setStatus("error");
           return;
         }
@@ -291,23 +293,23 @@ export function WebMapSessionProvider({ id = null, onSaved, children }: WebMapSe
   );
   const saveAs = useCallback(
     async (details: Partial<WebMapMeta>) => {
-      if (!webMaps) throw new Error("This app can't save maps.");
+      if (!webMaps) throw new Error(t("webmap.cantSave"));
       const checked = checkWebMap(snapshot(details));
       if ("error" in checked) throw new Error(checked.error);
       return finish(await webMaps.create(checked.map), true);
     },
-    [webMaps, snapshot, finish],
+    [webMaps, snapshot, finish, t],
   );
   const save = useCallback(
     async (details: Partial<WebMapMeta> = {}) => {
-      if (!webMaps) throw new Error("This app can't save maps.");
+      if (!webMaps) throw new Error(t("webmap.cantSave"));
       if (!record || record.source !== "saved") return saveAs(details);
-      if (!record.canEdit) throw new Error("Only the map's owner can save over it. Use Save as to keep your own copy.");
+      if (!record.canEdit) throw new Error(t("webmap.notOwner"));
       const checked = checkWebMap(snapshot(details));
       if ("error" in checked) throw new Error(checked.error);
       return finish(await webMaps.update(record.id, checked.map, record.revision), false);
     },
-    [webMaps, record, snapshot, saveAs, finish],
+    [webMaps, record, snapshot, saveAs, finish, t],
   );
 
   const value = useMemo<WebMapSession>(

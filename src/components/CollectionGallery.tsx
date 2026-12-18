@@ -8,6 +8,7 @@ import { AccessBadge } from "../auth/components";
 import { SearchBox } from "../ui/SearchBox";
 import { CollectionThumbnail } from "../ui/CollectionThumbnail";
 import { Card } from "../ui/Card";
+import { useT } from "../i18n/I18n";
 
 export interface CollectionGalleryProps {
   /** Called when a card is opened (go to its item page, add it to a map…). */
@@ -29,6 +30,7 @@ function firstSentence(text: string | undefined): string | undefined {
 /** The catalog as a grid of cards, each with its thumbnail, title and one line; for a data portal's home page. */
 export function CollectionGallery({ onOpen, headingLevel = 3, searchable = true, collectionIds, className }: CollectionGalleryProps) {
   const { collections, status, error, getCollection } = usePortolan();
+  const t = useT();
   const [query, setQuery] = useState("");
   // Datasets only: web maps open in a map viewer, not as a dataset.
   const datasets = useMemo(() => collections.filter((c) => isListed(c) && !isWebMap(c)), [collections]);
@@ -38,10 +40,10 @@ export function CollectionGallery({ onOpen, headingLevel = 3, searchable = true,
     return q ? base.filter((c) => `${c.title} ${c.description ?? ""} ${c.keywords.join(" ")}`.toLowerCase().includes(q)) : base;
   }, [datasets, collectionIds, getCollection, query]);
 
-  if (status === "loading") return <Loader label="Loading catalog" />;
+  if (status === "loading") return <Loader label={t("browser.loadingShort")} />;
   if (status === "error")
     return (
-      <Notice kind="error" title="Couldn't load the catalog">
+      <Notice kind="error" title={t("catalog.loadFailed")}>
         {error?.message}
       </Notice>
     );
@@ -51,13 +53,13 @@ export function CollectionGallery({ onOpen, headingLevel = 3, searchable = true,
       {searchable ? (
         <SearchBox
           className="rgl-gallery__search"
-          label="Search datasets"
-          placeholder={`Search ${datasets.length} datasets`}
+          label={t("gallery.search")}
+          placeholder={t("gallery.searchN", { n: datasets.length })}
           value={query}
           onChange={setQuery}
         />
       ) : null}
-      {list.length === 0 ? <p className="rgl-muted">No datasets match &ldquo;{query}&rdquo;.</p> : null}
+      {list.length === 0 ? <p className="rgl-muted">{t("gallery.noMatch", { query })}</p> : null}
       <ul className="rgl-gallery__grid">
         {list.map((c) => (
           <Card

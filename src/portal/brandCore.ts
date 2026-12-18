@@ -34,6 +34,12 @@ export function siteBrandFields(input: SiteBrand | undefined): SiteBrand {
     // "auto" or a language tag (letters, digits and hyphens, as RFC 5646 allows).
     language: typeof input?.language === "string" && /^(auto|[a-z]{2,3}(-[a-z0-9]{2,8})*)$/i.test(input.language.trim()) ? input.language.trim() : undefined,
     languageMenu: input?.languageMenu === false ? false : undefined,
+    languages: Array.isArray(input?.languages)
+      ? (() => {
+          const tags = input.languages.filter((l): l is string => typeof l === "string" && /^[a-z]{2,3}(-[a-z0-9]{2,8})*$/i.test(l)).slice(0, 40);
+          return tags.length ? tags : undefined;
+        })()
+      : undefined,
   };
   return Object.fromEntries(Object.entries(out).filter(([, v]) => v !== undefined)) as SiteBrand;
 }

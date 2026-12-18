@@ -7,6 +7,7 @@ import { zoomToBBox } from "../catalog/geo";
 import { usePortolan } from "../context/PortolanContext";
 import { EmptyState } from "../ui/Skeleton";
 import { Button, IconButton } from "../ui/Button";
+import { useT } from "../i18n/I18n";
 
 export interface Bookmark {
   name: string;
@@ -36,6 +37,7 @@ function load(key?: string): Bookmark[] {
 /** Named views to jump to: fixed ones from props, plus views people save. */
 export function Bookmarks({ bookmarks = [], allowAdd = true, storageKey, className }: BookmarksProps) {
   const { map, viewBBox } = usePortolan();
+  const t = useT();
   const [saved, setSaved] = useState<Bookmark[]>(() => load(storageKey));
   const [name, setName] = useState("");
   // Saving a view is an action: a button first, then the name field once it is pressed.
@@ -51,7 +53,7 @@ export function Bookmarks({ bookmarks = [], allowAdd = true, storageKey, classNa
   const addButton =
     allowAdd && !adding ? (
       <Button className="rgl-bookmarks__new" onClick={() => setAdding(true)} disabled={!viewBBox} icon={<BookmarkPlus size={16} aria-hidden="true" />}>
-        Add bookmark
+        {t("bookmarks.add")}
       </Button>
     ) : null;
   const close = () => {
@@ -61,7 +63,7 @@ export function Bookmarks({ bookmarks = [], allowAdd = true, storageKey, classNa
   return (
     <PanelBox className={["rgl-bookmarks", className].filter(Boolean).join(" ")}>
       {all.length === 0 && !adding ? (
-        <EmptyState compact icon={<BookmarkIcon size={22} />} heading="No bookmarks yet" headingLevel={3} action={addButton} />
+        <EmptyState compact icon={<BookmarkIcon size={22} />} heading={t("bookmarks.none")} headingLevel={3} action={addButton} />
       ) : null}
       {all.length ? (
         <ul className="rgl-bookmarks__list">
@@ -72,7 +74,7 @@ export function Bookmarks({ bookmarks = [], allowAdd = true, storageKey, classNa
               </Button>
               {!b.fixed ? (
                 <IconButton
-                  label={`Delete ${b.name}`}
+                  label={t("ui.deleteName", { name: b.name })}
                   icon={<Trash2 size={16} aria-hidden="true" />}
                   onClick={() => setSaved((s) => s.filter((x) => x !== saved[i - bookmarks.length]))}
                 />
@@ -98,11 +100,11 @@ export function Bookmarks({ bookmarks = [], allowAdd = true, storageKey, classNa
             }
           }}
         >
-          <TextField size="sm" label="Name for this view" value={name} onChange={setName} autoFocus />
+          <TextField size="sm" label={t("bookmarks.name")} value={name} onChange={setName} autoFocus />
           <div className="rgl-bookmarks__formactions">
-            <Button onClick={close}>Cancel</Button>
+            <Button onClick={close}>{t("ui.cancel")}</Button>
             <Button variant="primary" type="submit" disabled={!viewBBox || !name.trim()}>
-              Save
+              {t("form.save")}
             </Button>
           </div>
         </form>
