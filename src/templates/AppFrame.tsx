@@ -247,12 +247,23 @@ export function AppHeader({
 
 /** A tab in the site bar: a page of your app. */
 export interface SiteLink {
-  label: string;
+  /**
+   * The tab's text: one string, or one per interface language (`{ en: "About", de: "Über uns" }`). A per-language label
+   * follows the language menu; a language without its own falls back to its base language, then English, then the first.
+   */
+  label: string | Record<string, string>;
   href: string;
   /** This page (`aria-current="page"`), or `"section"` for a page inside it (an item page under Datasets). */
   current?: boolean | "section";
   /** Handle the click in the app instead of following the link (the link still works in a new tab). */
   onClick?: () => void;
+}
+
+/** A text given once or per language, in `lang`: the exact tag, its base language (`de` for `de-CH`), English, then the first. */
+export function textIn(text: string | Record<string, string>, lang: string): string {
+  if (typeof text === "string") return text;
+  const base = lang.split("-")[0]!;
+  return text[lang] ?? text[base] ?? text.en ?? Object.values(text)[0] ?? "";
 }
 
 /** Where the site's name leads: the site's first page (Home). A link, or a button-like link with `onClick` for an app that routes itself. */
@@ -359,7 +370,7 @@ export function SiteBar({
               <nav className="rgl-portalbar__nav" aria-label={t("app.site")}>
                 <ul className="rgl-portalbar__tabs">
                   {links.map((l) => (
-                    <li key={l.href + l.label}>
+                    <li key={l.href + JSON.stringify(l.label)}>
                       <a
                         className="rgl-portalbar__tab"
                         href={safeHref(l.href)}
@@ -374,7 +385,7 @@ export function SiteBar({
                             : undefined
                         }
                       >
-                        <span className="rgl-trim">{l.label}</span>
+                        <span className="rgl-trim">{textIn(l.label, t.locale ?? "en")}</span>
                       </a>
                     </li>
                   ))}

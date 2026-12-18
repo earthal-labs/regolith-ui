@@ -157,6 +157,48 @@ export function basemapRequestAllowed(url: string, resourceType: string | undefi
   return origin === undefined ? !/^[a-z][a-z0-9+.-]*:/i.test(url) : allowedOrigins.has(origin);
 }
 
+/**
+ * The hosts a map style loads from: its sources (and, one level down, the tiles of any TileJSON they point to), fonts
+ * and icons. A style the organization lists may keep its tiles on other hosts than the style itself; with online
+ * basemaps off, these count as part of that basemap. Unreadable parts are skipped.
+ */
+export async function styleOrigins(styleUrl: string, fetchFn: typeof fetch = fetch): Promise<string[]> {
+  const json = async (url: string): Promise<Record<string, unknown> | null> => {
+    try {
+      const r = await fetchFn(url);
+      return r.ok ? ((await r.json()) as Record<string, unknown>) : null;
+    } catch {
+      return null;
+    }
+  };
+  const style = await json(styleUrl);
+  if (!style) return [];
+  const out = new Set<string>();
+  const add = (u: unknown, base: string) => {
+    const o = typeof u === "string" ? originOf(u.replace(/\{[^}]*\}/g, "0"), base) : undefined;
+    if (o) out.add(o);
+  };
+  const sprite = style.sprite;
+  for (const s of Array.isArray(sprite) ? sprite : [sprite]) add(s && typeof s === "object" ? (s as { url?: unknown }).url : s, styleUrl);
+  add(style.glyphs, styleUrl);
+  const tileJsons: string[] = [];
+  for (const src of Object.values((style.sources ?? {}) as Record<string, { url?: unknown; tiles?: unknown }>)) {
+    if (!src || typeof src !== "object") continue;
+    if (Array.isArray(src.tiles)) src.tiles.forEach((t) => add(t, styleUrl));
+    if (typeof src.url === "string" && !/^pmtiles:/i.test(src.url)) {
+      add(src.url, styleUrl);
+      try {
+        tileJsons.push(new URL(src.url, styleUrl).href);
+      } catch {
+        // Not a URL: nothing to follow.
+      }
+    } else if (typeof src.url === "string") add(src.url, styleUrl);
+  }
+  const followed = await Promise.all(tileJsons.slice(0, 20).map(async (u) => ({ u, j: await json(u) })));
+  for (const { u, j } of followed) if (j && Array.isArray(j.tiles)) j.tiles.forEach((t) => add(t, u));
+  return [...out];
+}
+
 /** Origins the organization's own basemaps use (their files, fonts and icons). */
 export function basemapOrigins(specs: readonly BasemapSpec[], base?: string): string[] {
   return [...new Set(specs.flatMap((s) => [s.url, s.glyphs, s.sprite].flatMap((u) => (u ? [originOf(u, base)] : [])).filter((o): o is string => !!o)))];

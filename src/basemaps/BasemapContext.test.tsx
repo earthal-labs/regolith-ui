@@ -1,8 +1,8 @@
 import { cleanup, render, act } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { useEffect } from "react";
 import { BasemapProvider, SiteBasemapSettings, useBasemaps, type BasemapContextValue } from "./BasemapContext";
-import type { BasemapSettings } from "../catalog/basemaps";
+import { styleOrigins, type BasemapSettings } from "../catalog/basemaps";
 
 afterEach(cleanup);
 
@@ -83,5 +83,56 @@ describe("BasemapProvider", () => {
     await act(async () => {});
     expect(ctx!.options.map((o) => o.id)).toEqual(["none"]);
     expect(ctx!.defaultId).toBe("none");
+  });
+});
+
+describe("a listed style that keeps its tiles elsewhere", () => {
+  const files: Record<string, unknown> = {
+    "https://maps.example/styles/base.json": {
+      version: 8,
+      sprite: "https://icons.example/sprite",
+      glyphs: "https://fonts.example/{fontstack}/{range}.pbf",
+      sources: {
+        roads: { type: "vector", url: "https://maps.example/tiles.json" },
+        photo: { type: "raster", tiles: ["https://photo.example/{z}/{x}/{y}.jpeg"] },
+      },
+      layers: [],
+    },
+    "https://maps.example/tiles.json": { tilejson: "2.2.0", tiles: ["https://vector.example/{z}/{x}/{y}.pbf"] },
+  };
+  const fakeFetch = (async (url: string) =>
+    files[url] ? new Response(JSON.stringify(files[url])) : new Response("", { status: 404 })) as unknown as typeof fetch;
+
+  it("finds every host the style loads from, one TileJSON deep", async () => {
+    expect((await styleOrigins("https://maps.example/styles/base.json", fakeFetch)).sort()).toEqual([
+      "https://fonts.example",
+      "https://icons.example",
+      "https://maps.example",
+      "https://photo.example",
+      "https://vector.example",
+    ]);
+    expect(await styleOrigins("https://maps.example/missing.json", fakeFetch)).toEqual([]);
+  });
+
+  it("with online basemaps off, lets those hosts through once the style is opened, and nothing else", async () => {
+    vi.stubGlobal("fetch", fakeFetch);
+    try {
+      render(
+        <BasemapProvider settings={{ basemaps: [{ id: "base", title: "Base", url: "https://maps.example/styles/base.json" }], allowOnline: false }}>
+          <Probe />
+        </BasemapProvider>,
+      );
+      const guard = ctx!.guard()!;
+      expect(urlOf(guard("https://photo.example/1/0/0.jpeg", "Tile" as never))).toMatch(/^data:/);
+      const option = ctx!.options.find((o) => o.id === "base")!;
+      await act(async () => {
+        expect(await ctx!.styleOf(option)).toBe("https://maps.example/styles/base.json");
+      });
+      expect(urlOf(guard("https://photo.example/1/0/0.jpeg", "Tile" as never))).toBe("https://photo.example/1/0/0.jpeg");
+      expect(urlOf(guard("https://vector.example/1/0/0.pbf", "Tile" as never))).toBe("https://vector.example/1/0/0.pbf");
+      expect(urlOf(guard("https://tiles.openfreemap.org/planet/1/0/0.pbf", "Tile" as never))).toMatch(/^data:/);
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });

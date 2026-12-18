@@ -6,6 +6,21 @@ All notable changes to this project are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.78.0] - 2026-12-18
+
+### Added
+
+- A site bar tab's label can be one per language (`SiteLink.label` as `{ en: "About", de: "Über uns" }`); the tab
+  follows the language menu. `textIn` picks the text for a language.
+- Getting started: keep the dependency's `git+https://` address, since a lockfile that names it by an SSH address fails on
+  CI runners without a key.
+
+### Fixed
+
+- With online basemaps off, an organization's style basemap whose tiles, fonts or icons live on other hosts than the
+  style drew empty: the guard refused those hosts. The map now reads the listed style first and allows the hosts it
+  names, one TileJSON deep (`styleOrigins`). Other outside hosts stay blocked.
+
 ## [0.77.0] - 2026-12-18
 
 ### Changed

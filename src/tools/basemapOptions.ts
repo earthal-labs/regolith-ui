@@ -1,7 +1,7 @@
 import type { StyleSpecification } from "maplibre-gl";
 
 /** A basemap's style: a URL, a style object, null for none, or a function that loads one when it is first shown. */
-export type BasemapStyle = string | StyleSpecification | null | (() => Promise<StyleSpecification>);
+export type BasemapStyle = string | StyleSpecification | null | (() => Promise<string | StyleSpecification>);
 
 export interface BasemapOption {
   id: string;
