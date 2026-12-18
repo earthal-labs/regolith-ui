@@ -5,7 +5,7 @@ import { BASE, fixtureFetch } from "../../test/fixtureFetch";
 import type { FetchLike } from "../catalog/load";
 import { PortolanProvider } from "../context/PortolanContext";
 import { usePaged } from "../ui/Pagination";
-import { ActivityLog } from "./activity";
+import { ActivityLog, activityCsv } from "./activity";
 import { MyContent } from "./content";
 import { createMemoryPortal } from "./memory";
 import { PortalProvider } from "./PortalContext";
@@ -108,6 +108,22 @@ describe("ActivityLog", () => {
     expect(screen.queryByText(/Old group/)).toBeNull();
     fireEvent.change(screen.getByLabelText("Period"), { target: { value: "90" } });
     expect(await screen.findByText(/Old group/)).toBeTruthy();
+    // What's shown downloads as a CSV file.
+    const saved: Blob[] = [];
+    URL.createObjectURL = (b: Blob) => (saved.push(b), "blob:x");
+    URL.revokeObjectURL = () => undefined;
+    fireEvent.click(screen.getByRole("button", { name: "Download CSV" }));
+    const text = await saved[0]!.text();
+    expect(text.split("\r\n")[0]).toBe("time,actor,actor_id,action,target,target_id,target_kind,detail,summary");
+    expect(text).toContain("Old group");
+    expect(text).toContain("Recent group");
+  });
+
+  it("writes CSV that a spreadsheet won't run as a formula", () => {
+    const csv = activityCsv([
+      { at: "2026-12-01T00:00:00.000Z", action: "group.create", actor: { id: "x", name: "=HYPERLINK(1)" }, target: { kind: "group", id: "g", name: "A, B" } },
+    ]);
+    expect(csv.split("\r\n")[1]).toBe(`2026-12-01T00:00:00.000Z,'=HYPERLINK(1),x,group.create,"A, B",g,group,,"'=HYPERLINK(1) created the group A, B"`);
   });
 });
 

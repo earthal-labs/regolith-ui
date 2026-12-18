@@ -6,6 +6,14 @@ All notable changes to this project are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.73.0] - 2026-12-18
+
+### Added
+
+- Organization > Activity has "Download CSV": the entries shown (period and search applied) as a CSV file, one row per
+  entry with its time, who, the action code and a sentence. Cells a spreadsheet would run as formulas are defused.
+  `GET /activity?since=` may now answer past `MAX_ACTIVITY` when the backend keeps an archive.
+
 ## [0.72.0] - 2026-12-18
 
 ### Added
