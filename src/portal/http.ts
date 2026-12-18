@@ -18,9 +18,11 @@ export interface HttpPortalOptions {
 /**
  * Optional route families: "settings" (GET/PUT /settings), "roles" (POST/PUT/DELETE /roles), "activity" (GET /activity),
  * "delete" (DELETE /items/:id), "history" (POST /items/:id/restore), "styles" (POST /items/:id/styles), "health"
- * (GET/POST /health), "usage" (GET /usage), "basemaps" (POST /basemaps, then a PUT of the file to the address it gives).
+ * (GET/POST /health), "usage" (GET /usage), "basemaps" (POST /basemaps, then a PUT of the file to the address it gives), "links"
+ * (POST /items/:id/links, signed links to protected files).
  */
-export type PortalFeature = "settings" | "roles" | "activity" | "delete" | "history" | "styles" | "health" | "usage" | "owner" | "thumbnail" | "basemaps";
+export type PortalFeature =
+  "settings" | "roles" | "activity" | "delete" | "history" | "styles" | "health" | "usage" | "owner" | "thumbnail" | "basemaps" | "links";
 
 const enc = encodeURIComponent;
 
@@ -94,6 +96,7 @@ export function createHttpPortal({ baseUrl, fetch: doFetch = (u, i) => fetch(u, 
         }
       : {}),
     ...(on.has("activity") ? { listActivity: (o = {}) => call("GET", o.since ? `/activity?since=${encodeURIComponent(o.since)}` : "/activity") } : {}),
+    ...(on.has("links") ? { fileLinks: (id, days) => call("POST", `/items/${enc(id)}/links`, { days }) } : {}),
     ...(on.has("delete") ? { deleteItem: (id) => call("DELETE", `/items/${enc(id)}`) } : {}),
     ...(on.has("history") ? { restoreItemVersion: (id, version) => call("POST", `/items/${enc(id)}/restore`, { version }) } : {}),
     ...(on.has("owner")

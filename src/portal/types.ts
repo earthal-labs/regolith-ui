@@ -249,6 +249,14 @@ export interface OrganizationSettings {
 }
 
 /** Something that happened in the organization, for its activity log. */
+/** Signed file links (PortalAdapter.fileLinks): add `query` to a file's address. */
+export interface FileLinks {
+  /** Query string (without "?") that signs any file of the item, e.g. "Policy=...&Signature=...&Key-Pair-Id=...". */
+  query: string;
+  /** ISO time the links stop working. */
+  expires: string;
+}
+
 export interface ActivityEntry {
   /** ISO time. */
   at: string;
@@ -278,6 +286,7 @@ export type ActivityAction =
   | "item.share"
   | "item.owner"
   | "item.restore"
+  | "item.links"
   | "item.style"
   | "item.delete"
   | "role.save"
@@ -523,6 +532,12 @@ export interface PortalAdapter {
   saveRole?(role: PortalRole): Promise<PortalRole>;
   /** Delete a custom role nobody holds (portal:configure). */
   deleteRole?(id: string): Promise<void>;
+  /**
+   * Signed links to a protected item's files (ItemSharing.protectFiles), for tools that can't sign in: a query string
+   * that opens any of the item's files until `expires`, `days` from now. Allowed to anyone who may see the item.
+   * Optional: without it, item pages offer no "Links for desktop tools".
+   */
+  fileLinks?(itemId: string, days: number): Promise<FileLinks>;
   /**
    * The organization's activity, newest first (portal:configure), from `since` (an ISO time) when given. Optional:
    * without it, Organization has no Activity tab.

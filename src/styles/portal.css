@@ -590,3 +590,10 @@
   font-weight: 600;
   font-size: var(--rgl-font-md);
 }
+
+/* Links for desktop tools: one copyable signed link per file. */
+.rgl-filelinks {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
