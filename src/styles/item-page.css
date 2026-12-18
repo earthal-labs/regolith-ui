@@ -6,6 +6,7 @@
   overflow-x: clip;
 }
 .rgl-item__thumb {
+  box-sizing: border-box;
   object-fit: cover;
   flex: none;
 }
@@ -231,6 +232,8 @@ span.rgl-item__thumb {
     grid-row: 1;
     inline-size: 100%;
     max-inline-size: none;
+    /* A wider, shorter frame on a phone, so the title and the View button show without scrolling. */
+    aspect-ratio: 2 / 1;
   }
   .rgl-item__body {
     grid-template-columns: minmax(0, 1fr);

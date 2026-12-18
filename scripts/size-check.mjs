@@ -22,17 +22,18 @@ const external = /^(react|react-dom|maplibre-gl|pmtiles|hyparquet|hyparquet-comp
 // v0.68.0 raised them by the warp for rasters in other projections and its table of known systems (about 3 kB); the
 // projection library itself is a dependency loaded only when such a raster is drawn.
 // v0.69.0 raised the map budget by 1 kB: the catalog's viewer settings now read site settings for static sites.
+// v0.70.0 raised the map and explorer budgets by 1 kB: maps translate their buttons and basemap place names.
 const apps = [
   { name: "one button", code: `import { Button } from "@earthal-labs/regolith-ui"; export const x = Button;`, budget: 2 },
   {
     name: "map with catalog layers",
     code: `import { PortolanProvider, Map, CatalogLayers, Legend } from "@earthal-labs/regolith-ui"; export const x = [PortolanProvider, Map, CatalogLayers, Legend];`,
-    budget: 83,
+    budget: 84,
   },
   {
     name: "catalog explorer template",
     code: `import { CatalogExplorerApp } from "@earthal-labs/regolith-ui"; export const x = CatalogExplorerApp;`,
-    budget: 140,
+    budget: 141,
   },
   { name: "headless core", code: `import { loadCatalog } from "@earthal-labs/regolith-ui/core"; export const x = loadCatalog;`, budget: 5 },
 ];

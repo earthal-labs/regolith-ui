@@ -57,8 +57,13 @@
    Home and Datasets heroes, instead of floating as a rounded card in the page margins. */
   .rgl-portal__main > .rgl-item:first-child > .rgl-item__header.rgl-hero:first-child {
     margin: -1.25rem -0.75rem 0;
-    padding: 1.5rem 0.75rem 1.75rem;
+    padding: 1.25rem 1rem 1.5rem;
     border-radius: 0;
+  }
+  /* The item page clips sideways to hold the band's contour drawing in; here the band itself reaches past the page's
+     margins, so the page lets it and the portal's main area (which clips too) keeps the page from widening. */
+  .rgl-portal__main > .rgl-item:first-child:has(> .rgl-item__header.rgl-hero:first-child) {
+    overflow-x: visible;
   }
 }
 

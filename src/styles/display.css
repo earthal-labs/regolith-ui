@@ -599,11 +599,22 @@
   min-inline-size: 50%;
   font-size: 0.95em;
 }
+/* A table keeps its words whole (column names, codes) and scrolls sideways when it is wider than the page, instead of
+   squeezing a column to one letter per line on a phone. Long prose cells still wrap between words. */
 .rgl-markdown :is(th, td) {
   padding: 0.4em 0.7em;
   border: 1px solid var(--rgl-border);
   text-align: start;
   vertical-align: top;
+  overflow-wrap: normal;
+}
+.rgl-markdown :is(th, td) code {
+  white-space: nowrap;
+}
+@media (max-width: 720px) {
+  .rgl-markdown table {
+    font-size: 0.875em;
+  }
 }
 .rgl-markdown th {
   background: var(--rgl-surface);

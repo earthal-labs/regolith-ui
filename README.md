@@ -34,7 +34,7 @@ Earthal Labs' serverless GIS, and works with any Portolan catalog.
 - **No backend needed.** A Portolan catalog on any static host is a full data portal; copy [starter/](starter) to begin ([docs/static-sites.md](docs/static-sites.md)).
 - **Your projections.** Rasters and GeoParquet in national grids, UTM and other systems draw on the web map ([docs/projections.md](docs/projections.md)).
 - **Your basemaps.** Bring your own PMTiles file, style or tile service, and switch the public ones off ([docs/basemaps.md](docs/basemaps.md)).
-- **Small.** A map with catalog layers stays under 83 kB gzipped; heavy readers load only when needed.
+- **Small.** A map with catalog layers stays under 84 kB gzipped; heavy readers load only when needed.
 
 ## Status
 
@@ -45,7 +45,7 @@ Pre-release (v0): the API may change before 1.0. Install a release tag from git 
 ```json
 {
   "dependencies": {
-    "@earthal-labs/regolith-ui": "git+https://github.com/earthal-labs/regolith-ui.git#v0.69.1",
+    "@earthal-labs/regolith-ui": "git+https://github.com/earthal-labs/regolith-ui.git#v0.70.0",
     "maplibre-gl": "^6",
     "react": "^19",
     "react-dom": "^19"
