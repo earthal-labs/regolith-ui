@@ -278,6 +278,8 @@ export { PortalProvider, usePortal, useOptionalPortal, usePortalQuery } from "./
 export type { PortalContextValue, PortalProviderProps, PortalQuery } from "./portal/PortalContext";
 export { ShareDialog } from "./portal/ShareDialog";
 export type { ShareDialogProps } from "./portal/ShareDialog";
+export { FileLinksDialog, signedFileUrl } from "./portal/fileLinks";
+export type { FileLinksDialogProps } from "./portal/fileLinks";
 export { ChangeOwnerDialog } from "./portal/ChangeOwnerDialog";
 export type { ChangeOwnerDialogProps } from "./portal/ChangeOwnerDialog";
 export { GroupCard, GroupsBrowser, GroupFormDialog, GroupMembers } from "./portal/groups";

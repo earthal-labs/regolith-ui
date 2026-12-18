@@ -184,21 +184,22 @@ their details through the web map API instead.
 button that needs one stays hidden without it. The engine (core entry) does the checks and the record keeping for the
 first three; the rest touch the catalog's files, which only the backend can.
 
-| Feature    | Method and path           | Body                    | Answer                                                                                                              |
-| ---------- | ------------------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| `settings` | `GET /settings`           |                         | `OrganizationSettings` (administrators)                                                                             |
-|            | `PUT /settings`           | `OrganizationSettings`  | `OrganizationSettings`, cleaned by `settingsFields`                                                                 |
-| `roles`    | `POST /roles`             | `PortalRole` without id | the saved `PortalRole` (id from its title)                                                                          |
-|            | `PUT /roles/:id`          | `PortalRole`            | the saved `PortalRole`; built-in roles are refused (409)                                                            |
-|            | `DELETE /roles/:id`       |                         | 204; 409 while anyone holds it or it is the starting role                                                           |
-| `activity` | `GET /activity`           |                         | `ActivityEntry[]`, newest first. With `?since=`, a backend that archives entries may reach past `MAX_ACTIVITY`      |
-| `delete`   | `DELETE /items/:id`       |                         | 204; the dataset's files and its catalog entry are gone                                                             |
-| `history`  | `POST /items/:id/restore` | `{ version }`           | 204; the files as they were at that version, as a new version                                                       |
-| `styles`   | `POST /items/:id/styles`  | `SavedStyle`            | 204; a Portolan `style` asset on the collection                                                                     |
-| `health`   | `GET /health`             |                         | `HealthReport` of the last catalog check                                                                            |
-|            | `POST /health`            |                         | `HealthReport` with `state: "running"`; poll `GET` until done                                                       |
-| `usage`    | `GET /usage`              |                         | `UsageReport`: counts, catalog bytes, a billing link                                                                |
-| `basemaps` | `POST /basemaps`          | `{ name, size }`        | `{ upload, url, headers? }`: PUT the `.pmtiles` file to `upload`; `url` is its address on the site (administrators) |
+| Feature    | Method and path           | Body                    | Answer                                                                                                                        |
+| ---------- | ------------------------- | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `settings` | `GET /settings`           |                         | `OrganizationSettings` (administrators)                                                                                       |
+|            | `PUT /settings`           | `OrganizationSettings`  | `OrganizationSettings`, cleaned by `settingsFields`                                                                           |
+| `roles`    | `POST /roles`             | `PortalRole` without id | the saved `PortalRole` (id from its title)                                                                                    |
+|            | `PUT /roles/:id`          | `PortalRole`            | the saved `PortalRole`; built-in roles are refused (409)                                                                      |
+|            | `DELETE /roles/:id`       |                         | 204; 409 while anyone holds it or it is the starting role                                                                     |
+| `activity` | `GET /activity`           |                         | `ActivityEntry[]`, newest first. With `?since=`, a backend that archives entries may reach past `MAX_ACTIVITY`                |
+| `delete`   | `DELETE /items/:id`       |                         | 204; the dataset's files and its catalog entry are gone                                                                       |
+| `history`  | `POST /items/:id/restore` | `{ version }`           | 204; the files as they were at that version, as a new version                                                                 |
+| `styles`   | `POST /items/:id/styles`  | `SavedStyle`            | 204; a Portolan `style` asset on the collection                                                                               |
+| `health`   | `GET /health`             |                         | `HealthReport` of the last catalog check                                                                                      |
+|            | `POST /health`            |                         | `HealthReport` with `state: "running"`; poll `GET` until done                                                                 |
+| `usage`    | `GET /usage`              |                         | `UsageReport`: counts, catalog bytes, a billing link                                                                          |
+| `links`    | `POST /items/:id/links`   | `{ days }`              | `FileLinks`: a signed query string for every file of a protected item, and when it stops working; 409 if the files are public |
+| `basemaps` | `POST /basemaps`          | `{ name, size }`        | `{ upload, url, headers? }`: PUT the `.pmtiles` file to `upload`; `url` is its address on the site (administrators)           |
 
 A `HealthReport` finding carries `severity`, `message`, and when the checker says: `rule` (the validator's id, such as `PTL-AST-010`), `fix`, `requirement` (the rule in plain words), `remediation` (`auto`, `instruct` or `external`) and `dataset`. The Catalog page grades the catalog from these and the catalog's own JSON (`gradeCatalog`).
 

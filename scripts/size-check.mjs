@@ -23,6 +23,7 @@ const external = /^(react|react-dom|maplibre-gl|pmtiles|hyparquet|hyparquet-comp
 // projection library itself is a dependency loaded only when such a raster is drawn.
 // v0.69.0 raised the map budget by 1 kB: the catalog's viewer settings now read site settings for static sites.
 // v0.70.0 raised the map and explorer budgets by 1 kB: maps translate their buttons and basemap place names.
+// v0.74.0 raised the explorer's by 1 kB: item pages offer signed links to protected files.
 const apps = [
   { name: "one button", code: `import { Button } from "@earthal-labs/regolith-ui"; export const x = Button;`, budget: 2 },
   {
@@ -33,7 +34,7 @@ const apps = [
   {
     name: "catalog explorer template",
     code: `import { CatalogExplorerApp } from "@earthal-labs/regolith-ui"; export const x = CatalogExplorerApp;`,
-    budget: 141,
+    budget: 142,
   },
   { name: "headless core", code: `import { loadCatalog } from "@earthal-labs/regolith-ui/core"; export const x = loadCatalog;`, budget: 5 },
 ];

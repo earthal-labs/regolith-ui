@@ -467,6 +467,17 @@ const messages: Messages = {
   "portal.access.useALicenceId": "Use un identificador de licencia como CC-BY-4.0.",
   "portal.access.useDomainsLikeExample": "Use dominios como example.gov, separados por comas.",
   "portal.access.whoCanJoin": "Quién puede unirse",
+  "portal.fileLinks.button": "Enlaces para programas de escritorio",
+  "portal.fileLinks.heading": "Enlaces para programas de escritorio: {name}",
+  "portal.fileLinks.intro":
+    "Estos archivos requieren iniciar sesión. Cree enlaces que los abran en herramientas que no pueden iniciar sesión, como un SIG de escritorio o scripts.",
+  "portal.fileLinks.lastFor": "Los enlaces funcionan durante",
+  "portal.fileLinks.days": "{days, plural, one {# día} other {# días}}",
+  "portal.fileLinks.make": "Crear enlaces",
+  "portal.fileLinks.done": "Listo",
+  "portal.fileLinks.noFiles": "Este conjunto de datos no enumera archivos para enlazar.",
+  "portal.fileLinks.anyoneUntil":
+    "Cualquier persona con uno de estos enlaces puede descargar ese archivo hasta el {until}, aunque el conjunto de datos deje de compartirse con ella. Compártalos solo con quienes puedan verlo.",
   "portal.activity.activity": "Actividad",
   "portal.activity.activityPages": "Páginas de actividad",
   "portal.activity.changedTheSite": "cambió el sitio",

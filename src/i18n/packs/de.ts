@@ -468,6 +468,17 @@ const messages: Messages = {
   "portal.access.useALicenceId": "Verwenden Sie eine Lizenzkennung wie CC-BY-4.0.",
   "portal.access.useDomainsLikeExample": "Verwenden Sie Domains wie example.gov, durch Kommas getrennt.",
   "portal.access.whoCanJoin": "Wer beitreten kann",
+  "portal.fileLinks.button": "Links für Desktop-Programme",
+  "portal.fileLinks.heading": "Links für Desktop-Programme: {name}",
+  "portal.fileLinks.intro":
+    "Diese Dateien erfordern eine Anmeldung. Erstellen Sie Links, die sie in Programmen öffnen, die sich nicht anmelden können, etwa Desktop-GIS oder Skripten.",
+  "portal.fileLinks.lastFor": "Links gelten",
+  "portal.fileLinks.days": "{days, plural, one {# Tag} other {# Tage}}",
+  "portal.fileLinks.make": "Links erstellen",
+  "portal.fileLinks.done": "Fertig",
+  "portal.fileLinks.noFiles": "Dieser Datensatz nennt keine Dateien zum Verlinken.",
+  "portal.fileLinks.anyoneUntil":
+    "Jede Person mit einem dieser Links kann die Datei bis {until} herunterladen, auch wenn der Datensatz nicht mehr mit ihr geteilt ist. Geben Sie sie nur an Personen weiter, die ihn sehen dürfen.",
   "portal.activity.activity": "Aktivität",
   "portal.activity.activityPages": "Aktivitätsseiten",
   "portal.activity.changedTheSite": "hat die Website geändert",
