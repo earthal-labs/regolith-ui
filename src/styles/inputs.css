@@ -316,6 +316,12 @@ fieldset.rgl-segmented {
   block-size: calc(2.25rem - 2px);
   padding-block: 0;
 }
+/* A web or email address is written left to right in every language. In a right-to-left page it keeps that order
+   ("https://" would otherwise read "//:https") and still sits at the field's starting edge, with the text around it. */
+[dir="rtl"] .rgl-textfield__box input:is([inputmode="url"], [inputmode="email"], [type="url"], [type="email"]) {
+  direction: ltr;
+  text-align: end;
+}
 .rgl-inputmsg {
   display: flex;
   align-items: flex-start;
