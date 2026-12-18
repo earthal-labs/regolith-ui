@@ -11,6 +11,8 @@ import { ErrorBoundary } from "../ui/ErrorBoundary";
 import { safeHref } from "../catalog/url";
 import { useOptionalPortal } from "../portal/PortalContext";
 import { useApplySiteBrand, useSiteBrand, useSiteFeaturedState } from "../portal/brand";
+import { StaticSiteProvider } from "../portal/StaticSite";
+import type { SiteContent } from "../catalog/siteContent";
 import { BasemapProvider, SiteBasemapSettings } from "../basemaps/BasemapContext";
 import type { BasemapSettings } from "../catalog/basemaps";
 import { viewerConfig } from "../catalog/viewer";
@@ -66,9 +68,18 @@ export interface AppBaseProps {
    * `"regolith:viewer".basemaps` fills what this leaves out; Organization > Site > Basemaps wins over both.
    */
   basemapSettings?: BasemapSettings;
+  /**
+   * The site's settings when there is no portal backend: name and logo, language, Home text, featured datasets, footer
+   * links, a banner, and map defaults (see docs/static-sites.md). The catalog's `"regolith:viewer".site` fills what this
+   * leaves out. With a portal, Organization > Site is used instead.
+   */
+  site?: SiteContent;
 }
 
-/** Passes Organization > Site > Basemaps to every map. Put it inside both the portal and the app providers. */
+/**
+ * Passes Organization > Site > Basemaps (or, without a portal, the `site` prop's map settings) to every map. Put it
+ * inside both the portal and the app providers.
+ */
 export function SiteBasemaps(): ReactElement {
   const featured = useSiteFeaturedState();
   const map = featured?.map;
@@ -156,6 +167,7 @@ function DataProvider({
   basemapSettings,
   publicBasemaps,
   awaitSiteSettings,
+  site,
   children,
 }: AppBaseProps & AppProviderExtras & { children: ReactNode }) {
   const signedFetch = useAuthFetch(authFetch);
@@ -171,9 +183,11 @@ function DataProvider({
       refresh={refresh}
       webMaps={webMaps}
     >
-      <AppBasemaps settings={basemapSettings} publicBasemaps={publicBasemaps} awaitSite={awaitSiteSettings}>
-        <ErrorBoundary fallback={(error, reset) => <AppError error={error} reset={reset} />}>{children}</ErrorBoundary>
-      </AppBasemaps>
+      <StaticSiteProvider site={site}>
+        <AppBasemaps settings={basemapSettings} publicBasemaps={publicBasemaps} awaitSite={awaitSiteSettings}>
+          <ErrorBoundary fallback={(error, reset) => <AppError error={error} reset={reset} />}>{children}</ErrorBoundary>
+        </AppBasemaps>
+      </StaticSiteProvider>
     </PortolanProvider>
   );
 }

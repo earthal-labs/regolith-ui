@@ -6,7 +6,7 @@ import { Meta } from "@storybook/addon-docs/blocks";
 
 # Reference
 
-Every component and hook the package exports (221 in all), in the groups of `src/index.ts`, with the first line of its documentation. Each component's own page has its props, what each one does, and live examples. Types and the headless helpers in `/core` are documented in their source.
+Every component and hook the package exports (223 in all), in the groups of `src/index.ts`, with the first line of its documentation. Each component's own page has its props, what each one does, and live examples. Types and the headless helpers in `/core` are documented in their source.
 
 ## Components
 
@@ -2961,6 +2961,48 @@ Whole apps from a catalog URL, and the site bar they share.
       <td>
         <a href="./index.html?path=/story/templates-embedmapapp--embed-map" target="_top">
           EmbedMapApp
+        </a>
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+## Headless core (also "@earthal-labs/regolith-ui/core"), plus the readers that load on first use
+
+<table>
+  <thead>
+    <tr>
+      <th>Export</th>
+      <th>What it is</th>
+      <th>In the gallery</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <code>StaticSiteProvider</code>
+      </td>
+      <td>
+        {"Site settings for an app without a portal backend: the catalog's "}
+        <code>{'"regolith:viewer".site'}</code>
+        {", overridden key by key by "}
+        <code>{"site"}</code>
+        {"."}
+      </td>
+      <td>
+        <a href="./index.html?path=/docs/templates-catalogexplorerapp--docs" target="_top">
+          CatalogExplorerApp
+        </a>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>useStaticSite</code>
+      </td>
+      <td>{"The site settings from props or the catalog, as the portal's featured record; null when there are none."}</td>
+      <td>
+        <a href="./index.html?path=/story/catalog-datacatalog--marketplace" target="_top">
+          DataCatalog
         </a>
       </td>
     </tr>

@@ -12,6 +12,7 @@ import { isWebMap, webMapOf } from "../catalog/webmap";
 import { SegmentedControl } from "../ui/SegmentedControl";
 import { Switch } from "../ui/Switch";
 import { TextField } from "../ui/TextField";
+import { useStaticSite } from "./StaticSite";
 import { useOptionalPortal } from "./PortalContext";
 import type { FeaturedContent, HomeContent } from "./types";
 import { useT } from "../i18n/I18n";
@@ -56,6 +57,7 @@ function rememberHome(home: HomeContent | undefined) {
 
 /** The home page's content, from the portal's featured record, with defaults from the catalog. */
 function useHome(): { featured: FeaturedContent | null; loading: boolean; cached: HomeContent | null } {
+  const fallback = useStaticSite();
   const portal = useOptionalPortal();
   const [state, setState] = useState<{ featured: FeaturedContent | null; loading: boolean }>({ featured: null, loading: !!portal });
   const [cached] = useState(() => (portal ? cachedHome() : null));
@@ -75,6 +77,8 @@ function useHome(): { featured: FeaturedContent | null; loading: boolean; cached
       live = false;
     };
   }, [adapter, version]);
+  // No portal: Home's text and featured datasets come from the app's props or the catalog.
+  if (!adapter) return { featured: fallback, loading: false, cached: null };
   return { ...state, cached };
 }
 

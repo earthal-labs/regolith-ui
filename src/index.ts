@@ -413,6 +413,7 @@ export type { EmbedMapAppProps } from "./templates/EmbedMapApp";
 // ---------------------------------------------------------------------------------------------------------------------
 
 export * from "./core";
+export { StaticSiteProvider, useStaticSite } from "./portal/StaticSite";
 export { readGeoParquet, readGeoParquetCached, mapGeometry } from "./catalog/geoparquet";
 export type { ReadGeoParquetOptions } from "./catalog/geoparquet";
 export { openParquetPager } from "./catalog/parquetPages";

@@ -2,7 +2,7 @@
 
 # Component reference
 
-Every component and hook the package exports (221 in all), in the groups of `src/index.ts`, with the first line of its documentation. Each component's own page has its props, what each one does, and live examples. Types and the headless helpers in `/core` are documented in their source.
+Every component and hook the package exports (223 in all), in the groups of `src/index.ts`, with the first line of its documentation. Each component's own page has its props, what each one does, and live examples. Types and the headless helpers in `/core` are documented in their source.
 
 ## Components
 
@@ -332,3 +332,10 @@ Whole apps from a catalog URL, and the site bar they share.
 | `DashboardApp`            | A dashboard for one dataset: search in the header, a filter on the left, the map, and headline figures and charts on the right that follow the filter and the map view.                    | [DashboardApp](https://earthal-labs.github.io/regolith-ui/?path=/story/templates-dashboardapp--dashboard)                 |
 | `StoryMapApp`             | A story map: chapters of text beside the map, and scrolling to a chapter moves the map to its view, layers and time.                                                                       | [StoryMapApp](https://earthal-labs.github.io/regolith-ui/?path=/story/templates-storymapapp--story-map)                   |
 | `EmbedMapApp`             | A bare map for other sites to show in an iframe: the layers, a legend and a link to the full map, with no header.                                                                          | [EmbedMapApp](https://earthal-labs.github.io/regolith-ui/?path=/story/templates-embedmapapp--embed-map)                   |
+
+## Headless core (also "@earthal-labs/regolith-ui/core"), plus the readers that load on first use
+
+| Export               | What it is                                                                                                                  | In the gallery                                                                                                  |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `StaticSiteProvider` | Site settings for an app without a portal backend: the catalog's `"regolith:viewer".site`, overridden key by key by `site`. | [CatalogExplorerApp](https://earthal-labs.github.io/regolith-ui/?path=/docs/templates-catalogexplorerapp--docs) |
+| `useStaticSite`      | The site settings from props or the catalog, as the portal's featured record; null when there are none.                     | [DataCatalog](https://earthal-labs.github.io/regolith-ui/?path=/story/catalog-datacatalog--marketplace)         |
