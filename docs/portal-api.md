@@ -185,6 +185,8 @@ first three; the rest touch the catalog's files, which only the backend can.
 | `usage`    | `GET /usage`              |                         | `UsageReport`: counts, catalog bytes, a billing link                                                                |
 | `basemaps` | `POST /basemaps`          | `{ name, size }`        | `{ upload, url, headers? }`: PUT the `.pmtiles` file to `upload`; `url` is its address on the site (administrators) |
 
+A `HealthReport` finding carries `severity`, `message`, and when the checker says: `rule` (the validator's id, such as `PTL-AST-010`), `fix`, `requirement` (the rule in plain words), `remediation` (`auto`, `instruct` or `external`) and `dataset`. The Catalog page grades the catalog from these and the catalog's own JSON (`gradeCatalog`).
+
 `OrganizationSettings` holds who may join (`joinDomains`: people whose verified email is at one of these domains
 become members on first sign-in, as `defaultRole`), the role invitations start with (`defaultRole`), and what new
 content gets (`defaultAccess`, `defaultLicense`), and the catalog check rules an administrator has accepted

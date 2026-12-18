@@ -6,6 +6,18 @@ All notable changes to this project are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.67.0] - 2026-12-18
+
+### Added
+
+- A catalog grade on Organization > Catalog (`gradeCatalog` in the core, `CatalogGradeCard`), after the Portolan catalog
+  rubric: an overall letter and one for each of the five areas a program can check (machine-readable metadata,
+  documentation, thumbnails and styles, names and structure, upkeep), each with what kept it from an A. The validator's
+  errors cap it at D, an unchecked catalog at C. Honesty, examples and wording are left to a person, and the card says so.
+- Health findings may carry the rule in plain words (`requirement`) and who can fix it (`remediation`), as the Portolan
+  validator reports them; the Catalog page shows the rule under each kind of finding.
+- `CatalogPanel` is exported.
+
 ## [0.66.0] - 2026-12-18
 
 ### Added

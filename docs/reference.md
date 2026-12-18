@@ -2,7 +2,7 @@
 
 # Component reference
 
-Every component and hook the package exports (218 in all), in the groups of `src/index.ts`, with the first line of its documentation. Each component's own page has its props, what each one does, and live examples. Types and the headless helpers in `/core` are documented in their source.
+Every component and hook the package exports (220 in all), in the groups of `src/index.ts`, with the first line of its documentation. Each component's own page has its props, what each one does, and live examples. Types and the headless helpers in `/core` are documented in their source.
 
 ## Components
 
@@ -74,15 +74,15 @@ The base pieces every other part is built from. None of them needs a catalog.
 
 ### Navigation
 
-| Export          | What it is                                                                      | In the gallery                                                                                                  |
-| --------------- | ------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `Tabs`          | Tabs with arrow-key navigation (WAI-ARIA tabs pattern, automatic activation).   | [Tabs](https://earthal-labs.github.io/regolith-ui/?path=/docs/components-navigation-tabs--docs)                 |
-| `Pagination`    | Previous, the page numbers and Next, centred under a list of results.           | [Pagination](https://earthal-labs.github.io/regolith-ui/?path=/docs/components-navigation-pagination--docs)     |
-| `usePaged`      | One page of a long list, and its control: members, groups, content, findings.   | [Members and groups](https://earthal-labs.github.io/regolith-ui/?path=/story/portal-members-and-groups--groups) |
-| `Stepper`       | Numbered steps of a multistep form: done, current and to come.                  | [Stepper](https://earthal-labs.github.io/regolith-ui/?path=/docs/components-navigation-stepper--docs)           |
-| `Accordion`     | A list of `AccordionItem`s that reads as one group, with a rule between items.  | [Accordion](https://earthal-labs.github.io/regolith-ui/?path=/docs/components-navigation-accordion--docs)       |
-| `AccordionItem` | One collapsible section: a heading button that shows and hides its content.     | [Accordion](https://earthal-labs.github.io/regolith-ui/?path=/docs/components-navigation-accordion--docs)       |
-| `Flow`          | Drill in from a list to one item's view and back, in place (like a panel flow). | [Flow](https://earthal-labs.github.io/regolith-ui/?path=/docs/components-navigation-flow--docs)                 |
+| Export          | What it is                                                                      | In the gallery                                                                                                            |
+| --------------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `Tabs`          | Tabs with arrow-key navigation (WAI-ARIA tabs pattern, automatic activation).   | [Tabs](https://earthal-labs.github.io/regolith-ui/?path=/docs/components-navigation-tabs--docs)                           |
+| `Pagination`    | Previous, the page numbers and Next, centred under a list of results.           | [Pagination](https://earthal-labs.github.io/regolith-ui/?path=/docs/components-navigation-pagination--docs)               |
+| `usePaged`      | One page of a long list, and its control: members, groups, content, findings.   | [Site and organization](https://earthal-labs.github.io/regolith-ui/?path=/story/portal-site-and-organization--portal-app) |
+| `Stepper`       | Numbered steps of a multistep form: done, current and to come.                  | [Stepper](https://earthal-labs.github.io/regolith-ui/?path=/docs/components-navigation-stepper--docs)                     |
+| `Accordion`     | A list of `AccordionItem`s that reads as one group, with a rule between items.  | [Accordion](https://earthal-labs.github.io/regolith-ui/?path=/docs/components-navigation-accordion--docs)                 |
+| `AccordionItem` | One collapsible section: a heading button that shows and hides its content.     | [Accordion](https://earthal-labs.github.io/regolith-ui/?path=/docs/components-navigation-accordion--docs)                 |
+| `Flow`          | Drill in from a list to one item's view and back, in place (like a panel flow). | [Flow](https://earthal-labs.github.io/regolith-ui/?path=/docs/components-navigation-flow--docs)                           |
 
 ### Data display
 
@@ -279,6 +279,8 @@ Members, roles, groups, sharing and the site's own pages, with a backend through
 | `SiteSettings`        | Organization > Site in one short form (needs "portal:configure"): the brand (name, logo, tab icon, colour), the Home page's words and switches, and what is featured.                                                                          | [Site and organization](https://earthal-labs.github.io/regolith-ui/?path=/story/portal-site-and-organization--portal-app) |
 | `BrandImageField`     | A picture as an address, or a small file read in as a data: image (kept with the site's settings).                                                                                                                                             | [Site and organization](https://earthal-labs.github.io/regolith-ui/?path=/story/portal-site-and-organization--portal-app) |
 | `AccentPicker`        | The accent colour: a row of ready-made swatches, or any colour.                                                                                                                                                                                | [Site and organization](https://earthal-labs.github.io/regolith-ui/?path=/story/portal-site-and-organization--portal-app) |
+| `CatalogPanel`        | Organization > Catalog (needs "portal:configure"): what the organization holds (the adapter's usage) and the last Portolan check of the catalog, with Check now (catalogHealth and checkCatalog).                                              | [Site and organization](https://earthal-labs.github.io/regolith-ui/?path=/story/portal-site-and-organization--portal-app) |
+| `CatalogGradeCard`    | The catalog's automatic grade, with each area's letter and what kept it from an A.                                                                                                                                                             | [Site and organization](https://earthal-labs.github.io/regolith-ui/?path=/story/portal-site-and-organization--portal-app) |
 | `useSiteBrand`        | The site's brand an administrator set on Organization > Site (name, logo, favicon, accent), or `{}` without a portal.                                                                                                                          | [DataCatalog](https://earthal-labs.github.io/regolith-ui/?path=/story/catalog-datacatalog--marketplace)                   |
 | `useApplySiteBrand`   | Puts the brand on the document: the browser tab's title and icon, and the accent colour's custom properties on :root.                                                                                                                          | [Site and organization](https://earthal-labs.github.io/regolith-ui/?path=/story/portal-site-and-organization--portal-app) |
 | `SiteBanner`          | The organization's banner (Organization > Site > Banner) under the site bar on every page, while it is on and inside its showing window.                                                                                                       | [Site and organization](https://earthal-labs.github.io/regolith-ui/?path=/story/portal-site-and-organization--portal-app) |

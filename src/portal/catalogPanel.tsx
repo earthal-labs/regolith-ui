@@ -1,6 +1,8 @@
 import { AlertTriangle, CheckCircle2, Info, RefreshCw, XCircle } from "lucide-react";
 import { useEffect, type ReactElement } from "react";
+import { gradeCatalog } from "../catalog/grade";
 import { formatBytes } from "../catalog/render";
+import { CatalogGradeCard } from "./catalogGrade";
 import { useOptionalPortolan } from "../context/PortolanContext";
 import { Notice } from "../layout/feedback";
 import { ActionButton } from "../ui/ActionButton";
@@ -217,6 +219,13 @@ export function CatalogPanel({ headingLevel = 2, className }: CatalogPanelProps)
             ) : null}
           </div>
           {health.error ? <Notice kind="error">{health.error}</Notice> : null}
+          {portolan?.catalog && health.data && !running ? (
+            <CatalogGradeCard
+              grade={gradeCatalog(portolan.catalog, health.data.checked ? open : null)}
+              titleOf={(id) => title(id || undefined)}
+              headingLevel={headingLevel === 2 ? 3 : 4}
+            />
+          ) : null}
           {health.data?.state === "failed" && health.data.error ? <Notice kind="error">{health.data.error}</Notice> : null}
           {health.loading && !health.data ? (
             <Skeleton shape="rect" height="10rem" />
@@ -252,6 +261,12 @@ export function CatalogPanel({ headingLevel = 2, className }: CatalogPanelProps)
                       children: (
                         <>
                           {g.fix ? <p className="rgl-health__fix">{g.fix}</p> : null}
+                          {g.findings[0]?.requirement ? (
+                            <p className="rgl-health__rule rgl-muted">
+                              {t("portal.grade.rule", { requirement: g.findings[0].requirement })}
+                              {rule ? ` (${rule})` : ""}
+                            </p>
+                          ) : null}
                           <PagedRows label={g.title} items={rows} />
                           {canAccept && rule ? (
                             <div className="rgl-health__accept">

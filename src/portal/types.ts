@@ -311,6 +311,10 @@ export interface HealthFinding {
   fix?: string;
   /** The dataset (collection id) it is about, or none for the catalog itself. */
   dataset?: string;
+  /** The rule in plain words, when the checker says (Portolan's validator gives one per rule). */
+  requirement?: string;
+  /** Who can fix it: the checker itself ("auto"), the publisher following the fix ("instruct"), or someone else ("external"). */
+  remediation?: "auto" | "instruct" | "external";
 }
 
 export interface HealthReport {
