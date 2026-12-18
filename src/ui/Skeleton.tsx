@@ -34,8 +34,8 @@ export interface EmptyStateProps {
   icon?: ReactNode;
   /** One short line on what is empty: "No datasets yet". */
   heading: ReactNode;
-  /** Heading level for its title (2 to 6), to fit the outline of the page around it. */
-  headingLevel?: 2 | 3 | 4;
+  /** Heading level for its title, to fit the outline of the page around it (1 when the state is the whole page). */
+  headingLevel?: 1 | 2 | 3 | 4;
   /** What to do about it: a sentence, a button or both. */
   children?: ReactNode;
   /** A button or link that gets the person out of the empty state ("Clear filters"). */

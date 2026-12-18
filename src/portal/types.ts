@@ -173,7 +173,27 @@ export interface FeaturedContent {
    * only administrators get it back while it is off. Left out of a save, the current one is kept.
    */
   banner?: BannerContent;
+  /** The site's own words for its error pages, by kind. Empty ones keep the library's. Left out of a save, the current ones are kept. */
+  errors?: ErrorPagesText;
 }
+
+/**
+ * The error pages a site shows, with the HTTP status each stands for: `notFound` (404: missing, or not shared with the
+ * visitor; the same page for both, so a link gives nothing away), `signIn` (401: a page only members can open),
+ * `noAccess` (403: a page the visitor's role doesn't include, such as Organization) and `error` (500: the catalog or
+ * the site's server couldn't be reached).
+ */
+export type ErrorPageKind = "notFound" | "signIn" | "noAccess" | "error";
+
+/** An administrator's words for one error page. Plain text. */
+export interface ErrorPageText {
+  /** The heading, at most 80 characters. */
+  title?: string;
+  /** One or two sentences under it, at most 280 characters. */
+  message?: string;
+}
+
+export type ErrorPagesText = Partial<Record<ErrorPageKind, ErrorPageText>>;
 
 /** How serious a site banner is: its colour and icon. */
 export type BannerTone = "info" | "warning" | "critical";
