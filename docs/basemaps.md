@@ -7,7 +7,7 @@ free public basemaps are offered too. The basemap list (`BasemapGallery`) shows 
 
 The first that sets a field wins:
 
-1. Organization > Site > Basemaps, for apps with a portal (administrators only).
+1. Organization > Site > Maps (Defaults and basemaps), for apps with a portal (administrators only).
 2. The app's `basemapSettings` prop.
 3. The catalog's `"regolith:viewer".basemaps`, for a site with no backend ([catalog-conventions.md](catalog-conventions.md#regolithviewer)).
 

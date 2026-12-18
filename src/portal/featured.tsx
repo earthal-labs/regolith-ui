@@ -146,7 +146,7 @@ export interface FeaturedPicksProps {
   /** Called with the new picks, or a function from the old ones to the new. */
   onChange: (next: Featured | ((d: Featured) => Featured)) => void;
   /** Heading level of "Featured datasets" and "Featured groups". Default 3. */
-  headingLevel?: 3 | 4;
+  headingLevel?: 3 | 4 | 5;
 }
 
 /** The featured groups, in order: move up or down, remove, or add one that everyone can see. Their items are what is featured. */
@@ -158,7 +158,7 @@ export function FeaturedPicks({ value: draft, onChange: setDraft, headingLevel =
   const groupOptions = (groups.data ?? [])
     .filter((g) => g.access === "public" && !draft.groups.includes(g.id) && g.title.toLowerCase().includes(groupQuery.trim().toLowerCase()))
     .slice(0, 20);
-  const H2 = `h${headingLevel}` as "h3" | "h4";
+  const H2 = `h${headingLevel}` as "h3" | "h4" | "h5";
   return (
     <div className="rgl-featurededit__col">
       <H2 className="rgl-visually-hidden">{t("portal.site.featuredGroups")}</H2>

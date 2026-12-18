@@ -320,9 +320,10 @@ const ERROR_KINDS: { kind: ErrorPageKind; label: MessageKey; title: MessageKey; 
 const sameBox = (a?: number[], b?: number[]) => !!a && !!b && a.length === b.length && a.every((v, i) => Math.abs(v - b[i]!) < 1e-9);
 
 /**
- * Organization > Site in one short form (needs "portal:configure"): the brand (name, logo, tab icon, colour), the Home
- * page's words and switches, and what is featured. One skeleton while it loads, one Save for all of it. The page
- * previews the brand as you change it; Preview Home shows the Home page as a laptop would.
+ * Organization > Site in one form (needs "portal:configure"), grouped as Identity (brand and organization, language),
+ * Pages (Home page with its featured groups, banner, footer links, error pages) and Maps (defaults and basemaps). One skeleton while
+ * it loads, one Save for all of it. The page previews the brand as you change it; Preview Home shows the Home page as a
+ * laptop would.
  */
 export function SiteSettings({ homeDefaults, headingLevel = 2, basemaps = DEFAULT_BASEMAPS, className }: SiteSettingsProps): ReactElement | null {
   const t = useT();
@@ -410,31 +411,67 @@ export function SiteSettings({ homeDefaults, headingLevel = 2, basemaps = DEFAUL
   const offered = catalog?.languages ?? [];
   const pickable = menuLanguages(INTERFACE_LANGUAGES, offered);
   const featuring = home.featured !== false;
+  // Three topics, each a box of sections: who the site is for, what its pages say, how its maps open.
   const sub = Math.min(headingLevel + 1, 4) as 3 | 4;
+  const inner = Math.min(sub + 2, 5) as 5;
+  const Hs = `h${inner}` as "h5";
+  const identity = t("portal.site.groupIdentity");
+  const pages = t("portal.site.groupPages");
+  const mapsGroup = t("portal.site.maps");
   const sections: FormSection[] = [
     {
-      id: "banner",
-      title: t("portal.site.banner"),
-      preview: bannerSummary(banner, t),
-      invalid: bannerBad,
-      children: <BannerFields value={banner} onChange={(b) => setDraft((d) => ({ ...d, banner: b }))} />,
-    },
-    {
       id: "brand",
-      title: t("portal.site.brand"),
-      preview: site.name || fallbackName,
-      invalid: [site.logo, site.favicon].some((v) => !!v?.trim() && !brandImageOk(v.trim())),
+      group: identity,
+      title: t("portal.site.brandAndOrganization"),
+      preview: [site.name || fallbackName, profile.name].filter(Boolean).join(" · "),
+      invalid: [site.logo, site.favicon].some((v) => !!v?.trim() && !brandImageOk(v.trim())) || !!profileBad.email || !!profileBad.url,
       children: (
-        <div className="rgl-sitesettings__grid">
-          <TextField label={t("portal.site.siteName")} value={site.name ?? ""} onChange={(name) => setSite({ name })} placeholder={fallbackName} />
-          <AccentPicker value={site.accent} onChange={(accent) => setSite({ accent })} hex={false} hint={null} />
-          <BrandImageField label={t("portal.site.logo")} value={site.logo ?? ""} onChange={(logo) => setSite({ logo })} />
-          <BrandImageField label={t("portal.site.tabIcon")} value={site.favicon ?? ""} onChange={(favicon) => setSite({ favicon })} shape="icon" />
-        </div>
+        <>
+          <div className="rgl-sitesettings__grid">
+            <TextField label={t("portal.site.siteName")} value={site.name ?? ""} onChange={(name) => setSite({ name })} placeholder={fallbackName} />
+            <AccentPicker value={site.accent} onChange={(accent) => setSite({ accent })} hex={false} hint={null} />
+            <BrandImageField label={t("portal.site.logo")} value={site.logo ?? ""} onChange={(logo) => setSite({ logo })} />
+            <BrandImageField label={t("portal.site.tabIcon")} value={site.favicon ?? ""} onChange={(favicon) => setSite({ favicon })} shape="icon" />
+          </div>
+          <Hs className="rgl-sitesettings__subhead">{t("portal.site.contactAndCredit")}</Hs>
+          <div className="rgl-sitesettings__grid">
+            <TextField
+              label={t("portal.site.organizationName")}
+              value={profile.name ?? ""}
+              onChange={(name) => setProfile({ name })}
+              placeholder={t("portal.site.cityOfExample")}
+            />
+            <TextField
+              label={t("portal.site.contactEmail")}
+              value={profile.email ?? ""}
+              onChange={(email) => setProfile({ email })}
+              inputMode="email"
+              placeholder="data@example.gov"
+              status={profileBad.email ? "invalid" : "idle"}
+              message={profileBad.email ? t("portal.site.enterAnAddressLike") : undefined}
+            />
+            <TextField
+              label={t("portal.site.website")}
+              value={profile.url ?? ""}
+              onChange={(url) => setProfile({ url })}
+              inputMode="url"
+              placeholder="https://example.gov"
+              status={profileBad.url ? "invalid" : "idle"}
+              message={profileBad.url ? t("portal.settings.useAnHttpsAddress") : undefined}
+            />
+            <TextField
+              label={t("portal.site.creditLine")}
+              value={profile.credit ?? ""}
+              onChange={(credit) => setProfile({ credit })}
+              placeholder={t("portal.site.dataCityOfExample")}
+            />
+          </div>
+        </>
       ),
     },
     {
       id: "language",
+      group: identity,
       title: t("app.language"),
       preview: site.language && site.language !== "auto" ? languageName({ code: site.language }) : t("portal.site.visitorsBrowser"),
       children: (
@@ -467,49 +504,15 @@ export function SiteSettings({ homeDefaults, headingLevel = 2, basemaps = DEFAUL
       ),
     },
     {
-      id: "organization",
-      title: t("site.organization"),
-      preview: profile.name,
-      invalid: !!profileBad.email || !!profileBad.url,
-      children: (
-        <div className="rgl-sitesettings__grid">
-          <TextField
-            label={t("catalog.sortName")}
-            value={profile.name ?? ""}
-            onChange={(name) => setProfile({ name })}
-            placeholder={t("portal.site.cityOfExample")}
-          />
-          <TextField
-            label={t("portal.site.contactEmail")}
-            value={profile.email ?? ""}
-            onChange={(email) => setProfile({ email })}
-            inputMode="email"
-            placeholder="data@example.gov"
-            status={profileBad.email ? "invalid" : "idle"}
-            message={profileBad.email ? t("portal.site.enterAnAddressLike") : undefined}
-          />
-          <TextField
-            label={t("portal.site.website")}
-            value={profile.url ?? ""}
-            onChange={(url) => setProfile({ url })}
-            inputMode="url"
-            placeholder="https://example.gov"
-            status={profileBad.url ? "invalid" : "idle"}
-            message={profileBad.url ? t("portal.settings.useAnHttpsAddress") : undefined}
-          />
-          <TextField
-            label={t("portal.site.creditLine")}
-            value={profile.credit ?? ""}
-            onChange={(credit) => setProfile({ credit })}
-            placeholder={t("portal.site.dataCityOfExample")}
-          />
-        </div>
-      ),
-    },
-    {
       id: "home",
+      group: pages,
       title: t("portal.site.homePage"),
-      preview: home.title || homeDefaults?.title || fallbackName,
+      preview: [
+        home.title || homeDefaults?.title || fallbackName,
+        featuring && draft.groups.length ? t("portal.site.groupCount", { n: draft.groups.length }) : null,
+      ]
+        .filter(Boolean)
+        .join(" · "),
       invalid: imageBad,
       children: (
         <>
@@ -554,77 +557,21 @@ export function SiteSettings({ homeDefaults, headingLevel = 2, basemaps = DEFAUL
               {t("portal.site.previewHome")}
             </Button>
           </div>
+          {featuring ? <FeaturedPicks value={draft} onChange={setDraft} headingLevel={inner} /> : null}
         </>
       ),
     },
-    // Only while Home shows featured groups.
-    ...(featuring
-      ? [
-          {
-            id: "featured",
-            title: t("portal.site.featuredGroups"),
-            preview: draft.groups.length ? t("portal.site.groupCount", { n: draft.groups.length }) : undefined,
-            children: <FeaturedPicks value={draft} onChange={setDraft} headingLevel={sub} />,
-          },
-        ]
-      : []),
     {
-      id: "basemaps",
-      title: t("basemaps.title"),
-      preview: [ownBasemaps.length ? t("basemaps.count", { n: ownBasemaps.length }) : null, onlineBasemaps ? t("basemaps.onlineToo") : t("basemaps.ownOnly")]
-        .filter(Boolean)
-        .join(" · "),
-      invalid: basemapsBad,
-      children: (
-        <BasemapsFields
-          value={mapDefs}
-          onChange={setMap}
-          bbox={mapDefs.bbox ?? (placed.find((c) => c.bbox)?.bbox as MapDefaults["bbox"])}
-          upload={adapter.uploadBasemap?.bind(adapter)}
-          headingLevel={sub === 3 ? 3 : 4}
-        />
-      ),
-    },
-    {
-      id: "maps",
-      title: t("portal.site.maps"),
-      preview: [basemapTitle, mapDefs.units === "imperial" ? t("measure.imperial") : t("measure.metric")].filter(Boolean).join(" · "),
-      children: (
-        <div className="rgl-sitesettings__grid">
-          <Select
-            label={t("basemap.label")}
-            value={
-              basemapChoices.some((b) => b.id === mapDefs.basemap)
-                ? mapDefs.basemap!
-                : ((basemapChoices.find((b) => basemaps.some((p) => p.id === b.id && p.online)) ?? basemapChoices[0])?.id ?? "")
-            }
-            onChange={(basemap) => setMap({ basemap })}
-            options={basemapChoices.map((b) => ({ value: b.id, label: b.title }))}
-          />
-          <Select
-            label={t("portal.site.opensOn")}
-            value={startAt}
-            onChange={(id) => setMap({ bbox: id ? (placed.find((c) => c.id === id)?.bbox as MapDefaults["bbox"]) : undefined })}
-            options={[
-              { value: "", label: t("portal.site.allTheData") },
-              ...(startAt === "custom" ? [{ value: "custom", label: t("portal.site.theAreaSetBefore") }] : []),
-              ...placed.map((c) => ({ value: c.id, label: c.title })),
-            ]}
-          />
-          <SegmentedControl
-            label={t("measure.units")}
-            options={[
-              { value: "metric", label: t("measure.metric") },
-              { value: "imperial", label: t("measure.imperial") },
-            ]}
-            value={mapDefs.units ?? "metric"}
-            onChange={(units) => setMap({ units })}
-          />
-        </div>
-      ),
+      id: "banner",
+      group: pages,
+      title: t("portal.site.banner"),
+      preview: bannerSummary(banner, t),
+      invalid: bannerBad,
+      children: <BannerFields value={banner} onChange={(b) => setDraft((d) => ({ ...d, banner: b }))} />,
     },
     {
       id: "footer",
+      group: pages,
       title: t("portal.site.footerLinks"),
       preview: footerOf(links)
         .map((l) => l.label)
@@ -670,6 +617,7 @@ export function SiteSettings({ homeDefaults, headingLevel = 2, basemaps = DEFAUL
     },
     {
       id: "errors",
+      group: pages,
       title: t("portal.site.errorPages"),
       preview: ownErrors ? t("portal.site.errorOwn") : t("portal.site.errorStandard"),
       children: (
@@ -697,6 +645,62 @@ export function SiteSettings({ homeDefaults, headingLevel = 2, basemaps = DEFAUL
             </fieldset>
           ))}
         </div>
+      ),
+    },
+    {
+      id: "maps",
+      group: mapsGroup,
+      title: t("portal.site.mapDefaultsAndBasemaps"),
+      preview: [
+        basemapTitle,
+        mapDefs.units === "imperial" ? t("measure.imperial") : t("measure.metric"),
+        ownBasemaps.length ? t("basemaps.count", { n: ownBasemaps.length }) : null,
+      ]
+        .filter(Boolean)
+        .join(" · "),
+      invalid: basemapsBad,
+      children: (
+        <>
+          <div className="rgl-sitesettings__grid">
+            <Select
+              label={t("basemap.label")}
+              value={
+                basemapChoices.some((b) => b.id === mapDefs.basemap)
+                  ? mapDefs.basemap!
+                  : ((basemapChoices.find((b) => basemaps.some((p) => p.id === b.id && p.online)) ?? basemapChoices[0])?.id ?? "")
+              }
+              onChange={(basemap) => setMap({ basemap })}
+              options={basemapChoices.map((b) => ({ value: b.id, label: b.title }))}
+            />
+            <Select
+              label={t("portal.site.opensOn")}
+              value={startAt}
+              onChange={(id) => setMap({ bbox: id ? (placed.find((c) => c.id === id)?.bbox as MapDefaults["bbox"]) : undefined })}
+              options={[
+                { value: "", label: t("portal.site.allTheData") },
+                ...(startAt === "custom" ? [{ value: "custom", label: t("portal.site.theAreaSetBefore") }] : []),
+                ...placed.map((c) => ({ value: c.id, label: c.title })),
+              ]}
+            />
+            <SegmentedControl
+              label={t("measure.units")}
+              options={[
+                { value: "metric", label: t("measure.metric") },
+                { value: "imperial", label: t("measure.imperial") },
+              ]}
+              value={mapDefs.units ?? "metric"}
+              onChange={(units) => setMap({ units })}
+            />
+          </div>
+          <Hs className="rgl-sitesettings__subhead">{t("basemaps.title")}</Hs>
+          <BasemapsFields
+            value={mapDefs}
+            onChange={setMap}
+            bbox={mapDefs.bbox ?? (placed.find((c) => c.bbox)?.bbox as MapDefaults["bbox"])}
+            upload={adapter.uploadBasemap?.bind(adapter)}
+            headingLevel={inner}
+          />
+        </>
       ),
     },
   ];

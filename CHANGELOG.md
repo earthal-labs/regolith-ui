@@ -6,6 +6,25 @@ All notable changes to this project are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.77.0] - 2026-12-18
+
+### Changed
+
+- Organization > Site is grouped into Identity (Brand and organization, Language), Pages (Home page, Banner, Footer
+  links, Error pages) and Maps (Defaults and basemaps): ten sections become seven. Brand and the organization's profile are one
+  section, featured groups live inside Home page, and map defaults and basemaps are one section. Same settings, same
+  stored JSON. `FormSection.group` boxes sections by group under a heading.
+- Organization > Status has one health card: the catalog check's findings sit under the rubric area each counts against
+  (`findingArea`), instead of a second list below the grade. Check warnings lower that area, not always
+  machine-readable metadata.
+- The grade counts a declared default look (`regolith:symbology`, a `regolith:join` colour, `regolith:wind`) as a
+  default style.
+
+### Added
+
+- "Save drawn thumbnails" on the health card: draws each missing thumbnail the way the cards do and saves it through
+  `PortalAdapter.updateItemThumbnail`.
+
 ## [0.76.0] - 2026-12-18
 
 ### Added
