@@ -6,6 +6,13 @@ All notable changes to this project are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.80.1] - 2026-12-18
+
+### Fixed
+
+- In a right-to-left page, a text field for a web or email address (`inputMode` or `type` `url` / `email`) keeps the
+  address left to right: a `https://` placeholder read `//:https`.
+
 ## [0.80.0] - 2026-12-18
 
 ### Added
