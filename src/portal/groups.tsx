@@ -21,6 +21,8 @@ import { usePortal, usePortalQuery } from "./PortalContext";
 import { accessLabel, can, canManageGroup } from "./privileges";
 import type { Access, GroupMember, JoinPolicy, NewGroup, PortalGroup } from "./types";
 import { Button } from "../ui/Button";
+import { useT } from "../i18n/I18n";
+import type { MessageKey } from "../i18n/messages";
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
@@ -86,6 +88,7 @@ export interface GroupsBrowserProps {
  * group button for roles that may create one. Groups the person can't see are never listed or counted.
  */
 export function GroupsBrowser({ groupHref, onOpenGroup, onCreated, headingLevel = 3, title, className }: GroupsBrowserProps) {
+  const t = useT();
   const { self, can: allowed } = usePortal();
   const [chosen, setScope] = useState<"mine" | "all" | null>(null);
   // Signed-in people start on their own groups; the choice waits until we know who they are.
@@ -99,17 +102,17 @@ export function GroupsBrowser({ groupHref, onOpenGroup, onCreated, headingLevel 
     const q = text.trim().toLowerCase();
     return (groups.data ?? []).filter((g) => !q || `${g.title} ${g.summary ?? ""} ${(g.tags ?? []).join(" ")}`.toLowerCase().includes(q));
   }, [groups.data, text]);
-  const paged = usePaged(shown, 12, "Group pages", `${scope}:${text}`);
+  const paged = usePaged(shown, 12, t("portal.groups.groupPages"), `${scope}:${text}`);
 
   const create = allowed("groups:create") ? (
     <Button variant="primary" onClick={() => setCreating(true)} icon={<Plus size={16} aria-hidden="true" />}>
-      Create group
+      {t("portal.groups.createGroup")}
     </Button>
   ) : null;
   return (
     <section
       className={["rgl-groups", className].filter(Boolean).join(" ")}
-      aria-label={title ? undefined : "Groups"}
+      aria-label={title ? undefined : t("app.groups")}
       aria-labelledby={title ? titleId : undefined}
     >
       {title ? <PageHeader id={titleId} title={title} count={groups.data ? shown.length : undefined} actions={create} /> : null}
@@ -126,17 +129,24 @@ export function GroupsBrowser({ groupHref, onOpenGroup, onCreated, headingLevel 
           <div className="rgl-groups__toolbar">
             {self ? (
               <SegmentedControl
-                label="Show"
+                label={t("portal.groups.show")}
                 hideLabel
                 options={[
-                  { value: "mine", label: "My groups" },
-                  { value: "all", label: "All groups" },
+                  { value: "mine", label: t("portal.groups.myGroups") },
+                  { value: "all", label: t("portal.groups.allGroups") },
                 ]}
                 value={scope}
                 onChange={setScope}
               />
             ) : null}
-            <SearchBox size="lg" className="rgl-groups__search" label="Search groups" value={text} onChange={setText} placeholder="Search groups" />
+            <SearchBox
+              size="lg"
+              className="rgl-groups__search"
+              label={t("portal.groups.searchGroups")}
+              value={text}
+              onChange={setText}
+              placeholder={t("portal.groups.searchGroups")}
+            />
             {title ? null : create}
           </div>
           {groups.error ? <Notice kind="error">{groups.error}</Notice> : null}
@@ -160,9 +170,9 @@ export function GroupsBrowser({ groupHref, onOpenGroup, onCreated, headingLevel 
           ) : (
             <EmptyState
               icon={<Users size={28} />}
-              heading={text ? "No groups match" : mine ? "You aren't in any groups" : "No groups yet"}
+              heading={text ? t("portal.groups.noGroupsMatch") : mine ? t("portal.groups.youArentInAny") : t("portal.groups.noGroupsYet")}
               headingLevel={headingLevel}
-              action={mine && !text ? <Button onClick={() => setScope("all")}>Browse all groups</Button> : undefined}
+              action={mine && !text ? <Button onClick={() => setScope("all")}>{t("portal.groups.browseAllGroups")}</Button> : undefined}
             ></EmptyState>
           )}
         </Fragment>
@@ -192,6 +202,7 @@ export interface GroupFormDialogProps {
 
 /** Create a group, or change one's name, summary, description, who can find it and how people join. */
 export function GroupFormDialog({ open, onClose, group, onSaved }: GroupFormDialogProps) {
+  const t = useT();
   const { adapter, changed, refresh } = usePortal();
   const blank: NewGroup = { title: "", summary: "", description: "", access: "org", join: "invite" };
   const [form, setForm] = useState<NewGroup>(blank);
@@ -232,21 +243,21 @@ export function GroupFormDialog({ open, onClose, group, onSaved }: GroupFormDial
   };
 
   const accessHints: Record<Access, string> = {
-    private: "Only its members can find it.",
-    org: "Anyone signed in to the organization can find it.",
-    public: "Anyone can find it, signed in or not.",
+    private: t("portal.groups.onlyItsMembersCan"),
+    org: t("portal.groups.anyoneSignedInTo"),
+    public: t("portal.groups.anyoneCanFindIt"),
   };
   const joinHints: Record<JoinPolicy, string> = {
-    invite: "Its owner and managers add people.",
-    open: "Anyone who can find it can join.",
+    invite: t("portal.groups.itsOwnerAndManagers"),
+    open: t("portal.groups.anyoneWhoCanFind"),
   };
 
   return (
     <Dialog
       open={open}
       onClose={onClose}
-      heading={group ? "Group settings" : "Create group"}
-      footer={<FormActions onCancel={onClose} onSave={save} saveLabel={group ? "Save" : "Create group"} />}
+      heading={group ? t("portal.groups.groupSettings") : t("portal.groups.createGroup")}
+      footer={<FormActions onCancel={onClose} onSave={save} saveLabel={group ? t("form.save") : t("portal.groups.createGroup")} />}
     >
       <form
         className="rgl-form"
@@ -256,33 +267,33 @@ export function GroupFormDialog({ open, onClose, group, onSaved }: GroupFormDial
         }}
       >
         <TextField
-          label="Name"
+          label={t("catalog.sortName")}
           value={form.title}
           onChange={(v) => set("title", v)}
           required
           onBlur={() => setTouched(true)}
           status={touched && titleMissing ? "invalid" : undefined}
-          message={touched && titleMissing ? "Give the group a name." : undefined}
+          message={touched && titleMissing ? t("portal.groups.giveTheGroupA") : undefined}
         />
-        <TextField label="Summary" value={form.summary ?? ""} onChange={(v) => set("summary", v)} />
-        <TextField label="Description" multiline value={form.description ?? ""} onChange={(v) => set("description", v)} />
+        <TextField label={t("app.summary")} value={form.summary ?? ""} onChange={(v) => set("summary", v)} />
+        <TextField label={t("fields.description")} multiline value={form.description ?? ""} onChange={(v) => set("description", v)} />
         <RadioGroup
           variant="cards"
           size="sm"
-          label="Who can find it"
+          label={t("portal.groups.whoCanFindIt")}
           value={form.access}
           onChange={(a) => set("access", a)}
-          options={(["private", "org", "public"] as Access[]).map((a) => ({ value: a, label: accessLabel(a, "group"), description: accessHints[a] }))}
+          options={(["private", "org", "public"] as Access[]).map((a) => ({ value: a, label: accessLabel(a, "group", t), description: accessHints[a] }))}
         />
         <RadioGroup
           variant="cards"
           size="sm"
-          label="How people join"
+          label={t("portal.groups.howPeopleJoin")}
           value={form.join}
           onChange={(j) => set("join", j)}
           options={(["invite", "open"] as JoinPolicy[]).map((j) => ({
             value: j,
-            label: j === "invite" ? "By invitation" : "Anyone can join",
+            label: j === "invite" ? t("portal.GroupPage.byInvitation") : t("portal.GroupPage.anyoneCanJoin"),
             description: joinHints[j],
           }))}
         />
@@ -301,13 +312,18 @@ export interface GroupMembersProps {
   className?: string;
 }
 
-const GROUP_ROLE_LABEL = { owner: "Owner", manager: "Manager", member: "Member" } as const;
+const GROUP_ROLE_LABEL: Record<"owner" | "manager" | "member", MessageKey> = {
+  owner: "item.owner",
+  manager: "portal.groups.manager",
+  member: "portal.groups.member",
+};
 
 /**
  * A group's members. Its owner and managers can add organization members, make someone a manager, and remove people.
  * Anyone in it can leave (except the owner).
  */
 export function GroupMembers({ groupId, headingLevel = 3, className }: GroupMembersProps) {
+  const t = useT();
   const { adapter, self, changed, refresh } = usePortal();
   const group = usePortalQuery((a) => a.getGroup(groupId), [groupId]);
   const members = usePortalQuery((a) => a.groupMembers(groupId), [groupId]);
@@ -315,7 +331,7 @@ export function GroupMembers({ groupId, headingLevel = 3, className }: GroupMemb
   const [adding, setAdding] = useState(false);
   const [removing, setRemoving] = useState<GroupMember | null>(null);
   const H = `h${headingLevel}` as "h2" | "h3" | "h4";
-  const page = usePaged(members.data ?? [], 20, "Member pages", groupId);
+  const page = usePaged(members.data ?? [], 20, t("portal.groups.memberPages"), groupId);
 
   const manage = !!group.data && canManageGroup(self, group.data, members.data);
   const isMember = !!self && !!members.data?.some((m) => m.user.id === self.id);
@@ -329,28 +345,29 @@ export function GroupMembers({ groupId, headingLevel = 3, className }: GroupMemb
     }
   };
 
-  if (!group.loading && !group.data) return <Notice kind="error">That group doesn't exist or isn't shared with you.</Notice>;
+  if (!group.loading && !group.data) return <Notice kind="error">{t("portal.groups.thatGroupDoesntExist")}</Notice>;
 
   return (
     <section className={["rgl-members", className].filter(Boolean).join(" ")} aria-labelledby={`${groupId}-members`}>
       <div className="rgl-members__head">
         <H id={`${groupId}-members`} className="rgl-members__title">
-          Members{members.data ? <span className="rgl-members__count"> ({members.data.length})</span> : null}
+          {t("portal.organization.members")}
+          {members.data ? <span className="rgl-members__count"> ({members.data.length})</span> : null}
         </H>
         <div className="rgl-members__actions">
           {manage ? (
             <Button onClick={() => setAdding(true)} icon={<UserPlus size={16} aria-hidden="true" />}>
-              Add members
+              {t("portal.groups.addMembers")}
             </Button>
           ) : null}
           {group.data && self && !isMember && group.data.join === "open" && can(self, "groups:join") ? (
-            <ActionButton kind="primary" onClick={() => run(() => adapter.joinGroup(groupId).then(refresh))} busyLabel="Joining">
-              Join group
+            <ActionButton kind="primary" onClick={() => run(() => adapter.joinGroup(groupId).then(refresh))} busyLabel={t("portal.access.joining")}>
+              {t("portal.groups.joinGroup")}
             </ActionButton>
           ) : null}
           {group.data && self && isMember && group.data.owner !== self.id ? (
-            <ActionButton onClick={() => run(() => adapter.leaveGroup(groupId).then(refresh))} busyLabel="Leaving">
-              Leave group
+            <ActionButton onClick={() => run(() => adapter.leaveGroup(groupId).then(refresh))} busyLabel={t("portal.groups.leaving")}>
+              {t("portal.groups.leaveGroup")}
             </ActionButton>
           ) : null}
         </div>
@@ -362,25 +379,25 @@ export function GroupMembers({ groupId, headingLevel = 3, className }: GroupMemb
         <>
           <ul className="rgl-people">
             {page.items.map((m) => {
-              const name = m.user.name ?? m.user.email ?? "Unnamed member";
+              const name = m.user.name ?? m.user.email ?? t("portal.groups.unnamedMember");
               const editable = manage && m.role !== "owner" && m.user.id !== self?.id;
               return (
                 <li key={m.user.id} className="rgl-people__row">
                   <Avatar name={name} src={m.user.imageUrl} size="sm" decorative />
                   <span className="rgl-people__name">
                     {name}
-                    {m.user.id === self?.id ? <span className="rgl-muted"> (you)</span> : null}
+                    {m.user.id === self?.id ? <span className="rgl-muted"> {t("portal.you")}</span> : null}
                   </span>
-                  <span className="rgl-people__role">{GROUP_ROLE_LABEL[m.role]}</span>
+                  <span className="rgl-people__role">{t(GROUP_ROLE_LABEL[m.role])}</span>
                   {editable ? (
                     <Dropdown
-                      label={`Change ${name}`}
+                      label={t("portal.groups.change", { name })}
                       trigger={<MoreHorizontal size={18} aria-hidden="true" />}
                       items={[
                         m.role === "member"
-                          ? { label: "Make manager", onSelect: () => void run(() => adapter.setGroupMemberRole(groupId, m.user.id, "manager")) }
-                          : { label: "Make member", onSelect: () => void run(() => adapter.setGroupMemberRole(groupId, m.user.id, "member")) },
-                        { label: "Remove from group", onSelect: () => setRemoving(m) },
+                          ? { label: t("portal.groups.makeManager"), onSelect: () => void run(() => adapter.setGroupMemberRole(groupId, m.user.id, "manager")) }
+                          : { label: t("portal.groups.makeMember"), onSelect: () => void run(() => adapter.setGroupMemberRole(groupId, m.user.id, "member")) },
+                        { label: t("portal.groups.removeFromGroup"), onSelect: () => setRemoving(m) },
                       ]}
                     />
                   ) : (
@@ -398,17 +415,18 @@ export function GroupMembers({ groupId, headingLevel = 3, className }: GroupMemb
         open={!!removing}
         onClose={() => setRemoving(null)}
         kind="danger"
-        heading={`Remove ${removing?.user.name ?? removing?.user.email ?? "this member"}?`}
-        confirmLabel="Remove"
+        heading={t("portal.groups.remove", { removing: removing?.user.name ?? removing?.user.email ?? t("portal.thisMember") })}
+        confirmLabel={t("portal.site.remove")}
         onConfirm={() => run(() => adapter.removeGroupMember(groupId, removing!.user.id))}
       >
-        They lose access to items shared only with this group.
+        {t("portal.groups.theyLoseAccessTo")}
       </ConfirmDialog>
     </section>
   );
 }
 
 function AddMembersDialog({ open, onClose, groupId, existing }: { open: boolean; onClose: () => void; groupId: string; existing: GroupMember[] }) {
+  const t = useT();
   const { adapter, changed } = usePortal();
   const [query, setQuery] = useState("");
   const [picked, setPicked] = useState<{ id: string; name: string }[]>([]);
@@ -429,14 +447,14 @@ function AddMembersDialog({ open, onClose, groupId, existing }: { open: boolean;
     <Dialog
       open={open}
       onClose={onClose}
-      heading="Add members"
+      heading={t("portal.groups.addMembers")}
       footer={
         <>
-          <Button onClick={onClose}>Cancel</Button>
+          <Button onClick={onClose}>{t("ui.cancel")}</Button>
           <ActionButton
             kind="primary"
             disabled={!picked.length}
-            busyLabel="Adding"
+            busyLabel={t("portal.groups.adding")}
             onClick={async () => {
               setError(null);
               try {
@@ -452,14 +470,14 @@ function AddMembersDialog({ open, onClose, groupId, existing }: { open: boolean;
               }
             }}
           >
-            {picked.length > 1 ? `Add ${picked.length} people` : "Add"}
+            {picked.length > 1 ? t("portal.groups.addPeople", { n: picked.length }) : t("webmap.addData.add")}
           </ActionButton>
         </>
       }
     >
       <Combobox
-        label="Find people in the organization"
-        placeholder="Name or email"
+        label={t("portal.groups.findPeopleInThe")}
+        placeholder={t("portal.groups.nameOrEmail")}
         query={query}
         onQueryChange={setQuery}
         options={options.map((u) => ({ key: u.id, title: u.name ?? u.email ?? u.id, detail: u.name ? u.email : undefined }))}
@@ -468,10 +486,10 @@ function AddMembersDialog({ open, onClose, groupId, existing }: { open: boolean;
           if (u) setPicked((p) => [...p, { id: u.id, name: u.name ?? u.email ?? u.id }]);
           setQuery("");
         }}
-        emptyText={users.loading ? "Searching…" : "Nobody else matches."}
+        emptyText={users.loading ? t("places.searching") : t("portal.groups.nobodyElseMatches")}
       />
       {picked.length ? (
-        <ul className="rgl-members__picked" aria-label="To add">
+        <ul className="rgl-members__picked" aria-label={t("portal.groups.toAdd")}>
           {picked.map((p) => (
             <li key={p.id}>
               <Chip onRemove={() => setPicked((list) => list.filter((x) => x.id !== p.id))} removeLabel={p.name}>

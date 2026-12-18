@@ -5,6 +5,7 @@ import { Dialog } from "../ui/Dialog";
 import { FormActions } from "../ui/FormActions";
 import { Skeleton } from "../ui/Skeleton";
 import { usePortal, usePortalQuery } from "./PortalContext";
+import { useT } from "../i18n/I18n";
 
 export interface ChangeOwnerDialogProps {
   /** Show the dialog. */
@@ -23,6 +24,7 @@ export interface ChangeOwnerDialogProps {
 
 /** Give an item to another active member (administrators: "content:edit-any", through setItemOwner). */
 export function ChangeOwnerDialog({ open, onClose, itemId, itemTitle, ownerId, onSaved }: ChangeOwnerDialogProps): ReactElement | null {
+  const t = useT();
   const { adapter, changed } = usePortal();
   const users = usePortalQuery((a) => (open ? a.listUsers({ status: "active" }) : Promise.resolve([])), [open]);
   const [picked, setPicked] = useState(ownerId ?? "");
@@ -38,7 +40,7 @@ export function ChangeOwnerDialog({ open, onClose, itemId, itemTitle, ownerId, o
     <Dialog
       open={open}
       onClose={onClose}
-      heading={itemTitle ? `Change owner of ${itemTitle}` : "Change owner"}
+      heading={itemTitle ? t("portal.ChangeOwnerDialog.changeOwnerOf", { itemTitle }) : t("app.changeOwner")}
       size="sm"
       footer={
         <FormActions
@@ -63,11 +65,11 @@ export function ChangeOwnerDialog({ open, onClose, itemId, itemTitle, ownerId, o
         <Skeleton shape="rect" height="4rem" />
       ) : (
         <Select
-          label="New owner"
+          label={t("portal.ChangeOwnerDialog.newOwner")}
           value={picked}
           onChange={setPicked}
           options={[
-            ...(!picked ? [{ value: "", label: "Choose a member" }] : []),
+            ...(!picked ? [{ value: "", label: t("portal.ChangeOwnerDialog.chooseAMember") }] : []),
             ...list.map((u) => ({ value: u.id, label: u.name ? `${u.name} (${u.email})` : (u.email ?? u.id) })),
           ]}
         />

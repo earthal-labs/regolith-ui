@@ -10,6 +10,7 @@ import type { BasemapOption } from "../tools/BasemapGallery";
 import { usePortal } from "./PortalContext";
 import { SiteSettings } from "./site";
 import type { HomeContent, Privilege } from "./types";
+import { useT } from "../i18n/I18n";
 
 /** One more section of the Organization page, after Members and Site: an install receipt, billing, and so on. */
 export interface OrganizationSection {
@@ -44,37 +45,43 @@ export interface OrganizationPageProps {
  * shows only to people who may use it and only when the adapter offers what it needs.
  */
 export function OrganizationPage({
-  title = "Organization",
+  title: titleProp,
   sections = [],
   homeDefaults,
   domainJoin = true,
   basemaps,
   className,
 }: OrganizationPageProps): ReactElement | null {
+  const t = useT();
+  const title = titleProp ?? t("site.organization");
   const { can, adapter } = usePortal();
   const admin = can("portal:configure");
   const tabs: TabItem[] = [
-    ...(can("members:view") ? [{ id: "members", label: "Members", content: <MembersTable headingLevel={2} /> }] : []),
-    ...(admin ? [{ id: "roles", label: "Roles", content: <RolesPanel headingLevel={2} /> }] : []),
-    ...(admin && adapter.getSettings ? [{ id: "access", label: "Access", content: <AccessSettings headingLevel={2} domainJoin={domainJoin} /> }] : []),
+    ...(can("members:view") ? [{ id: "members", label: t("portal.organization.members"), content: <MembersTable headingLevel={2} /> }] : []),
+    ...(admin ? [{ id: "roles", label: t("portal.roles.roles"), content: <RolesPanel headingLevel={2} /> }] : []),
+    ...(admin && adapter.getSettings
+      ? [{ id: "access", label: t("portal.access.access"), content: <AccessSettings headingLevel={2} domainJoin={domainJoin} /> }]
+      : []),
     ...(admin
       ? [
           {
             id: "site",
-            label: "Site",
+            label: t("app.site"),
             content: <SiteSettings headingLevel={2} homeDefaults={homeDefaults} basemaps={basemaps} />,
           },
         ]
       : []),
-    ...(admin && (adapter.usage || adapter.catalogHealth) ? [{ id: "catalog", label: "Status", content: <CatalogPanel headingLevel={2} /> }] : []),
-    ...(admin && adapter.listActivity ? [{ id: "activity", label: "Activity", content: <ActivityLog headingLevel={2} /> }] : []),
+    ...(admin && (adapter.usage || adapter.catalogHealth)
+      ? [{ id: "catalog", label: t("portal.members.status"), content: <CatalogPanel headingLevel={2} /> }]
+      : []),
+    ...(admin && adapter.listActivity ? [{ id: "activity", label: t("portal.activity.activity"), content: <ActivityLog headingLevel={2} /> }] : []),
     ...sections.filter((s) => !s.privilege || can(s.privilege)).map(({ id, label, content }) => ({ id, label, content })),
   ];
   if (!tabs.length) return null;
   return (
     <div className={["rgl-org", className].filter(Boolean).join(" ")}>
       <PageHeader title={title} />
-      {tabs.length > 1 ? <Tabs label="Organization sections" tabs={tabs} className="rgl-org__tabs" /> : tabs[0]!.content}
+      {tabs.length > 1 ? <Tabs label={t("portal.organization.organizationSections")} tabs={tabs} className="rgl-org__tabs" /> : tabs[0]!.content}
     </div>
   );
 }

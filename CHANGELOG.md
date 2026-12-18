@@ -6,6 +6,29 @@ All notable changes to this project are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.65.0] - 2026-12-18
+
+### Added
+
+- The administrator's screens in German, French and Spanish too: Organization (members, roles, access, site, banner,
+  catalog health, activity), groups, content and sharing, account settings, the Markdown editor and Add Data. Errors
+  from adding a catalog by its address are translated as well.
+- `roleWords(role, t)`: a role's name and description in the interface language. Built-in roles are translated while
+  they keep their English words.
+- `accessLabel`, `sharingSummary` and `sendInvitations` take an optional translator as their last argument (English
+  when left out).
+- The hard-coded text test also catches text that runs into an expression (`Members{count}`) and now covers
+  `src/portal` and `src/context`.
+
+### Changed
+
+- `PRIVILEGE_GROUPS` titles and labels and `BRAND_SWATCHES` labels are message keys; show them with `t()`.
+- The map and explorer size budgets went up by about 3.5 kB for the admin screens' English text.
+
+### Fixed
+
+- Two notes in the symbology panel ("From this view", "From this time step") were still English in other languages.
+
 ## [0.64.0] - 2026-12-18
 
 ### Added

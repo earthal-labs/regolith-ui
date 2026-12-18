@@ -9,6 +9,8 @@ import { CapIcon } from "../ui/CapIcon";
 import { usePortal, usePortalQuery } from "./PortalContext";
 import { accessLabel, can, canEditItem, shareLevels } from "./privileges";
 import type { Access } from "./types";
+import { useT } from "../i18n/I18n";
+import type { MessageKey } from "../i18n/messages";
 
 export interface ShareDialogProps {
   /** Show the dialog. */
@@ -23,10 +25,10 @@ export interface ShareDialogProps {
   onSaved?: (sharing: { access: Access; groups: string[] }) => void;
 }
 
-const LEVELS: { access: Access; icon: ReactNode; hint: string }[] = [
-  { access: "private", icon: <Lock size={18} />, hint: "Only you, plus any groups you pick below." },
-  { access: "org", icon: <Building2 size={18} />, hint: "Everyone who signs in to this organization." },
-  { access: "public", icon: <Globe2 size={18} />, hint: "Anyone, without signing in. It shows in the public catalog." },
+const LEVELS: { access: Access; icon: ReactNode; hint: MessageKey }[] = [
+  { access: "private", icon: <Lock size={18} />, hint: "portal.ShareDialog.onlyYouPlusAny" },
+  { access: "org", icon: <Building2 size={18} />, hint: "portal.ShareDialog.everyoneWhoSignsIn" },
+  { access: "public", icon: <Globe2 size={18} />, hint: "portal.ShareDialog.anyoneWithoutSigningIn" },
 ];
 
 /**
@@ -34,6 +36,7 @@ const LEVELS: { access: Access; icon: ReactNode; hint: string }[] = [
  * of the person's groups. Levels their role doesn't allow are shown disabled, with the reason.
  */
 export function ShareDialog({ open, onClose, itemId, itemTitle, onSaved }: ShareDialogProps) {
+  const t = useT();
   const { adapter, self, changed } = usePortal();
   const sharing = usePortalQuery((a) => (open ? a.getSharing(itemId) : Promise.resolve(null)), [itemId, open]);
   const allGroups = usePortalQuery((a) => (open && self ? a.listGroups() : Promise.resolve([])), [open, self?.id]);
@@ -78,11 +81,11 @@ export function ShareDialog({ open, onClose, itemId, itemTitle, onSaved }: Share
     <Dialog
       open={open}
       onClose={onClose}
-      heading={itemTitle ? `Share ${itemTitle}` : "Share"}
+      heading={itemTitle ? t("portal.ShareDialog.share", { itemTitle }) : t("app.share")}
       footer={<FormActions onCancel={onClose} onSave={save} disabled={!editable || !dirty} />}
     >
       {!loading && !sharing.data ? (
-        <Notice kind="error">{sharing.error ?? "You can't change who this item is shared with."}</Notice>
+        <Notice kind="error">{sharing.error ?? t("portal.ShareDialog.youCantChangeWho")}</Notice>
       ) : (
         // While the item's sharing loads, the same form shows, switched off, so the dialog doesn't change size (and jump
         // on the screen) when the answer arrives.
@@ -90,7 +93,7 @@ export function ShareDialog({ open, onClose, itemId, itemTitle, onSaved }: Share
           <RadioGroup
             className="rgl-share__levels"
             variant="cards"
-            label="Who can see it"
+            label={t("portal.ShareDialog.whoCanSeeIt")}
             disabled={loading || !editable}
             value={loading ? undefined : access}
             onChange={setAccess}
@@ -98,16 +101,14 @@ export function ShareDialog({ open, onClose, itemId, itemTitle, onSaved }: Share
               const ok = allowed.includes(l.access);
               return {
                 value: l.access,
-                label: accessLabel(l.access),
-                description: ok ? l.hint : "Your role doesn't allow sharing this widely.",
+                label: accessLabel(l.access, "item", t),
+                description: ok ? t(l.hint) : t("portal.ShareDialog.yourRoleDoesntAllow2"),
                 media: l.icon,
                 disabled: !ok,
               };
             })}
           />
-          {access === "public" && original?.access !== "public" ? (
-            <Notice kind="warning">Anyone on the internet will be able to find, view and download it.</Notice>
-          ) : null}
+          {access === "public" && original?.access !== "public" ? <Notice kind="warning">{t("portal.ShareDialog.anyoneOnTheInternet")}</Notice> : null}
           <fieldset className="rgl-share__groups" disabled={loading || !editable || !groupsAllowed}>
             <legend className="rgl-share__legend">
               <CapIcon>
@@ -116,7 +117,7 @@ export function ShareDialog({ open, onClose, itemId, itemTitle, onSaved }: Share
               Groups
             </legend>
             {!groupsAllowed ? (
-              <p className="rgl-muted">Your role doesn't allow sharing with groups.</p>
+              <p className="rgl-muted">{t("portal.ShareDialog.yourRoleDoesntAllow")}</p>
             ) : loading || (groups.loading && !groups.data) ? (
               <Skeleton lines={2} />
             ) : groups.data?.length ? (
@@ -132,7 +133,7 @@ export function ShareDialog({ open, onClose, itemId, itemTitle, onSaved }: Share
                 ))}
               </ul>
             ) : (
-              <p className="rgl-muted">You aren't in any groups yet.</p>
+              <p className="rgl-muted">{t("portal.ShareDialog.youArentInAny")}</p>
             )}
           </fieldset>
           {error ? <Notice kind="error">{error}</Notice> : null}

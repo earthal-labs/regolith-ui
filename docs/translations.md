@@ -71,5 +71,6 @@ Put the English in `src/i18n/messages.ts`, use it with `const t = useT(); t("are
 each pack. A test fails on English written straight into a component; text that is not interface text (a file
 format's name, a sample in a story) can stay with an `i18n: <reason>` comment on the line or the line above.
 
-The administrator's screens (Organization, members, groups, Add Data) are still English only; they follow in a later
-release.
+Everything is covered, the administrator's screens included. Built-in role names (Viewer, Contributor, Publisher,
+Administrator) are translated while they keep their English words; a renamed or custom role shows the name it was given
+(`roleWords`).

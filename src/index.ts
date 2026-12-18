@@ -307,7 +307,18 @@ export {
   BANNER_MAX,
 } from "./portal/engine";
 export type { PortalEngine, PortalEngineOptions, PortalState, NewItem, SignInClaims, ClaimResult } from "./portal/engine";
-export { BUILT_IN_ROLES, privilegesOf, can, canEditItem, canManageGroup, rolesWithin, shareLevels, widerAccess, accessLabel } from "./portal/privileges";
+export {
+  BUILT_IN_ROLES,
+  privilegesOf,
+  can,
+  canEditItem,
+  canManageGroup,
+  rolesWithin,
+  shareLevels,
+  widerAccess,
+  accessLabel,
+  roleWords,
+} from "./portal/privileges";
 export { PortalError } from "./portal/types";
 export type * from "./portal/types";
 export { brandColorVars, brandImageOk, brandColorOk, contrastRatio, readableAccent, siteBrandFields, BRAND_DATA_URL_MAX } from "./portal/brandCore";

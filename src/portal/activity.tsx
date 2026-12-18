@@ -11,66 +11,72 @@ import { EmptyState, Skeleton } from "../ui/Skeleton";
 import { usePortal, usePortalQuery } from "./PortalContext";
 import { accessLabel } from "./privileges";
 import type { Access, ActivityEntry } from "./types";
+import { useT } from "../i18n/I18n";
+import { english, type Translate } from "../i18n/core";
+import type { MessageKey } from "../i18n/messages";
 
 /** One activity entry as a sentence, e.g. "invited Ann Lee as Publisher". */
-export function activitySentence(a: ActivityEntry): string {
-  const t = a.target?.name || a.target?.id || "";
-  const d = a.detail ? ` ${a.detail}` : "";
+export function activitySentence(a: ActivityEntry, t: Translate = english): string {
+  const name = a.target?.name || a.target?.id || "";
+  const detail = a.detail ?? "";
   switch (a.action) {
     case "member.invite":
-      return `invited ${t}${a.detail ? ` as ${a.detail}` : ""}`;
+      return detail ? t("portal.activity.invitedAs", { name, detail }) : t("portal.activity.invited", { name });
     case "member.join":
-      return "joined";
+      return t("portal.activity.joined");
     case "member.role":
-      return `made ${t}${a.detail ? ` a ${a.detail}` : " another role"}`;
+      return detail ? t("portal.activity.madeRole", { name, detail }) : t("portal.activity.madeAnotherRole", { name });
     case "member.disable":
-      return `turned off ${t}'s sign-in`;
+      return t("portal.activity.turnedOffSignIn", { name });
     case "member.enable":
-      return `turned on ${t}'s sign-in`;
+      return t("portal.activity.turnedOnSignIn", { name });
     case "member.remove":
-      return `removed ${t}`;
+      return t("portal.activity.removed", { name });
     case "account.delete":
-      return "deleted their account";
+      return t("portal.activity.deletedTheirAccount");
     case "group.create":
-      return `created the group ${t}`;
+      return t("portal.activity.createdTheGroup", { name });
     case "group.delete":
-      return `deleted the group ${t}`;
+      return t("portal.activity.deletedTheGroup", { name });
     case "item.add":
-      return `published ${t}`;
+      return t("portal.activity.published", { name });
     case "item.update":
-      return `uploaded a new version of ${t}`;
+      return t("portal.activity.uploadedANewVersion", { name });
     case "item.edit":
-      return `edited the details of ${t}`;
+      return t("portal.activity.editedTheDetailsOf", { name });
     case "item.share":
-      return `shared ${t} with ${a.detail ? accessLabel(a.detail as Access).toLowerCase() : "others"}`;
+      return detail
+        ? t("portal.activity.sharedWith", { name, who: accessLabel(detail as Access, "item", t) })
+        : t("portal.activity.sharedWithOthers", { name });
     case "item.owner":
-      return `gave ${t} to ${a.detail ?? "another member"}`;
+      return detail ? t("portal.activity.gaveTo", { name, detail }) : t("portal.activity.gaveToAnother", { name });
     case "item.restore":
-      return `restored ${t}${a.detail ? ` to version ${a.detail}` : ""}`;
+      return detail ? t("portal.activity.restoredTo", { name, detail }) : t("portal.activity.restored", { name });
     case "item.style":
-      return `saved a style for ${t}`;
+      return t("portal.activity.savedAStyleFor", { name });
     case "item.delete":
-      return `deleted ${t}`;
+      return t("portal.activity.deleted", { name });
     case "role.save":
-      return `saved the role ${t}`;
+      return t("portal.activity.savedTheRole", { name });
     case "role.delete":
-      return `deleted the role ${t}`;
+      return t("portal.activity.deletedTheRole", { name });
     case "site.change":
-      return "changed the site";
+      return t("portal.activity.changedTheSite");
     case "settings.change":
-      return "changed who can join and how content starts";
+      return t("portal.activity.changedWhoCanJoin");
     default:
-      return `${a.action}${t ? ` ${t}` : ""}${d}`;
+      // i18n: an unknown action from a newer server is shown by its code.
+      return [a.action, name, detail].filter(Boolean).join(" ");
   }
 }
 
-function when(iso: string): string {
+function when(iso: string, t: Translate = english): string {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return iso;
   const mins = Math.round((Date.now() - d.getTime()) / 60_000);
-  if (mins < 1) return "Just now";
-  if (mins < 60) return `${mins} min ago`;
-  if (mins < 24 * 60) return `${Math.round(mins / 60)} h ago`;
+  if (mins < 1) return t("portal.activity.justNow");
+  if (mins < 60) return t("portal.activity.minAgo", { mins });
+  if (mins < 24 * 60) return t("portal.activity.hoursAgo", { hours: Math.round(mins / 60) });
   return d.toLocaleString(undefined, {
     month: "short",
     day: "numeric",
@@ -83,12 +89,12 @@ function when(iso: string): string {
 const PAGE = 20;
 
 /** How far back the log reaches: a busy organization's log runs long, so it opens on the last 30 days. */
-const PERIODS = [
-  { days: 7, label: "Last 7 days" },
-  { days: 30, label: "Last 30 days" },
-  { days: 90, label: "Last 90 days" },
-  { days: 365, label: "Last year" },
-] as const;
+const PERIODS: { days: number; label: MessageKey }[] = [
+  { days: 7, label: "portal.activity.last7Days" },
+  { days: 30, label: "portal.activity.last30Days" },
+  { days: 90, label: "portal.activity.last90Days" },
+  { days: 365, label: "portal.activity.lastYear" },
+];
 const DAY = 86_400_000;
 
 export interface ActivityLogProps {
@@ -100,6 +106,7 @@ export interface ActivityLogProps {
 
 /** Organization > Activity (needs "portal:configure" and the adapter's listActivity): who did what, newest first. */
 export function ActivityLog({ headingLevel = 2, className }: ActivityLogProps): ReactElement | null {
+  const t = useT();
   const { adapter, can } = usePortal();
   const portolan = useOptionalPortolan();
   const [days, setDays] = useState(30);
@@ -119,8 +126,8 @@ export function ActivityLog({ headingLevel = 2, className }: ActivityLogProps): 
     const q = text.trim().toLowerCase();
     // Older servers send everything they keep: the period applies here too.
     const all = (log.data ?? []).filter((a) => Date.parse(a.at) >= Date.parse(since));
-    return q ? all.filter((a) => `${a.actor?.name ?? ""} ${activitySentence(a)}`.toLowerCase().includes(q)) : all;
-  }, [log.data, text, since]);
+    return q ? all.filter((a) => `${a.actor?.name ?? ""} ${activitySentence(a, t)}`.toLowerCase().includes(q)) : all;
+  }, [log.data, text, since, t]);
   if (!adapter.listActivity || !can("portal:configure")) return null;
   const H = `h${headingLevel}` as "h2" | "h3";
   const pages = Math.max(1, Math.ceil(shown.length / PAGE));
@@ -129,7 +136,7 @@ export function ActivityLog({ headingLevel = 2, className }: ActivityLogProps): 
     <section className={["rgl-orgmembers rgl-activity", className].filter(Boolean).join(" ")} aria-labelledby="rgl-activity-h">
       <div className="rgl-orgmembers__head">
         <H id="rgl-activity-h" className="rgl-orgmembers__title">
-          Activity
+          {t("portal.activity.activity")}
         </H>
       </div>
       <div className="rgl-orgmembers__toolbar">
@@ -137,22 +144,22 @@ export function ActivityLog({ headingLevel = 2, className }: ActivityLogProps): 
           className="rgl-activity__period"
           size="lg"
           hideLabel
-          label="Period"
+          label={t("portal.activity.period")}
           value={String(days)}
           onChange={(v) => {
             setDays(Number(v));
             setPage(0);
           }}
-          options={PERIODS.map((p) => ({ value: String(p.days), label: p.label }))}
+          options={PERIODS.map((p) => ({ value: String(p.days), label: t(p.label) }))}
         />
         <SearchBox
-          label="Search activity"
+          label={t("portal.activity.searchActivity")}
           value={text}
           onChange={(v) => {
             setText(v);
             setPage(0);
           }}
-          placeholder="Search by person or dataset"
+          placeholder={t("portal.activity.searchByPersonOr")}
         />
       </div>
       {log.error ? <Notice kind="error">{log.error}</Notice> : null}
@@ -161,24 +168,26 @@ export function ActivityLog({ headingLevel = 2, className }: ActivityLogProps): 
       ) : shown.length ? (
         <>
           <RowList
-            label="Activity"
+            label={t("portal.activity.activity")}
             items={shown.slice(at * PAGE, at * PAGE + PAGE).map((a, i) => ({
               id: `${a.at}-${i}`,
-              lead: <Avatar name={a.actor?.name ?? "Someone"} size="sm" decorative />,
+              lead: <Avatar name={a.actor?.name ?? t("portal.activity.someone")} size="sm" decorative />,
               title: (
                 <span className="rgl-activity__line">
-                  <span className="rgl-activity__who">{a.actor?.name ?? "Someone"}</span> {activitySentence(a)}
+                  <span className="rgl-activity__who">{a.actor?.name ?? t("portal.activity.someone")}</span> {activitySentence(a, t)}
                 </span>
               ),
-              meta: <time dateTime={a.at}>{when(a.at)}</time>,
+              meta: <time dateTime={a.at}>{when(a.at, t)}</time>,
             }))}
           />
-          {pages > 1 ? <Pagination page={at} pages={pages} onPage={setPage} label="Activity pages" /> : null}
+          {pages > 1 ? <Pagination page={at} pages={pages} onPage={setPage} label={t("portal.activity.activityPages")} /> : null}
         </>
       ) : (
         <EmptyState
           icon={<History size={20} />}
-          heading={text ? "Nothing matches" : `No activity in the ${PERIODS.find((p) => p.days === days)!.label.toLowerCase()}`}
+          heading={
+            text ? t("portal.activity.nothingMatches") : days === 365 ? t("portal.activity.noActivityInYear") : t("portal.activity.noActivityInDays", { days })
+          }
           headingLevel={3}
           compact
         >

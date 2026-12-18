@@ -4,14 +4,17 @@ import { SegmentedControl } from "../ui/SegmentedControl";
 import { Switch } from "../ui/Switch";
 import { TextField } from "../ui/TextField";
 import type { BannerContent, BannerTone } from "./types";
+import { useT } from "../i18n/I18n";
+import { english, type Translate } from "../i18n/core";
+import type { MessageKey } from "../i18n/messages";
 
 /** The longest banner message (the engine's BANNER_MAX; kept here so the editor needs no engine import). */
 const MAX = 280;
 const LINK_OK = /^(https:\/\/[^\s]+|mailto:[^\s@]+@[^\s@]+|\/(?!\/)[^\s]*)$/i;
-const TONES: { value: BannerTone; label: string }[] = [
-  { value: "info", label: "Info" },
-  { value: "warning", label: "Warning" },
-  { value: "critical", label: "Critical" },
+const TONES: { value: BannerTone; label: MessageKey }[] = [
+  { value: "info", label: "portal.bannerEditor.info" },
+  { value: "warning", label: "banner.warning" },
+  { value: "critical", label: "portal.bannerEditor.critical" },
 ];
 
 /** An ISO time as a datetime-local field's value, in this browser's time zone. */
@@ -51,24 +54,24 @@ export function bannerToSave(b: BannerContent): BannerContent {
 }
 
 /** What is wrong with a draft banner, field by field. */
-export function bannerProblems(b: BannerContent): { message?: string; link?: string; ends?: string } {
+export function bannerProblems(b: BannerContent, t: Translate = english): { message?: string; link?: string; ends?: string } {
   const out: { message?: string; link?: string; ends?: string } = {};
-  if (b.enabled && !b.message.trim()) out.message = "Write the message before turning the banner on.";
+  if (b.enabled && !b.message.trim()) out.message = t("portal.bannerEditor.writeTheMessageBefore");
   const label = b.link?.label.trim() ?? "";
   const href = b.link?.href.trim() ?? "";
-  if (href && !LINK_OK.test(href)) out.link = "Use https://, mailto: or a path such as /status.";
-  else if (href && !label) out.link = "Give the link a label.";
-  else if (label && !href) out.link = "Add the link's address.";
+  if (href && !LINK_OK.test(href)) out.link = t("portal.bannerEditor.useHttpsMailtoOr");
+  else if (href && !label) out.link = t("portal.bannerEditor.giveTheLinkA");
+  else if (label && !href) out.link = t("portal.bannerEditor.addTheLinksAddress");
   const s = fromLocalInput(b.starts);
   const e = fromLocalInput(b.ends);
-  if (s && e && Date.parse(e) <= Date.parse(s)) out.ends = "End it after it starts.";
+  if (s && e && Date.parse(e) <= Date.parse(s)) out.ends = t("portal.bannerEditor.endItAfterIt");
   return out;
 }
 
 /** The section's one-line summary while it is closed. */
-export function bannerSummary(b: BannerContent | undefined): string {
-  if (!b?.enabled || !b.message.trim()) return "Off";
-  const tone = TONES.find((t) => t.value === (b.tone ?? "info"))?.label ?? "Info";
+export function bannerSummary(b: BannerContent | undefined, t: Translate = english): string {
+  if (!b?.enabled || !b.message.trim()) return t("portal.bannerEditor.off");
+  const tone = TONES.find((t) => t.value === (b.tone ?? "info"))?.label ?? "portal.bannerEditor.info";
   const until = fromLocalInput(b.ends);
   return `On · ${tone}${until ? ` · until ${new Date(until).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}` : ""}`;
 }
@@ -85,29 +88,40 @@ export interface BannerFieldsProps {
  * link, set when it shows, and whether people may close it. A preview shows it as everyone will see it.
  */
 export function BannerFields({ value, onChange }: BannerFieldsProps): ReactElement {
+  const t = useT();
   const set = (patch: Partial<BannerContent>) => onChange({ ...value, ...patch });
   const setLink = (patch: Partial<{ label: string; href: string }>) => set({ link: { label: "", href: "", ...value.link, ...patch } });
-  const bad = bannerProblems(value);
+  const bad = bannerProblems(value, t);
   const left = MAX - value.message.length;
   return (
     <div className="rgl-banneredit">
-      <Switch label="Show the banner" checked={!!value.enabled} onChange={(enabled) => set({ enabled })} />
+      <Switch label={t("portal.bannerEditor.showTheBanner")} checked={!!value.enabled} onChange={(enabled) => set({ enabled })} />
       <TextField
-        label="Message"
+        label={t("portal.bannerEditor.message")}
         multiline
         rows={2}
         maxLength={MAX}
         value={value.message}
-        placeholder="Scheduled maintenance on Saturday from 8 to 10 PM. Sign-in and uploads will be unavailable."
+        placeholder={t("portal.bannerEditor.scheduledMaintenanceOnSaturday")}
         status={bad.message ? "invalid" : "idle"}
-        message={bad.message ?? `${left} characters left`}
+        message={bad.message ?? t("portal.bannerEditor.charactersLeft", { left })}
         onChange={(message) => set({ message })}
       />
-      <SegmentedControl label="Type" options={TONES} value={value.tone ?? "info"} onChange={(tone) => set({ tone })} />
+      <SegmentedControl
+        label={t("facet.kind")}
+        options={TONES.map((o) => ({ ...o, label: t(o.label) }))}
+        value={value.tone ?? "info"}
+        onChange={(tone) => set({ tone })}
+      />
       <div className="rgl-sitesettings__grid">
-        <TextField label="Link label" value={value.link?.label ?? ""} onChange={(label) => setLink({ label })} placeholder="Details" />
         <TextField
-          label="Link address"
+          label={t("portal.bannerEditor.linkLabel")}
+          value={value.link?.label ?? ""}
+          onChange={(label) => setLink({ label })}
+          placeholder={t("item.details")}
+        />
+        <TextField
+          label={t("portal.bannerEditor.linkAddress")}
           value={value.link?.href ?? ""}
           onChange={(href) => setLink({ href })}
           inputMode="url"
@@ -115,30 +129,36 @@ export function BannerFields({ value, onChange }: BannerFieldsProps): ReactEleme
           status={bad.link ? "invalid" : "idle"}
           message={bad.link}
         />
-        <TextField label="Starts" type="datetime-local" value={value.starts ?? ""} onChange={(starts) => set({ starts })} hint="Empty: at once" />
         <TextField
-          label="Ends"
+          label={t("portal.bannerEditor.starts")}
+          type="datetime-local"
+          value={value.starts ?? ""}
+          onChange={(starts) => set({ starts })}
+          hint={t("portal.bannerEditor.emptyAtOnce")}
+        />
+        <TextField
+          label={t("portal.bannerEditor.ends")}
           type="datetime-local"
           value={value.ends ?? ""}
           onChange={(ends) => set({ ends })}
-          hint="Empty: until turned off"
+          hint={t("portal.bannerEditor.emptyUntilTurnedOff")}
           status={bad.ends ? "invalid" : "idle"}
           message={bad.ends}
         />
       </div>
-      <Switch label="People can close it" checked={value.dismissible !== false} onChange={(dismissible) => set({ dismissible })} />
+      <Switch label={t("portal.bannerEditor.peopleCanCloseIt")} checked={value.dismissible !== false} onChange={(dismissible) => set({ dismissible })} />
       <figure className="rgl-banneredit__preview">
-        <figcaption className="rgl-muted">Preview</figcaption>
+        <figcaption className="rgl-muted">{t("embed.preview")}</figcaption>
         {/* A picture of the banner: its link and close button do nothing here, so they take no focus. */}
         <div inert>
           <Banner
             tone={value.tone}
             link={value.link?.label.trim() && value.link.href.trim() ? value.link : undefined}
-            label="Banner preview"
+            label={t("portal.bannerEditor.bannerPreview")}
             fluid
             onDismiss={value.dismissible !== false ? () => undefined : undefined}
           >
-            {value.message.trim() || "Your message"}
+            {value.message.trim() || t("portal.bannerEditor.yourMessage")}
           </Banner>
         </div>
       </figure>

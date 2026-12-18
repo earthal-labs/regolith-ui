@@ -10,6 +10,7 @@ import { toInstant, type TimePeriod } from "../catalog/time";
 import type { BBox, PortolanCatalog, PortolanCollection, PortolanItem } from "../catalog/types";
 import { catalogWebMaps, webMapCollection, type WebMapRecord } from "../catalog/webmap";
 import type { WebMapAdapter } from "../webmap/adapter";
+import { useT } from "../i18n/I18n";
 
 export interface PortolanContextValue {
   catalogUrl: string;
@@ -223,6 +224,7 @@ export function PortolanProvider({
   webMaps,
   children,
 }: PortolanProviderProps): ReactElement {
+  const t = useT();
   const [loaded, setCatalog] = useState<PortolanCatalog | null>(null);
   // Collections the user can't open are dropped here, before any component sees them: no card, count, search hit,
   // filter or item page may give them away. The server must still keep the files private (and should leave them
@@ -455,24 +457,24 @@ export function PortolanProvider({
       try {
         href = new URL(url.trim()).href;
       } catch {
-        throw new Error("That isn't a web address.");
+        throw new Error(t("addData.notAnAddress"));
       }
-      if (!/^https?:/i.test(href)) throw new Error("Use an http or https address.");
+      if (!/^https?:/i.test(href)) throw new Error(t("addData.useHttp"));
       let loaded: PortolanCatalog;
       try {
         loaded = await loadCatalog(href, { fetch: doFetch });
       } catch {
-        throw new Error("Couldn't read a STAC catalog or collection there. Check the address, and that the server allows this site (CORS).");
+        throw new Error(t("addData.notACatalog"));
       }
       const found = flattenCollections(loaded).map((c) => ({ ...c, path: [], raw: { ...c.raw, [EXTERNAL_FIELD]: href, "regolith:listed": false } }));
-      if (!found.length) throw new Error("There are no collections at that address.");
+      if (!found.length) throw new Error(t("addData.noCollections"));
       setExternal((list) => {
         const known = new Set(list.map((c) => c.id));
         return [...list, ...found.filter((c) => !known.has(c.id))];
       });
       return found;
     },
-    [doFetch],
+    [doFetch, t],
   );
 
   const value = useMemo<PortolanContextValue>(

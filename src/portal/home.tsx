@@ -332,35 +332,36 @@ export interface HomeFieldsProps {
  * FeaturedEditor shows them on the Organization page, so the home page itself stays clean for everyone.
  */
 export function HomeFields({ value, onChange, headingLevel = 3 }: HomeFieldsProps): ReactElement {
+  const t = useT();
   const { catalog } = usePortolan();
   const imageBad = !!value.image?.trim() && !homeImageOk(value.image.trim());
   const set = (patch: Partial<HomeContent>) => onChange({ ...value, ...patch });
   const H = `h${headingLevel}` as "h3" | "h4";
   return (
     <div className="rgl-homefields">
-      <H className="rgl-featurededit__subtitle">Look</H>
-      <TextField label="Headline" value={value.title ?? ""} onChange={(title) => set({ title })} placeholder={catalog?.title} />
-      <TextField label="Tagline" value={value.tagline ?? ""} onChange={(tagline) => set({ tagline })} />
+      <H className="rgl-featurededit__subtitle">{t("portal.home.look")}</H>
+      <TextField label={t("portal.site.headline")} value={value.title ?? ""} onChange={(title) => set({ title })} placeholder={catalog?.title} />
+      <TextField label={t("portal.site.tagline")} value={value.tagline ?? ""} onChange={(tagline) => set({ tagline })} />
       <TextField
-        label="Background picture"
+        label={t("portal.site.backgroundPicture")}
         value={value.image ?? ""}
         onChange={(image) => set({ image })}
         inputMode="url"
         placeholder="https://…"
         status={imageBad ? "invalid" : "idle"}
-        message={imageBad ? "Use an https:// address or a path such as /images/home.jpg." : undefined}
+        message={imageBad ? t("portal.home.useAnHttpsAddress") : undefined}
       />
       <SegmentedControl
-        label="Text position"
+        label={t("portal.site.textPosition")}
         options={[
-          { value: "start", label: "Left" },
-          { value: "center", label: "Centre" },
+          { value: "start", label: t("compare.left") },
+          { value: "center", label: t("portal.site.centre") },
         ]}
         value={value.align ?? "start"}
         onChange={(align) => set({ align })}
       />
-      <Switch label="Dataset search" checked={value.search !== false} onChange={(search) => set({ search })} />
-      <Switch label="Featured groups" checked={value.featured !== false} onChange={(featured) => set({ featured })} />
+      <Switch label={t("portal.site.datasetSearch")} checked={value.search !== false} onChange={(search) => set({ search })} />
+      <Switch label={t("portal.site.featuredGroups")} checked={value.featured !== false} onChange={(featured) => set({ featured })} />
     </div>
   );
 }

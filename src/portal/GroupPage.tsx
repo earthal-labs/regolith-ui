@@ -11,6 +11,7 @@ import { GroupFormDialog, GroupMembers } from "./groups";
 import { usePortal, usePortalQuery } from "./PortalContext";
 import { accessLabel, canManageGroup } from "./privileges";
 import { Button } from "../ui/Button";
+import { useT } from "../i18n/I18n";
 
 export interface GroupPageProps {
   /** The group to show. */
@@ -28,6 +29,7 @@ export interface GroupPageProps {
  * its members. Owners and managers get Settings. A group the person can't see looks the same as one that doesn't exist.
  */
 export function GroupPage({ groupId, onOpenItem, headingLevel = 1, className }: GroupPageProps): ReactElement {
+  const t = useT();
   const { self } = usePortal();
   const group = usePortalQuery((a) => a.getGroup(groupId), [groupId]);
   const items = usePortalQuery((a) => a.groupItems(groupId), [groupId]);
@@ -41,7 +43,7 @@ export function GroupPage({ groupId, onOpenItem, headingLevel = 1, className }: 
 
   if (group.loading && !group.data) return <Skeleton lines={5} />;
   const g = group.data;
-  if (!g) return <Notice kind="info">That group doesn't exist or isn't shared with you.</Notice>;
+  if (!g) return <Notice kind="info">{t("portal.groups.thatGroupDoesntExist")}</Notice>;
 
   return (
     <div className={["rgl-grouppage", className].filter(Boolean).join(" ")}>
@@ -51,28 +53,28 @@ export function GroupPage({ groupId, onOpenItem, headingLevel = 1, className }: 
           <H className="rgl-grouppage__title">{g.title}</H>
           {g.summary ? <p className="rgl-grouppage__summary">{g.summary}</p> : null}
           <p className="rgl-grouppage__facts">
-            {accessLabel(g.access, "group")} · {g.join === "open" ? "Anyone can join" : "By invitation"}
+            {accessLabel(g.access, "group", t)} · {g.join === "open" ? t("portal.GroupPage.anyoneCanJoin") : t("portal.GroupPage.byInvitation")}
           </p>
         </div>
         {canManageGroup(self, g, members.data) ? (
           <Button onClick={() => setEditing(true)} icon={<Settings size={16} aria-hidden="true" />}>
-            Settings
+            {t("portal.GroupPage.settings")}
           </Button>
         ) : null}
       </header>
       {g.description ? <p className="rgl-grouppage__description">{g.description}</p> : null}
       <Tabs
-        label="Group"
+        label={t("portal.GroupPage.group")}
         className="rgl-grouppage__tabs"
         tabs={[
           {
             id: "content",
-            label: shown ? `Content (${shown.length})` : "Content",
+            label: shown ? t("portal.GroupPage.content", { n: shown.length }) : t("portal.roles.content"),
             content: shown ? (
               shown.length ? (
                 <DataCatalog collectionIds={shown} onOpen={onOpenItem} headingLevel={sub === 2 ? 3 : 4} facets={["kind", "keyword"]} />
               ) : (
-                <Notice kind="info">Nothing is shared with this group yet.</Notice>
+                <Notice kind="info">{t("portal.GroupPage.nothingIsSharedWith")}</Notice>
               )
             ) : items.error ? (
               <Notice kind="error">{items.error}</Notice>
@@ -82,7 +84,7 @@ export function GroupPage({ groupId, onOpenItem, headingLevel = 1, className }: 
           },
           {
             id: "members",
-            label: members.data ? `Members (${members.data.length})` : "Members",
+            label: members.data ? t("portal.GroupPage.members", { n: members.data.length }) : t("portal.organization.members"),
             content: <GroupMembers groupId={groupId} headingLevel={sub} />,
           },
         ]}
