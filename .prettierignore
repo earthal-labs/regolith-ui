@@ -5,3 +5,6 @@ node_modules/
 pnpm-lock.yaml
 test/fixtures/
 CHANGELOG.md
+site/.astro/
+site/dist/
+site/src/content/docs/*.md

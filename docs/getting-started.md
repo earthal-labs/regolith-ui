@@ -1,7 +1,3 @@
-import { Meta } from "@storybook/addon-docs/blocks";
-
-<Meta title="Getting started" />
-
 # Getting started
 
 ## Install
@@ -94,8 +90,8 @@ Every class starts with `rgl-`, every component takes `className`, and every col
 }
 ```
 
-**Foundations** lists every token with its value. `brandColorVars(accent)` works out the hover and soft shades of an accent
-for you, keeping text on it readable. **Theming** goes further: three ready-made themes (a space agency, glass, US federal) you
+The gallery's [Foundations](https://earthal-labs.github.io/regolith-ui/gallery/?path=/story/foundations--colours) page lists every token with its value. `brandColorVars(accent)` works out the hover and soft shades of an accent
+for you, keeping text on it readable. The gallery's [Theming guide](https://earthal-labs.github.io/regolith-ui/gallery/?path=/docs/theming-guide--docs) goes further: three ready-made themes (a space agency, glass, US federal) you
 switch on with one class, typed theme objects (`themeStyle`, `themeCss`) and the tokens for page, glass surfaces and
 headings. Pages keep their content in a centred column 80rem wide; set `--rgl-page-width` (`none` for the whole window)
 to change it.
@@ -104,24 +100,24 @@ to change it.
 
 - **What the catalog says decides what is drawn.** Standard STAC and Portolan metadata come first; a few optional
   `regolith:` fields add time series, joined tables, animation, wind, default symbology and access rules. They are all
-  in [catalog conventions](https://github.com/earthal-labs/regolith-ui/blob/main/docs/catalog-conventions.md).
+  in [catalog conventions](catalog-conventions.md).
 - **Private catalogs.** Pass `fetch` (catalog JSON) and `transformRequest` (map tiles) to `PortolanProvider` or any
   template to sign requests.
 - **Sign-in** works with any provider through a small `AuthAdapter`; `/oidc` and `/clerk` include ready-made ones. The
   components only decide what to show: **they never protect data**. The server that serves the catalog must check who
   is asking.
 - **Portal pages** (members, groups, sharing, the site) talk to a backend through a `PortalAdapter`:
-  `createHttpPortal` speaks the [portal API](https://github.com/earthal-labs/regolith-ui/blob/main/docs/portal-api.md),
+  `createHttpPortal` speaks the [portal API](portal-api.md),
   and `createMemoryPortal` runs in the browser for demos and tests. **Web maps** save through a `WebMapAdapter` the same
-  way ([web map API](https://github.com/earthal-labs/regolith-ui/blob/main/docs/webmap-api.md)).
-- **Languages.** Publish translated copies of the catalog (Portolan's alternate-language trees) and a language menu
-  appears in the site bar. Interface text is English for now.
+  way ([web map API](webmap-api.md)).
+- **Languages.** The interface comes in English, German, French and Spanish, and translated copies of the catalog
+  (Portolan's alternate-language trees) add a language menu to the site bar ([translations](translations.md)).
 - **Hosting.** Browsers read the catalog straight from its server, which must allow cross-origin reads and byte ranges.
   `npx regolith-check-catalog https://your.host/catalog.json` (or `checkCatalog` from `/core`) says what is missing.
 
 ## Finding a component
 
-[Reference](?path=/docs/reference--docs) lists every component and hook with one line each and a link to its page. Each
+[Reference](reference.md) lists every component and hook with one line each and a link to its page. Each
 page's props table says what every prop does and its default.
 
 ## Limits in v0
@@ -133,6 +129,6 @@ page's props table says what every prop does and its default.
   and the map needs PMTiles. Ship large vector data as PMTiles.
 - A joined table is read once per page; a few hundred thousand rows is fine, tens of millions is not.
 - `Measure` is pointer-only, and the `basemap` prop is read once (switch at run time with `BasemapGallery`).
-- The default basemap (OpenFreeMap) and `PlaceSearch` (Photon) are outside services that see visitors' IP addresses;
+- The default basemap and `PlaceSearch` are outside services that see visitors' IP addresses;
   both can be replaced. What the library sends and keeps is in
-  [SECURITY.md](https://github.com/earthal-labs/regolith-ui/blob/main/SECURITY.md).
+  [SECURITY.md](../SECURITY.md).

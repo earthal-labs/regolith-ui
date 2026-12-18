@@ -8,7 +8,7 @@ import { readdirSync, readFileSync, existsSync } from "node:fs";
 import { join, relative, resolve, dirname } from "node:path";
 import prettier from "prettier";
 
-export const GALLERY = "https://earthal-labs.github.io/regolith-ui/";
+export const GALLERY = "https://earthal-labs.github.io/regolith-ui/gallery/";
 export const OUTPUTS = { markdown: "docs/reference.md", mdx: "stories/Reference.mdx" };
 
 function walk(dir, test) {

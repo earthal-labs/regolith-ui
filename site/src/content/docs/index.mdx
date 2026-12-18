@@ -1,0 +1,64 @@
+---
+title: regolith-ui
+description: React components that turn a Portolan catalog URL into a working map, catalog and portal.
+template: splash
+hero:
+  title: Maps, catalogs and portals from one catalog URL
+  tagline: Free, open-source React components for Portolan catalogs.
+  image:
+    alt: Regolith-UI
+    light: ../../assets/brand/regolith-ui-logo.svg
+    dark: ../../assets/brand/regolith-ui-logo-dark.svg
+  actions:
+    - text: Get started
+      link: getting-started/
+      icon: right-arrow
+    - text: Open the gallery
+      link: gallery/
+      variant: minimal
+      icon: external
+---
+
+import { Card, CardGrid, LinkCard } from "@astrojs/starlight/components";
+
+Point regolith-ui at a [Portolan](https://github.com/portolan-sdi/portolan-spec) catalog and you get layers drawn
+straight from PMTiles, COG and GeoParquet, with legends, time sliders, item pages, tables, charts and downloads, all
+driven by the catalog's own metadata. No per-dataset code. It is free and open source (Apache-2.0).
+
+<CardGrid>
+  <Card title="One URL, a whole app" icon="rocket">
+    Templates for an explorer, portal, data viewer, time viewer, dashboard, story map and embed.
+  </Card>
+  <Card title="Or compose your own" icon="puzzle">
+    About two hundred components and hooks, from buttons to wind layers, all tree-shakeable.
+  </Card>
+  <Card title="Accessible and mobile" icon="approve-check">
+    Keyboard-operable, checked against WCAG 2.2 AA, with full-screen maps and sheets on phones.
+  </Card>
+  <Card title="Your look and language" icon="seti:config">
+    Design tokens and ready-made themes; the interface in English, German, French and Spanish.
+  </Card>
+</CardGrid>
+
+## See it live
+
+Every story in the gallery runs on a real catalog: click, search, filter and play the time slider.
+
+<CardGrid>
+  <LinkCard
+    title="Open-data portal"
+    description="Home, searchable catalog, item pages and a map, with sign-in and sharing."
+    href="gallery/?path=/story/portal-site-and-organization--portal-app"
+  />
+  <LinkCard
+    title="Data catalog"
+    description="Search with filters and counts, and a card for every dataset."
+    href="gallery/?path=/story/catalog-datacatalog--marketplace"
+  />
+  <LinkCard
+    title="Time and weather"
+    description="Animated forecasts, flowing wind and a time slider."
+    href="gallery/?path=/story/map-animated-and-wind-layers--wind-flow"
+  />
+  <LinkCard title="Map viewer" description="Add and restyle layers, then save the result as a web map." href="gallery/?path=/story/web-maps--map-viewer" />
+</CardGrid>

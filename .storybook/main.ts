@@ -11,7 +11,6 @@ const config: StorybookConfig = {
     {
       order: [
         "Introduction",
-        "Getting started",
         "Reference",
         "Foundations",
         "Theming",
