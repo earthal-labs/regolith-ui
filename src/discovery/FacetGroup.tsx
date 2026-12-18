@@ -1,6 +1,7 @@
 import { Button } from "../ui/Button";
 import { Checkbox } from "../ui/Choice";
 import { useId, useState, type ReactNode } from "react";
+import { useT } from "../i18n/I18n";
 
 export interface FacetGroupProps {
   /** The group's heading, such as "Topics". */
@@ -21,6 +22,7 @@ export interface FacetGroupProps {
 
 /** One filter in a catalog's side panel: checkboxes with how many datasets each would leave. */
 export function FacetGroup({ title, options, selected, onToggle, limit = 6, format, className }: FacetGroupProps) {
+  const t = useT();
   const [all, setAll] = useState(false);
   const id = useId();
   const shown = all ? options : options.filter((o, i) => i < limit || selected.includes(o.value));
@@ -46,7 +48,7 @@ export function FacetGroup({ title, options, selected, onToggle, limit = 6, form
                     </span>
                     <span className="rgl-facet__count">
                       {o.count}
-                      <span className="rgl-visually-hidden"> datasets</span>
+                      <span className="rgl-visually-hidden"> {t("facet.datasets", { count: o.count })}</span>
                     </span>
                   </>
                 }
@@ -57,7 +59,7 @@ export function FacetGroup({ title, options, selected, onToggle, limit = 6, form
       </ul>
       {hidden > 0 || all ? (
         <Button variant="link" size="sm" className="rgl-facet__more" aria-controls={id} aria-expanded={all} onClick={() => setAll(!all)}>
-          {all ? "Show fewer" : `Show all ${options.length}`}
+          {all ? t("facet.fewer") : t("facet.all", { count: options.length })}
         </Button>
       ) : null}
     </fieldset>

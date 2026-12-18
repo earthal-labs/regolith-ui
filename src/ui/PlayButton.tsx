@@ -1,5 +1,6 @@
 import { Pause, Play } from "lucide-react";
 import type { ReactElement } from "react";
+import { useT } from "../i18n/I18n";
 
 export interface PlayButtonProps {
   /** Whether playback is running: the button shows Pause while true. */
@@ -14,7 +15,8 @@ export interface PlayButtonProps {
 
 /** The round play and pause button of the time sliders and animated layers: a toggle named Play or Pause. */
 export function PlayButton({ playing, onToggle, disabled, className }: PlayButtonProps): ReactElement {
-  const name = playing ? "Pause" : "Play";
+  const t = useT();
+  const name = playing ? t("time.pause") : t("time.play");
   return (
     <button
       type="button"

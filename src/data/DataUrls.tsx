@@ -3,6 +3,7 @@ import { CopyButton } from "../ui/CopyButton";
 import { downloadableAssets, formatLabel } from "../catalog/render";
 import type { PortolanAsset, PortolanCollection } from "../catalog/types";
 import { useCollection } from "../context/PortolanContext";
+import { useT } from "../i18n/I18n";
 
 export interface DataUrlsProps {
   /** The id of the catalog collection to use. */
@@ -23,12 +24,20 @@ function fileName(a: PortolanAsset, all: PortolanAsset[], collection: PortolanCo
 
 /** One "name + copy icon" row of a `CopyList`. */
 export function CopyRow({ name, url }: { name: string; url: string }) {
+  const t = useT();
   return (
     <li className="rgl-urls__row">
       <span className="rgl-urls__name" title={url}>
         {name}
       </span>
-      <CopyButton iconOnly tooltip="Copy URL" className="rgl-urls__copy" value={url} what={`${name} URL`} aria-label={`Copy URL for ${name}`} />
+      <CopyButton
+        iconOnly
+        tooltip={t("urls.copy")}
+        className="rgl-urls__copy"
+        value={url}
+        what={t("urls.what", { name })}
+        aria-label={t("urls.copyFor", { name })}
+      />
     </li>
   );
 }
@@ -70,24 +79,26 @@ export function bucketHref(a: PortolanAsset): string | undefined {
  * desktop GIS), each data file, its bucket address when the catalog gives one, and the original file it was converted
  * from (Portolan's `source` role). No server needed: they are the catalog's own files.
  */
-export function DataUrls({ collectionId, headingLevel = 3, heading = "Use in your GIS", className }: DataUrlsProps) {
+export function DataUrls({ collectionId, headingLevel = 3, heading: headingGiven, className }: DataUrlsProps) {
+  const t = useT();
+  const heading = headingGiven ?? t("urls.heading");
   const c = useCollection(collectionId);
   if (!c) return null;
   const files = downloadableAssets(c).filter((a) => a.roles.includes("data") || a.roles.includes("visual"));
   const sources = c.assets.filter((a) => a.roles.includes("source") && !a.roles.includes("data"));
   return (
     <CopyList heading={heading} headingLevel={headingLevel} className={className}>
-      <CopyRow name="STAC collection" url={c.url} />
+      <CopyRow name={t("urls.stac")} url={c.url} />
       {files.map((a) => {
         const name = fileName(a, files, c);
         const bucket = bucketHref(a);
         return [
           <CopyRow key={a.key} name={name} url={a.href} />,
-          bucket ? <CopyRow key={`${a.key}-bucket`} name={`${name} in the bucket`} url={bucket} /> : null,
+          bucket ? <CopyRow key={`${a.key}-bucket`} name={t("urls.bucket", { name })} url={bucket} /> : null,
         ];
       })}
       {sources.map((a) => (
-        <CopyRow key={a.key} name={sources.length > 1 ? `Original file (${a.title ?? a.key})` : "Original file"} url={a.href} />
+        <CopyRow key={a.key} name={sources.length > 1 ? t("urls.originalNamed", { name: a.title ?? a.key }) : t("urls.original")} url={a.href} />
       ))}
     </CopyList>
   );

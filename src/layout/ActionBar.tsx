@@ -3,6 +3,7 @@ import { Fragment, useEffect, useRef, useState, type ComponentType, type ReactNo
 import { isNarrowScreen as narrowScreen } from "../ui/media";
 import { PHONE_SHEET_EVENT } from "../ui/phoneSheet";
 import { Panel } from "./Panel";
+import { useT } from "../i18n/I18n";
 
 export interface ActionItem {
   id: string;
@@ -57,10 +58,12 @@ export function ActionBar({
   expanded = false,
   expandToggle = true,
   onExpandedChange,
-  label = "Tools",
+  label: labelGiven,
   orientation = "vertical",
   primary = 4,
 }: ActionBarProps) {
+  const t = useT();
+  const label = labelGiven ?? t("actions.label");
   const overflow = items.length > primary + 1 ? items.slice(primary) : [];
   const moreOpen = active === MORE_ID || overflow.some((i) => i.id === active);
   return (
@@ -99,11 +102,11 @@ export function ActionBar({
               type="button"
               className="rgl-action"
               aria-pressed={moreOpen}
-              title={expanded ? undefined : "More"}
+              title={expanded ? undefined : t("actions.more")}
               onClick={() => onChange?.(moreOpen ? null : MORE_ID)}
             >
               <Ellipsis size={20} aria-hidden="true" />
-              <span className={expanded ? "rgl-action__label" : "rgl-visually-hidden rgl-action__tab"}>More</span>
+              <span className={expanded ? "rgl-action__label" : "rgl-visually-hidden rgl-action__tab"}>{t("actions.more")}</span>
             </button>
           </li>
         ) : null}
@@ -114,10 +117,12 @@ export function ActionBar({
           className="rgl-action rgl-action--toggle"
           aria-pressed={expanded}
           onClick={() => onExpandedChange?.(!expanded)}
-          title={expanded ? undefined : "Show labels"}
+          title={expanded ? undefined : t("actions.showLabels")}
         >
           {expanded ? <ChevronsLeft size={20} aria-hidden="true" /> : <ChevronsRight size={20} aria-hidden="true" />}
-          <span className={expanded ? "rgl-action__label" : "rgl-visually-hidden rgl-action__tab"}>{expanded ? "Hide labels" : "Show labels"}</span>
+          <span className={expanded ? "rgl-action__label" : "rgl-visually-hidden rgl-action__tab"}>
+            {expanded ? t("actions.hideLabels") : t("actions.showLabels")}
+          </span>
         </button>
       ) : null}
     </nav>
@@ -139,6 +144,7 @@ export interface ActionPanelsProps {
 
 /** An ActionBar with the active action's content in a panel beside it. */
 export function ActionPanels({ items, defaultActive, label, primary = 4, className }: ActionPanelsProps) {
+  const t = useT();
   // On a phone the map comes first: start with every panel closed unless one is asked for.
   const [active, setActive] = useState<string | null>(() =>
     defaultActive !== undefined ? defaultActive : narrowScreen() ? null : (items.find((i) => i.content)?.id ?? null),
@@ -159,7 +165,7 @@ export function ActionPanels({ items, defaultActive, label, primary = 4, classNa
   const overflow = items.length > primary + 1 ? items.slice(primary) : [];
   const more =
     active === MORE_ID ? (
-      <Panel heading="More" onClose={() => setActive(null)} className="rgl-actionpanels__panel">
+      <Panel heading={t("actions.more")} onClose={() => setActive(null)} className="rgl-actionpanels__panel">
         <ul className="rgl-morelist">
           {overflow.map((item) => {
             const Icon = item.icon;

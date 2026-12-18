@@ -1,5 +1,6 @@
 import { type ReactNode } from "react";
 import { HeroBackdrop, HeroSearch, HeroStats, HeroTopics, type HeroStat } from "./HeroParts";
+import { useT } from "../i18n/I18n";
 
 export interface CatalogHeroProps {
   /** The big heading, such as the catalog's title. */
@@ -49,9 +50,10 @@ export function CatalogHero({
   loading = false,
   className,
 }: CatalogHeroProps) {
+  const t = useT();
   const H = `h${headingLevel}` as const;
   return (
-    <section className={["rgl-hero", className].filter(Boolean).join(" ")} aria-label="Search the catalog">
+    <section className={["rgl-hero", className].filter(Boolean).join(" ")} aria-label={t("catalog.searchRegion")}>
       <HeroBackdrop />
       <div className="rgl-hero__inner">
         {title ? (

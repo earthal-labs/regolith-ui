@@ -1,6 +1,7 @@
 import { Check, X } from "lucide-react";
 import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { Button, type ButtonSize, type ButtonVariant } from "./Button";
+import { useT } from "../i18n/I18n";
 
 export type ActionStatus = "idle" | "busy" | "success" | "error";
 
@@ -45,13 +46,16 @@ export function ActionButton({
   size,
   icon,
   busyLabel,
-  successLabel = "Done",
-  errorLabel = "Failed",
+  successLabel: successLabelGiven,
+  errorLabel: errorLabelGiven,
   resetAfter = 2500,
   disabled,
   type = "button",
   className,
 }: ActionButtonProps) {
+  const t = useT();
+  const successLabel = successLabelGiven ?? t("ui.done");
+  const errorLabel = errorLabelGiven ?? t("ui.failed");
   const [own, setOwn] = useState<ActionStatus>("idle");
   const status = controlled ?? own;
   const live = useRef(true);

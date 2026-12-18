@@ -119,6 +119,8 @@ export {
   agoLabel,
   freshnessLabel,
   FACET_TITLES,
+  FACET_KEYS,
+  kindLabel,
 } from "./catalog/discovery";
 export type { CatalogSort, DatasetFacts, DatasetKind, DiscoverOptions, FacetKey, FacetOption, FacetSelection } from "./catalog/discovery";
 export { BUILT_IN_ROLES, privilegesOf, can, canEditItem, canManageGroup, rolesWithin, shareLevels, widerAccess, accessLabel } from "./portal/privileges";

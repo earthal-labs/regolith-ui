@@ -1,6 +1,7 @@
 import type { ReactElement } from "react";
 import { ActionButton } from "./ActionButton";
 import { Button } from "./Button";
+import { useT } from "../i18n/I18n";
 
 export interface FormActionsProps {
   /** Saves the form. Return a promise: the button spins while it runs, then says Saved or Couldn't save. Leave out for a
@@ -27,12 +28,15 @@ export interface FormActionsProps {
 export function FormActions({
   onSave,
   onCancel,
-  saveLabel = "Save",
-  cancelLabel = "Cancel",
+  saveLabel: saveLabelGiven,
+  cancelLabel: cancelLabelGiven,
   disabled,
   cancelDisabled,
   className,
 }: FormActionsProps): ReactElement {
+  const t = useT();
+  const saveLabel = saveLabelGiven ?? t("form.save");
+  const cancelLabel = cancelLabelGiven ?? t("ui.cancel");
   return (
     <div className={["rgl-formactions", className].filter(Boolean).join(" ")}>
       {onCancel ? (
@@ -41,7 +45,14 @@ export function FormActions({
         </Button>
       ) : null}
       {onSave ? (
-        <ActionButton variant="primary" onClick={onSave} disabled={disabled} busyLabel="Saving" successLabel="Saved" errorLabel="Couldn't save">
+        <ActionButton
+          variant="primary"
+          onClick={onSave}
+          disabled={disabled}
+          busyLabel={t("form.saving")}
+          successLabel={t("form.saved")}
+          errorLabel={t("form.couldntSave")}
+        >
           {saveLabel}
         </ActionButton>
       ) : null}

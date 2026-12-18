@@ -1,5 +1,6 @@
 import { Check } from "lucide-react";
 import { useId, type ReactElement, type ReactNode } from "react";
+import { useT } from "../i18n/I18n";
 
 export interface Swatch<T extends string = string> {
   value: T;
@@ -47,6 +48,7 @@ export function SwatchPicker<T extends string = string>({
   children,
   className,
 }: SwatchPickerProps<T>): ReactElement {
+  const t = useT();
   const name = useId();
   const custom = anyColor && !options.some((o) => o.value === value);
   return (
@@ -67,11 +69,11 @@ export function SwatchPicker<T extends string = string>({
           );
         })}
         {anyColor ? (
-          <label className="rgl-swatches__option rgl-swatches__option--any" title={anyColor.label ?? "Any colour"} data-on={custom || undefined}>
+          <label className="rgl-swatches__option rgl-swatches__option--any" title={anyColor.label ?? t("swatch.any")} data-on={custom || undefined}>
             <input
               type="color"
               value={anyColor.value}
-              aria-label={anyColor.label ?? "Any colour"}
+              aria-label={anyColor.label ?? t("swatch.any")}
               onChange={(e) => anyColor.onChange(e.target.value.toLowerCase())}
             />
             <span className="rgl-swatches__swatch" aria-hidden="true" />

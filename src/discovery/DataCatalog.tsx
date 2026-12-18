@@ -1,7 +1,17 @@
 import { Select } from "../ui/Select";
 import { LayoutGrid, List, SearchX, SlidersHorizontal } from "lucide-react";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { discover, isListed, facetOptions, FACET_TITLES, toggleFacet, type CatalogSort, type FacetKey, type FacetSelection } from "../catalog/discovery";
+import {
+  discover,
+  isListed,
+  facetOptions,
+  FACET_KEYS,
+  kindLabel,
+  toggleFacet,
+  type CatalogSort,
+  type FacetKey,
+  type FacetSelection,
+} from "../catalog/discovery";
 import type { PortolanCollection } from "../catalog/types";
 import { usePortolan } from "../context/PortolanContext";
 import { Notice } from "../layout/feedback";
@@ -14,6 +24,8 @@ import { CollectionCard, DatasetCard, type DatasetCardProps } from "./DatasetCar
 import { FacetGroup } from "./FacetGroup";
 import { Pagination } from "../ui/Pagination";
 import { Button, IconButton } from "../ui/Button";
+import { useT } from "../i18n/I18n";
+import type { MessageKey } from "../i18n/messages";
 
 export interface DataCatalogProps {
   /** Called when a dataset is opened (its item page, a map…). */
@@ -53,11 +65,11 @@ export interface DataCatalogProps {
 }
 
 const DEFAULT_FACETS: FacetKey[] = ["kind", "group", "provider", "keyword", "license"];
-const SORTS: { value: CatalogSort; label: string }[] = [
-  { value: "relevance", label: "Best match" },
-  { value: "updated", label: "Recently updated" },
-  { value: "title", label: "Name" },
-];
+const SORTS = [
+  { value: "relevance", label: "catalog.sortRelevance" },
+  { value: "updated", label: "catalog.sortUpdated" },
+  { value: "title", label: "catalog.sortName" },
+] as const satisfies readonly { value: CatalogSort; label: MessageKey }[];
 
 function firstSentence(text: string | undefined): string | undefined {
   return text?.split(/(?<=\.)\s/)[0];
@@ -84,6 +96,7 @@ export function DataCatalog({
   fill = false,
   className,
 }: DataCatalogProps) {
+  const t = useT();
   const { collections: all, status, error, getCollection, catalog } = usePortolan();
   const [query, setQuery] = useState(initialQuery ?? "");
   const [selection, setSelection] = useState<FacetSelection>({});
@@ -149,7 +162,7 @@ export function DataCatalog({
 
   if (status === "error")
     return (
-      <Notice kind="error" title="Couldn't load the catalog">
+      <Notice kind="error" title={t("catalog.loadFailed")}>
         {error?.message}
       </Notice>
     );
@@ -160,10 +173,10 @@ export function DataCatalog({
       className={inDialog ? "rgl-discover__dialogsort" : "rgl-discover__sort"}
       size={inDialog ? "md" : "sm"}
       hideLabel={!inDialog}
-      label="Sort by"
+      label={t("catalog.sortBy")}
       value={sort}
       onChange={setSort}
-      options={SORTS}
+      options={SORTS.map((s) => ({ value: s.value, label: t(s.label) }))}
     />
   );
   const filterPanel = (
@@ -171,14 +184,15 @@ export function DataCatalog({
       {groups.map((g) => (
         <FacetGroup
           key={g.key}
-          title={FACET_TITLES[g.key]}
+          title={t(FACET_KEYS[g.key])}
+          format={g.key === "kind" ? (v) => kindLabel(v, t) : undefined}
           options={g.options}
           selected={selection[g.key] ?? []}
           onToggle={(v) => toggle(g.key, v)}
           limit={4}
         />
       ))}
-      {!loading && !groups.length ? <p className="rgl-muted">Nothing to filter by yet.</p> : null}
+      {!loading && !groups.length ? <p className="rgl-muted">{t("catalog.nothingToFilter")}</p> : null}
     </div>
   );
 
@@ -210,9 +224,9 @@ export function DataCatalog({
       ) : null}
       {featured && !filtering ? <div className="rgl-discover__featured">{featured}</div> : null}
       <div className="rgl-discover__layout">
-        <aside className="rgl-discover__side" aria-label="Filters">
+        <aside className="rgl-discover__side" aria-label={t("catalog.filters")}>
           <div className="rgl-discover__sidehead">
-            <h2 className="rgl-discover__sidetitle">Filters</h2>
+            <h2 className="rgl-discover__sidetitle">{t("catalog.filters")}</h2>
             {active.length ? (
               <Button variant="link" size="sm" onClick={() => setSelection({})}>
                 Clear
@@ -221,20 +235,23 @@ export function DataCatalog({
           </div>
           {loading ? <Skeleton lines={8} /> : filterPanel}
         </aside>
-        <section className="rgl-discover__results" aria-label="Datasets" ref={resultsRef}>
+        <section className="rgl-discover__results" aria-label={t("catalog.datasets")} ref={resultsRef}>
           <div className="rgl-discover__toolbar">
             {heroProps ? null : (
-              <SearchBox className="rgl-discover__search" label="Search datasets" placeholder="Search datasets" value={query} onChange={setQuery} />
+              <SearchBox className="rgl-discover__search" label={t("catalog.search")} placeholder={t("catalog.search")} value={query} onChange={setQuery} />
             )}
             {/* The page's actions (Add data) lead the row; the count is for screen readers only. */}
             {actions ? <div className="rgl-discover__actions">{actions}</div> : null}
             <p className="rgl-discover__count rgl-visually-hidden" role="status">
-              {loading ? "Loading datasets…" : `${results.length} ${results.length === 1 ? "dataset" : "datasets"}`}
-              {!loading && filtering && results.length !== collections.length ? <span className="rgl-muted"> of {collections.length}</span> : null}
+              {loading
+                ? t("catalog.loading")
+                : filtering && results.length !== collections.length
+                  ? t("catalog.countOf", { count: results.length, total: collections.length })
+                  : t("catalog.count", { count: results.length })}
             </p>
             <div className="rgl-discover__controls">
               <Button className="rgl-discover__filterbtn" onClick={() => setFiltersOpen(true)} icon={<SlidersHorizontal size={16} aria-hidden="true" />}>
-                <span className="rgl-trim">Filters</span>
+                <span className="rgl-trim">{t("catalog.filters")}</span>
                 {active.length ? (
                   <span className="rgl-discover__badge">
                     <span className="rgl-trim">{active.length}</span>
@@ -242,23 +259,32 @@ export function DataCatalog({
                 ) : null}
               </Button>
               {sortSelect(false)}
-              <div className="rgl-discover__layoutbtns" role="group" aria-label="Layout">
+              <div className="rgl-discover__layoutbtns" role="group" aria-label={t("catalog.layout")}>
                 <IconButton
-                  label="Grid"
+                  label={t("catalog.grid")}
                   icon={<LayoutGrid size={16} aria-hidden="true" />}
                   aria-pressed={layout === "grid"}
                   onClick={() => setLayout("grid")}
                 />
-                <IconButton label="List" icon={<List size={16} aria-hidden="true" />} aria-pressed={layout === "list"} onClick={() => setLayout("list")} />
+                <IconButton
+                  label={t("catalog.list")}
+                  icon={<List size={16} aria-hidden="true" />}
+                  aria-pressed={layout === "list"}
+                  onClick={() => setLayout("list")}
+                />
               </div>
             </div>
           </div>
           {active.length ? (
-            <ul className="rgl-discover__active" aria-label="Filters on">
+            <ul className="rgl-discover__active" aria-label={t("catalog.filtersOn")}>
               {active.map((a) => (
                 <li key={`${a.key}:${a.value}`}>
-                  <Chip kind="brand" onRemove={() => toggle(a.key, a.value)} removeLabel={`filter ${a.value}`}>
-                    {a.value}
+                  <Chip
+                    kind="brand"
+                    onRemove={() => toggle(a.key, a.value)}
+                    removeLabel={t("catalog.filterChip", { value: a.key === "kind" ? kindLabel(a.value, t) : a.value })}
+                  >
+                    {a.key === "kind" ? kindLabel(a.value, t) : a.value}
                   </Chip>
                 </li>
               ))}
@@ -284,11 +310,11 @@ export function DataCatalog({
           ) : results.length === 0 ? (
             <EmptyState
               icon={<SearchX size={36} />}
-              heading={filtering ? "No datasets match" : "This catalog has no datasets yet"}
+              heading={filtering ? t("catalog.noMatch") : t("catalog.empty")}
               headingLevel={headingLevel}
-              action={filtering ? <Button onClick={clear}>Clear search and filters</Button> : null}
+              action={filtering ? <Button onClick={clear}>{t("catalog.clearAll")}</Button> : null}
             >
-              {filtering ? <p>Try fewer filters or another word.</p> : null}
+              {filtering ? <p>{t("catalog.tryFewer")}</p> : null}
             </EmptyState>
           ) : (
             <>
@@ -309,7 +335,7 @@ export function DataCatalog({
                     ))
                   : null}
               </ul>
-              <Pagination page={current} pages={pages} onPage={turn} label="Dataset pages" />
+              <Pagination page={current} pages={pages} onPage={turn} label={t("catalog.pages")} />
             </>
           )}
         </section>
@@ -318,15 +344,15 @@ export function DataCatalog({
         <Dialog
           open
           onClose={() => setFiltersOpen(false)}
-          heading="Filters"
+          heading={t("catalog.filters")}
           className="rgl-discover__dialog"
           footer={
             <>
               <Button onClick={() => setSelection({})} disabled={!active.length}>
-                Clear
+                {t("catalog.clear")}
               </Button>
               <Button variant="primary" onClick={() => setFiltersOpen(false)}>
-                Show {results.length} {results.length === 1 ? "dataset" : "datasets"}
+                {t("catalog.show", { count: results.length })}
               </Button>
             </>
           }

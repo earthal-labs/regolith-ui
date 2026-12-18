@@ -129,7 +129,7 @@ describe("copy buttons", () => {
     expect(share.textContent).toBe("Copy link to this view");
     // The only new words are for screen readers.
     expect(screen.getByText("Link copied").className).toContain("rgl-visually-hidden");
-    const field = screen.getByRole("button", { name: "Copy Map link" });
+    const field = screen.getByRole("button", { name: "Copy map link" });
     fireEvent.click(field);
     await waitFor(() => expect(field.className).toContain("rgl-button--done"));
     expect(field.textContent).toBe("Copy");

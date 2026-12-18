@@ -1,6 +1,7 @@
 import { X } from "lucide-react";
 import { useEffect, useId, useRef, type ReactNode } from "react";
 import { IconButton } from "./Button";
+import { useT } from "../i18n/I18n";
 
 export interface DialogProps {
   /** Show the dialog. */
@@ -21,6 +22,7 @@ export interface DialogProps {
 
 /** A modal dialog on the native `<dialog>` element: focus is trapped, Escape closes, focus returns afterwards. */
 export function Dialog({ open, onClose, heading, footer, size = "md", children, className }: DialogProps) {
+  const t = useT();
   const ref = useRef<HTMLDialogElement>(null);
   const headingId = useId();
   useEffect(() => {
@@ -44,7 +46,7 @@ export function Dialog({ open, onClose, heading, footer, size = "md", children, 
           <h2 id={headingId} className="rgl-dialog__title">
             {heading}
           </h2>
-          <IconButton label="Close" icon={<X size={18} aria-hidden="true" />} onClick={onClose} />
+          <IconButton label={t("ui.close")} icon={<X size={18} aria-hidden="true" />} onClick={onClose} />
         </header>
         <div className="rgl-dialog__body">{children}</div>
         {footer ? <footer className="rgl-dialog__footer">{footer}</footer> : null}

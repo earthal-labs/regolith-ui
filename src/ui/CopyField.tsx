@@ -1,5 +1,6 @@
 import { useId } from "react";
 import { CopyButton } from "./CopyButton";
+import { useT } from "../i18n/I18n";
 
 export interface CopyFieldProps {
   /** Visible label. */
@@ -14,6 +15,7 @@ export interface CopyFieldProps {
 
 /** A read-only value (a URL, a key) with a Copy button. Selecting the field selects the whole value. */
 export function CopyField({ label, value, hideLabel, className }: CopyFieldProps) {
+  const t = useT();
   const id = useId();
   return (
     <div className={["rgl-copy", className].filter(Boolean).join(" ")}>
@@ -22,7 +24,7 @@ export function CopyField({ label, value, hideLabel, className }: CopyFieldProps
       </label>
       <div className="rgl-copy__row">
         <input id={id} type="text" readOnly value={value} onFocus={(e) => e.currentTarget.select()} />
-        <CopyButton value={value} what={label} aria-label={`Copy ${label}`} />
+        <CopyButton value={value} what={label} aria-label={t("copy.what", { what: label })} />
       </div>
     </div>
   );

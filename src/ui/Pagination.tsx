@@ -1,6 +1,7 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useState, type ReactElement } from "react";
 import { IconButton } from "./Button";
+import { useT } from "../i18n/I18n";
 
 export interface PaginationProps {
   /** The page shown, from 0. */
@@ -29,12 +30,14 @@ export function pageList(page: number, pages: number): (number | null)[] {
 }
 
 /** Previous, the page numbers and Next, centred under a list of results. */
-export function Pagination({ page, pages, onPage, label = "Pages", className }: PaginationProps): ReactElement | null {
+export function Pagination({ page, pages, onPage, label: labelGiven, className }: PaginationProps): ReactElement | null {
+  const t = useT();
+  const label = labelGiven ?? t("page.pages");
   if (pages <= 1) return null;
   return (
     <nav className={["rgl-pagination", className].filter(Boolean).join(" ")} aria-label={label}>
       <IconButton
-        label="Previous page"
+        label={t("page.previous")}
         icon={<ChevronLeft size={18} aria-hidden="true" />}
         className="rgl-pagination__step"
         onClick={() => onPage(page - 1)}
@@ -52,7 +55,7 @@ export function Pagination({ page, pages, onPage, label = "Pages", className }: 
                 type="button"
                 className="rgl-pagination__page"
                 aria-current={p === page ? "page" : undefined}
-                aria-label={`Page ${p + 1}`}
+                aria-label={t("page.number", { page: p + 1 })}
                 onClick={() => onPage(p)}
               >
                 <span className="rgl-trim">{p + 1}</span>
@@ -62,7 +65,7 @@ export function Pagination({ page, pages, onPage, label = "Pages", className }: 
         )}
       </ul>
       <IconButton
-        label="Next page"
+        label={t("page.next")}
         icon={<ChevronRight size={18} aria-hidden="true" />}
         className="rgl-pagination__step"
         onClick={() => onPage(page + 1)}

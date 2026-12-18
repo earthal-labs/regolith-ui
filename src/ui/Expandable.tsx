@@ -1,6 +1,7 @@
 import { Button } from "./Button";
 import { ChevronDown, ChevronUp } from "lucide-react";
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactElement, type ReactNode } from "react";
+import { useT } from "../i18n/I18n";
 
 /** Room the View more button takes under the box: its height and the gap above it. */
 const TOGGLE = 40;
@@ -45,6 +46,7 @@ export function Expandable({
   children,
   className,
 }: ExpandableProps): ReactElement {
+  const t = useT();
   const ref = useRef<HTMLDivElement>(null);
   const [overflows, setOverflows] = useState(false);
   const [open, setOpen] = useState(false);
@@ -104,7 +106,7 @@ export function Expandable({
           onClick={() => setOpen(!open)}
           iconEnd={open ? <ChevronUp size={16} aria-hidden="true" /> : <ChevronDown size={16} aria-hidden="true" />}
         >
-          {open ? "View less" : "View more"}
+          {open ? t("ui.viewLess") : t("ui.viewMore")}
         </Button>
       ) : null}
     </div>

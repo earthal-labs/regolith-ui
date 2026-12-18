@@ -1,9 +1,11 @@
 import { SearchBox } from "../ui/SearchBox";
 import { type ReactElement, type ReactNode } from "react";
-import { datasetFacts, freshnessLabel, isListed } from "../catalog/discovery";
+import { agoLabel, datasetFacts, isListed } from "../catalog/discovery";
+import { english, type Translate } from "../i18n/core";
 import type { PortolanCollection } from "../catalog/types";
 import { webMapOf } from "../catalog/webmap";
 import { Chip } from "../ui/Chip";
+import { useT } from "../i18n/I18n";
 
 /*
  * The pieces both heroes share, the home page's full-screen band (HomePage) and the catalog's shorter one (CatalogHero),
@@ -24,13 +26,10 @@ export interface HeroSearchProps {
 }
 
 /** The big round search box on the dark band. */
-export function HeroSearch({
-  value,
-  onChange,
-  onSubmit,
-  placeholder = "Search datasets, places, variables",
-  label = "Search datasets",
-}: HeroSearchProps): ReactElement {
+export function HeroSearch({ value, onChange, onSubmit, placeholder: placeholderGiven, label: labelGiven }: HeroSearchProps): ReactElement {
+  const t = useT();
+  const placeholder = placeholderGiven ?? t("hero.placeholder");
+  const label = labelGiven ?? t("catalog.search");
   return (
     <form
       className="rgl-hero__search"
@@ -56,8 +55,9 @@ export interface HeroTopicsProps {
 
 /** Popular tags under the search, as pills. */
 export function HeroTopics({ topics, onTopic, selected = [] }: HeroTopicsProps): ReactElement {
+  const t = useT();
   return (
-    <ul className="rgl-hero__topics" aria-label="Popular tags">
+    <ul className="rgl-hero__topics" aria-label={t("hero.topics")}>
       {topics.map((t) => (
         <li key={t}>
           <Chip onClick={() => onTopic(t)} selected={selected.includes(t)}>
@@ -94,7 +94,7 @@ export function HeroStats({ stats }: { stats: HeroStat[] }): ReactElement {
  * The numbers both heroes show, so Home and Datasets always agree: how many datasets, how many maps, and when anything
  * last changed ("yesterday"). Hidden collections are left out.
  */
-export function catalogStats(collections: PortolanCollection[]): HeroStat[] {
+export function catalogStats(collections: PortolanCollection[], t: Translate = english): HeroStat[] {
   const listed = collections.filter(isListed);
   const maps = listed.filter((c) => webMapOf(c)).length;
   const datasets = listed.length - maps;
@@ -102,11 +102,11 @@ export function catalogStats(collections: PortolanCollection[]): HeroStat[] {
     .map((c) => datasetFacts(c))
     .filter((f) => f.updated || f.created)
     .sort((a, b) => Date.parse(b.updated ?? b.created!) - Date.parse(a.updated ?? a.created!))[0];
-  const fresh = newest ? freshnessLabel({ updated: newest.updated ?? newest.created }) : undefined;
+  const fresh = newest ? agoLabel(newest.updated ?? newest.created, undefined, t) : undefined;
   return [
-    { value: datasets, label: datasets === 1 ? "dataset" : "datasets" },
-    ...(maps ? [{ value: maps, label: maps === 1 ? "map" : "maps" }] : []),
-    ...(fresh ? [{ value: fresh.replace(/^Updated /, ""), label: "Latest change", text: true }] : []),
+    { value: datasets, label: t("hero.datasets", { count: datasets }) },
+    ...(maps ? [{ value: maps, label: t("hero.maps", { count: maps }) }] : []),
+    ...(fresh ? [{ value: fresh, label: t("hero.latest"), text: true }] : []),
   ];
 }
 

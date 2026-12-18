@@ -5,6 +5,7 @@ import { CapIcon } from "./CapIcon";
 import { Dialog } from "./Dialog";
 import { Button } from "./Button";
 import { TextField } from "./TextField";
+import { useT } from "../i18n/I18n";
 
 export interface ConfirmDialogProps {
   /** Show the dialog. */
@@ -37,9 +38,11 @@ export function ConfirmDialog({
   onConfirm,
   kind = "default",
   confirmLabel,
-  cancelLabel = "Cancel",
+  cancelLabel: cancelLabelGiven,
   confirmText,
 }: ConfirmDialogProps) {
+  const t = useT();
+  const cancelLabel = cancelLabelGiven ?? t("ui.cancel");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [typed, setTyped] = useState("");
@@ -63,7 +66,7 @@ export function ConfirmDialog({
         },
         (e: unknown) => {
           setBusy(false);
-          setError(e instanceof Error ? e.message : String(e ?? "Something went wrong"));
+          setError(e instanceof Error ? e.message : String(e ?? t("ui.somethingWrong")));
         },
       );
     } else {
@@ -94,15 +97,15 @@ export function ConfirmDialog({
             {cancelLabel}
           </Button>
           <Button variant={kind === "danger" ? "danger" : "primary"} onClick={confirm} loading={busy} disabled={busy || !matches}>
-            {confirmLabel ?? (kind === "danger" ? "Delete" : "Confirm")}
+            {confirmLabel ?? (kind === "danger" ? t("ui.delete") : t("ui.confirm"))}
           </Button>
         </>
       }
     >
       {children}
-      {confirmText ? <TextField label={`Type ${confirmText} to confirm`} value={typed} onChange={setTyped} autoComplete="off" /> : null}
+      {confirmText ? <TextField label={t("confirm.typeTo", { text: confirmText })} value={typed} onChange={setTyped} autoComplete="off" /> : null}
       {error ? (
-        <Notice kind="error" title="That didn't work" className="rgl-confirm__error">
+        <Notice kind="error" title={t("ui.didntWork")} className="rgl-confirm__error">
           {error}
         </Notice>
       ) : null}

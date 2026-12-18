@@ -1,5 +1,6 @@
 import { X } from "lucide-react";
 import type { ReactNode } from "react";
+import { useT } from "../i18n/I18n";
 
 export interface ChipProps {
   /** The chip's text. */
@@ -27,6 +28,7 @@ export interface ChipProps {
  * (`onRemove`). Meaning never rests on colour alone.
  */
 export function Chip({ children, icon, kind = "neutral", selected, onClick, onRemove, removeLabel, size = "md", className }: ChipProps) {
+  const t = useT();
   const cls = [`rgl-tag rgl-tag--${kind} rgl-tag--${size}`, onClick ? "rgl-tag--toggle" : "", className].filter(Boolean).join(" ");
   const label = (
     <>
@@ -47,7 +49,7 @@ export function Chip({ children, icon, kind = "neutral", selected, onClick, onRe
         label
       )}
       {onRemove ? (
-        <button type="button" className="rgl-tag__remove" aria-label={`Remove ${name}`.trim()} onClick={onRemove}>
+        <button type="button" className="rgl-tag__remove" aria-label={t("chip.remove", { name }).trim()} onClick={onRemove}>
           <X size={12} aria-hidden="true" />
         </button>
       ) : null}

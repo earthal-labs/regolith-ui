@@ -4,6 +4,8 @@ import { safeHref } from "../catalog/url";
 import type { CatalogLanguage } from "../catalog/types";
 import { Chip } from "../ui/Chip";
 import { Markdown } from "../ui/Markdown";
+import { useI18n, useT } from "../i18n/I18n";
+import { listParts } from "../i18n/format";
 
 /**
  * The standard sections of an item page, shared by datasets and web maps so every item reads the same way:
@@ -76,6 +78,8 @@ export function ItemOverview({
   headingLevel,
   language,
 }: OverviewProps): ReactElement {
+  const { t, locale } = useI18n();
+  const dataFrom = t("item.dataFrom", { list: "\u0000" }).split("\u0000");
   const own = language ? { lang: language.code, dir: language.dir } : {};
   const H = `h${headingLevel}` as ElementType;
   // Headings inside the text sit under the section titles.
@@ -90,13 +94,13 @@ export function ItemOverview({
         </p>
       ) : null}
       <section className="rgl-itemsec__section">
-        <H className="rgl-itemsec__title">Description</H>
+        <H className="rgl-itemsec__title">{t("item.description")}</H>
         {description ? (
           <div {...own}>
             <ItemText text={description} headingBase={sub} />
           </div>
         ) : (
-          <p className="rgl-muted">No description.</p>
+          <p className="rgl-muted">{t("item.noDescription")}</p>
         )}
         {links.length ? (
           <ul className="rgl-plain-list rgl-item__links">
@@ -119,10 +123,10 @@ export function ItemOverview({
       ) : null}
       {licence || terms ? (
         <section className="rgl-itemsec__section">
-          <H className="rgl-itemsec__title">Terms of use</H>
+          <H className="rgl-itemsec__title">{t("item.termsOfUse")}</H>
           {licence ? (
             <p>
-              Licence:{" "}
+              {t("item.licenceLabel")}{" "}
               {licenceHref ? (
                 <a href={safeHref(licenceHref)} className="rgl-item__inlinelink">
                   {licence}
@@ -141,7 +145,7 @@ export function ItemOverview({
       ) : null}
       {acknowledgements || providers.length ? (
         <section className="rgl-itemsec__section">
-          <H className="rgl-itemsec__title">Acknowledgements</H>
+          <H className="rgl-itemsec__title">{t("item.acknowledgements")}</H>
           {acknowledgements ? (
             <div {...own}>
               <ItemText text={acknowledgements} headingBase={sub} />
@@ -149,20 +153,26 @@ export function ItemOverview({
           ) : null}
           {providers.length ? (
             <p>
-              Data from{" "}
-              {providers.map((p, i) => (
-                <span key={p.name}>
-                  {i ? (i === providers.length - 1 ? " and " : ", ") : null}
-                  {p.url ? (
-                    <a href={safeHref(p.url)} className="rgl-item__inlinelink">
-                      {p.name}
-                    </a>
-                  ) : (
-                    p.name
-                  )}
-                </span>
-              ))}
-              .
+              {dataFrom[0]}
+              {listParts(
+                providers.map((p) => p.name),
+                locale,
+              ).map((part, k) =>
+                part.index === undefined ? (
+                  part.value
+                ) : (
+                  <span key={k}>
+                    {providers[part.index]!.url ? (
+                      <a href={safeHref(providers[part.index]!.url)} className="rgl-item__inlinelink">
+                        {part.value}
+                      </a>
+                    ) : (
+                      part.value
+                    )}
+                  </span>
+                ),
+              )}
+              {dataFrom[1]}
             </p>
           ) : null}
         </section>
@@ -173,15 +183,16 @@ export function ItemOverview({
 
 /** The Details card: the same rows on every item, in the same order, "Not given" where the catalog doesn't say. */
 export function ItemFacts({ rows, headingLevel }: { rows: [string, string | undefined][]; headingLevel: 2 | 3 | 4 }): ReactElement {
+  const t = useT();
   const H = `h${headingLevel}` as ElementType;
   return (
     <section className="rgl-item__card">
-      <H className="rgl-item__subtitle">Details</H>
+      <H className="rgl-item__subtitle">{t("item.details")}</H>
       <dl className="rgl-item__facts">
         {rows.map(([k, v]) => (
           <div key={k}>
             <dt>{k}</dt>
-            <dd className={v ? undefined : "rgl-muted"}>{v ?? "Not given"}</dd>
+            <dd className={v ? undefined : "rgl-muted"}>{v ?? t("item.notGiven")}</dd>
           </div>
         ))}
       </dl>
@@ -191,11 +202,12 @@ export function ItemFacts({ rows, headingLevel }: { rows: [string, string | unde
 
 /** The Tags card, or nothing. */
 export function ItemTags({ tags, headingLevel }: { tags: string[]; headingLevel: 2 | 3 | 4 }): ReactElement | null {
+  const t = useT();
   const H = `h${headingLevel}` as ElementType;
   if (!tags.length) return null;
   return (
     <section className="rgl-item__card">
-      <H className="rgl-item__subtitle">Tags</H>
+      <H className="rgl-item__subtitle">{t("item.tags")}</H>
       <ul className="rgl-item__tags">
         {tags.map((k) => (
           <li key={k}>
@@ -222,12 +234,13 @@ export function ItemTerms({
   terms?: string;
   headingLevel: 2 | 3 | 4;
 }): ReactElement {
+  const t = useT();
   const H = `h${headingLevel}` as ElementType;
   const sub = Math.min(4, headingLevel + 1) as 3 | 4;
   return (
     <div className="rgl-itemsec">
       <section className="rgl-itemsec__section">
-        <H className="rgl-itemsec__title">Licence</H>
+        <H className="rgl-itemsec__title">{t("info.licence")}</H>
         {licence ? (
           <p>
             {licenceHref ? (
@@ -239,12 +252,12 @@ export function ItemTerms({
             )}
           </p>
         ) : (
-          <p className="rgl-muted">No licence given.</p>
+          <p className="rgl-muted">{t("item.noLicence")}</p>
         )}
       </section>
       {terms ? (
         <section className="rgl-itemsec__section">
-          <H className="rgl-itemsec__title">Terms of use</H>
+          <H className="rgl-itemsec__title">{t("item.termsOfUse")}</H>
           <ItemText text={terms} headingBase={sub} />
         </section>
       ) : null}

@@ -1,5 +1,6 @@
 import { Fragment, type ReactElement, type ReactNode } from "react";
 import { safeHref } from "../catalog/url";
+import { useT } from "../i18n/I18n";
 
 /*
  * A small Markdown renderer for catalog text (STAC descriptions are CommonMark). It builds React elements directly and
@@ -178,6 +179,7 @@ export interface MarkdownProps {
 
 /** Catalog text written in Markdown, shown safely: see the note at the top of this file for what it supports. */
 export function Markdown({ children, headingBase = 3, className }: MarkdownProps): ReactElement {
+  const t = useT();
   const blocks = markdownBlocks(children ?? "");
   return (
     <div className={["rgl-markdown", className].filter(Boolean).join(" ")}>
@@ -221,7 +223,7 @@ export function Markdown({ children, headingBase = 3, className }: MarkdownProps
           }
           case "table":
             return (
-              <div key={k} className="rgl-markdown__table" tabIndex={0} role="region" aria-label="Table">
+              <div key={k} className="rgl-markdown__table" tabIndex={0} role="region" aria-label={t("markdown.table")}>
                 <table>
                   <thead>
                     <tr>

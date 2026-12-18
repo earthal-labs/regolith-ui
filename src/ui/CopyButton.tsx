@@ -3,6 +3,7 @@ import type { ReactElement, ReactNode } from "react";
 import { Button, IconButton, type ButtonProps } from "./Button";
 import { Tooltip } from "./Tooltip";
 import { useCopy } from "./useCopy";
+import { useT } from "../i18n/I18n";
 
 export interface CopyButtonProps extends Omit<ButtonProps, "onClick" | "children" | "value" | "loading"> {
   /** The text to copy, or a function that returns it at click time (the page's address, say). */
@@ -25,7 +26,20 @@ export interface CopyButtonProps extends Omit<ButtonProps, "onClick" | "children
  * Copies text to the clipboard. Success shows on the button itself (a tick and the success colour, for two seconds), so
  * no words appear beside it and nothing moves; screen readers hear "`<what>` copied".
  */
-export function CopyButton({ value, children = "Copy", what = "Text", iconOnly, tooltip, icon, onCopied, className, ...rest }: CopyButtonProps): ReactElement {
+export function CopyButton({
+  value,
+  children: childrenGiven,
+  what: whatGiven,
+  iconOnly,
+  tooltip,
+  icon,
+  onCopied,
+  className,
+  ...rest
+}: CopyButtonProps): ReactElement {
+  const t = useT();
+  const children = childrenGiven ?? t("copy.copy");
+  const what = whatGiven ?? t("copy.text");
   const { copy, copied } = useCopy();
   const run = async () => {
     await copy(typeof value === "function" ? value() : value, what);
@@ -35,7 +49,7 @@ export function CopyButton({ value, children = "Copy", what = "Text", iconOnly, 
   const cls = [copied ? "rgl-button--done" : null, className].filter(Boolean).join(" ") || undefined;
   const square = (
     <IconButton
-      label={rest["aria-label"] ?? `Copy ${what.toLowerCase()}`}
+      label={rest["aria-label"] ?? t("copy.what", { what })}
       icon={glyph}
       className={cls}
       disabled={rest.disabled}
@@ -47,7 +61,7 @@ export function CopyButton({ value, children = "Copy", what = "Text", iconOnly, 
     <>
       {iconOnly ? (
         tooltip ? (
-          <Tooltip text={copied ? "Copied" : tooltip} placement="top">
+          <Tooltip text={copied ? t("copy.copied") : tooltip} placement="top">
             {square}
           </Tooltip>
         ) : (

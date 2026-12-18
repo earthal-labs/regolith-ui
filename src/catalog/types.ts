@@ -139,7 +139,16 @@ export type RenderPath =
   | { kind: "items" }
   /** A table whose `regolith:join` colours another collection's PMTiles (`tilesFrom`). */
   | { kind: "join"; tilesFrom: string }
-  | { kind: "none"; reason: string };
+  | {
+      kind: "none";
+      /** Why, in English. Show `code` through the translate function instead where the interface may be translated. */
+      reason: string;
+      code?: RenderReason;
+      values?: Record<string, string | number>;
+    };
+
+/** Message keys for why a collection can't be drawn. */
+export type RenderReason = "render.tooLarge" | "render.joinMissing" | "render.joinNoTiles" | "render.projection" | "render.noGeometry" | "render.nothing";
 
 /** A column's label for people: its `title`, else its name. */
 export function columnLabel(column: Pick<TableColumn, "name" | "title"> | undefined, fallback = ""): string {
