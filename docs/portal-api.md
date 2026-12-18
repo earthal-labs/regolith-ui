@@ -169,20 +169,21 @@ their details through the web map API instead.
 button that needs one stays hidden without it. The engine (core entry) does the checks and the record keeping for the
 first three; the rest touch the catalog's files, which only the backend can.
 
-| Feature    | Method and path           | Body                    | Answer                                                        |
-| ---------- | ------------------------- | ----------------------- | ------------------------------------------------------------- |
-| `settings` | `GET /settings`           |                         | `OrganizationSettings` (administrators)                       |
-|            | `PUT /settings`           | `OrganizationSettings`  | `OrganizationSettings`, cleaned by `settingsFields`           |
-| `roles`    | `POST /roles`             | `PortalRole` without id | the saved `PortalRole` (id from its title)                    |
-|            | `PUT /roles/:id`          | `PortalRole`            | the saved `PortalRole`; built-in roles are refused (409)      |
-|            | `DELETE /roles/:id`       |                         | 204; 409 while anyone holds it or it is the starting role     |
-| `activity` | `GET /activity`           |                         | `ActivityEntry[]`, newest first, at most `MAX_ACTIVITY`       |
-| `delete`   | `DELETE /items/:id`       |                         | 204; the dataset's files and its catalog entry are gone       |
-| `history`  | `POST /items/:id/restore` | `{ version }`           | 204; the files as they were at that version, as a new version |
-| `styles`   | `POST /items/:id/styles`  | `SavedStyle`            | 204; a Portolan `style` asset on the collection               |
-| `health`   | `GET /health`             |                         | `HealthReport` of the last catalog check                      |
-|            | `POST /health`            |                         | `HealthReport` with `state: "running"`; poll `GET` until done |
-| `usage`    | `GET /usage`              |                         | `UsageReport`: counts, catalog bytes, a billing link          |
+| Feature    | Method and path           | Body                    | Answer                                                                                                              |
+| ---------- | ------------------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `settings` | `GET /settings`           |                         | `OrganizationSettings` (administrators)                                                                             |
+|            | `PUT /settings`           | `OrganizationSettings`  | `OrganizationSettings`, cleaned by `settingsFields`                                                                 |
+| `roles`    | `POST /roles`             | `PortalRole` without id | the saved `PortalRole` (id from its title)                                                                          |
+|            | `PUT /roles/:id`          | `PortalRole`            | the saved `PortalRole`; built-in roles are refused (409)                                                            |
+|            | `DELETE /roles/:id`       |                         | 204; 409 while anyone holds it or it is the starting role                                                           |
+| `activity` | `GET /activity`           |                         | `ActivityEntry[]`, newest first, at most `MAX_ACTIVITY`                                                             |
+| `delete`   | `DELETE /items/:id`       |                         | 204; the dataset's files and its catalog entry are gone                                                             |
+| `history`  | `POST /items/:id/restore` | `{ version }`           | 204; the files as they were at that version, as a new version                                                       |
+| `styles`   | `POST /items/:id/styles`  | `SavedStyle`            | 204; a Portolan `style` asset on the collection                                                                     |
+| `health`   | `GET /health`             |                         | `HealthReport` of the last catalog check                                                                            |
+|            | `POST /health`            |                         | `HealthReport` with `state: "running"`; poll `GET` until done                                                       |
+| `usage`    | `GET /usage`              |                         | `UsageReport`: counts, catalog bytes, a billing link                                                                |
+| `basemaps` | `POST /basemaps`          | `{ name, size }`        | `{ upload, url, headers? }`: PUT the `.pmtiles` file to `upload`; `url` is its address on the site (administrators) |
 
 `OrganizationSettings` holds who may join (`joinDomains`: people whose verified email is at one of these domains
 become members on first sign-in, as `defaultRole`), the role invitations start with (`defaultRole`), and what new

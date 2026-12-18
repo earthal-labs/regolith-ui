@@ -209,6 +209,44 @@ describe("http portal", () => {
     ]);
     expect(JSON.parse(f.calls[3]!.body!)).toEqual({ access: "org", groups: ["g"] });
   });
+  it("uploads a basemap to the address the server gives, with progress", async () => {
+    const f = fake(200, { upload: "https://bucket.example/put?sig=1", url: "/basemaps/city.pmtiles", headers: { "content-type": "application/octet-stream" } });
+    const sent: { method: string; url: string; headers: Record<string, string> }[] = [];
+    class FakeXhr {
+      upload: { onprogress?: (e: { lengthComputable: boolean; loaded: number; total: number }) => void } = {};
+      onload?: () => void;
+      onerror?: () => void;
+      status = 200;
+      private req = { method: "", url: "", headers: {} as Record<string, string> };
+      open(method: string, url: string) {
+        this.req.method = method;
+        this.req.url = url;
+      }
+      setRequestHeader(k: string, v: string) {
+        this.req.headers[k] = v;
+      }
+      send() {
+        sent.push(this.req);
+        this.upload.onprogress?.({ lengthComputable: true, loaded: 5, total: 10 });
+        this.onload?.();
+      }
+    }
+    const real = globalThis.XMLHttpRequest;
+    globalThis.XMLHttpRequest = FakeXhr as unknown as typeof XMLHttpRequest;
+    try {
+      const p = createHttpPortal({ baseUrl: "/api/portal", fetch: f.fetch, features: ["basemaps"] });
+      const progress: number[] = [];
+      const url = await p.uploadBasemap!(new File(["x"], "city.pmtiles"), (n) => progress.push(n));
+      expect(url).toBe("/basemaps/city.pmtiles");
+      expect(`${f.calls[0]!.method} ${f.calls[0]!.url}`).toBe("POST /api/portal/basemaps");
+      expect(JSON.parse(f.calls[0]!.body!)).toEqual({ name: "city.pmtiles", size: 1 });
+      expect(sent).toEqual([{ method: "PUT", url: "https://bucket.example/put?sig=1", headers: { "content-type": "application/octet-stream" } }]);
+      expect(progress).toEqual([0.5]);
+      expect(createHttpPortal({ baseUrl: "/api", fetch: f.fetch }).uploadBasemap).toBeUndefined();
+    } finally {
+      globalThis.XMLHttpRequest = real;
+    }
+  });
   it("turns 401 on /me and 404 on a group into null", async () => {
     expect(await createHttpPortal({ baseUrl: "/api", fetch: fake(401).fetch }).me()).toBeNull();
     expect(await createHttpPortal({ baseUrl: "/api", fetch: fake(404).fetch }).getGroup("g")).toBeNull();

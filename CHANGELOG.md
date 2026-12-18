@@ -15,7 +15,7 @@ All notable changes to this project are listed here. The format follows
   docs/basemaps.md). A basemap is a `.pmtiles` file of the standard open basemap schema (five looks, labels in the
   interface language), a MapLibre style, or XYZ/WMTS raster tiles.
 - Organization > Site > Basemaps for administrators: add by address or upload a `.pmtiles` file
-  (`PortalAdapter.uploadBasemap`), preview each one, pick the default under Maps, and switch online basemaps off.
+  (`PortalAdapter.uploadBasemap`; `createHttpPortal` serves it with the `basemaps` feature), preview each one, pick the default under Maps, and switch online basemaps off.
 - With online basemaps off, a guard answers every basemap request to another host with an empty response, so no map
   reaches an outside service. Data layers are not affected.
 - `"regolith:viewer".basemaps` for sites with no backend; it accepts the Portolan browser's basemap list as is.
