@@ -94,6 +94,9 @@ code. [`src/catalog/viewer.ts`]
 }
 ```
 
+- `site`: a site with no backend's settings (name and logo, language, Home, featured datasets, footer, banner, map
+  defaults), the same JSON a Regolith deploy keeps on Organization > Site. See [static-sites.md](static-sites.md).
+
 Ids are collection ids. Unknown values are dropped, never thrown. The app's props win over the catalog (`initialVisible`,
 `tools`, `layerChoices`, `headerActions`, `bookmarks`, `basemapSettings`), and a shared link with layers in its URL wins over `visible`.
 

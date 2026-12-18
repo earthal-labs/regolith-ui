@@ -21,12 +21,13 @@ const external = /^(react|react-dom|maplibre-gl|pmtiles|hyparquet|hyparquet-comp
 // the PMTiles basemap styles are a dependency loaded only when such a basemap is shown.
 // v0.68.0 raised them by the warp for rasters in other projections and its table of known systems (about 3 kB); the
 // projection library itself is a dependency loaded only when such a raster is drawn.
+// v0.69.0 raised the map budget by 1 kB: the catalog's viewer settings now read site settings for static sites.
 const apps = [
   { name: "one button", code: `import { Button } from "@earthal-labs/regolith-ui"; export const x = Button;`, budget: 2 },
   {
     name: "map with catalog layers",
     code: `import { PortolanProvider, Map, CatalogLayers, Legend } from "@earthal-labs/regolith-ui"; export const x = [PortolanProvider, Map, CatalogLayers, Legend];`,
-    budget: 82,
+    budget: 83,
   },
   {
     name: "catalog explorer template",

@@ -6,6 +6,23 @@ All notable changes to this project are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.69.0] - 2026-12-18
+
+### Added
+
+- Static sites as a first-class path: a starter app in `starter/` that builds a full data portal (Home, catalog, item
+  pages, map) from one Portolan catalog to plain files, with a GitHub Pages workflow. CI builds it and runs it against a
+  sample catalog (`pnpm starter:check`, `starter/src/App.test.tsx`). docs/static-sites.md.
+- Site settings without a backend: every template takes a `site` prop, and the root catalog may carry
+  `"regolith:viewer".site`, with the same JSON a portal keeps on Organization > Site (name, logo, accent, languages,
+  Home, featured datasets, footer links, banner, map defaults). The prop wins key by key; a portal's own settings win
+  over both (`cleanSiteContent`, `StaticSiteProvider`, `useStaticSite`).
+
+### Changed
+
+- Without a portal, the site banner, footer, Home text, brand and basemap list follow those settings instead of
+  showing nothing.
+
 ## [0.68.0] - 2026-12-18
 
 ### Added

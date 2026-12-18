@@ -24,6 +24,30 @@ export const Portal: Story = {
   render: () => <CatalogPortalApp catalogUrl={CATALOG_URL} subtitle="Open data portal" />,
 };
 
+/**
+ * A static site: no backend, its settings in the `site` prop (or the catalog's `"regolith:viewer".site`). Home, a
+ * banner and footer links show; sign-in, groups and the Organization pages don't. See docs/static-sites.md.
+ */
+export const StaticSite: Story = {
+  name: "Portal: static site",
+  render: () => (
+    <CatalogPortalApp
+      catalogUrl={CATALOG_URL}
+      home
+      syncUrl={false}
+      site={{
+        site: { name: "Open data", accent: "#0f6f74" },
+        home: { title: "Open data", tagline: "Maps and tables from one catalog, on any static host." },
+        footer: [
+          { label: "Privacy", href: "#privacy" },
+          { label: "Accessibility", href: "#accessibility" },
+        ],
+        banner: { message: "This is a static site: no sign-in, no server.", tone: "info" },
+      }}
+    />
+  ),
+};
+
 /** The portal opened straight on one dataset's item page. */
 export const PortalItemPage: Story = {
   name: "Portal: item page",

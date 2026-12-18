@@ -159,7 +159,7 @@ export function CatalogExplorerApp({
   // A map viewer starts from its map, never from the catalog's default layers.
   const explorer = (
     <AppProviders {...data} initialVisible={viewer ? (initialVisible ?? []) : initialVisible} publicBasemaps={basemaps} awaitSiteSettings={!!portal}>
-      {portal ? <SiteBasemaps /> : null}
+      <SiteBasemaps />
       <MaybeSession on={viewer} id={webMap} syncUrl={syncUrl} onSaved={onMapSaved}>
         <Explorer
           title={title}

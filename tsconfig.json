@@ -14,7 +14,10 @@
     "esModuleInterop": true,
     "skipLibCheck": true,
     "resolveJsonModule": true,
-    "types": ["node"]
+    "types": ["node"],
+    "paths": {
+      "@earthal-labs/regolith-ui": ["./src/index.ts"]
+    }
   },
-  "include": ["src", "test", ".storybook", "stories", "vite.config.ts", "vitest.config.ts"]
+  "include": ["src", "test", ".storybook", "stories", "vite.config.ts", "vitest.config.ts", "starter/src"]
 }
