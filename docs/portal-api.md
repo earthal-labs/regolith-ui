@@ -191,7 +191,7 @@ first three; the rest touch the catalog's files, which only the backend can.
 | `roles`    | `POST /roles`             | `PortalRole` without id | the saved `PortalRole` (id from its title)                                                                          |
 |            | `PUT /roles/:id`          | `PortalRole`            | the saved `PortalRole`; built-in roles are refused (409)                                                            |
 |            | `DELETE /roles/:id`       |                         | 204; 409 while anyone holds it or it is the starting role                                                           |
-| `activity` | `GET /activity`           |                         | `ActivityEntry[]`, newest first, at most `MAX_ACTIVITY`                                                             |
+| `activity` | `GET /activity`           |                         | `ActivityEntry[]`, newest first. With `?since=`, a backend that archives entries may reach past `MAX_ACTIVITY`      |
 | `delete`   | `DELETE /items/:id`       |                         | 204; the dataset's files and its catalog entry are gone                                                             |
 | `history`  | `POST /items/:id/restore` | `{ version }`           | 204; the files as they were at that version, as a new version                                                       |
 | `styles`   | `POST /items/:id/styles`  | `SavedStyle`            | 204; a Portolan `style` asset on the collection                                                                     |

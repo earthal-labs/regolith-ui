@@ -1,5 +1,7 @@
 import { Select } from "../ui/Select";
-import { History } from "lucide-react";
+import { Download, History } from "lucide-react";
+import { Button } from "../ui/Button";
+import { downloadCsv, toCsv } from "./csv";
 import { useMemo, useState, type ReactElement } from "react";
 import { useOptionalPortolan } from "../context/PortolanContext";
 import { Notice } from "../layout/feedback";
@@ -70,6 +72,27 @@ export function activitySentence(a: ActivityEntry, t: Translate = english): stri
   }
 }
 
+/**
+ * Activity as a CSV file, one row per entry: the time (ISO, UTC), who, what happened (its code and as a sentence) and
+ * to what. For keeping outside the portal, or handing to an auditor.
+ */
+export function activityCsv(entries: ActivityEntry[], t: Translate = english): string {
+  return toCsv([
+    ["time", "actor", "actor_id", "action", "target", "target_id", "target_kind", "detail", "summary"],
+    ...entries.map((a) => [
+      a.at,
+      a.actor?.name,
+      a.actor?.id,
+      a.action,
+      a.target?.name,
+      a.target?.id,
+      a.target?.kind,
+      a.detail,
+      `${a.actor?.name ?? t("portal.activity.someone")} ${activitySentence(a, t)}`,
+    ]),
+  ]);
+}
+
 function when(iso: string, t: Translate = english): string {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return iso;
@@ -138,6 +161,14 @@ export function ActivityLog({ headingLevel = 2, className }: ActivityLogProps): 
         <H id="rgl-activity-h" className="rgl-orgmembers__title">
           {t("portal.activity.activity")}
         </H>
+        <Button
+          variant="secondary"
+          icon={<Download size={16} aria-hidden="true" />}
+          disabled={!shown.length}
+          onClick={() => downloadCsv(`activity-${new Date().toISOString().slice(0, 10)}.csv`, activityCsv(shown, t))}
+        >
+          {t("portal.activity.downloadCsv")}
+        </Button>
       </div>
       <div className="rgl-orgmembers__toolbar">
         <Select

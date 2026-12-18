@@ -495,6 +495,7 @@ const messages: Messages = {
   "portal.activity.noActivityInDays": "Keine Aktivität in den letzten {days} Tagen",
   "portal.activity.noActivityInYear": "Keine Aktivität im letzten Jahr",
   "portal.activity.nothingMatches": "Keine Treffer",
+  "portal.activity.downloadCsv": "CSV herunterladen",
   "portal.activity.period": "Zeitraum",
   "portal.activity.published": "hat {name} veröffentlicht",
   "portal.activity.removed": "hat {name} entfernt",

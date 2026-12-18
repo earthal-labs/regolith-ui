@@ -77,6 +77,18 @@ export function toCsv(rows: (string | undefined)[][]): string {
   return rows.map((r) => r.map(cell).join(",")).join("\r\n") + "\r\n";
 }
 
+/** Saves text as a CSV file through the browser's download. */
+export function downloadCsv(name: string, text: string): void {
+  const url = URL.createObjectURL(new Blob([text], { type: "text/csv;charset=utf-8" }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = name;
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 /** A file to start from: the header row and an example per role, all at example.org (which is never invited). */
 export function inviteTemplateCsv(roles: PortalRole[]): string {
   const examples = (roles.length ? roles : [{ id: "viewer", title: "Viewer" }]).slice(0, 4);

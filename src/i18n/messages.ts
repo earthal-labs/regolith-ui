@@ -495,6 +495,7 @@ export const en = {
   "portal.activity.noActivityInDays": "No activity in the last {days} days",
   "portal.activity.noActivityInYear": "No activity in the last year",
   "portal.activity.nothingMatches": "Nothing matches",
+  "portal.activity.downloadCsv": "Download CSV",
   "portal.activity.period": "Period",
   "portal.activity.published": "published {name}",
   "portal.activity.removed": "removed {name}",
