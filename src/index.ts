@@ -392,7 +392,7 @@ export { LanguageMenu, CatalogLanguageProvider, useCatalogLanguage, languageName
 export { I18nProvider, useT, useI18n, INTERFACE_LANGUAGES, matchLanguage } from "./i18n/I18n";
 export type { I18nProviderProps, InterfaceLanguage } from "./i18n/I18n";
 export { translate, english } from "./i18n/core";
-export type { Messages, Translate } from "./i18n/core";
+export type { LocalText, Messages, Translate } from "./i18n/core";
 export { formatMessage } from "./i18n/format";
 export type { MessageValues } from "./i18n/format";
 export { en as englishMessages } from "./i18n/messages";

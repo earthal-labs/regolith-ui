@@ -1,5 +1,5 @@
 import { MoreHorizontal, Plus, Share2 } from "lucide-react";
-import { useEffect, useState, type ReactElement, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactElement, type ReactNode } from "react";
 import { FeatureInfo } from "../components/FeatureInfo";
 import { CollectionLayer } from "../components/layers";
 import { MapLegend } from "../components/Legend";
@@ -26,7 +26,7 @@ import { ShareDialog } from "../portal/ShareDialog";
 import { FileLinksAction } from "../portal/fileLinks";
 import { SiteFooter } from "../portal/SiteFooter";
 import { ErrorPage, type ErrorPageSubject } from "../portal/ErrorPage";
-import type { ErrorPageKind, HomeContent, PortalAdapter } from "../portal/types";
+import type { ErrorPageKind, HomeContent, HomeDefaults, PortalAdapter } from "../portal/types";
 import type { BasemapOption } from "../tools/BasemapGallery";
 import { CatalogLayers } from "../components/layers";
 import { isWebMap, webMapOf } from "../catalog/webmap";
@@ -37,6 +37,7 @@ import { WebMapItem } from "../webmap/WebMapItem";
 import { WebMapSessionProvider } from "../webmap/session";
 import { Button, ButtonLink } from "../ui/Button";
 import { useT } from "../i18n/I18n";
+import { textIn } from "../i18n/core";
 
 export interface CatalogPortalAppProps extends AppBaseProps {
   /** Open on this collection's item page instead of the gallery. */
@@ -74,8 +75,11 @@ export interface CatalogPortalAppProps extends AppBaseProps {
    * datasets), designed on the Organization page. The catalog moves to `#datasets`. Pass `home` to the map and your own pages too.
    */
   home?: boolean;
-  /** What Home and Datasets say until an administrator designs the home page: `{ title, tagline }`. Default: the catalog's own. */
-  homeDefaults?: HomeContent;
+  /**
+   * What Home and Datasets say until an administrator designs the home page: `{ title, tagline }`, each one string or
+   * one per interface language (`{ en: "Start exploring.", de: "Entdecken Sie los." }`). Default: the catalog's own.
+   */
+  homeDefaults?: HomeDefaults;
   /** More sections for the Organization page, as tabs after the built-in ones (an install receipt, say). */
   organizationSections?: OrganizationSection[];
   /**
@@ -136,7 +140,7 @@ function Portal({
   updateHref,
   mapHref,
   home = false,
-  homeDefaults,
+  homeDefaults: givenHomeDefaults,
   organizationSections,
   domainJoin,
   basemaps,
@@ -166,6 +170,13 @@ function Portal({
   | "mapViewerHref"
 >) {
   const t = useT();
+  // Defaults given per language are read in the language on screen; everything below sees plain text.
+  const homeDefaults = useMemo<HomeContent | undefined>(() => {
+    if (!givenHomeDefaults) return undefined;
+    const { title, tagline, ...rest } = givenHomeDefaults;
+    const lang = t.locale ?? "en";
+    return { ...rest, ...(title === undefined ? {} : { title: textIn(title, lang) }), ...(tagline === undefined ? {} : { tagline: textIn(tagline, lang) }) };
+  }, [givenHomeDefaults, t.locale]);
   const start: View = home ? { page: "home" } : { page: "gallery" };
   const { setVisible, visible, getCollection, status } = usePortolan();
   const portal = useOptionalPortal();

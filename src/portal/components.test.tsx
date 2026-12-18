@@ -10,6 +10,7 @@ import { PortalError } from "./types";
 import { MembersTable } from "./members";
 import { CatalogPanel } from "./catalogPanel";
 import { OrganizationPage } from "./organization";
+import { I18nProvider } from "../i18n/I18n";
 import { PortalProvider } from "./PortalContext";
 import { ShareDialog } from "./ShareDialog";
 
@@ -517,5 +518,18 @@ describe("portal pages", () => {
     expect(await screen.findByRole("table")).toBeTruthy();
     expect(screen.queryByRole("tab", { name: "Install receipt" })).toBeNull();
     expect(screen.queryByText("Receipt body")).toBeNull();
+  });
+
+  it("OrganizationPage names an added section in the interface language", async () => {
+    const sections = [{ id: "receipt", label: { en: "Deployment", de: "Installation" }, content: <p>Receipt body</p> }];
+    render(
+      <I18nProvider language="de">
+        <PortalProvider adapter={createMemoryPortal(seed("ada"))}>
+          <OrganizationPage sections={sections} />
+        </PortalProvider>
+      </I18nProvider>,
+    );
+    expect(await screen.findByRole("tab", { name: "Installation" })).toBeTruthy();
+    expect(screen.queryByRole("tab", { name: "Deployment" })).toBeNull();
   });
 });
