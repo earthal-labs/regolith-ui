@@ -55,6 +55,41 @@ function geospatial(c: PortolanCollection): boolean {
   return !!c.bbox || c.assets.some((a) => /parquet|pmtiles|tiff|geojson|flatgeobuf/i.test(`${a.type ?? ""} ${a.href}`));
 }
 
+/**
+ * The rubric area a validator finding belongs to, by its rule id (PTL-VIZ-001 is about thumbnails, PTL-CAT-001 about
+ * structure, ...). Anything unknown is machine-readable metadata.
+ */
+export function findingArea(rule: string | undefined): GradeArea {
+  const kind = /^PTL-([A-Z]+)-/.exec(rule ?? "")?.[1];
+  switch (kind) {
+    case "VIZ":
+    case "STY":
+      return "visuals";
+    case "FIL":
+    case "DOC":
+      return "documentation";
+    case "CAT":
+    case "NAM":
+      return "organization";
+    case "PRO":
+    case "PRV":
+      return "maintenance";
+    default:
+      return "machine";
+  }
+}
+
+/**
+ * Says how it should look by default: a default style asset, or the look the library's own conventions declare
+ * (`regolith:symbology`, a `regolith:join` colour, `regolith:wind`), which every regolith viewer opens with.
+ */
+function hasDefaultLook(c: PortolanCollection): boolean {
+  if (c.styles.some((s) => s.isDefault)) return true;
+  const raw = c.raw ?? {};
+  const join = raw["regolith:join"];
+  return !!raw["regolith:symbology"] || !!raw["regolith:wind"] || (!!join && typeof join === "object" && !!(join as Record<string, unknown>).color);
+}
+
 function area(area: GradeArea, notes: CatalogAreaGrade["notes"], grade: (n: Set<GradeNote>) => CatalogAreaGrade["grade"]): CatalogAreaGrade {
   return { area, grade: grade(new Set(notes.map((n) => n.note))), notes };
 }
@@ -73,36 +108,41 @@ export function gradeCatalog(root: PortolanCatalog, findings: readonly GradeFind
   const n = Math.max(all.length, 1);
   const most = (list: string[]) => list.length > n / 2;
 
+  // The validator's warnings count against the area each is about; a warning on most datasets is a D.
+  const warnedIn = (a: GradeArea) => [
+    ...new Set((findings ?? []).filter((f) => f.severity === "warning" && f.dataset && findingArea(f.rule) === a).map((f) => f.dataset!)),
+  ];
+  const warnings = (a: GradeArea) => {
+    const list = warnedIn(a);
+    return note(most(list) ? "validatorWarningsMost" : "validatorWarnings", list);
+  };
+  const worst = (s: Set<GradeNote>) => s.has("validatorWarningsMost");
+
   // 1. Machine contract: the validator's warnings, and every table column described.
-  const warned = [...new Set((findings ?? []).filter((f) => f.severity === "warning" && f.dataset).map((f) => f.dataset!))];
   const undescribed = all.filter((c) => c.columns.some((col) => !col.description?.trim())).map((c) => c.id);
-  const machine = area(
-    "machine",
-    [...note(most(warned) ? "validatorWarningsMost" : "validatorWarnings", warned), ...note("columnsUndescribed", undescribed)],
-    (s) => (s.has("validatorWarningsMost") ? "D" : s.size ? "B" : "A"),
-  );
+  const machine = area("machine", [...warnings("machine"), ...note("columnsUndescribed", undescribed)], (s) => (worst(s) ? "D" : s.size ? "B" : "A"));
 
   // 3. Documentation: a README and an AGENTS.md at every level. Their wording is for a person to judge.
   const levels = [{ id: "", raw: rootRaw(root) }, ...all.map((c) => ({ id: c.id, raw: c.raw }))];
   const noReadme = levels.filter((l) => !linkRels(l.raw).has("describedby")).map((l) => l.id);
   const noAgents = levels.filter((l) => !linkRels(l.raw).has("agents")).map((l) => l.id);
-  const documentation = area("documentation", [...note("readmeMissing", noReadme), ...note("agentsMissing", noAgents)], (s) =>
-    s.has("readmeMissing") ? "D" : s.size ? "B" : "A",
+  const documentation = area("documentation", [...warnings("documentation"), ...note("readmeMissing", noReadme), ...note("agentsMissing", noAgents)], (s) =>
+    s.has("readmeMissing") || worst(s) ? "D" : s.size ? "B" : "A",
   );
 
-  // 5. Visuals: a thumbnail on every geospatial collection, and a default style.
+  // 5. Visuals: a thumbnail on every geospatial collection, and a default look.
   const maps = all.filter(geospatial);
   const noThumb = maps.filter((c) => !c.thumbnail).map((c) => c.id);
-  const noStyle = maps.filter((c) => !c.styles.some((s) => s.isDefault)).map((c) => c.id);
-  const visuals = area("visuals", [...note("thumbnailMissing", noThumb), ...note("noDefaultStyle", noStyle)], (s) =>
-    s.has("thumbnailMissing") ? "D" : s.size ? "B" : "A",
+  const noStyle = maps.filter((c) => !hasDefaultLook(c)).map((c) => c.id);
+  const visuals = area("visuals", [...warnings("visuals"), ...note("thumbnailMissing", noThumb), ...note("noDefaultStyle", noStyle)], (s) =>
+    s.has("thumbnailMissing") || worst(s) ? "D" : s.size ? "B" : "A",
   );
 
   // 6. Organization: short lowercase ids, and titles that say more than the id.
   const untidy = all.filter((c) => !/^[a-z0-9][a-z0-9_-]{0,47}$/.test(c.id.split("/").at(-1) ?? "")).map((c) => c.id);
   const bareTitle = all.filter((c) => !c.title.trim() || c.title.trim() === c.id.split("/").at(-1)).map((c) => c.id);
-  const organization = area("organization", [...note("idsUntidy", untidy), ...note("titleIsId", bareTitle)], (s) =>
-    untidy.length + bareTitle.length > 1 && (most(untidy) || most(bareTitle)) ? "D" : s.size ? "B" : "A",
+  const organization = area("organization", [...warnings("organization"), ...note("idsUntidy", untidy), ...note("titleIsId", bareTitle)], (s) =>
+    (untidy.length + bareTitle.length > 1 && (most(untidy) || most(bareTitle))) || worst(s) ? "D" : s.size ? "B" : "A",
   );
 
   // 7. Maintenance: an `updated` date on what changes, and a way to reach the host.
@@ -111,10 +151,11 @@ export function gradeCatalog(root: PortolanCatalog, findings: readonly GradeFind
   const maintenance = area(
     "maintenance",
     [
+      ...warnings("maintenance"),
       ...note(all.length && noUpdated.length === all.length ? "updatedMissingAll" : "updatedMissing", noUpdated),
       ...(contact ? [] : [{ note: "noContact" as const, datasets: [] }]),
     ],
-    (s) => (s.has("updatedMissingAll") || s.has("noContact") ? "D" : s.size ? "B" : "A"),
+    (s) => (s.has("updatedMissingAll") || s.has("noContact") || worst(s) ? "D" : s.size ? "B" : "A"),
   );
 
   const areas = [machine, documentation, visuals, organization, maintenance];

@@ -44,7 +44,7 @@ export interface BasemapsFieldsProps {
   /** Keeps an uploaded `.pmtiles` file and returns its address (PortalAdapter.uploadBasemap). Without it, add by address only. */
   upload?: (file: File, onProgress?: (fraction: number) => void) => Promise<string>;
   /** Heading level for the list's heading. */
-  headingLevel?: 3 | 4;
+  headingLevel?: 3 | 4 | 5;
 }
 
 /**
@@ -63,7 +63,7 @@ export function BasemapsFields({ value, onChange, bbox, upload, headingLevel = 3
   const set = (basemaps: BasemapSpec[]) => onChange({ basemaps });
   const update = (id: string, patch: Partial<BasemapSpec>) => set(list.map((b) => (b.id === id ? { ...b, ...patch } : b)));
   const shown = list.find((b) => b.id === previewId && !problems[b.id]);
-  const H = `h${headingLevel}` as "h3" | "h4";
+  const H = `h${headingLevel}` as "h3" | "h4" | "h5";
 
   const sendFile = async (file: File | undefined) => {
     if (!file || !upload) return;

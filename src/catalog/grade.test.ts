@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { gradeCatalog } from "./grade";
+import { findingArea, gradeCatalog } from "./grade";
 import type { PortolanCatalog, PortolanCollection } from "./types";
 
 const docs = [
@@ -79,5 +79,31 @@ describe("gradeCatalog", () => {
     const by = Object.fromEntries(g.areas.map((a) => [a.area, a]));
     expect(by.documentation!.notes.map((n) => n.note)).toEqual(["readmeMissing", "agentsMissing"]);
     expect(by.organization!.notes.map((n) => n.note)).toEqual(["idsUntidy", "titleIsId"]);
+  });
+
+  it("counts each check warning against the area it is about", () => {
+    expect([
+      findingArea("PTL-VIZ-001"),
+      findingArea("PTL-CAT-001"),
+      findingArea("PTL-PRO-002"),
+      findingArea("PTL-FIL-005"),
+      findingArea("PTL-AST-010"),
+    ]).toEqual(["visuals", "organization", "maintenance", "documentation", "machine"]);
+    const g = gradeCatalog(catalog([collection("a"), collection("b"), collection("c")]), [{ severity: "warning", rule: "PTL-CAT-001", dataset: "a" }]);
+    const by = Object.fromEntries(g.areas.map((a) => [a.area, a]));
+    expect(by.machine!.grade).toBe("A");
+    expect(by.organization).toMatchObject({ grade: "B", notes: [{ note: "validatorWarnings", datasets: ["a"] }] });
+  });
+
+  it("takes a declared default look (symbology, a join colour, wind) as a default style", () => {
+    const join = { "regolith:join": { asset: "values", on: "g", color: { column: "t", stops: [[0, "#000"]] } } };
+    const cats = catalog([
+      collection("a", { styles: [] }, join),
+      collection("b", { styles: [] }, { "regolith:symbology": { type: "stretch", min: 0, max: 1 } }),
+      collection("c", { styles: [] }, { "regolith:wind": { u: {}, v: {} } }),
+      collection("d", { styles: [] }, { "regolith:join": { asset: "values", on: "g" } }),
+    ]);
+    const visuals = gradeCatalog(cats, []).areas.find((a) => a.area === "visuals")!;
+    expect(visuals.notes).toEqual([{ note: "noDefaultStyle", datasets: ["d"] }]);
   });
 });

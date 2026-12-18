@@ -1,18 +1,20 @@
 import { AlertTriangle, CheckCircle2, Info, RefreshCw, XCircle } from "lucide-react";
 import { useEffect, type ReactElement } from "react";
-import { gradeCatalog } from "../catalog/grade";
+import { findingArea, gradeCatalog, type GradeArea } from "../catalog/grade";
+import { autoThumbnail } from "../catalog/thumbnails";
 import { formatBytes } from "../catalog/render";
 import { CatalogGradeCard } from "./catalogGrade";
 import { useOptionalPortolan } from "../context/PortolanContext";
 import { Notice } from "../layout/feedback";
 import { ActionButton } from "../ui/ActionButton";
-import { FormSections } from "../ui/FormSections";
+import { FormSections, type FormSection } from "../ui/FormSections";
 import { usePaged } from "../ui/Pagination";
 import { RowList, type RowListItem } from "../ui/RowList";
 import { EmptyState, Skeleton } from "../ui/Skeleton";
 import { usePortal, usePortalQuery } from "./PortalContext";
 import type { HealthFinding, HealthReport } from "./types";
 import { ButtonLink } from "../ui/Button";
+import type { ThumbnailUpload } from "./types";
 import { safeHref } from "../catalog/url";
 import { useT } from "../i18n/I18n";
 import { english, type Translate } from "../i18n/core";
@@ -107,8 +109,9 @@ export interface CatalogPanelProps {
 }
 
 /**
- * Organization > Catalog (needs "portal:configure"): what the organization holds (the adapter's usage) and the last
- * Portolan check of the catalog, with Check now (catalogHealth and checkCatalog). Each part shows only when the
+ * Organization > Status (needs "portal:configure"): what the organization holds (the adapter's usage), and one health
+ * card: the catalog's grade with the last Portolan check's findings under the area each counts against, Check now
+ * (catalogHealth and checkCatalog), and Save drawn thumbnails (updateItemThumbnail). Each part shows only when the
  * adapter offers it.
  */
 export function CatalogPanel({ headingLevel = 2, className }: CatalogPanelProps): ReactElement | null {
@@ -161,7 +164,68 @@ export function CatalogPanel({ headingLevel = 2, className }: CatalogPanelProps)
     }
     return [...byDataset].map(([id, what]) => ({ id: id || "catalog", title: title(id || undefined), meta: what.join(", ") || undefined }));
   };
-  const preview = (names: string[]) => (names.length > 2 ? `${names.slice(0, 2).join(", ")} and ${names.length - 2} more` : names.join(", "));
+  const preview = (names: string[]) =>
+    names.length > 2 ? t("portal.catalogPanel.andMore", { names: names.slice(0, 2).join(", "), n: names.length - 2 }) : names.join(", ");
+  // Each kind of finding as a section to open: what to do, the rule, the datasets, and Accept.
+  const findingSections = (groups: FindingGroup[]): FormSection[] =>
+    groups.map((g, i) => {
+      const rows = datasetRows(g);
+      const rule = g.findings[0]?.rule;
+      return {
+        // The id lands in element ids: the group's key has spaces and quotes, its place doesn't.
+        id: `group-${i}`,
+        icon: ICONS(t)[g.severity],
+        title: g.title,
+        preview: preview(rows.map((r) => r.title)),
+        children: (
+          <>
+            {g.fix ? <p className="rgl-health__fix">{g.fix}</p> : null}
+            {g.findings[0]?.requirement ? (
+              <p className="rgl-health__rule rgl-muted">
+                {t("portal.grade.rule", { requirement: g.findings[0].requirement })}
+                {rule ? ` (${rule})` : ""}
+              </p>
+            ) : null}
+            <PagedRows label={g.title} items={rows} />
+            {canAccept && rule ? (
+              <div className="rgl-health__accept">
+                <ActionButton
+                  busyLabel={t("portal.catalogPanel.accepting")}
+                  errorLabel={t("portal.catalogPanel.couldntAccept")}
+                  onClick={() => setAccepted([...accepted, rule])}
+                >
+                  {t("portal.catalogPanel.accept")}
+                </ActionButton>
+              </div>
+            ) : null}
+          </>
+        ),
+      };
+    });
+  const groups = groupFindings(open, t);
+  const byArea: Partial<Record<GradeArea, FormSection[]>> = {};
+  findingSections(groups).forEach((section, i) => (byArea[findingArea(groups[i]!.findings[0]?.rule)] ??= []).push(section));
+  const summary = counts
+    .map(([s, n]) => t(s === "error" ? "portal.catalogPanel.errors" : s === "warning" ? "portal.catalogPanel.warnings" : "portal.catalogPanel.notes", { n }))
+    .join(", ");
+  // Draws the missing thumbnails the way the cards do, and saves each into the catalog as the dataset's own picture.
+  const saveThumbnails = async (ids: string[]) => {
+    if (!portolan || !adapter.updateItemThumbnail) return;
+    let saved = 0;
+    for (const id of ids) {
+      const c = portolan.getCollection(id);
+      const url = c ? await autoThumbnail(c, { getCollection: portolan.getCollection, getItems: portolan.getItems }) : null;
+      const m = url ? /^data:(image\/(?:png|jpeg|webp));base64,(.+)$/.exec(url) : null;
+      if (!m) continue;
+      await adapter.updateItemThumbnail(id, { contentType: m[1] as ThumbnailUpload["contentType"], data: m[2]! });
+      saved += 1;
+    }
+    if (!saved) throw new Error(t("portal.catalogPanel.nothingToDraw"));
+    await portolan.refreshCatalog();
+  };
+  const graded = !!portolan?.catalog && !!health.data && !running;
+  const grade = graded ? gradeCatalog(portolan!.catalog!, health.data!.checked ? open : null) : null;
+  const noThumb = grade?.areas.flatMap((a) => a.notes).find((n) => n.note === "thumbnailMissing")?.datasets ?? [];
   return (
     <div className={["rgl-catalogpanel", className].filter(Boolean).join(" ")}>
       {adapter.usage ? (
@@ -219,72 +283,38 @@ export function CatalogPanel({ headingLevel = 2, className }: CatalogPanelProps)
             ) : null}
           </div>
           {health.error ? <Notice kind="error">{health.error}</Notice> : null}
-          {portolan?.catalog && health.data && !running ? (
+          {grade ? (
             <CatalogGradeCard
-              grade={gradeCatalog(portolan.catalog, health.data.checked ? open : null)}
+              grade={grade}
               titleOf={(id) => title(id || undefined)}
               headingLevel={headingLevel === 2 ? 3 : 4}
+              findings={byArea}
+              summary={health.data?.checked ? summary || t("portal.catalogPanel.noProblemsFound") : null}
+              fixes={
+                adapter.updateItemThumbnail && noThumb.length
+                  ? {
+                      thumbnailMissing: (
+                        <ActionButton
+                          busyLabel={t("portal.catalogPanel.drawing")}
+                          successLabel={t("portal.catalogPanel.saved")}
+                          errorLabel={t("portal.catalogPanel.couldntSave")}
+                          onClick={() => saveThumbnails(noThumb)}
+                        >
+                          {t("portal.catalogPanel.saveThumbnails")}
+                        </ActionButton>
+                      ),
+                    }
+                  : undefined
+              }
             />
           ) : null}
           {health.data?.state === "failed" && health.data.error ? <Notice kind="error">{health.data.error}</Notice> : null}
           {health.loading && !health.data ? (
             <Skeleton shape="rect" height="10rem" />
-          ) : open.length ? (
+          ) : grade ? null : open.length ? (
             <>
-              {open.length ? (
-                <p className="rgl-health__summary">
-                  {counts
-                    .map(
-                      ([s, n]) =>
-                        `${n} ${s === "error" ? (n === 1 ? "error" : "errors") : s === "warning" ? (n === 1 ? "warning" : "warnings") : n === 1 ? "note" : "notes"}`,
-                    )
-                    .join(", ")}
-                </p>
-              ) : (
-                <EmptyState icon={<CheckCircle2 size={20} />} heading={t("portal.catalogPanel.noProblemsFound")} headingLevel={3} compact>
-                  {null}
-                </EmptyState>
-              )}
-              <FormSections
-                className="rgl-health"
-                headingLevel={headingLevel === 2 ? 3 : 4}
-                sections={[
-                  ...groupFindings(open, t).map((g, i) => {
-                    const rows = datasetRows(g);
-                    const rule = g.findings[0]?.rule;
-                    return {
-                      // The id lands in element ids: the group's key has spaces and quotes, its place doesn't.
-                      id: `group-${i}`,
-                      icon: ICONS(t)[g.severity],
-                      title: g.title,
-                      preview: preview(rows.map((r) => r.title)),
-                      children: (
-                        <>
-                          {g.fix ? <p className="rgl-health__fix">{g.fix}</p> : null}
-                          {g.findings[0]?.requirement ? (
-                            <p className="rgl-health__rule rgl-muted">
-                              {t("portal.grade.rule", { requirement: g.findings[0].requirement })}
-                              {rule ? ` (${rule})` : ""}
-                            </p>
-                          ) : null}
-                          <PagedRows label={g.title} items={rows} />
-                          {canAccept && rule ? (
-                            <div className="rgl-health__accept">
-                              <ActionButton
-                                busyLabel={t("portal.catalogPanel.accepting")}
-                                errorLabel={t("portal.catalogPanel.couldntAccept")}
-                                onClick={() => setAccepted([...accepted, rule])}
-                              >
-                                {t("portal.catalogPanel.accept")}
-                              </ActionButton>
-                            </div>
-                          ) : null}
-                        </>
-                      ),
-                    };
-                  }),
-                ]}
-              />
+              <p className="rgl-health__summary">{summary}</p>
+              <FormSections className="rgl-health" headingLevel={headingLevel === 2 ? 3 : 4} sections={findingSections(groups)} />
             </>
           ) : health.data?.state === "failed" && !health.data.checked ? null : health.data?.checked ? (
             <EmptyState icon={<CheckCircle2 size={20} />} heading={t("portal.catalogPanel.noProblemsFound")} headingLevel={3} compact>

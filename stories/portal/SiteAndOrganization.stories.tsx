@@ -193,8 +193,8 @@ export const SiteBasemaps: Story = {
 };
 
 /**
- * Organization > Catalog: usage, the last Portolan check grouped by kind of finding, and the catalog's automatic grade
- * on the five areas of the Portolan catalog rubric a program can check.
+ * Organization > Status: usage, and one health card: the catalog's grade on the five areas of the Portolan catalog
+ * rubric a program can check, with the last check's findings under the area each counts against.
  */
 export const CatalogHealth: Story = {
   name: "Catalog health",
@@ -250,8 +250,8 @@ export const CatalogNumbers: Story = {
 };
 
 /**
- * Organization with everything a deploy adds (v0.37): Members, Roles, Access, Site (with Organization, Maps and Footer
- * links), Catalog (usage and health) and Activity.
+ * Organization with everything a deploy adds: Members, Roles, Access, Site (grouped as Identity, Pages and Maps),
+ * Status (usage and health) and Activity.
  */
 export const OrganizationSettings: Story = {
   name: "Organization settings",
