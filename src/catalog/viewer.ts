@@ -1,3 +1,4 @@
+import { cleanBasemapSettings, type BasemapSettings } from "./basemaps";
 import type { BBox, PortolanCatalog } from "./types";
 
 /** The tool panels a catalog can ask the explorer for, by id. */
@@ -24,6 +25,8 @@ export interface ViewerConfig {
   header?: { export?: boolean; share?: boolean };
   /** Fixed places in the Bookmarks panel. */
   bookmarks?: ViewerBookmark[];
+  /** Basemaps for a site with no backend: its own, the default, and whether public ones are allowed. */
+  basemaps?: BasemapSettings;
 }
 
 const strings = (v: unknown): string[] | undefined => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string" && x.length > 0) : undefined);
@@ -62,5 +65,7 @@ export function viewerConfig(source: PortolanCatalog | Record<string, unknown> |
       return typeof name === "string" && name && parsed ? [{ name, bbox: parsed }] : [];
     });
   }
+  const basemaps = cleanBasemapSettings(json.basemaps);
+  if (basemaps) config.basemaps = basemaps;
   return config;
 }

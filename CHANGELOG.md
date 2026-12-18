@@ -6,6 +6,28 @@ All notable changes to this project are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.66.0] - 2026-12-18
+
+### Added
+
+- Bring your own basemap. One app-wide setting, read by every map and the basemap list: the organization's own
+  basemaps, the one maps open on, and whether the public basemaps are offered (`BasemapProvider`, `useBasemaps`,
+  docs/basemaps.md). A basemap is a `.pmtiles` file of the standard open basemap schema (five looks, labels in the
+  interface language), a MapLibre style, or XYZ/WMTS raster tiles.
+- Organization > Site > Basemaps for administrators: add by address or upload a `.pmtiles` file
+  (`PortalAdapter.uploadBasemap`; `createHttpPortal` serves it with the `basemaps` feature), preview each one, pick the default under Maps, and switch online basemaps off.
+- With online basemaps off, a guard answers every basemap request to another host with an empty response, so no map
+  reaches an outside service. Data layers are not affected.
+- `"regolith:viewer".basemaps` for sites with no backend; it accepts the Portolan browser's basemap list as is.
+- Saved web maps remember their basemap by id (`basemapId`).
+
+### Changed
+
+- `Map` no longer defaults its `basemap` prop: without one it opens on the setting's default.
+- `setBasemap(style, id?)` and `basemapId` on the Portolan context.
+- The map and explorer size budgets went up by about 1.5 and 3.5 kB for the basemap setting. The PMTiles basemap
+  styles are a new dependency, loaded only when such a basemap is shown.
+
 ## [0.65.0] - 2026-12-18
 
 ### Added

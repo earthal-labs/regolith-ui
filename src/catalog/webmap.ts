@@ -43,6 +43,8 @@ export interface WebMap {
   view?: WebMapView;
   /** The basemap's style URL, null for no basemap. Absent: the app's default. */
   basemap?: string | null;
+  /** The basemap's id in the app's basemap list; wins over `basemap` where the app still offers it. */
+  basemapId?: string;
   /** Bottom first: the last layer draws on top. */
   layers: WebMapLayer[];
   bookmarks?: ViewerBookmark[];
@@ -138,6 +140,7 @@ export function parseWebMap(raw: unknown): WebMap | null {
   if (view) map.view = view;
   if (raw.basemap === null) map.basemap = null;
   else if (typeof raw.basemap === "string" && /^https?:\/\//i.test(raw.basemap)) map.basemap = raw.basemap;
+  if (typeof raw.basemapId === "string" && /^[A-Za-z0-9_-]{1,64}$/.test(raw.basemapId)) map.basemapId = raw.basemapId;
   if (Array.isArray(raw.bookmarks)) {
     const bookmarks = raw.bookmarks.flatMap((b) => {
       if (!isObj(b)) return [];

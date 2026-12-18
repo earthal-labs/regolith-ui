@@ -10,6 +10,7 @@ import { EXTERNAL_FIELD, isExternal, usePortolan, type PortolanContextValue } fr
 import { useOptionalPortal } from "../portal/PortalContext";
 import { reconcileOrder } from "../tools/layerOrder";
 import { useT } from "../i18n/I18n";
+import { resolveBasemapStyle, useBasemaps } from "../basemaps/BasemapContext";
 
 /** The details a person gives a map when saving it. */
 export type WebMapMeta = Pick<WebMap, "title" | "summary" | "description" | "tags">;
@@ -86,8 +87,8 @@ function currentView(map: MapLibreMap | null): WebMapView | undefined {
 }
 
 /** What makes a map "changed": everything but the view, which moves whenever someone looks around. */
-const contentKey = (layers: WebMapLayer[], basemap: unknown) =>
-  JSON.stringify({ layers, basemap: typeof basemap === "string" || basemap === null ? basemap : undefined });
+const contentKey = (layers: WebMapLayer[], basemap: unknown, basemapId?: string) =>
+  JSON.stringify({ layers, basemap: basemapId ?? (typeof basemap === "string" || basemap === null ? basemap : undefined) });
 
 function unionBBox(boxes: BBox[]): BBox | undefined {
   if (!boxes.length) return undefined;
@@ -110,6 +111,9 @@ export function WebMapSessionProvider({ id = null, onSaved, children }: WebMapSe
   const t = useT();
   const { catalog, status: catalogStatus, webMaps, getCollection, map, reloadWebMaps } = ctx;
   const ctxRef = useRef(ctx);
+  const basemaps = useBasemaps();
+  const basemapsRef = useRef(basemaps);
+  basemapsRef.current = basemaps;
   ctxRef.current = ctx;
   const [openId, setOpenId] = useState<string | null>(id);
   const [record, setRecord] = useState<WebMapRecord | null>(null);
@@ -151,7 +155,13 @@ export function WebMapSessionProvider({ id = null, onSaved, children }: WebMapSe
       c.setOpacity(l.collection, l.opacity ?? 1);
       c.setSymbology(l.collection, l.symbology ?? null);
     }
-    if (doc.basemap !== undefined) c.setBasemap(doc.basemap);
+    const listed = doc.basemapId ? basemapsRef.current?.options.find((o) => o.id === doc.basemapId) : undefined;
+    if (listed)
+      void resolveBasemapStyle(listed).then(
+        (style) => ctxRef.current.setBasemap(style, listed.id),
+        () => undefined,
+      );
+    else if (doc.basemap !== undefined) c.setBasemap(doc.basemap);
     setLayers(ids);
     const boxes = usable.map((l) => c.getCollection(l.collection)?.bbox).filter((b): b is BBox => !!b);
     // A link with a view in its URL (#map=…) opens there instead.
@@ -235,7 +245,7 @@ export function WebMapSessionProvider({ id = null, onSaved, children }: WebMapSe
     () => (status === "ready" ? currentLayers(ctx, layers) : []),
     [status, ctx.visible, ctx.layerOrder, ctx.layerTitles, ctx.opacity, ctx.symbology, layers], // eslint-disable-line react-hooks/exhaustive-deps
   );
-  const key = contentKey(nowLayers, ctx.basemap);
+  const key = contentKey(nowLayers, ctx.basemap, ctx.basemapId);
   useEffect(() => {
     if (!settle.current || status !== "ready") return;
     settle.current = false;
@@ -267,6 +277,8 @@ export function WebMapSessionProvider({ id = null, onSaved, children }: WebMapSe
       if (view) doc.view = view;
       if (typeof c.basemap === "string" || c.basemap === null) doc.basemap = c.basemap;
       else delete doc.basemap;
+      if (c.basemapId) doc.basemapId = c.basemapId;
+      else delete doc.basemapId;
       for (const k of ["summary", "description"] as const) if (!doc[k]?.trim()) delete doc[k];
       if (!doc.tags?.length) delete doc.tags;
       return doc;

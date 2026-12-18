@@ -421,3 +421,19 @@
   font-size: var(--rgl-font-sm);
   color: var(--rgl-text);
 }
+
+.rgl-basemappreview {
+  position: relative;
+  display: grid;
+  gap: 0.25rem;
+}
+.rgl-basemappreview__map {
+  block-size: 14rem;
+  border: 1px solid var(--rgl-border);
+  border-radius: var(--rgl-radius);
+  overflow: hidden;
+  background: var(--rgl-surface, var(--rgl-bg));
+}
+.rgl-basemappreview__note {
+  margin: 0;
+}

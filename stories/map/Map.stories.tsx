@@ -59,7 +59,7 @@ const meta = {
     controls: hidden,
   }),
   render: (args) => {
-    const basemap = args.basemap === "none" ? null : DEFAULT_BASEMAPS.find((b) => b.id === args.basemap)?.style;
+    const basemap = args.basemap === "none" ? null : (DEFAULT_BASEMAPS.find((b) => b.id === args.basemap)?.style as string | undefined);
     // A key from the start-up settings: a change remounts the map, since center, zoom and basemap are read once.
     const key = [args.basemap, args.zoom, args.longitude, args.latitude, args.layers.join()].join("|");
     return (

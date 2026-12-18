@@ -6,6 +6,7 @@ import { Loader } from "../layout/feedback";
 import { registerProtocols } from "../protocols";
 import type { BBox } from "../catalog/types";
 import { useT } from "../i18n/I18n";
+import { useBasemaps } from "../basemaps/BasemapContext";
 
 /** OpenFreeMap's light basemap: free, no key, OpenStreetMap data. */
 export const DEFAULT_BASEMAP = "https://tiles.openfreemap.org/styles/positron";
@@ -19,7 +20,8 @@ export const BLANK_STYLE: StyleSpecification = {
 
 export interface MapProps {
   /**
-   * Basemap style URL or object; `null` for none. Default: OpenFreeMap Positron.
+   * Basemap style URL or object; `null` for none. Default: the app's default basemap (`BasemapProvider`), else
+   * OpenFreeMap Positron.
    * If it fails to load, the map falls back to a blank background so data still draws.
    * Changing it after mount is not supported in v0.
    */
@@ -60,7 +62,7 @@ function readBounds(map: maplibregl.Map): BBox {
 
 /** A MapLibre map wired to the surrounding `<PortolanProvider>`. */
 export function Map({
-  basemap = DEFAULT_BASEMAP,
+  basemap: basemapProp,
   center = [-98, 39],
   zoom = 3,
   bounds,
@@ -73,7 +75,10 @@ export function Map({
   children,
 }: MapProps) {
   const container = useRef<HTMLDivElement>(null);
-  const { setMap, setViewBBox, transformRequest, basemap: chosenBasemap, map: liveMap } = usePortolan();
+  const { setMap, setViewBBox, transformRequest: requestHook, basemap: chosenBasemap, setBasemap, map: liveMap } = usePortolan();
+  const setting = useBasemaps();
+  const transformRequest = setting ? setting.guard(requestHook) : requestHook;
+  const settingReady = setting?.ready ?? true;
   const t = useT();
   const label = labelGiven ?? t("map.label");
   const [loaded, setLoaded] = useState(false);
@@ -81,11 +86,20 @@ export function Map({
   onLoadRef.current = onLoad;
 
   useEffect(() => {
-    if (!container.current) return;
+    if (!container.current || !settingReady) return;
     registerProtocols();
+    // The app's default basemap, unless this map was given its own. One that loads in parts starts blank and swaps in.
+    const option = basemapProp === undefined && setting ? setting.options.find((o) => o.id === setting.defaultId) : undefined;
+    const start = basemapProp !== undefined ? basemapProp : option ? (typeof option.style === "function" ? BLANK_STYLE : option.style) : DEFAULT_BASEMAP;
+    if (option && typeof option.style === "function") {
+      void setting!.styleOf(option).then(
+        (style) => setBasemap(style, option.id),
+        (e: unknown) => console.warn("[regolith-ui] basemap failed to load; using a blank background.", e),
+      );
+    }
     const map = new maplibregl.Map({
       container: container.current,
-      style: basemap ?? BLANK_STYLE,
+      style: start ?? BLANK_STYLE,
       center,
       zoom,
       ...(bounds ? { bounds: bounds as [number, number, number, number], fitBoundsOptions: { padding: 24 } } : {}),
@@ -144,9 +158,14 @@ export function Map({
       setMap(null);
       map.remove();
     };
-    // The map is created once; later prop changes are applied by the effects below.
+    // The map is created once (when the basemap setting is known); later prop changes are applied by the effects below.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [settingReady]);
+
+  // A changed basemap setting (online basemaps switched off) applies to the open map's requests too.
+  useEffect(() => {
+    liveMap?.setTransformRequest(transformRequest ?? ((url: string) => ({ url })));
+  }, [liveMap, transformRequest]);
 
   // Swap the basemap when one is chosen at run time, carrying over every regolith layer and source.
   useEffect(() => {

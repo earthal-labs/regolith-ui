@@ -18,9 +18,9 @@ export interface HttpPortalOptions {
 /**
  * Optional route families: "settings" (GET/PUT /settings), "roles" (POST/PUT/DELETE /roles), "activity" (GET /activity),
  * "delete" (DELETE /items/:id), "history" (POST /items/:id/restore), "styles" (POST /items/:id/styles), "health"
- * (GET/POST /health), "usage" (GET /usage).
+ * (GET/POST /health), "usage" (GET /usage), "basemaps" (POST /basemaps, then a PUT of the file to the address it gives).
  */
-export type PortalFeature = "settings" | "roles" | "activity" | "delete" | "history" | "styles" | "health" | "usage" | "owner" | "thumbnail";
+export type PortalFeature = "settings" | "roles" | "activity" | "delete" | "history" | "styles" | "health" | "usage" | "owner" | "thumbnail" | "basemaps";
 
 const enc = encodeURIComponent;
 
@@ -59,6 +59,19 @@ export function jsonCall(baseUrl: string, doFetch: FetchLike) {
   };
 }
 
+/** PUT a file to a (presigned) address, with progress. XHR, because fetch can't report upload progress. */
+function putFile(url: string, file: File, headers: Record<string, string>, onProgress?: (fraction: number) => void): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open("PUT", url);
+    for (const [k, v] of Object.entries(headers)) xhr.setRequestHeader(k, v);
+    xhr.upload.onprogress = (e) => e.lengthComputable && onProgress?.(e.loaded / e.total);
+    xhr.onload = () => (xhr.status >= 200 && xhr.status < 300 ? resolve() : reject(new PortalError(statusMessage(xhr.status), xhr.status)));
+    xhr.onerror = () => reject(new PortalError("Couldn't reach the server. Check your connection and try again.", 0));
+    xhr.send(file);
+  });
+}
+
 export function createHttpPortal({ baseUrl, fetch: doFetch = (u, i) => fetch(u, i), features = [] }: HttpPortalOptions): PortalAdapter {
   const call = jsonCall(baseUrl, doFetch);
 
@@ -92,6 +105,18 @@ export function createHttpPortal({ baseUrl, fetch: doFetch = (u, i) => fetch(u, 
     ...(on.has("styles") ? { saveItemStyle: (id, style) => call("POST", `/items/${enc(id)}/styles`, style) } : {}),
     ...(on.has("health") ? { catalogHealth: () => call("GET", "/health"), checkCatalog: () => call("POST", "/health") } : {}),
     ...(on.has("usage") ? { usage: () => call("GET", "/usage") } : {}),
+    ...(on.has("basemaps")
+      ? {
+          uploadBasemap: async (file: File, onProgress?: (fraction: number) => void) => {
+            const slot = await call<{ upload: string; url: string; headers?: Record<string, string> }>("POST", "/basemaps", {
+              name: file.name,
+              size: file.size,
+            });
+            await putFile(slot.upload, file, slot.headers ?? {}, onProgress);
+            return slot.url;
+          },
+        }
+      : {}),
   };
 
   return {

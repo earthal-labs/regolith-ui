@@ -32,6 +32,7 @@ import {
   type ProfileEdit,
   type PortalUser,
 } from "./types";
+import { cleanBasemapSpecs } from "../catalog/basemaps";
 
 /** The most invitations one inviteUsers call takes. Bigger lists go in several calls. */
 export const MAX_BULK_INVITES = 100;
@@ -150,7 +151,15 @@ function copyFeatured(f: FeaturedContent): FeaturedContent {
     ...(f.home ? { home: { ...f.home } } : {}),
     ...(f.site ? { site: { ...f.site } } : {}),
     ...(f.profile ? { profile: { ...f.profile } } : {}),
-    ...(f.map ? { map: { ...f.map, ...(f.map.bbox ? { bbox: [...f.map.bbox] as MapDefaults["bbox"] } : {}) } } : {}),
+    ...(f.map
+      ? {
+          map: {
+            ...f.map,
+            ...(f.map.bbox ? { bbox: [...f.map.bbox] as MapDefaults["bbox"] } : {}),
+            ...(f.map.basemaps ? { basemaps: f.map.basemaps.map((b) => ({ ...b })) } : {}),
+          },
+        }
+      : {}),
     ...(f.footer ? { footer: f.footer.map((l) => ({ ...l })) } : {}),
     ...(f.banner ? { banner: copyBanner(f.banner) } : {}),
   };
@@ -812,6 +821,13 @@ export function mapFields(input: MapDefaults, _roles?: unknown): MapDefaults {
   const out: MapDefaults = {};
   const basemap = text(input.basemap, 100);
   if (basemap) out.basemap = basemap;
+  if (input.basemaps !== undefined) {
+    if (!Array.isArray(input.basemaps) || input.basemaps.length > 20) throw new PortalError("Keep it to 20 basemaps.");
+    const clean = cleanBasemapSpecs(input.basemaps);
+    if (clean.length !== input.basemaps.length) throw new PortalError("Each basemap needs a name and an https:// address or a path on this site.");
+    out.basemaps = clean;
+  }
+  if (typeof input.allowOnlineBasemaps === "boolean") out.allowOnlineBasemaps = input.allowOnlineBasemaps;
   if (input.units === "metric" || input.units === "imperial") out.units = input.units;
   const b = input.bbox;
   if (Array.isArray(b)) {

@@ -6,7 +6,7 @@ import { Meta } from "@storybook/addon-docs/blocks";
 
 # Reference
 
-Every component and hook the package exports (213 in all), in the groups of `src/index.ts`, with the first line of its documentation. Each component's own page has its props, what each one does, and live examples. Types and the headless helpers in `/core` are documented in their source.
+Every component and hook the package exports (218 in all), in the groups of `src/index.ts`, with the first line of its documentation. Each component's own page has its props, what each one does, and live examples. Types and the headless helpers in `/core` are documented in their source.
 
 ## Components
 
@@ -1515,6 +1515,71 @@ The provider every map and data component reads from.
     </tr>
     <tr>
       <td>
+        <code>BasemapProvider</code>
+      </td>
+      <td>{"The app-wide basemap setting, read by every map and the basemap list inside it."}</td>
+      <td>
+        <a href="./index.html?path=/story/portal-site-and-organization--portal-app" target="_top">
+          Site and organization
+        </a>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>SiteBasemapSettings</code>
+      </td>
+      <td>{"Passes settings in from inside the providers (the templates use it for Organization > Site)."}</td>
+      <td>
+        <a href="./index.html?path=/story/portal-site-and-organization--portal-app" target="_top">
+          Site and organization
+        </a>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>useBasemaps</code>
+      </td>
+      <td>
+        {"The basemap setting, or null outside a "}
+        <code>{"<BasemapProvider>"}</code>
+        {" (a map then uses its own "}
+        <code>{"basemap"}</code>
+        {" prop)."}
+      </td>
+      <td>
+        <a href="./index.html?path=/docs/map-map--docs" target="_top">
+          Map
+        </a>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>BasemapPreview</code>
+      </td>
+      <td>{"A small live map of one basemap, on its own (not the app's map), to check an address before saving it."}</td>
+      <td>
+        <a href="./index.html?path=/story/portal-site-and-organization--portal-app" target="_top">
+          Site and organization
+        </a>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>BasemapsFields</code>
+      </td>
+      <td>
+        {"The organization's own basemaps: each a name and an address (a PMTiles file, a style, or XYZ/WMTS tiles) or an uploaded "}
+        <code>{".pmtiles"}</code>
+        {" file, with a live preview, plus the switch that allows the public basemaps."}
+      </td>
+      <td>
+        <a href="./index.html?path=/story/portal-site-and-organization--portal-app" target="_top">
+          Site and organization
+        </a>
+      </td>
+    </tr>
+    <tr>
+      <td>
         <code>Bookmarks</code>
       </td>
       <td>{"Named views to jump to: fixed ones from props, plus views people save."}</td>
@@ -2412,8 +2477,8 @@ Members, roles, groups, sharing and the site's own pages, with a backend through
         }
       </td>
       <td>
-        <a href="./index.html?path=/story/templates-catalogportalapp--portal" target="_top">
-          CatalogPortalApp
+        <a href="./index.html?path=/story/portal-site-and-organization--portal-app" target="_top">
+          Site and organization
         </a>
       </td>
     </tr>

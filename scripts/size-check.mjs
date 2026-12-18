@@ -8,7 +8,7 @@ import { gzipSync } from "node:zlib";
 import { build } from "vite";
 
 const root = resolve(import.meta.dirname, "..");
-const external = /^(react|react-dom|maplibre-gl|pmtiles|hyparquet|hyparquet-compressors|geotiff|lucide-react|@geomatico\/|@clerk\/)(\/|$)/;
+const external = /^(react|react-dom|maplibre-gl|pmtiles|hyparquet|hyparquet-compressors|geotiff|lucide-react|@protomaps|@geomatico\/|@clerk\/)(\/|$)/;
 
 // Budgets in kB, minified and gzipped, for the library's own code (React, MapLibre and the data readers are the app's
 // dependencies and not counted). Set with a little headroom over v0.53.0. Raise one only with a reason in the PR.
@@ -17,17 +17,19 @@ const external = /^(react|react-dom|maplibre-gl|pmtiles|hyparquet|hyparquet-comp
 // v0.64.0 raised the map and explorer budgets by the English interface text (about 7 kB), which every translated
 // component shares; the other languages load on their own when shown and aren't counted.
 // v0.65.0 raised them again by the English text of the admin screens (about 3.5 kB): one English table serves every screen.
+// v0.66.0 raised them by the basemap setting every map reads (the provider, the online guard and its English text);
+// the PMTiles basemap styles are a dependency loaded only when such a basemap is shown.
 const apps = [
   { name: "one button", code: `import { Button } from "@earthal-labs/regolith-ui"; export const x = Button;`, budget: 2 },
   {
     name: "map with catalog layers",
     code: `import { PortolanProvider, Map, CatalogLayers, Legend } from "@earthal-labs/regolith-ui"; export const x = [PortolanProvider, Map, CatalogLayers, Legend];`,
-    budget: 76,
+    budget: 78,
   },
   {
     name: "catalog explorer template",
     code: `import { CatalogExplorerApp } from "@earthal-labs/regolith-ui"; export const x = CatalogExplorerApp;`,
-    budget: 132,
+    budget: 136,
   },
   { name: "headless core", code: `import { loadCatalog } from "@earthal-labs/regolith-ui/core"; export const x = loadCatalog;`, budget: 5 },
 ];

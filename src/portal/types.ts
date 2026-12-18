@@ -2,6 +2,8 @@
 // shared with, and what the home page features. Modelled on the usual web GIS organization, roles, groups and sharing,
 // kept small and provider-neutral: a backend implements PortalAdapter, and every portal component reads it.
 
+import type { BasemapSpec } from "../catalog/basemaps";
+
 /**
  * Something a role allows. Built-in privileges are below; a backend may add its own strings, and components ignore
  * the ones they don't know.
@@ -194,8 +196,12 @@ export interface OrganizationProfile {
 
 /** Where and how maps open. */
 export interface MapDefaults {
-  /** A basemap's id (BasemapOption id). Default: the first one. */
+  /** The id of the basemap maps open on. Default: the first public one, else the first offered. */
   basemap?: string;
+  /** The organization's own basemaps, offered before the public ones. */
+  basemaps?: BasemapSpec[];
+  /** Offer the public basemaps and let maps reach outside basemap services. Default true. */
+  allowOnlineBasemaps?: boolean;
   /** The area maps open on, west, south, east, north. Default: the catalog's extent. */
   bbox?: [number, number, number, number];
   /** Measurements and scales. Default "metric". */
@@ -478,6 +484,12 @@ export interface PortalAdapter {
 
   getFeatured(): Promise<FeaturedContent>;
   setFeatured(featured: FeaturedContent): Promise<FeaturedContent>;
+  /**
+   * Keep a basemap file (a `.pmtiles` extract) for Organization > Site > Basemaps and return the address maps load it
+   * from (a path on this site or an https URL). Administrators only ("portal:configure"). Optional: without it,
+   * basemaps are added by address only. `onProgress` gets 0 to 1 while the file uploads.
+   */
+  uploadBasemap?(file: File, onProgress?: (fraction: number) => void): Promise<string>;
 
   /**
    * Save a dataset's details to the catalog (its collection's title, `regolith:summary`, description, `regolith:terms`,
