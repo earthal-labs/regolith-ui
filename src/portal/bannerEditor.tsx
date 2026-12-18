@@ -71,9 +71,10 @@ export function bannerProblems(b: BannerContent, t: Translate = english): { mess
 /** The section's one-line summary while it is closed. */
 export function bannerSummary(b: BannerContent | undefined, t: Translate = english): string {
   if (!b?.enabled || !b.message.trim()) return t("portal.bannerEditor.off");
-  const tone = TONES.find((t) => t.value === (b.tone ?? "info"))?.label ?? "portal.bannerEditor.info";
+  const tone = t(TONES.find((o) => o.value === (b.tone ?? "info"))?.label ?? "portal.bannerEditor.info");
   const until = fromLocalInput(b.ends);
-  return `On · ${tone}${until ? ` · until ${new Date(until).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}` : ""}`;
+  if (!until) return t("portal.bannerEditor.on", { tone });
+  return t("portal.bannerEditor.onUntil", { tone, until: new Date(until).toLocaleString(t.locale, { dateStyle: "medium", timeStyle: "short" }) });
 }
 
 export interface BannerFieldsProps {

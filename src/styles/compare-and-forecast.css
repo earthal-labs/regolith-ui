@@ -19,6 +19,16 @@
   padding: 0.5rem 0.75rem;
   border-block-end: 1px solid var(--rgl-border);
 }
+/* "Left" and "right" are sides of the screen in every language: the bar, the two maps and the divider keep their
+   places on a page that reads right to left, and what is inside them reads its own way again. */
+.rgl-compare__bar,
+.rgl-compare__frame {
+  direction: ltr;
+}
+[dir="rtl"] .rgl-compare__bar > *,
+[dir="rtl"] .rgl-compare__pane {
+  direction: rtl;
+}
 .rgl-compare__side {
   display: flex;
   min-inline-size: 0;
@@ -68,7 +78,8 @@
 .rgl-compare__chip {
   position: absolute;
   inset-block-start: 0.6rem;
-  inset-inline-start: 0.6rem;
+  /* rtl: the left map's name stays at the left. */
+  left: 0.6rem;
   z-index: 2;
   /* Each name keeps to its own half, so the two never overlap on a narrow screen. */
   box-sizing: border-box;
@@ -86,8 +97,10 @@
 }
 /* In swipe the right map's name sits at the top right, just left of its zoom buttons. */
 .rgl-compare--swipe .rgl-compare__pane--right .rgl-compare__chip {
-  inset-inline-start: auto;
-  inset-inline-end: 3.25rem;
+  /* rtl: the map's zoom buttons are at its right edge in every language. */
+  left: auto;
+  /* rtl: as above. */
+  right: 3.25rem;
   max-inline-size: calc(50% - 3.65rem);
 }
 .rgl-compare--side-by-side .rgl-compare__chip {
@@ -216,9 +229,11 @@
   stroke-width: 1;
   stroke-dasharray: 3 3;
 }
+/* The line runs first to last from the left in every language; the times under it keep that order. */
 .rgl-pointcast__range {
   display: flex;
   justify-content: space-between;
+  direction: ltr;
   gap: 0.5rem;
   color: var(--rgl-muted);
   font-size: var(--rgl-font-xs);

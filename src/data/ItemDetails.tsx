@@ -57,9 +57,9 @@ function formatDate(iso: string, locale?: string): string {
 
 const KIND_ICONS = { Raster: Grid3x3, Vector: Shapes, Table: Table2, "Time series": LineChart, Files };
 
-function formatYear(iso: string): string {
+function formatYear(iso: string, locale?: string): string {
   const d = new Date(iso);
-  return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString(undefined, { year: "numeric", month: "short" });
+  return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString(locale, { year: "numeric", month: "short" });
 }
 
 const DAY_MS = 86_400_000;
@@ -73,11 +73,11 @@ export function formatCoverage(start: string | null, end: string | null, t: Tran
   const a = start ? new Date(start) : null;
   const b = end ? new Date(end) : null;
   if (!a || !b || Number.isNaN(a.getTime()) || Number.isNaN(b.getTime())) {
-    return t("info.timeRange", { from: start ? formatYear(start) : t("info.open"), to: end ? formatYear(end) : t("info.now") });
+    return t("info.timeRange", { from: start ? formatYear(start, t.locale) : t("info.open"), to: end ? formatYear(end, t.locale) : t("info.now") });
   }
   const short = Math.abs(b.getTime() - a.getTime()) <= 92 * DAY_MS;
   const fmt = new Intl.DateTimeFormat(
-    undefined,
+    t.locale,
     short ? { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" } : { year: "numeric", month: "short", timeZone: "UTC" },
   );
   return a <= b ? fmt.formatRange(a, b) : fmt.formatRange(b, a);

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type MutableRefObject } from "react";
 import { stepIndexAt } from "../catalog/time";
 import { usePortolan } from "../context/PortolanContext";
+import { useT } from "../i18n/I18n";
 
 /** Something that holds decoded frames by step key and blends between them (a GL layer). */
 export interface FrameTarget<F> {
@@ -58,6 +59,8 @@ export function useFramePlayer<F>({ collectionId, target, times, drawable, decod
   // colouring layer for wind streaks, say) is used for every frame from then on.
   const decodeRef = useRef(decode);
   decodeRef.current = decode;
+  const tr = useRef(useT());
+  tr.current = useT();
 
   const reset = () => {
     pending.current.clear();
@@ -88,7 +91,7 @@ export function useFramePlayer<F>({ collectionId, target, times, drawable, decod
           job.resolve();
         })
         .catch((e: unknown) => {
-          const message = `Could not draw step ${job.key}: ${e instanceof Error ? e.message : String(e)}`;
+          const message = tr.current("layer.stepFailed", { step: job.key, message: e instanceof Error ? e.message : String(e) });
           setProblem(collectionId, message);
           if (!target.current?.hasFrame(job.key)) onFailed(message);
           job.reject(e);

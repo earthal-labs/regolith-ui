@@ -2,6 +2,7 @@
 // basemap, kept as a small JSON document. The data stays in the catalog; a web map only points at collections by id.
 // A catalog can publish web maps itself (`"regolith:webmaps"` on its root catalog.json), and an app can save them
 // through a WebMapAdapter. Either way they show in the portal as items of kind "Map", next to the datasets.
+import { english, type Translate } from "../i18n/core";
 import { parseSymbology, type Symbology } from "./symbology";
 import type { BBox, PortolanCatalog, PortolanCollection } from "./types";
 import { VIEWER_TOOLS, viewerConfig, type ViewerBookmark, type ViewerTool } from "./viewer";
@@ -160,17 +161,17 @@ export function parseWebMap(raw: unknown): WebMap | null {
  * Check a web map someone is about to save, for a backend or a save dialog. Returns the cleaned map, or a message fit to
  * show when it can't be saved.
  */
-export function checkWebMap(raw: unknown): { map: WebMap } | { error: string } {
+export function checkWebMap(raw: unknown, t: Translate = english): { map: WebMap } | { error: string } {
   let size: number;
   try {
     size = new TextEncoder().encode(JSON.stringify(raw)).length;
   } catch {
-    return { error: "The map couldn't be read." };
+    return { error: t("webmap.unreadable") };
   }
-  if (size > MAX_WEBMAP_BYTES) return { error: "The map is too large to save. Remove some layers or custom styles." };
-  if (isObj(raw) && !text(raw.title, MAX_TEXT.title)) return { error: "Give the map a title." };
+  if (size > MAX_WEBMAP_BYTES) return { error: t("webmap.tooLarge") };
+  if (isObj(raw) && !text(raw.title, MAX_TEXT.title)) return { error: t("webmap.needTitle") };
   const map = parseWebMap(raw);
-  if (!map) return { error: "That isn't a web map." };
+  if (!map) return { error: t("webmap.notAWebMap") };
   return { map };
 }
 

@@ -20,10 +20,10 @@ const meta = {
   component: asStoryComponent<Args>(CompareMaps),
   tags: ["autodocs"],
   parameters: { layout: "fullscreen" },
-  args: { mode: "swipe", position: 0.5, showModeSwitch: true, leftLayer: LAYERS[0]!, rightLayer: LAYERS[1]!, pickers: true, height: 560 },
+  args: { mode: "swipe", position: 50, showModeSwitch: true, leftLayer: LAYERS[0]!, rightLayer: LAYERS[1]!, pickers: true, height: 560 },
   argTypes: looseArgTypes<Args>({
     mode: { control: "inline-radio", options: ["swipe", "side-by-side"] },
-    position: { control: { type: "range", min: 0.05, max: 0.95, step: 0.05 }, description: "Where the divider starts, 0 to 1." },
+    position: { control: { type: "range", min: 5, max: 95, step: 5 }, description: "Where the divider starts, 0 (far left) to 100." },
     leftLayer: storyArg("Left map's layer (`left.layers`).", { type: "select" }),
     rightLayer: storyArg("Right map's layer (`right.layers`).", { type: "select" }),
     pickers: storyArg("Offer a layer picker on each side (`choices`).", "boolean"),

@@ -271,7 +271,7 @@ export function TimeSeriesLayer({
           // Hidden until it is the current step; MapLibre still loads its tiles.
           showFrame(map, frame, 0, 0);
         })
-        .catch((e: unknown) => setProblem(collectionId, `Could not draw ${t}: ${e instanceof Error ? e.message : String(e)}`));
+        .catch((e: unknown) => setProblem(collectionId, tr.current("layer.stepFailed", { step: t, message: e instanceof Error ? e.message : String(e) })));
       frames.current.set(t, frame);
       return frame;
     };

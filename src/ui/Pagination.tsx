@@ -38,7 +38,7 @@ export function Pagination({ page, pages, onPage, label: labelGiven, className }
     <nav className={["rgl-pagination", className].filter(Boolean).join(" ")} aria-label={label}>
       <IconButton
         label={t("page.previous")}
-        icon={<ChevronLeft size={18} aria-hidden="true" />}
+        icon={<ChevronLeft size={18} aria-hidden="true" className="rgl-mirror" />}
         className="rgl-pagination__step"
         onClick={() => onPage(page - 1)}
         disabled={page <= 0}
@@ -66,7 +66,7 @@ export function Pagination({ page, pages, onPage, label: labelGiven, className }
       </ul>
       <IconButton
         label={t("page.next")}
-        icon={<ChevronRight size={18} aria-hidden="true" />}
+        icon={<ChevronRight size={18} aria-hidden="true" className="rgl-mirror" />}
         className="rgl-pagination__step"
         onClick={() => onPage(page + 1)}
         disabled={page >= pages - 1}

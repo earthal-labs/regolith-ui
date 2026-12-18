@@ -165,7 +165,7 @@ a.rgl-button {
   border: 0;
   border-radius: calc(var(--rgl-radius) - 2px);
   cursor: pointer;
-  text-align: left;
+  text-align: start;
 }
 .rgl-action:hover:not(:disabled) {
   background: var(--rgl-surface);

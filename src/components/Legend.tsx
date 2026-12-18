@@ -29,6 +29,7 @@ function Swatch({ symbol, color }: { symbol: LegendSection["symbol"]; color: str
 }
 
 function Section({ section }: { section: LegendSection }) {
+  const t = useT();
   if (section.kind === "ramp") {
     const stops = section.entries.map((e, i) => `${e.color} ${(i / Math.max(1, section.entries.length - 1)) * 100}%`).join(", ");
     return (
@@ -54,7 +55,7 @@ function Section({ section }: { section: LegendSection }) {
           </li>
         ))}
       </ul>
-      {section.more > 0 ? <p className="rgl-muted">and {section.more} more</p> : null}
+      {section.more > 0 ? <p className="rgl-muted">{t("legend.more", { n: section.more })}</p> : null}
     </div>
   );
 }

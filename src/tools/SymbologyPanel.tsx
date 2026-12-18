@@ -330,7 +330,7 @@ function ClassifiedControls({ sym, stats, set, methods }: { sym: Symbology; stat
         onColors={(c) => set({ ...sym, colors: c })}
       />
       {stats && classBreaks(stats, method, k, breaks).length + 1 < k && method !== "manual" ? (
-        <p className="rgl-muted">Too few values for {k} classes.</p>
+        <p className="rgl-muted">{t("sym.tooFewValues", { k })}</p>
       ) : null}
     </>
   );

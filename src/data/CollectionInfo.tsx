@@ -99,7 +99,7 @@ export function CollectionInfo({ collectionId, headingLevel = 3, showColumns = t
         {typeof c.raw["table:row_count"] === "number" ? (
           <>
             <dt>{t("info.rows")}</dt>
-            <dd>{(c.raw["table:row_count"] as number).toLocaleString()}</dd>
+            <dd>{(c.raw["table:row_count"] as number).toLocaleString(t.locale)}</dd>
           </>
         ) : null}
       </dl>

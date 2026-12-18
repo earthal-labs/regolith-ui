@@ -119,7 +119,11 @@ export function ActionBar({
           onClick={() => onExpandedChange?.(!expanded)}
           title={expanded ? undefined : t("actions.showLabels")}
         >
-          {expanded ? <ChevronsLeft size={20} aria-hidden="true" /> : <ChevronsRight size={20} aria-hidden="true" />}
+          {expanded ? (
+            <ChevronsLeft size={20} aria-hidden="true" className="rgl-mirror" />
+          ) : (
+            <ChevronsRight size={20} aria-hidden="true" className="rgl-mirror" />
+          )}
           <span className={expanded ? "rgl-action__label" : "rgl-visually-hidden rgl-action__tab"}>
             {expanded ? t("actions.hideLabels") : t("actions.showLabels")}
           </span>

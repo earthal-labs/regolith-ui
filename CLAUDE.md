@@ -49,6 +49,12 @@ the tag. Never copy library code into another repository, and never put app-spec
 - Phones have room for one sheet: a new sheet sends `PHONE_SHEET_EVENT` (`src/ui/phoneSheet.ts`) so the others close.
   Media queries go through `src/ui/media.ts`, whose 720 px breakpoint matches the stylesheet.
 - Every new piece is keyboard-operable and passes `pnpm smoke` (axe WCAG 2.2 AA) at desktop and mobile widths.
+- **Lay out by start and end, never left and right.** Arabic reads right to left and the layout mirrors only where the
+  stylesheet uses logical properties (`margin-inline-start`, `inset-inline-end`, `text-align: start`). `src/rtl.test.ts`
+  fails on a physical side without an `rtl: <reason>` comment. What shows a measurement (time sliders, colour ramps,
+  the compare divider, coordinates) stays left to right with `direction: ltr`; an arrow that means back or next takes
+  the class `rgl-mirror`. Check a visual change with `SMOKE_LANGUAGE=ar` too.
+- Interface text goes in `src/i18n/messages.ts` and every pack in `src/i18n/packs` ([docs/translations.md](docs/translations.md)).
 - **Style through tokens only.** Colours, corners, shadows and type come from `--rgl-*` tokens (`src/styles/tokens.css`),
   never fixed values, or a theme can't reach them (dialogs once kept the browser's white in a dark theme). A new panel,
   card, menu or overlay uses `background: var(--rgl-raised, var(--rgl-bg))` with `backdrop-filter: var(--rgl-raised-blur, none)`.

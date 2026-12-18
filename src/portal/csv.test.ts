@@ -1,4 +1,8 @@
 import { describe, expect, it } from "vitest";
+import { translate, type Translate } from "../i18n/core";
+import type { MessageValues } from "../i18n/format";
+import type { MessageKey } from "../i18n/messages";
+import de from "../i18n/packs/de";
 import { inviteTemplateCsv, parseCsv, planInvites, toCsv } from "./csv";
 import { createPortalEngine, emptyPortalState } from "./engine";
 import { BUILT_IN_ROLES } from "./privileges";
@@ -98,6 +102,18 @@ describe("planInvites", () => {
     expect(plan("name,role\nAnn,viewer").problem).toMatch(/No email column/);
     expect(plan("email,name\n").problem).toMatch(/nobody under it/);
     expect(planInvites("email\n" + "p@x.org\n".repeat(5), { roles: BUILT_IN_ROLES, defaultRole: "viewer", maxRows: 4 }).problem).toMatch(/at most 4/);
+  });
+
+  it("takes a built-in role by its name in the interface language, and names roles that way", () => {
+    const t: Translate = Object.assign((key: MessageKey, values?: MessageValues) => translate(key, values, de, "de"), { locale: "de" });
+    const p = planInvites("email,role\nann@x.org,Betrachter\nbo@x.org,Publisher\ncy@x.org,Chef", { roles: BUILT_IN_ROLES, defaultRole: "viewer", t });
+    expect(p.rows.map((r) => [r.role, r.status])).toEqual([
+      ["viewer", "ready"],
+      ["publisher", "ready"],
+      ["Chef", "error"],
+    ]);
+    expect(p.rows[2]!.message).toContain("Betrachter");
+    expect(inviteTemplateCsv(BUILT_IN_ROLES, t)).toContain("Betrachter");
   });
 
   it("makes a template whose example rows are never invited", () => {

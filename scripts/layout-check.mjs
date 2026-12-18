@@ -13,6 +13,7 @@
 //
 //   pnpm build-storybook && node scripts/serve-static.mjs storybook-static 6006 &
 //   pnpm layout                          (LAYOUT_ONLY=portal,templates to pick stories; LAYOUT_SHOTS=1 for screenshots)
+//   LAYOUT_LANGUAGE=ar pnpm layout       (the interface in another language: right to left, or longer words)
 import { mkdirSync } from "node:fs";
 import { createRequire } from "node:module";
 import { resolve } from "node:path";
@@ -23,6 +24,7 @@ const { chromium } = require("playwright");
 const base = process.env.STORYBOOK_URL ?? "http://localhost:6006";
 const only = process.env.LAYOUT_ONLY?.split(",").filter(Boolean);
 const shots = process.env.LAYOUT_SHOTS === "1";
+const language = process.env.LAYOUT_LANGUAGE;
 const out = resolve(".artifacts/layout");
 if (shots) mkdirSync(out, { recursive: true });
 const index = await (await fetch(`${base}/index.json`)).json();
@@ -150,7 +152,7 @@ for (const story of stories) {
         }
       }).observe({ type: "layout-shift", buffered: true });
     });
-    await page.goto(`${base}/iframe.html?id=${story.id}&viewMode=story`);
+    await page.goto(`${base}/iframe.html?id=${story.id}&viewMode=story${language ? `&globals=language:${language}` : ""}`);
     await page.waitForTimeout(Number(process.env.LAYOUT_WAIT ?? 4000));
     const problems = await page.evaluate(inspect, { full, touch: vp.touch });
     if (shots) await page.screenshot({ path: `${out}/${story.id}-${vp.name}.png` });

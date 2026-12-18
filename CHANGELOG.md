@@ -6,6 +6,41 @@ All notable changes to this project are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.79.0] - 2026-12-18
+
+### Added
+
+- The interface in five more languages: Portuguese (`pt`, Brazilian spelling), Simplified Chinese (`zh`), Japanese
+  (`ja`), Arabic (`ar`) and Hindi (`hi`), every string translated, each loaded on first use. Regional tags fall back
+  to them (`pt-PT`, `zh-TW`). [docs/translations.md](docs/translations.md) lists all nine.
+- Right-to-left layout for Arabic: panels, menus, tables, switches, tab arrow keys and the arrows that mean back and
+  next mirror. Time sliders, the compare divider, colour ramps, histograms, coordinates and the map's scale bar and
+  credits stay left to right, as on a printed chart. The class `rgl-mirror` flips a direction icon of your own.
+- 29 messages that were still written in English are in the message table: a layer that can't be read, the banner
+  summary, the invite file check, the web map checks and the legend's "and N more". `checkWebMap` and `planInvites`
+  take a translate function.
+- Tests fail on a pack left in the wrong script, an Arabic plural without all its forms, French without its
+  spacing, and a stylesheet that names a physical side. `LAYOUT_LANGUAGE=ar pnpm layout` runs the layout check in a
+  language.
+
+### Changed
+
+- German, French and Spanish were read again against the English: about 60 strings reworded, and French has its
+  no-break spaces before `: ; ? !` and inside « ».
+- A page in another language no longer flashes English while its pack loads: the first paint waits for the pack
+  (three seconds at most), and a change of language keeps the old one on screen until the new one arrives.
+- Dates, times and numbers follow the interface language instead of the browser's (item details and history,
+  statistics, forecasts, account, file links, activity). Outside English, time slider labels use the language's own
+  order ("Mi., 9.", "9日(水) 15時").
+
+### Fixed
+
+- The banner section's closed summary showed a message key instead of the banner's tone.
+- The home page preview in Organization > Site ignored the interface language's direction.
+- The Account page showed a built-in role's English name in every language. An invite file can now name a built-in
+  role in the interface language, and the template to download does.
+- Gallery: the CompareMaps playground started with its divider at the far left.
+
 ## [0.78.0] - 2026-12-18
 
 ### Added

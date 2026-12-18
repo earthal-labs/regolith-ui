@@ -306,7 +306,7 @@ export function WebMapSessionProvider({ id = null, onSaved, children }: WebMapSe
   const saveAs = useCallback(
     async (details: Partial<WebMapMeta>) => {
       if (!webMaps) throw new Error(t("webmap.cantSave"));
-      const checked = checkWebMap(snapshot(details));
+      const checked = checkWebMap(snapshot(details), t);
       if ("error" in checked) throw new Error(checked.error);
       return finish(await webMaps.create(checked.map), true);
     },
@@ -317,7 +317,7 @@ export function WebMapSessionProvider({ id = null, onSaved, children }: WebMapSe
       if (!webMaps) throw new Error(t("webmap.cantSave"));
       if (!record || record.source !== "saved") return saveAs(details);
       if (!record.canEdit) throw new Error(t("webmap.notOwner"));
-      const checked = checkWebMap(snapshot(details));
+      const checked = checkWebMap(snapshot(details), t);
       if ("error" in checked) throw new Error(checked.error);
       return finish(await webMaps.update(record.id, checked.map, record.revision), false);
     },

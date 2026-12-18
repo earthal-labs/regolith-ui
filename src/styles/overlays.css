@@ -1,6 +1,7 @@
 /* Feature info: a popup on wide screens, a sheet docked to the bottom of the map on phones */
 .rgl-popup .maplibregl-popup-content {
-  padding: 0.5rem 0.5rem 0.6rem 0.9rem;
+  padding-block: 0.5rem 0.6rem;
+  padding-inline: 0.9rem 0.5rem;
   background: var(--rgl-bg);
   color: var(--rgl-text);
   border-radius: var(--rgl-radius);
@@ -13,9 +14,11 @@
   border-top-color: var(--rgl-bg);
 }
 .rgl-popup.maplibregl-popup-anchor-left .maplibregl-popup-tip {
+  /* rtl: the map places popups by physical side. */
   border-right-color: var(--rgl-bg);
 }
 .rgl-popup.maplibregl-popup-anchor-right .maplibregl-popup-tip {
+  /* rtl: as above. */
   border-left-color: var(--rgl-bg);
 }
 .rgl-dropdown {
@@ -39,10 +42,10 @@
   color: var(--rgl-text);
 }
 .rgl-menu--end {
-  right: 0;
+  inset-inline-end: 0;
 }
 .rgl-menu--start {
-  left: 0;
+  inset-inline-start: 0;
 }
 .rgl-menu__item {
   display: block;
@@ -145,6 +148,7 @@
 }
 .rgl-tooltip {
   position: absolute;
+  /* rtl: centred over its button whichever way the page reads. */
   left: 50%;
   transform: translateX(-50%);
   z-index: 30;

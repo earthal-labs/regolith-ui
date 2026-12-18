@@ -39,6 +39,20 @@ type Step =
 /** An outcome with the row it came from (for the download of rows to fix). */
 type Outcome = InviteOutcome & { row?: InviteRow };
 
+/** A counted line with its number in bold, wherever the language puts the number. */
+function Counted({ text, n, locale = "en" }: { text: string; n: number; locale?: string }): ReactElement {
+  const number = n.toLocaleString(locale);
+  const at = text.indexOf(number);
+  if (at < 0) return <>{text}</>;
+  return (
+    <>
+      {text.slice(0, at)}
+      <strong>{number}</strong>
+      {text.slice(at + number.length)}
+    </>
+  );
+}
+
 /** Send invitations in batches through inviteUsers, or one by one through inviteUser when the backend has no bulk call. */
 export async function sendInvitations(
   adapter: PortalAdapter,
@@ -134,11 +148,10 @@ export function BulkInviteDialog({ open, onClose, onInvited, lead, heading: head
     setError(null);
     try {
       const head = new Uint8Array(await file.slice(0, 4).arrayBuffer());
-      if (head[0] === 0x50 && head[1] === 0x4b)
-        throw new Error(`${file.name} is a spreadsheet workbook. Save it as CSV (comma separated) and choose that file.`);
+      if (head[0] === 0x50 && head[1] === 0x4b) throw new Error(t("portal.bulkInvite.isWorkbook", { fileName: file.name }));
       const text = await file.text();
-      if (text.includes("\u0000")) throw new Error(`${file.name} isn't a text file. Save the list as CSV and choose that file.`);
-      const plan = planInvites(text, { roles, defaultRole, existing: existing ?? [] });
+      if (text.includes("\u0000")) throw new Error(t("portal.bulkInvite.notText", { fileName: file.name }));
+      const plan = planInvites(text, { roles, defaultRole, existing: existing ?? [], t });
       if (ticket !== reading.current) return;
       if (plan.problem) throw new Error(plan.problem);
       setStep({ at: "review", plan, fileName: file.name });
@@ -178,7 +191,7 @@ export function BulkInviteDialog({ open, onClose, onInvited, lead, heading: head
       <div className="rgl-form">
         <p className="rgl-bulkinvite__intro">
           {t("portal.bulkInvite.onePersonPerRow")}{" "}
-          <Button variant="link" icon={<Download size={14} aria-hidden="true" />} onClick={() => download("invite-members.csv", inviteTemplateCsv(roles))}>
+          <Button variant="link" icon={<Download size={14} aria-hidden="true" />} onClick={() => download("invite-members.csv", inviteTemplateCsv(roles, t))}>
             {t("portal.bulkInvite.downloadATemplate")}
           </Button>
         </p>
@@ -216,16 +229,16 @@ export function BulkInviteDialog({ open, onClose, onInvited, lead, heading: head
       <div className="rgl-bulkinvite">
         <ul className="rgl-bulkinvite__summary" id={summaryId} aria-label={t("portal.bulkInvite.checked", { fileName: step.fileName })}>
           <li>
-            <strong>{c.ready.toLocaleString()}</strong> to invite
+            <Counted text={t("portal.bulkInvite.toInvite", { n: c.ready })} n={c.ready} locale={t.locale} />
           </li>
           {skipped ? (
             <li>
-              <strong>{skipped.toLocaleString()}</strong> already in or listed twice
+              <Counted text={t("portal.bulkInvite.alreadyIn", { n: skipped })} n={skipped} locale={t.locale} />
             </li>
           ) : null}
           {c.error ? (
             <li className="rgl-bulkinvite__summary--error">
-              <strong>{c.error.toLocaleString()}</strong> to fix
+              <Counted text={t("portal.bulkInvite.toFix", { n: c.error })} n={c.error} locale={t.locale} />
             </li>
           ) : null}
         </ul>
@@ -286,7 +299,7 @@ export function BulkInviteDialog({ open, onClose, onInvited, lead, heading: head
         <ProgressBar
           label={t("portal.bulkInvite.sendingInvitations")}
           value={step.total ? step.done / step.total : undefined}
-          text={`${step.done.toLocaleString()} of ${step.total.toLocaleString()}`}
+          text={t("portal.bulkInvite.progress", { done: step.done, total: step.total })}
         />
         <p className="rgl-muted">{t("portal.bulkInvite.closingThisDoesntStop")}</p>
       </div>

@@ -117,7 +117,12 @@ export function MarkdownEditor({
         return { text: v.slice(0, a) + ins + v.slice(b), start: a + text.length + 3, end: a + text.length + 11 };
       },
     },
-    { label: t("ui.markdown.bulletedList"), icon: <List size={16} />, run: (v, a, b) => prefixLines(v, a, b, () => "- ", /^\s*[-*+]\s+/), gap: true },
+    {
+      label: t("ui.markdown.bulletedList"),
+      icon: <List size={16} className="rgl-mirror" />,
+      run: (v, a, b) => prefixLines(v, a, b, () => "- ", /^\s*[-*+]\s+/),
+      gap: true,
+    },
     { label: t("ui.markdown.numberedList"), icon: <ListOrdered size={16} />, run: (v, a, b) => prefixLines(v, a, b, (i) => `${i + 1}. `, /^\s*\d+[.)]\s+/) },
     { label: t("ui.markdown.quote"), icon: <Quote size={16} />, run: (v, a, b) => prefixLines(v, a, b, () => "> ", /^\s*>\s?/) },
     { label: t("markdown.table"), icon: <Table size={16} />, run: (v, a, b) => block(v, a, b, TABLE, [2, 8]), gap: true },
