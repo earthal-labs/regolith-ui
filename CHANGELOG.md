@@ -6,6 +6,31 @@ All notable changes to this project are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.64.0] - 2026-12-18
+
+### Added
+
+- Interface languages. The library's own text comes in English, German, French and Spanish, and any app can add a
+  language or change a string with the `messages` prop; anything a language leaves out shows in English.
+  `I18nProvider` sets the language for what it holds (the templates set it for you) and loads a pack only when it is
+  shown. The site bar's language menu now switches the interface and a translated catalog together, and
+  Organization > Site > Language picks which interface languages it offers. Numbers, dates and times follow the
+  language. Exports: `I18nProvider`, `useT`, `useI18n`, `INTERFACE_LANGUAGES`, `matchLanguage`, `translate`,
+  `english`, `formatMessage`, `englishMessages`, and the `Messages`, `Translate` and `MessageKey` types. How to add a
+  language: docs/translations.md. The administrator's screens are still English only.
+- Templates take `interfaceLanguages`, `messages` and `languageNames`.
+- A test fails on English written straight into a component, and on a pack that misses a string or a placeholder.
+- The gallery's toolbar has a Language menu.
+
+### Changed
+
+- `collectionKind`, `legendFromLayers`, `legendFromColor`, `formatValue`, `datasetFacts`, `freshnessLabel` and
+  `formatDistance`/`formatArea` take an optional translate function or locale; without one they read as before.
+- The size budgets for a map and the explorer template grow by the English interface text (about 7 kB gzipped); a
+  page with one Button doesn't load it.
+- A collection that can't be drawn carries a `code` (and `values`) on its render path, so its reason can be shown in
+  any language.
+
 ## [0.63.0] - 2026-12-18
 
 ### Added

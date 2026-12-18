@@ -20,6 +20,7 @@ import { cogLayerSet } from "./cogLayerSet";
 import { useJson } from "./useJson";
 import { ErrorBoundary } from "../ui/ErrorBoundary";
 import { firstBasemapSymbol, useMapLayers, type LayerSet } from "./useMapLayers";
+import { useT } from "../i18n/I18n";
 
 interface CommonLayerProps {
   /** Collection this layer belongs to; used for ids, legend and feature info. Defaults to the URL. */
@@ -244,6 +245,7 @@ export function CollectionLayer(props: CollectionLayerProps): ReactElement | nul
 export function StaticCollectionLayer({ collectionId, styleKey, opacity: opacityProp, filter: filterProp, join }: CollectionLayerProps): ReactElement | null {
   const own = useCollection(collectionId);
   const { styleKeys, opacity: opacities, filters, getCollection } = usePortolan();
+  const t = useT();
   const opacity = opacityProp ?? opacities[collectionId];
   const filter = filterProp ?? filters[collectionId];
   // A catalog join (`regolith:join`) can colour another collection's tiles from this one's table.
@@ -254,9 +256,11 @@ export function StaticCollectionLayer({ collectionId, styleKey, opacity: opacity
   const problem = !own
     ? null
     : !collection
-      ? `Its join names a collection that isn't in the catalog: ${catalogJoin?.tilesFrom}.`
+      ? t("render.joinMissing", { id: catalogJoin?.tilesFrom ?? "" })
       : path?.kind === "none"
-        ? path.reason
+        ? path.code
+          ? t(path.code, path.values)
+          : path.reason
         : null;
   useReportProblem(collectionId, problem);
 
@@ -298,6 +302,7 @@ export interface CatalogLayersProps {
 /** Draws every visible collection in the provider. */
 export function CatalogLayers({ collectionIds }: CatalogLayersProps) {
   const { visible, map, renderedLayers, setProblem, time } = usePortolan();
+  const t = useT();
   const ids = collectionIds ?? visible;
 
   // Keep the map's draw order in step with the list: later ids draw on top, all under the basemap's labels.
@@ -316,7 +321,7 @@ export function CatalogLayers({ collectionIds }: CatalogLayersProps) {
       {ids.map((id) => (
         // One layer's error (bad data at some time step, say) hides that layer and notes why; it never blanks the app.
         // It tries again when the time changes.
-        <ErrorBoundary key={id} resetKey={time} onError={(e) => setProblem(id, `Couldn't draw this layer: ${e.message}`)}>
+        <ErrorBoundary key={id} resetKey={time} onError={(e) => setProblem(id, t("layer.drawFailed", { message: e.message }))}>
           <CollectionLayer collectionId={id} />
         </ErrorBoundary>
       ))}

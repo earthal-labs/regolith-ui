@@ -1,5 +1,7 @@
 import { Database, Files, Grid3x3, LineChart, Map as MapIcon, Shapes, Table2 } from "lucide-react";
-import { datasetFacts, freshnessLabel } from "../catalog/discovery";
+import { datasetFacts, freshnessLabel, kindLabel } from "../catalog/discovery";
+import { english, type Translate } from "../i18n/core";
+import type { MessageKey } from "../i18n/messages";
 import type { ElementType, ReactElement, ReactNode } from "react";
 import { Skeleton } from "../ui/Skeleton";
 import { HeroBackdrop } from "../discovery/HeroParts";
@@ -21,6 +23,7 @@ import { CollectionThumbnail } from "../ui/CollectionThumbnail";
 import { ItemHistory, useItemVersions } from "./ItemHistory";
 import { useReadme } from "./readme";
 import { Button } from "../ui/Button";
+import { useT } from "../i18n/I18n";
 
 export interface ItemDetailsProps {
   /** The id of the catalog collection to use. */
@@ -47,9 +50,9 @@ interface Provider {
   roles?: string[];
 }
 
-function formatDate(iso: string): string {
+function formatDate(iso: string, locale?: string): string {
   const d = new Date(iso);
-  return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+  return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString(locale, { year: "numeric", month: "short", day: "numeric" });
 }
 
 const KIND_ICONS = { Raster: Grid3x3, Vector: Shapes, Table: Table2, "Time series": LineChart, Files };
@@ -65,12 +68,12 @@ const DAY_MS = 86_400_000;
  * The "Covers" row: a short span to the day ("Dec 8 – 15, 2026"), a longer one by month ("Jan 2020 – Dec 2025"),
  * one date once. Dates are read in UTC, as catalogs write them, so a midnight-UTC day doesn't slip back a day.
  */
-export function formatCoverage(start: string | null, end: string | null): string | undefined {
+export function formatCoverage(start: string | null, end: string | null, t: Translate = english): string | undefined {
   if (!start && !end) return undefined;
   const a = start ? new Date(start) : null;
   const b = end ? new Date(end) : null;
   if (!a || !b || Number.isNaN(a.getTime()) || Number.isNaN(b.getTime())) {
-    return `${start ? formatYear(start) : "Open"} to ${end ? formatYear(end) : "now"}`;
+    return t("info.timeRange", { from: start ? formatYear(start) : t("info.open"), to: end ? formatYear(end) : t("info.now") });
   }
   const short = Math.abs(b.getTime() - a.getTime()) <= 92 * DAY_MS;
   const fmt = new Intl.DateTimeFormat(
@@ -80,10 +83,10 @@ export function formatCoverage(start: string | null, end: string | null): string
   return a <= b ? fmt.formatRange(a, b) : fmt.formatRange(b, a);
 }
 
-const LINK_LABELS: Record<string, string> = {
-  describedby: "Documentation",
-  via: "Original source",
-  license: "Licence text",
+const LINK_LABELS: Record<string, MessageKey> = {
+  describedby: "item.documentation",
+  via: "info.source",
+  license: "info.licenceText",
 };
 
 /**
@@ -92,6 +95,7 @@ const LINK_LABELS: Record<string, string> = {
  * in desktop GIS or code.
  */
 export function ItemDetails({ collectionId, headingLevel = 2, onOpenInMap, actions, owner, showData = true, onRestoreVersion, className }: ItemDetailsProps) {
+  const t = useT();
   const c = useCollection(collectionId);
   const history = useItemVersions(c);
   const readme = useReadme(c);
@@ -108,28 +112,28 @@ export function ItemDetails({ collectionId, headingLevel = 2, onOpenInMap, actio
   const totalSize = files.reduce((n, a) => n + (a.size ?? 0), 0);
   const [start, end] = c.temporal ?? [null, null];
   const producer = providers.find((p) => p.roles?.includes("producer") || p.roles?.includes("licensor")) ?? providers[0];
-  const info = datasetFacts(c);
+  const info = datasetFacts(c, t);
   const KindIcon = KIND_ICONS[info.kind as keyof typeof KIND_ICONS] ?? Database;
-  const freshness = freshnessLabel(info);
+  const freshness = freshnessLabel(info, undefined, t);
   const who = byline ?? info.publisher;
   const licenceLink = ((Array.isArray(c.raw.links) ? c.raw.links : []) as StacLink[]).find((l) => l.rel === "license");
   // The same rows on every item page, in the same order (see itemSections).
   const facts: [string, string | undefined][] = [
-    ["Type", info.kind],
-    ["Owner", owner ?? byline?.name ?? info.publisher?.name ?? producer?.name],
-    ["Published", info.created ? formatDate(info.created) : undefined],
-    ["Updated", info.updated ? formatDate(info.updated) : undefined],
-    ["Covers", formatCoverage(start, end)],
-    ["Format", formats.join(", ") || undefined],
-    ["Size", totalSize ? formatBytes(totalSize) : undefined],
-    ["Licence", c.license],
+    [t("item.type"), kindLabel(info.kind, t)],
+    [t("item.owner"), owner ?? byline?.name ?? info.publisher?.name ?? producer?.name],
+    [t("item.published"), info.created ? formatDate(info.created, t.locale) : undefined],
+    [t("item.updated"), info.updated ? formatDate(info.updated, t.locale) : undefined],
+    [t("item.covers"), formatCoverage(start, end, t)],
+    [t("item.format"), formats.join(", ") || undefined],
+    [t("item.size"), totalSize ? formatBytes(totalSize) : undefined],
+    [t("info.licence"), c.license],
   ];
   const hasTable = showData && c.assets.some((a) => a.roles.includes("data") && isGeoParquet(a));
 
   const tabs = [
     {
       id: "overview",
-      label: "Overview",
+      label: t("item.overview"),
       content: (
         <Expandable className="rgl-item__prose" height="11rem" fill fillTo={itemSideColumn}>
           <ItemOverview
@@ -139,7 +143,7 @@ export function ItemDetails({ collectionId, headingLevel = 2, onOpenInMap, actio
             description={readme ?? c.description}
             acknowledgements={textField(c.raw, "regolith:acknowledgements")}
             providers={providers.filter((p) => typeof p?.name === "string").map((p) => ({ name: p.name, url: p.url }))}
-            links={links.filter((l) => l.rel !== "license").map((l) => ({ label: LINK_LABELS[l.rel]!, href: resolveHref(l.href, c.url) }))}
+            links={links.filter((l) => l.rel !== "license").map((l) => ({ label: t(LINK_LABELS[l.rel]!), href: resolveHref(l.href, c.url) }))}
           />
         </Expandable>
       ),
@@ -148,23 +152,23 @@ export function ItemDetails({ collectionId, headingLevel = 2, onOpenInMap, actio
       ? [
           {
             id: "fields",
-            label: "Fields",
+            label: t("item.fields"),
             content: (
-              <div className="rgl-attrtable__scroll" tabIndex={0} role="region" aria-label="Fields">
+              <div className="rgl-attrtable__scroll" tabIndex={0} role="region" aria-label={t("item.fields")}>
                 <FieldsTable columns={c.columns} />
               </div>
             ),
           },
         ]
       : []),
-    ...(hasTable ? [{ id: "data", label: "Data", content: <AttributeTable collectionId={c.id} pageSize={15} /> }] : []),
-    { id: "files", label: "Files", content: <DownloadPanel collectionIds={[c.id]} inView={false} headingLevel={(headingLevel + 1) as 2} /> },
+    ...(hasTable ? [{ id: "data", label: t("item.data"), content: <AttributeTable collectionId={c.id} pageSize={15} /> }] : []),
+    { id: "files", label: t("item.files"), content: <DownloadPanel collectionIds={[c.id]} inView={false} headingLevel={(headingLevel + 1) as 2} /> },
     // History: the versions Portolan keeps (versions.json), once there are some.
     ...(history.versions?.length
       ? [
           {
             id: "history",
-            label: "History",
+            label: t("item.history"),
             content: (
               <ItemHistory
                 versions={history.versions}
@@ -179,7 +183,7 @@ export function ItemDetails({ collectionId, headingLevel = 2, onOpenInMap, actio
       : []),
     {
       id: "terms",
-      label: "Terms",
+      label: t("item.terms"),
       content: (
         <ItemTerms
           headingLevel={(headingLevel + 1) as 2 | 3 | 4}
@@ -199,7 +203,7 @@ export function ItemDetails({ collectionId, headingLevel = 2, onOpenInMap, actio
           <p className="rgl-item__kind">
             <span className="rgl-item__kindpill">
               <KindIcon size={14} aria-hidden="true" />
-              <span className="rgl-trim">{info.kind}</span>
+              <span className="rgl-trim">{kindLabel(info.kind, t)}</span>
             </span>
             <AccessBadge collection={c} />
           </p>
@@ -226,7 +230,7 @@ export function ItemDetails({ collectionId, headingLevel = 2, onOpenInMap, actio
             <div className="rgl-item__actions">
               {onOpenInMap && mappable ? (
                 <Button variant="primary" onClick={onOpenInMap} icon={<MapIcon size={16} aria-hidden="true" />}>
-                  View
+                  {t("item.view")}
                 </Button>
               ) : null}
               {actions}
@@ -237,9 +241,9 @@ export function ItemDetails({ collectionId, headingLevel = 2, onOpenInMap, actio
       </header>
       <div className="rgl-item__body">
         <div className="rgl-item__main">
-          <Tabs label="Item" tabs={tabs} />
+          <Tabs label={t("item.label")} tabs={tabs} />
         </div>
-        <aside className="rgl-item__side" aria-label="About this item">
+        <aside className="rgl-item__side" aria-label={t("item.about")}>
           <ItemFacts rows={facts} headingLevel={(headingLevel + 1) as 2 | 3 | 4} />
           <ItemTags tags={c.keywords} headingLevel={(headingLevel + 1) as 2 | 3 | 4} />
           <div className="rgl-item__card">
@@ -255,7 +259,9 @@ export function ItemDetails({ collectionId, headingLevel = 2, onOpenInMap, actio
  * An item page while its catalog loads: the dark band, the side cards and the tabs as placeholders in their own shape,
  * so the page lands without a jump and never shows a blank screen.
  */
-export function ItemSkeleton({ label = "Loading the item", className }: { label?: string; className?: string }): ReactElement {
+export function ItemSkeleton({ label: labelGiven, className }: { label?: string; className?: string }): ReactElement {
+  const t = useT();
+  const label = labelGiven ?? t("item.loading");
   return (
     <div className={["rgl-item rgl-item--skeleton", className].filter(Boolean).join(" ")} role="status">
       <span className="rgl-visually-hidden">{label}&hellip;</span>

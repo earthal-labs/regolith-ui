@@ -1,5 +1,6 @@
 import { joinFromCollection } from "./table";
-import type { BBox, PortolanAsset, PortolanCollection, RenderPath } from "./types";
+import type { BBox, PortolanAsset, PortolanCollection, RenderPath, RenderReason } from "./types";
+import { english } from "../i18n/core";
 
 export const isPMTiles = (a: PortolanAsset) => a.type === "application/vnd.pmtiles" || /\.pmtiles(\?|#|$)/i.test(a.href);
 
@@ -21,6 +22,11 @@ export const isWebMercator = (a: PortolanAsset) => !a.projCode || /^EPSG:(3857|9
 const collectionHasGeometry = (c: Pick<PortolanCollection, "columns" | "raw">) =>
   c.columns.some((col) => col.type?.startsWith("geometry")) || "table:primary_geometry" in c.raw;
 
+/** Why a collection can't be drawn, as a message key (with its values) and in English. */
+function none(code: RenderReason, values?: Record<string, string | number>): RenderPath {
+  return { kind: "none", code, values, reason: english(code, values) };
+}
+
 /**
  * Decide how to draw a collection, by inspection as the Portolan spec describes:
  * use a `visual` asset if present, otherwise render from source. Pass `getCollection` so a `regolith:join` is checked
@@ -41,11 +47,7 @@ export function renderPath(collection: PortolanCollection, getCollection?: (id: 
   const parquet = data.find(isGeoParquet);
   if (parquet && hasGeometry) {
     // Without PMTiles the map reads the whole file; past the limit that would mean downloading hundreds of MB.
-    if (parquet.size && parquet.size > MAX_DRAW_BYTES)
-      return {
-        kind: "none",
-        reason: `Its GeoParquet file is ${Math.round(parquet.size / 1e6)} MB, too large to draw in the browser. Publish PMTiles with it to show it on the map.`,
-      };
+    if (parquet.size && parquet.size > MAX_DRAW_BYTES) return none("render.tooLarge", { size: Math.round(parquet.size / 1e6) });
     return { kind: "geoparquet", asset: parquet };
   }
 
@@ -54,21 +56,18 @@ export function renderPath(collection: PortolanCollection, getCollection?: (id: 
   if (join && join.tilesFrom !== collection.id) {
     if (!getCollection) return { kind: "join", tilesFrom: join.tilesFrom };
     const target = getCollection(join.tilesFrom);
-    if (!target) return { kind: "none", reason: `Its join names a collection that isn't in the catalog: ${join.tilesFrom}.` };
+    if (!target) return none("render.joinMissing", { id: join.tilesFrom });
     if (renderPath(target).kind === "pmtiles") return { kind: "join", tilesFrom: join.tilesFrom };
-    return { kind: "none", reason: `Its join needs PMTiles in ${join.tilesFrom}.` };
+    return none("render.joinNoTiles", { id: join.tilesFrom });
   }
 
   // Portolan CLI puts a raster time series' files on its items only.
   if (collection.itemLinks?.length > 0) return { kind: "items" };
   if (cogs.length > 0) {
-    return {
-      kind: "none",
-      reason: `Its COG is in ${cogs[0]!.projCode}; browsers can only draw COGs in Web Mercator (EPSG:3857).`,
-    };
+    return none("render.projection", { crs: cogs[0]!.projCode ?? "" });
   }
-  if (parquet && !hasGeometry) return { kind: "none", reason: "It is a table without geometry." };
-  return { kind: "none", reason: "It has no PMTiles, COG or GeoParquet asset to draw." };
+  if (parquet && !hasGeometry) return none("render.noGeometry");
+  return none("render.nothing");
 }
 
 /** Assets someone would download: everything except thumbnails, styles and metadata. */

@@ -44,6 +44,8 @@ import { Select } from "../ui/Select";
 import { ColorInput } from "../ui/ColorInput";
 import { Notice } from "../layout/feedback";
 import { Button } from "../ui/Button";
+import { useT } from "../i18n/I18n";
+import type { MessageKey } from "../i18n/messages";
 
 export interface SymbologyPanelProps {
   /** The collection to restyle. It must be on the map: the layer tells the panel what it can draw. */
@@ -54,34 +56,34 @@ export interface SymbologyPanelProps {
   className?: string;
 }
 
-const METHOD_LABELS: Record<ClassMethod, string> = {
-  jenks: "Natural breaks",
-  equal: "Equal interval",
-  quantile: "Quantile",
-  stddev: "Standard deviation",
-  manual: "Manual",
+const METHOD_LABELS: Record<ClassMethod, MessageKey> = {
+  jenks: "method.jenks",
+  equal: "method.equal",
+  quantile: "method.quantile",
+  stddev: "method.stddev",
+  manual: "method.manual",
 };
-const STRETCH_LABELS: Record<StretchMethod, string> = {
-  minmax: "Minimum to maximum",
-  percent: "Percent clip",
-  stddev: "Standard deviation",
-  custom: "Custom",
+const STRETCH_LABELS: Record<StretchMethod, MessageKey> = {
+  minmax: "stretch.minmax",
+  percent: "stretch.percent",
+  stddev: "stretch.stddev",
+  custom: "stretch.custom",
 };
-const RAMP_LABELS: Record<string, string> = {
-  viridis: "Viridis",
-  blues: "Blues",
-  greens: "Greens",
-  reds: "Reds",
-  ylorrd: "Yellow to red",
-  ylgnbu: "Yellow to blue",
-  magma: "Magma",
-  inferno: "Inferno",
-  rdylbu_r: "Blue to red, diverging",
-  rdbu_r: "Blue to red",
-  spectral_r: "Spectral",
-  coolwarm: "Cool to warm",
-  turbo: "Turbo",
-  greys: "Greys",
+const RAMP_LABELS: Record<string, MessageKey> = {
+  viridis: "ramp.viridis",
+  blues: "ramp.blues",
+  greens: "ramp.greens",
+  reds: "ramp.reds",
+  ylorrd: "ramp.ylorrd",
+  ylgnbu: "ramp.ylgnbu",
+  magma: "ramp.magma",
+  inferno: "ramp.inferno",
+  rdylbu_r: "ramp.rdylbu_r",
+  rdbu_r: "ramp.rdbu_r",
+  spectral_r: "ramp.spectral_r",
+  coolwarm: "ramp.coolwarm",
+  turbo: "ramp.turbo",
+  greys: "ramp.greys",
 };
 const DEFAULT_COLOR = "#3b6fb6";
 
@@ -98,6 +100,7 @@ type Loaded =
  * catalog's style. "Copy style" gives the JSON to publish as the collection's `regolith:symbology`.
  */
 export function SymbologyPanel({ collectionId, copy = true, className }: SymbologyPanelProps): ReactElement {
+  const t = useT();
   const { symbologyTargets, symbology, symbologyFor, setSymbology, visible, titleOf } = usePortolan();
   const target = symbologyTargets[collectionId];
   const on = visible.includes(collectionId);
@@ -105,11 +108,11 @@ export function SymbologyPanel({ collectionId, copy = true, className }: Symbolo
   const changed = symbology[collectionId] !== undefined;
 
   let body: ReactElement;
-  if (!on) body = <p className="rgl-muted">Turn the layer on to style it.</p>;
+  if (!on) body = <p className="rgl-muted">{t("sym.turnTheLayerOn")}</p>;
   else if (!target)
     body = (
       <p className="rgl-muted" role="status">
-        This layer is drawn in its own colours, or is still loading. Rasters with several bands, photos and classified rasters keep the colours they came with.
+        {t("sym.thisLayerIsDrawn")}
       </p>
     );
   else if (target.kind === "vector") body = <VectorOptions id={collectionId} target={target} sym={current} set={(s) => setSymbology(collectionId, s)} />;
@@ -117,7 +120,7 @@ export function SymbologyPanel({ collectionId, copy = true, className }: Symbolo
   else body = <WindOptions id={collectionId} target={target} sym={current} set={(s) => setSymbology(collectionId, s)} />;
 
   return (
-    <div className={["rgl-symbology", className].filter(Boolean).join(" ")} aria-label={`Symbology for ${titleOf(collectionId)}`} role="group">
+    <div className={["rgl-symbology", className].filter(Boolean).join(" ")} aria-label={t("sym.for", { name: titleOf(collectionId) })} role="group">
       {body}
       {target && on ? <Footer id={collectionId} sym={current} changed={changed} copy={copy} onReset={() => setSymbology(collectionId, null)} /> : null}
     </div>
@@ -125,18 +128,19 @@ export function SymbologyPanel({ collectionId, copy = true, className }: Symbolo
 }
 
 function Footer({ id, sym, changed, copy, onReset }: { id: string; sym: Symbology | undefined; changed: boolean; copy: boolean; onReset: () => void }) {
+  const t = useT();
   const portal = useOptionalPortal();
   // With a portal that saves styles, Save replaces Copy style for the people who may use it (SaveStyle decides).
   const canSave = !!portal?.adapter.saveItemStyle && !!portal.self;
   return (
     <div className="rgl-symbology__footer">
       <Button onClick={onReset} disabled={!changed}>
-        Reset
+        {t("sym.reset")}
       </Button>
       {portal ? <SaveStyle id={id} sym={sym} /> : null}
       {copy && !canSave ? (
-        <CopyButton variant="quiet" disabled={!sym} value={() => JSON.stringify({ "regolith:symbology": cleanSymbology(sym!) }, null, 2)} what="Style">
-          Copy style
+        <CopyButton variant="quiet" disabled={!sym} value={() => JSON.stringify({ "regolith:symbology": cleanSymbology(sym!) }, null, 2)} what={t("sym.style")}>
+          {t("sym.copyStyle")}
         </CopyButton>
       ) : null}
     </div>
@@ -160,17 +164,18 @@ function RampPicker({
   reverse: boolean | undefined;
   onChange: (c: string, r: boolean) => void;
 }) {
+  const t = useT();
   const ramps = colormap && !PANEL_RAMPS.includes(colormap) ? [colormap, ...PANEL_RAMPS] : PANEL_RAMPS;
   return (
     <SwatchPicker
       className="rgl-symbology__ramps"
       shape="bar"
-      label="Colours"
+      label={t("sym.colours")}
       value={colormap ?? "viridis"}
       onChange={(r) => onChange(r, !!reverse)}
-      options={ramps.map((r) => ({ value: r, label: RAMP_LABELS[r] ?? r, swatch: rampGradient(r, reverse) }))}
+      options={ramps.map((r) => ({ value: r, label: RAMP_LABELS[r] ? t(RAMP_LABELS[r]!) : r, swatch: rampGradient(r, reverse) }))}
     >
-      <Switch label="Reverse" checked={!!reverse} onChange={(v) => onChange(colormap ?? "viridis", v)} className="rgl-symbology__reverse" />
+      <Switch label={t("sym.reverse")} checked={!!reverse} onChange={(v) => onChange(colormap ?? "viridis", v)} className="rgl-symbology__reverse" />
     </SwatchPicker>
   );
 }
@@ -228,11 +233,12 @@ function ClassTable({
   onBreaks: (b: number[]) => void;
   onColors: (c: string[]) => void;
 }) {
+  const t = useT();
   const [problem, setProblem] = useState<string | null>(null);
   const setBreak = (i: number, v: number) => {
     const next = breaks.map((b, j) => (j === i ? v : b));
     if (next.some((b, j) => j > 0 && b <= next[j - 1]!)) {
-      setProblem("Each break must be larger than the one before it.");
+      setProblem(t("sym.breakOrder"));
       return;
     }
     setProblem(null);
@@ -241,26 +247,31 @@ function ClassTable({
   return (
     <div className="rgl-symbology__classes">
       <table>
-        <caption className="rgl-visually-hidden">Classes</caption>
+        <caption className="rgl-visually-hidden">{t("sym.classes")}</caption>
         <thead>
           <tr>
-            <th scope="col">Colour</th>
-            <th scope="col">From</th>
-            <th scope="col">Up to</th>
+            <th scope="col">{t("sym.colour")}</th>
+            <th scope="col">{t("sym.from")}</th>
+            <th scope="col">{t("sym.upTo")}</th>
           </tr>
         </thead>
         <tbody>
           {colors.map((c, i) => (
             <tr key={i}>
               <td>
-                <ColorInput swatchOnly label={`Colour of class ${i + 1}`} value={c} onChange={(v) => onColors(colors.map((x, j) => (j === i ? v : x)))} />
+                <ColorInput
+                  swatchOnly
+                  label={t("sym.classColour", { n: i + 1 })}
+                  value={c}
+                  onChange={(v) => onColors(colors.map((x, j) => (j === i ? v : x)))}
+                />
               </td>
-              <td className="rgl-symbology__from">{i === 0 ? (stats ? formatNumber(stats.min) : "Lowest") : formatNumber(breaks[i - 1])}</td>
+              <td className="rgl-symbology__from">{i === 0 ? (stats ? formatNumber(stats.min) : t("sym.lowest")) : formatNumber(breaks[i - 1])}</td>
               <td>
                 {i < breaks.length ? (
-                  <BreakInput value={breaks[i]!} label={`Upper bound of class ${i + 1}`} onCommit={(v) => setBreak(i, v)} />
+                  <BreakInput value={breaks[i]!} label={t("sym.classUpper", { n: i + 1 })} onCommit={(v) => setBreak(i, v)} />
                 ) : (
-                  <span className="rgl-symbology__from">{stats ? formatNumber(stats.max) : "Highest"}</span>
+                  <span className="rgl-symbology__from">{stats ? formatNumber(stats.max) : t("sym.highest")}</span>
                 )}
               </td>
             </tr>
@@ -282,6 +293,7 @@ function BreakInput({ value, label, onCommit }: { value: number; label: string; 
 
 /** Method and class count, then the class table. */
 function ClassifiedControls({ sym, stats, set, methods }: { sym: Symbology; stats?: ValueStats; set: (s: Symbology) => void; methods: ClassMethod[] }) {
+  const t = useT();
   const breaks = sym.breaks ?? [];
   const k = breaks.length + 1;
   const method = sym.method ?? "manual";
@@ -296,14 +308,14 @@ function ClassifiedControls({ sym, stats, set, methods }: { sym: Symbology; stat
       <div className="rgl-symbology__row">
         <Select
           size="sm"
-          label="Method"
+          label={t("sym.method")}
           value={method}
-          options={methods.map((m) => ({ value: m, label: METHOD_LABELS[m] }))}
+          options={methods.map((m) => ({ value: m, label: t(METHOD_LABELS[m]) }))}
           onChange={(m) => (m === "manual" ? set({ ...sym, method: m }) : reclass(m, k))}
         />
         <Select
           size="sm"
-          label="Classes"
+          label={t("sym.classes")}
           value={String(k)}
           options={Array.from({ length: MAX_CLASSES - MIN_CLASSES + 1 }, (_, i) => ({ value: String(i + MIN_CLASSES), label: String(i + MIN_CLASSES) }))}
           onChange={(v) => reclass(method === "manual" ? "equal" : method, Number(v))}
@@ -379,6 +391,7 @@ function VectorOptions({
   sym: Symbology | undefined;
   set: (s: Symbology) => void;
 }) {
+  const t = useT();
   // A saved style naming a field the layer no longer has isn't drawn (see useVectorSymbology), so don't show it as chosen.
   const stale = saved && saved.type !== "single" && saved.field && !target.fields.some((f) => f.name === saved.field) ? saved.field : undefined;
   const sym = stale ? undefined : saved;
@@ -414,16 +427,16 @@ function VectorOptions({
     <>
       <Select
         size="sm"
-        label="Colour by"
+        label={t("sym.colourBy")}
         value={by}
         onChange={(v) => {
           if (v === "@single") set({ type: "single", color: sym?.color ?? DEFAULT_COLOR, size: sym?.size });
           else if (v) setPending(v);
         }}
         options={[
-          ...(sym === undefined ? [{ value: "", label: "The layer\u2019s own style" }] : []),
-          { value: "@single", label: "One colour" },
-          ...(target.fields.length ? [{ group: "Fields", options: target.fields.map((f) => ({ value: f.name, label: fieldLabel(f) })) }] : []),
+          ...(sym === undefined ? [{ value: "", label: t("sym.theLayersOwnStyle") }] : []),
+          { value: "@single", label: t("sym.oneColour") },
+          ...(target.fields.length ? [{ group: t("sym.fields"), options: target.fields.map((f) => ({ value: f.name, label: fieldLabel(f) })) }] : []),
         ]}
       />
 
@@ -439,19 +452,21 @@ function VectorOptions({
         </p>
       ) : null}
 
-      {sym?.type === "single" ? <ColorInput size="sm" label="Colour" value={sym.color ?? DEFAULT_COLOR} onChange={(color) => set({ ...sym, color })} /> : null}
+      {sym?.type === "single" ? (
+        <ColorInput size="sm" label={t("sym.colour")} value={sym.color ?? DEFAULT_COLOR} onChange={(color) => set({ ...sym, color })} />
+      ) : null}
 
       {sym && field && !pending && loaded.state === "ready" ? (
         <>
-          {field.type === "number" && !stats ? <p className="rgl-muted">No numbers in this field.</p> : null}
+          {field.type === "number" && !stats ? <p className="rgl-muted">{t("sym.noNumbersInThis")}</p> : null}
           {field.type === "number" && stats ? (
             <SegmentedControl
-              label="Drawing style"
+              label={t("sym.drawingStyle")}
               value={sym.type === "classified" ? "classified" : sym.type === "unique" ? "unique" : "continuous"}
               options={[
-                { value: "continuous", label: "Continuous" },
-                { value: "classified", label: "Classes" },
-                { value: "unique", label: "Each value" },
+                { value: "continuous", label: t("sym.continuous") },
+                { value: "classified", label: t("sym.classes") },
+                { value: "unique", label: t("sym.eachValue") },
               ]}
               onChange={setType}
             />
@@ -460,7 +475,7 @@ function VectorOptions({
             <p className="rgl-muted rgl-symbology__scope">
               From this view.{" "}
               <Button variant="quiet" onClick={() => setNonce((n) => n + 1)}>
-                Read again
+                {t("sym.readAgain")}
               </Button>
             </p>
           ) : null}
@@ -475,8 +490,12 @@ function VectorOptions({
           {sym.type === "continuous" && stats ? (
             <>
               <div className="rgl-symbology__row">
-                <NumberFieldSm label="From" value={sym.min} onCommit={(v) => set({ ...sym, min: v, max: Math.max(sym.max ?? v + 1, v + Number.EPSILON) })} />
-                <NumberFieldSm label="To" value={sym.max} onCommit={(v) => v > (sym.min ?? -Infinity) && set({ ...sym, max: v })} />
+                <NumberFieldSm
+                  label={t("sym.from")}
+                  value={sym.min}
+                  onCommit={(v) => set({ ...sym, min: v, max: Math.max(sym.max ?? v + 1, v + Number.EPSILON) })}
+                />
+                <NumberFieldSm label={t("sym.to")} value={sym.max} onCommit={(v) => v > (sym.min ?? -Infinity) && set({ ...sym, max: v })} />
               </div>
               <RampPicker colormap={sym.colormap} reverse={sym.reverse} onChange={(c, r) => set({ ...sym, colormap: c, reverse: r })} />
             </>
@@ -489,25 +508,30 @@ function VectorOptions({
       ) : null}
 
       {sym && (points || lines) ? (
-        <SizeSlider label={points ? "Point size" : "Line width"} value={sym.size ?? (points ? 4 : 1.5)} onChange={(v) => set({ ...sym, size: v })} />
+        <SizeSlider
+          label={points ? t("sym.pointSize") : t("sym.lineWidth")}
+          value={sym.size ?? (points ? 4 : 1.5)}
+          onChange={(v) => set({ ...sym, size: v })}
+        />
       ) : null}
     </>
   );
 }
 
 function UniqueControls({ sym, values, set }: { sym: Symbology; values: unknown[]; set: (s: Symbology) => void }) {
+  const t = useT();
   const cats = sym.categories ?? [];
   const distinct = useMemo(() => new Set(values.filter((v) => v !== null && v !== undefined && v !== "").map(String)).size, [values]);
   const rest = Math.max(0, distinct - cats.length);
   return (
     <div className="rgl-symbology__unique">
-      {cats.length === 0 ? <p className="rgl-muted">No values to list.</p> : null}
+      {cats.length === 0 ? <p className="rgl-muted">{t("sym.noValuesToList")}</p> : null}
       <ul>
         {cats.map((c, i) => (
           <li key={c.value}>
             <ColorInput
               swatchOnly
-              label={`Colour for ${c.label ?? c.value}`}
+              label={t("sym.colourFor", { value: String(c.label ?? c.value) })}
               value={c.color}
               onChange={(v) => set({ ...sym, categories: cats.map((x, j) => (j === i ? { ...x, color: v } : x)) })}
             />
@@ -515,10 +539,10 @@ function UniqueControls({ sym, values, set }: { sym: Symbology; values: unknown[
           </li>
         ))}
         <li>
-          <ColorInput swatchOnly label="Colour for other values" value={sym.other ?? OTHER_COLOR} onChange={(other) => set({ ...sym, other })} />
+          <ColorInput swatchOnly label={t("sym.colourForOtherValues")} value={sym.other ?? OTHER_COLOR} onChange={(other) => set({ ...sym, other })} />
           <span>
-            Other{rest > 0 ? ` (${rest} more value${rest === 1 ? "" : "s"})` : ""}
-            {cats.length >= MAX_CATEGORIES ? <span className="rgl-muted"> · the {MAX_CATEGORIES} most common are listed</span> : null}
+            {rest > 0 ? t("sym.otherMore", { n: rest }) : t("legend.other")}
+            {cats.length >= MAX_CATEGORIES ? <span className="rgl-muted"> · {t("sym.mostCommon", { n: MAX_CATEGORIES })}</span> : null}
           </span>
         </li>
       </ul>
@@ -568,6 +592,7 @@ function RasterControls({
   set: (s: Symbology) => void;
   methods: { stretch: StretchMethod[]; classes: ClassMethod[] };
 }) {
+  const t = useT();
   const current: Symbology =
     sym && (sym.type === "stretch" || sym.type === "classified")
       ? sym
@@ -581,11 +606,11 @@ function RasterControls({
   return (
     <>
       <SegmentedControl
-        label="Drawing style"
+        label={t("sym.drawingStyle")}
         value={current.type === "classified" ? "classified" : "stretch"}
         options={[
-          { value: "stretch", label: "Stretch" },
-          { value: "classified", label: "Classes" },
+          { value: "stretch", label: t("sym.stretch") },
+          { value: "classified", label: t("sym.classes") },
         ]}
         onChange={(t) =>
           t === "classified"
@@ -603,24 +628,36 @@ function RasterControls({
         <>
           <Select
             size="sm"
-            label="Stretch"
+            label={t("sym.stretch")}
             value={current.stretch ?? "custom"}
-            options={methods.stretch.map((m) => ({ value: m, label: STRETCH_LABELS[m] }))}
+            options={methods.stretch.map((m) => ({ value: m, label: t(STRETCH_LABELS[m]) }))}
             onChange={(m) => setStretch(m)}
           />
           {current.stretch === "percent" ? (
             <NumberFieldSm
-              label="Percent clipped at each end"
+              label={t("sym.percentClippedAtEach")}
               value={current.percent ?? 2}
               onCommit={(v) => setStretch("percent", { percent: Math.max(0, Math.min(49, v)) })}
             />
           ) : null}
           {current.stretch === "stddev" ? (
-            <NumberFieldSm label="Standard deviations" value={current.stddevs ?? 2} onCommit={(v) => setStretch("stddev", { stddevs: Math.max(0.1, v) })} />
+            <NumberFieldSm
+              label={t("sym.standardDeviations")}
+              value={current.stddevs ?? 2}
+              onCommit={(v) => setStretch("stddev", { stddevs: Math.max(0.1, v) })}
+            />
           ) : null}
           <div className="rgl-symbology__row">
-            <NumberFieldSm label="From" value={current.min} onCommit={(v) => v < (current.max ?? Infinity) && set({ ...current, stretch: "custom", min: v })} />
-            <NumberFieldSm label="To" value={current.max} onCommit={(v) => v > (current.min ?? -Infinity) && set({ ...current, stretch: "custom", max: v })} />
+            <NumberFieldSm
+              label={t("sym.from")}
+              value={current.min}
+              onCommit={(v) => v < (current.max ?? Infinity) && set({ ...current, stretch: "custom", min: v })}
+            />
+            <NumberFieldSm
+              label={t("sym.to")}
+              value={current.max}
+              onCommit={(v) => v > (current.min ?? -Infinity) && set({ ...current, stretch: "custom", max: v })}
+            />
           </div>
           <RampPicker
             colormap={current.colormap ?? base.colormap}
@@ -645,6 +682,7 @@ function RasterOptions({
   sym: Symbology | undefined;
   set: (s: Symbology) => void;
 }) {
+  const t = useT();
   const [nonce, setNonce] = useState(0);
   const { stats, loading, error } = useRasterStats(target, nonce);
   const base = target.ramp;
@@ -657,7 +695,7 @@ function RasterOptions({
   const usable = stats ?? rangeStats(base.min, base.max);
   return (
     <>
-      {error || !stats ? <p className="rgl-muted">Using the catalog&rsquo;s range.</p> : null}
+      {error || !stats ? <p className="rgl-muted">{t("sym.usingTheCatalogsRange")}</p> : null}
       <RasterControls
         base={base}
         stats={usable}
@@ -673,7 +711,7 @@ function RasterOptions({
         <p className="rgl-muted rgl-symbology__scope">
           From this time step.{" "}
           <Button variant="quiet" onClick={() => setNonce((n) => n + 1)}>
-            Read again
+            {t("sym.readAgain")}
           </Button>
         </p>
       ) : null}
@@ -695,6 +733,7 @@ function WindOptions({
   sym: Symbology | undefined;
   set: (s: Symbology) => void;
 }) {
+  const t = useT();
   const { symbologyTargets, titleOf, collections } = usePortolan();
   const base = target.ramp;
   const wind: WindSymbology = sym?.wind ?? { streaks: "white" };
@@ -712,12 +751,12 @@ function WindOptions({
   return (
     <>
       <SegmentedControl
-        label="Streak colour"
+        label={t("sym.streakColour")}
         value={wind.streaks}
         options={[
-          { value: "white", label: "White" },
-          { value: "speed", label: "Speed" },
-          { value: "layer", label: "Another layer" },
+          { value: "white", label: t("sym.white") },
+          { value: "speed", label: t("sym.speed") },
+          { value: "layer", label: t("sym.anotherLayer") },
         ]}
         onChange={(s) => setWind({ streaks: s, ...(s === "layer" ? { layer: streakLayer } : {}) })}
       />
@@ -726,18 +765,18 @@ function WindOptions({
           <>
             <Select
               size="sm"
-              label="Colour streaks by"
+              label={t("sym.colourStreaksBy")}
               value={streakLayer ?? ""}
               options={layers.map((l) => ({ value: l, label: titleOf(l) }))}
               onChange={(l) => setWind({ layer: l })}
             />
-            <p className="rgl-muted">Streaks take this layer&rsquo;s colours.</p>
+            <p className="rgl-muted">{t("sym.streaksTakeThisLayers")}</p>
           </>
         ) : (
-          <p className="rgl-muted">No time layer to colour by.</p>
+          <p className="rgl-muted">{t("sym.noTimeLayerTo")}</p>
         )
       ) : null}
-      {target.field ? <Switch label="Coloured field under the streaks" checked={wind.field !== false} onChange={(v) => setWind({ field: v })} /> : null}
+      {target.field ? <Switch label={t("sym.colouredFieldUnderThe")} checked={wind.field !== false} onChange={(v) => setWind({ field: v })} /> : null}
       {(target.field && wind.field !== false) || wind.streaks === "speed" ? (
         <RasterControls
           base={base}
@@ -757,6 +796,7 @@ function WindOptions({
  * style file).
  */
 function SaveStyle({ id, sym }: { id: string; sym: Symbology | undefined }) {
+  const t = useT();
   const { adapter, self, can } = usePortal();
   const { map, getCollection, refreshCatalog } = usePortolan();
   const sharing = usePortalQuery((a) => (self ? a.getSharing(id) : Promise.resolve(null)), [id, self?.id]);
@@ -766,7 +806,7 @@ function SaveStyle({ id, sym }: { id: string; sym: Symbology | undefined }) {
   const [error, setError] = useState<string | null>(null);
   const collection = getCollection(id);
   if (!adapter.saveItemStyle || !collection || !(can("content:edit-any") || canEditItem(self, sharing.data))) return null;
-  const suggested = sym?.field ? `By ${sym.field}` : "Default";
+  const suggested = sym?.field ? t("sym.byField", { field: sym.field }) : t("sym.default");
   return (
     <>
       <Button
@@ -779,13 +819,13 @@ function SaveStyle({ id, sym }: { id: string; sym: Symbology | undefined }) {
           setOpen(true);
         }}
       >
-        Save
+        {t("form.save")}
       </Button>
       {open && sym ? (
         <Dialog
           open
           onClose={() => setOpen(false)}
-          heading="Save style"
+          heading={t("sym.saveStyle")}
           size="sm"
           footer={
             <FormActions
@@ -813,8 +853,8 @@ function SaveStyle({ id, sym }: { id: string; sym: Symbology | undefined }) {
           }
         >
           <div className="rgl-form">
-            <TextField label="Name" value={title} onChange={setTitle} placeholder={suggested} />
-            <Switch label="Open maps with this style" checked={isDefault} onChange={setDefault} />
+            <TextField label={t("catalog.sortName")} value={title} onChange={setTitle} placeholder={suggested} />
+            <Switch label={t("sym.openMapsWithThis")} checked={isDefault} onChange={setDefault} />
             {error ? <Notice kind="error">{error}</Notice> : null}
           </div>
         </Dialog>

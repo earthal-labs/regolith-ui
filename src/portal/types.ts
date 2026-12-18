@@ -344,8 +344,10 @@ export interface SiteBrand {
    * visitor's browser, or a tag such as `de`.
    */
   language?: string;
-  /** Show the site bar's language menu when the catalog is published in more than one language. Default true. */
+  /** Show the site bar's language menu when there is more than one language to pick. Default true. */
   languageMenu?: boolean;
+  /** Interface languages offered in the menu (tags). Default: all of them. */
+  languages?: string[];
 }
 
 /** The home page an administrator designs: one screen, no scrolling. Every field is optional. */

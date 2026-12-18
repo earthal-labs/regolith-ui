@@ -2,7 +2,7 @@ import { CardLink } from "../ui/Card";
 import { Database, Files, Grid3x3, LineChart, Map as MapIcon, Shapes, Table2 } from "lucide-react";
 import type { ElementType, ReactElement, ReactNode } from "react";
 import { AccessBadge } from "../auth/components";
-import { datasetFacts, freshnessLabel } from "../catalog/discovery";
+import { datasetFacts, freshnessLabel, kindLabel } from "../catalog/discovery";
 import type { PortolanCollection } from "../catalog/types";
 import { CollectionThumbnail } from "../ui/CollectionThumbnail";
 import { safeHref } from "../catalog/url";
@@ -12,6 +12,7 @@ import { Chip } from "../ui/Chip";
 import { Thumbnail } from "../ui/Thumbnail";
 import { firstSentence, textField } from "../data/itemSections";
 import { useItemByline } from "./itemOwners";
+import { useT } from "../i18n/I18n";
 
 export interface DatasetCardProps {
   /** The dataset's name. */
@@ -76,6 +77,7 @@ export function DatasetCard({
   className,
   lang,
 }: DatasetCardProps) {
+  const t = useT();
   const Title = `h${headingLevel}` as ElementType;
   const KindIcon = (kind && KIND_ICONS[kind]) || Database;
   const link = href ? safeHref(href) : undefined;
@@ -102,7 +104,7 @@ export function DatasetCard({
             <CapIcon>
               <KindIcon size={13} aria-hidden="true" />
             </CapIcon>
-            <span className="rgl-trim">{kind}</span>
+            <span className="rgl-trim">{kindLabel(kind, t)}</span>
           </span>
         ) : null}
       </div>
@@ -115,10 +117,10 @@ export function DatasetCard({
           </Title>
           {description ? <p className="rgl-dcard__text">{description}</p> : grid ? <p className="rgl-dcard__text" aria-hidden="true" /> : null}
           {shownTags.length ? (
-            <ul className="rgl-dcard__tags" aria-label="Tags">
-              {shownTags.map((t) => (
-                <li key={t}>
-                  <Chip size="sm">{t}</Chip>
+            <ul className="rgl-dcard__tags" aria-label={t("item.tags")}>
+              {shownTags.map((tag) => (
+                <li key={tag}>
+                  <Chip size="sm">{tag}</Chip>
                 </li>
               ))}
             </ul>
@@ -165,7 +167,8 @@ export interface CollectionCardProps extends Partial<DatasetCardProps> {
  * DatasetCard prop overrides what it read.
  */
 export function CollectionCard({ collection: c, ...rest }: CollectionCardProps): ReactElement {
-  const f = datasetFacts(c);
+  const t = useT();
+  const f = datasetFacts(c, t);
   const owner = useItemByline(c.id);
   return (
     <DatasetCard
@@ -176,7 +179,7 @@ export function CollectionCard({ collection: c, ...rest }: CollectionCardProps):
       kind={f.kind}
       tags={f.keywords}
       badge={<AccessBadge collection={c} />}
-      meta={[freshnessLabel(f)]}
+      meta={[freshnessLabel(f, undefined, t)]}
       lang={c.language?.code}
       {...rest}
     />

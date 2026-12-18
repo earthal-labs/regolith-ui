@@ -1,5 +1,6 @@
 import { Check } from "lucide-react";
 import type { ReactNode } from "react";
+import { useT } from "../i18n/I18n";
 
 export interface StepperStep {
   id: string;
@@ -25,7 +26,9 @@ export interface StepperProps {
  * Numbered steps of a multistep form: done, current and to come. On phones only the current step keeps its label.
  * Done steps can be buttons that go back.
  */
-export function Stepper({ steps, current, complete, onStepClick, label = "Steps", className }: StepperProps) {
+export function Stepper({ steps, current, complete, onStepClick, label: labelGiven, className }: StepperProps) {
+  const t = useT();
+  const label = labelGiven ?? t("stepper.label");
   return (
     <ol className={["rgl-stepper", className].filter(Boolean).join(" ")} aria-label={label} style={{ ["--rgl-steps" as string]: steps.length }}>
       {steps.map((s, i) => {
@@ -37,7 +40,7 @@ export function Stepper({ steps, current, complete, onStepClick, label = "Steps"
             </span>
             <span className="rgl-stepper__label rgl-trim">
               {s.label}
-              {state === "done" ? <span className="rgl-visually-hidden"> (done)</span> : null}
+              {state === "done" ? <span className="rgl-visually-hidden"> {t("stepper.done")}</span> : null}
             </span>
           </>
         );

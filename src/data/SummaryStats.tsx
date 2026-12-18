@@ -2,6 +2,8 @@ import { useMemo } from "react";
 import { formatNumber } from "../catalog/legend";
 import { Loader, Notice } from "../layout/feedback";
 import { numericValues, useFeatureRows } from "./useFeatureRows";
+import { useT } from "../i18n/I18n";
+import type { MessageKey } from "../i18n/messages";
 
 export type Statistic = "count" | "sum" | "mean" | "min" | "max";
 
@@ -29,27 +31,31 @@ export function formatFigure(n: number): string {
   return n.toLocaleString(undefined, { maximumFractionDigits: abs < 10 ? 2 : abs < 100 ? 1 : 0 });
 }
 
-const NAMES: Record<Statistic, string> = { count: "Features", sum: "Total", mean: "Average", min: "Smallest", max: "Largest" };
+const NAMES = { count: "stats.count", sum: "stats.sum", mean: "stats.mean", min: "stats.min", max: "stats.max" } as const satisfies Record<
+  Statistic,
+  MessageKey
+>;
 
 /**
  * Headline numbers (count, total, average, range) for a collection's GeoParquet data.
  * Follows the shared filter, and the map view with `inView`.
  */
 export function SummaryStats({ collectionId, column, stats, inView = false, unit, columnLabel, className }: SummaryStatsProps) {
+  const t = useT();
   const data = useFeatureRows(collectionId, { inView });
   const show = stats ?? (column ? (["count", "sum", "mean"] as Statistic[]) : (["count"] as Statistic[]));
   const values = useMemo(() => (column ? numericValues(data.rows, column) : []), [data.rows, column]);
   const classes = ["rgl-stats", className].filter(Boolean).join(" ");
 
   if (data.status === "none") return null;
-  if (data.status === "too-big") return <Notice kind="info" title="Too large to summarise in the browser" />;
+  if (data.status === "too-big") return <Notice kind="info" title={t("stats.tooLarge")} />;
   if (data.status === "error")
     return (
-      <Notice kind="error" title="Couldn't read the data">
+      <Notice kind="error" title={t("data.readFailed")}>
         {data.error}
       </Notice>
     );
-  if (data.status === "loading") return <Loader label="Reading data" />;
+  if (data.status === "loading") return <Loader label={t("data.readingData")} />;
 
   const figure = (s: Statistic): string => {
     if (s === "count") return data.rows.length.toLocaleString();
@@ -63,12 +69,14 @@ export function SummaryStats({ collectionId, column, stats, inView = false, unit
     <dl className={classes}>
       {show.map((s) => (
         <div key={s} className="rgl-stat">
-          <dt className="rgl-stat__label">{s === "count" ? NAMES.count : `${NAMES[s]} ${columnLabel ?? column ?? ""}`.trim()}</dt>
+          <dt className="rgl-stat__label">
+            {s === "count" ? t(NAMES.count) : t("stats.of", { stat: t(NAMES[s]), column: columnLabel ?? column ?? "" }).trim()}
+          </dt>
           <dd className="rgl-stat__value">
             {figure(s)}
             {s !== "count" && unit ? <span className="rgl-stat__unit"> {unit}</span> : null}
           </dd>
-          {s === "count" && (data.filtered || inView) ? <dd className="rgl-stat__note">of {data.all.length.toLocaleString()}</dd> : null}
+          {s === "count" && (data.filtered || inView) ? <dd className="rgl-stat__note">{t("stats.ofTotal", { total: data.all.length })}</dd> : null}
         </div>
       ))}
     </dl>

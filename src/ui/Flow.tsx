@@ -1,6 +1,7 @@
 import { ChevronLeft } from "lucide-react";
 import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { Button } from "./Button";
+import { useT } from "../i18n/I18n";
 
 export interface FlowProps {
   /** Shown when nothing is opened. */
@@ -18,7 +19,9 @@ export interface FlowProps {
 }
 
 /** Drill in from a list to one item's view and back, in place (like a panel flow). Focus moves with the reader. */
-export function Flow({ children, detail, detailTitle, onBack, backLabel = "Back", className }: FlowProps) {
+export function Flow({ children, detail, detailTitle, onBack, backLabel: backLabelGiven, className }: FlowProps) {
+  const t = useT();
+  const backLabel = backLabelGiven ?? t("ui.back");
   const backRef = useRef<HTMLButtonElement>(null);
   const opener = useRef<HTMLElement | null>(null);
   const opened = detail !== undefined && detail !== null;

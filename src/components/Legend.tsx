@@ -8,6 +8,8 @@ import { renderPath } from "../catalog/render";
 import { RAMP_META_KEY, RAMP_TITLE_META_KEY } from "../catalog/style";
 import { usePortolan } from "../context/PortolanContext";
 import { EmptyState } from "../ui/Skeleton";
+import { useT } from "../i18n/I18n";
+import type { Translate } from "../i18n/core";
 
 export interface LegendProps {
   /** Collections to show; defaults to every visible one. */
@@ -58,14 +60,18 @@ function Section({ section }: { section: LegendSection }) {
 }
 
 /** A raster ramp's legend: classes for a classified ramp, else a ramp from its min to max. */
-function rasterSection(ramp: RasterRamp, title?: string): LegendSection {
+function rasterSection(ramp: RasterRamp, t: Translate, title?: string): LegendSection {
   const heading = title ? (ramp.unit ? `${title} (${ramp.unit})` : title) : ramp.unit;
   if (ramp.breaks?.length && ramp.colors?.length === ramp.breaks.length + 1) {
     const b = ramp.breaks;
     const entries = ramp.colors.map((color, i) => ({
       color,
       label:
-        i === 0 ? `Under ${formatNumber(b[0])}` : i === b.length ? `${formatNumber(b[i - 1])} and over` : `${formatNumber(b[i - 1])} to ${formatNumber(b[i])}`,
+        i === 0
+          ? t("legend.under", { value: formatNumber(b[0]) })
+          : i === b.length
+            ? t("legend.over", { value: formatNumber(b[i - 1]) })
+            : t("legend.range", { from: formatNumber(b[i - 1]), to: formatNumber(b[i]) }),
     }));
     return { title: heading, kind: "classes", symbol: "raster", entries, more: 0 };
   }
@@ -75,6 +81,7 @@ function rasterSection(ramp: RasterRamp, title?: string): LegendSection {
 /** A legend for the collections on the map, built from the styles actually drawn and the catalog's metadata. */
 export function Legend({ collectionIds, maxEntries, headingLevel = 3, empty, className }: LegendProps) {
   const { visible, getCollection, renderedLayers, styleKeys, titleOf } = usePortolan();
+  const t = useT();
   const ids = collectionIds ?? visible;
   const Heading = `h${headingLevel}` as ElementType;
 
@@ -93,7 +100,7 @@ export function Legend({ collectionIds, maxEntries, headingLevel = 3, empty, cla
           .map((l) => (l as { metadata?: Record<string, unknown> }).metadata)
           .flatMap((m) => {
             const r = m?.[RAMP_META_KEY] as RasterRamp | undefined;
-            return r ? [rasterSection(r, m?.[RAMP_TITLE_META_KEY] as string | undefined)] : [];
+            return r ? [rasterSection(r, t, m?.[RAMP_TITLE_META_KEY] as string | undefined)] : [];
           });
         if (ramp) {
           sections = rampSections;
@@ -102,7 +109,7 @@ export function Legend({ collectionIds, maxEntries, headingLevel = 3, empty, cla
           sections = classes ? [legendFromClasses(classes)] : [];
         } else {
           // Title a section coloured by a column with the column's title (else its short description) and unit, as FeatureInfo labels it.
-          sections = legendFromLayers(layers, collection.title, maxEntries).map((section) => {
+          sections = legendFromLayers(layers, collection.title, maxEntries, t).map((section) => {
             const column = section.property ? collection.columns.find((c) => c.name === section.property) : undefined;
             const short = column?.title?.trim() || (column?.description && column.description.length <= 48 ? column.description : undefined);
             if (!column || (!short && !column.unit)) return section;
@@ -112,14 +119,14 @@ export function Legend({ collectionIds, maxEntries, headingLevel = 3, empty, cla
         }
         return [{ id, title: titleOf(id), styleTitle, sections }];
       }),
-    [ids, getCollection, renderedLayers, styleKeys, maxEntries, titleOf],
+    [ids, getCollection, renderedLayers, styleKeys, maxEntries, titleOf, t],
   );
 
   if (blocks.length === 0) {
     if (empty !== undefined) return <>{empty}</>;
     return (
       <PanelBox className={["rgl-legend", className].filter(Boolean).join(" ")}>
-        <EmptyState compact icon={<LayoutList size={22} />} heading="No layers on" headingLevel={Math.min(headingLevel, 4) as 2 | 3 | 4} />
+        <EmptyState compact icon={<LayoutList size={22} />} heading={t("legend.empty")} headingLevel={Math.min(headingLevel, 4) as 2 | 3 | 4} />
       </PanelBox>
     );
   }
@@ -129,7 +136,7 @@ export function Legend({ collectionIds, maxEntries, headingLevel = 3, empty, cla
         <section key={b.id} className="rgl-legend__block">
           <Heading className="rgl-legend__title">{b.title}</Heading>
           {b.styleTitle && b.sections.length > 0 ? <p className="rgl-muted">{b.styleTitle}</p> : null}
-          {b.sections.length === 0 ? <p className="rgl-muted">Shown in the data&rsquo;s own colours.</p> : null}
+          {b.sections.length === 0 ? <p className="rgl-muted">{t("legend.ownColours")}</p> : null}
           {b.sections.map((s, i) => (
             <Section key={i} section={s} />
           ))}
@@ -152,8 +159,10 @@ export interface MapLegendProps extends Omit<LegendProps, "empty"> {
  * The legend as a card over the map that folds to a small "Legend" button: folded on phones from the start, so it
  * never covers the map, and hidden while no layer is on. Put it inside a `<Map>`.
  */
-export function MapLegend({ position = "top-left", label = "Legend", defaultOpen, headingLevel = 2, ...rest }: MapLegendProps): ReactElement | null {
+export function MapLegend({ position = "top-left", label: labelGiven, defaultOpen, headingLevel = 2, ...rest }: MapLegendProps): ReactElement | null {
   const { visible } = usePortolan();
+  const t = useT();
+  const label = labelGiven ?? t("legend.label");
   if ((rest.collectionIds ?? visible).length === 0) return null;
   return (
     <MapOverlay position={position} label={label} icon={<LayoutList size={16} aria-hidden="true" />} defaultOpen={defaultOpen} className="rgl-maplegend">

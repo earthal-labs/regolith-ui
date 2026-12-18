@@ -2,6 +2,7 @@ import { ImageDown } from "lucide-react";
 import { useState } from "react";
 import { usePortolan } from "../context/PortolanContext";
 import { Button } from "../ui/Button";
+import { useT } from "../i18n/I18n";
 
 export interface ExportImageProps {
   /** File name without extension. Default "map". */
@@ -13,8 +14,10 @@ export interface ExportImageProps {
 }
 
 /** Download the current map view as a PNG. */
-export function ExportImage({ fileName = "map", label = "Download map image", className }: ExportImageProps) {
+export function ExportImage({ fileName = "map", label: labelGiven, className }: ExportImageProps) {
   const { map } = usePortolan();
+  const t = useT();
+  const label = labelGiven ?? t("export.label");
   const [status, setStatus] = useState<string | null>(null);
 
   const run = () => {
@@ -27,9 +30,9 @@ export function ExportImage({ fileName = "map", label = "Download map image", cl
         a.href = url;
         a.download = `${fileName}.png`;
         a.click();
-        setStatus("Map image downloaded.");
+        setStatus(t("export.done"));
       } catch {
-        setStatus("This map can't be exported: one of its layers comes from a server that doesn't allow it.");
+        setStatus(t("export.blocked"));
       }
     });
     map.triggerRepaint();

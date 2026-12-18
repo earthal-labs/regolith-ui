@@ -4,6 +4,7 @@ import { sameLanguage } from "../catalog/load";
 import type { CatalogLanguage } from "../catalog/types";
 import { usePortolan } from "../context/PortolanContext";
 import { Dropdown } from "../ui/Dropdown";
+import { useI18n } from "../i18n/I18n";
 
 const KEY = "rgl-language";
 
@@ -14,6 +15,9 @@ interface LanguageState {
   choose: (code: string) => void;
   /** The site's default (Organization > Site), used until the visitor picks one. `undefined` follows the browser. */
   setSiteDefault: (code: string | undefined) => void;
+  /** Interface languages the site offers (Organization > Site); `undefined` offers all of them. */
+  offered: string[] | undefined;
+  setOffered: (codes: string[] | undefined) => void;
 }
 
 const LanguageContext = createContext<LanguageState | null>(null);
@@ -38,6 +42,7 @@ function browserLanguage(): string | undefined {
 export function CatalogLanguageProvider({ initial, children }: { initial?: string; children: ReactNode }): ReactElement {
   const [chosen, setChosen] = useState<string | undefined>(stored);
   const [siteDefault, setSiteDefault] = useState<string | undefined>(undefined);
+  const [offered, setOffered] = useState<string[] | undefined>(undefined);
   const choose = useCallback((code: string) => {
     setChosen(code);
     try {
@@ -48,7 +53,7 @@ export function CatalogLanguageProvider({ initial, children }: { initial?: strin
   }, []);
   const appDefault = initial && initial !== "auto" ? initial : browserLanguage();
   const language = chosen ?? siteDefault ?? appDefault;
-  const value = useMemo(() => ({ language, choose, setSiteDefault }), [language, choose]);
+  const value = useMemo(() => ({ language, choose, setSiteDefault, offered, setOffered }), [language, choose, offered]);
   return <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>;
 }
 
@@ -69,23 +74,33 @@ export function languageName(l: CatalogLanguage): string {
   }
 }
 
+/** The languages a menu offers: the interface's, then any more the catalog is published in, one entry per language. */
+export function menuLanguages(ui: CatalogLanguage[], catalog: CatalogLanguage[]): CatalogLanguage[] {
+  const out: CatalogLanguage[] = [];
+  for (const l of [...ui, ...catalog]) if (!out.some((o) => sameLanguage(o.code, l.code))) out.push(l);
+  return out;
+}
+
 /**
- * The site bar's language menu: shown only when the catalog is published in more than one language (Portolan's
- * alternate-language trees). Picking one re-reads the catalog in it; anything untranslated keeps its own language.
+ * The site bar's language menu: the interface languages on offer plus any the catalog is published in (Portolan's
+ * alternate-language trees). Picking one switches the interface and re-reads the catalog in it; anything untranslated
+ * keeps its own language. Hidden when there is only one.
  */
 export function LanguageMenu(): ReactElement | null {
   const { catalog } = usePortolan();
+  const { languages, locale, t } = useI18n();
   const state = useCatalogLanguage();
-  const offered = catalog?.languages ?? [];
+  const offered = menuLanguages(languages, catalog?.languages ?? []);
   if (!state || offered.length < 2) return null;
-  const shown = catalog?.language?.code;
+  const shown = state.language ?? catalog?.language?.code ?? locale;
+  const current = offered.find((l) => l.code.toLowerCase() === shown.toLowerCase()) ?? offered.find((l) => sameLanguage(l.code, shown));
   return (
     <Dropdown
-      label="Language"
+      label={t("app.language")}
       trigger={<Languages size={18} aria-hidden="true" />}
       items={offered.map((l) => ({
         label: languageName(l),
-        selected: !!shown && sameLanguage(l.code, shown),
+        selected: l === current,
         onSelect: () => state.choose(l.code),
       }))}
     />

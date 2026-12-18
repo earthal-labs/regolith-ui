@@ -10,7 +10,7 @@ import { TimeSlider } from "../components/TimeSlider";
 import { useCollection } from "../context/PortolanContext";
 import { Panel } from "../layout/Panel";
 import { Shell } from "../layout/Shell";
-import { AppHeader, AppProviders, type AppBaseProps } from "./AppFrame";
+import { AppHeader, AppProviders, Translated, type AppBaseProps } from "./AppFrame";
 
 export interface TimeViewerAppProps extends AppBaseProps {
   /** The id of the time-enabled collection to play. */
@@ -31,26 +31,30 @@ function Header({ collectionId, title, subtitle, logo }: Pick<TimeViewerAppProps
 }
 
 /** A map driven by a time slider, with legend and downloads for the current time: the pattern for forecasts and time series. */
-export function TimeViewerApp({ collectionId, times, timeLabel = "Time", title, subtitle, logo, bounds, children, ...data }: TimeViewerAppProps) {
+export function TimeViewerApp({ collectionId, times, timeLabel, title, subtitle, logo, bounds, children, ...data }: TimeViewerAppProps) {
   return (
     <AppProviders {...data} initialVisible={[collectionId]}>
-      <Shell
-        header={<Header collectionId={collectionId} title={title} subtitle={subtitle} logo={logo} />}
-        endLabel="Files"
-        endIcon={Download}
-        end={
-          <Panel heading="Files at this time" headingLevel={2}>
-            <DownloadPanel collectionIds={[collectionId]} headingLevel={3} />
-          </Panel>
-        }
-        bottom={<TimeSlider collectionId={collectionId} times={times} label={timeLabel} />}
-      >
-        <Map label="Time map" bounds={bounds}>
-          {children ?? <CollectionLayer collectionId={collectionId} />}
-          <FeatureInfo />
-          <MapLegend />
-        </Map>
-      </Shell>
+      <Translated>
+        {(t) => (
+          <Shell
+            header={<Header collectionId={collectionId} title={title} subtitle={subtitle} logo={logo} />}
+            endLabel={t("item.files")}
+            endIcon={Download}
+            end={
+              <Panel heading={t("app.filesAtThisTime")} headingLevel={2}>
+                <DownloadPanel collectionIds={[collectionId]} headingLevel={3} />
+              </Panel>
+            }
+            bottom={<TimeSlider collectionId={collectionId} times={times} label={timeLabel} />}
+          >
+            <Map label={t("app.timeMap")} bounds={bounds}>
+              {children ?? <CollectionLayer collectionId={collectionId} />}
+              <FeatureInfo />
+              <MapLegend />
+            </Map>
+          </Shell>
+        )}
+      </Translated>
     </AppProviders>
   );
 }

@@ -2,6 +2,7 @@ import { FileUp, X } from "lucide-react";
 import { forwardRef, useId, useRef, useState, type ReactNode } from "react";
 import { formatBytes } from "../catalog/render";
 import { Button, IconButton } from "./Button";
+import { useT } from "../i18n/I18n";
 
 export interface FilePickerProps {
   /** File types the picker offers, as for `<input accept>`. */
@@ -81,9 +82,11 @@ export function FileDrop({
   hint,
   renderFileStatus,
   disabled,
-  listLabel = "Chosen files",
+  listLabel: listLabelGiven,
   className,
 }: FileDropProps) {
+  const t = useT();
+  const listLabel = listLabelGiven ?? t("file.chosen");
   const input = useRef<HTMLInputElement>(null);
   const [over, setOver] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
@@ -97,9 +100,9 @@ export function FileDrop({
     const tooBig = maxSize ? incoming.filter((f) => f.size > maxSize) : [];
     const ok = incoming.filter((f) => !wrongType.includes(f) && !tooBig.includes(f));
     const notes: string[] = [];
-    if (wrongType.length) notes.push(`${names(wrongType)} ${wrongType.length === 1 ? "isn't" : "aren't"} a type this accepts.`);
-    if (tooBig.length) notes.push(`${names(tooBig)} ${tooBig.length === 1 ? "is" : "are"} over ${formatBytes(maxSize)}.`);
-    if (!multiple && ok.length > 1) notes.push("Choose one file.");
+    if (wrongType.length) notes.push(t("file.wrongType", { names: names(wrongType), count: wrongType.length }));
+    if (tooBig.length) notes.push(t("file.tooBig", { names: names(tooBig), count: tooBig.length, size: formatBytes(maxSize) }));
+    if (!multiple && ok.length > 1) notes.push(t("file.chooseOne"));
     setProblem(notes.length ? notes.join(" ") : null);
     if (!ok.length) return;
     if (!multiple) {
@@ -128,13 +131,13 @@ export function FileDrop({
         }}
       >
         <FileUp size={28} aria-hidden="true" className="rgl-filedrop__icon" />
-        <p className="rgl-filedrop__text">{multiple ? "Drag files here" : "Drag a file here"}</p>
+        <p className="rgl-filedrop__text">{multiple ? t("file.dragMany") : t("file.dragOne")}</p>
         <Button
           disabled={disabled}
           aria-describedby={[hint ? hintId : "", problem ? problemId : ""].filter(Boolean).join(" ") || undefined}
           onClick={() => input.current?.click()}
         >
-          {multiple ? "Choose files" : "Choose a file"}
+          {multiple ? t("file.chooseMany") : t("file.chooseA")}
         </Button>
         <FilePicker ref={input} multiple={multiple} accept={accept} onFiles={add} />
         {hint ? (
@@ -156,7 +159,7 @@ export function FileDrop({
                 <span className="rgl-filedrop__size">{formatBytes(f.size)}</span>
                 {status !== undefined && status !== null && status !== false ? <span className="rgl-filedrop__status">{status}</span> : null}
                 <IconButton
-                  label={`Remove ${f.name}`}
+                  label={t("chip.remove", { name: f.name })}
                   icon={<X size={16} aria-hidden="true" />}
                   disabled={disabled}
                   onClick={() => onChange(files.filter((x) => x !== f))}

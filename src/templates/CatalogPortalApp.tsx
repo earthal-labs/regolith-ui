@@ -35,6 +35,7 @@ import { ChangeOwnerDialog } from "../portal/ChangeOwnerDialog";
 import { WebMapItem } from "../webmap/WebMapItem";
 import { WebMapSessionProvider } from "../webmap/session";
 import { Button, ButtonLink } from "../ui/Button";
+import { useT } from "../i18n/I18n";
 
 export interface CatalogPortalAppProps extends AppBaseProps {
   /** Open on this collection's item page instead of the gallery. */
@@ -163,6 +164,7 @@ function Portal({
   | "accountHref"
   | "mapViewerHref"
 >) {
+  const t = useT();
   const start: View = home ? { page: "home" } : { page: "gallery" };
   const { setVisible, visible, getCollection, status } = usePortolan();
   const portal = useOptionalPortal();
@@ -280,7 +282,7 @@ function Portal({
     return (
       <Shell header={mapHeader} bottom={<CatalogTimeSlider />}>
         <WebMapSessionProvider id={page.id}>
-          <Map label={getCollection(page.id)?.title ?? "Web map"}>
+          <Map label={getCollection(page.id)?.title ?? t("kind.map")}>
             <CatalogLayers />
             <FeatureInfo />
             <MapLegend />
@@ -293,7 +295,7 @@ function Portal({
     // A dataset on its own; a time series gets the time slider at once.
     return (
       <Shell header={mapHeader} bottom={<CatalogTimeSlider collectionIds={[page.id]} />}>
-        <Map label="Dataset map" bounds={getCollection(page.id)?.bbox}>
+        <Map label={t("app.datasetMap")} bounds={getCollection(page.id)?.bbox}>
           <CollectionLayer collectionId={page.id} />
           <FeatureInfo />
           <MapLegend />
@@ -316,20 +318,25 @@ function Portal({
               // Only Add data here (the owner's call): a new map starts from the map viewer or an item's Open in map.
               portal?.can("content:create") && addHref ? (
                 <ButtonLink variant="primary" href={safeHref(addHref)} icon={<Plus size={16} aria-hidden="true" />}>
-                  Add data
+                  {t("app.addData")}
                 </ButtonLink>
               ) : undefined
             }
           />
         ) : page.page === "groups" ? (
           <>
-            <GroupsBrowser title="Groups" onOpenGroup={openGroup} groupHref={(g) => urlFor({ page: "group", id: g.id }, home)} headingLevel={2} />
+            <GroupsBrowser title={t("app.groups")} onOpenGroup={openGroup} groupHref={(g) => urlFor({ page: "group", id: g.id }, home)} headingLevel={2} />
           </>
         ) : page.page === "group" ? (
           <GroupPage groupId={page.id} onOpenItem={openItem} />
         ) : page.page === "settings" ? (
           <>
-            <AccountSettings title="Account" accountHref={accountHref} onOpenGroup={openGroup} groupHref={(g) => urlFor({ page: "group", id: g.id }, home)} />
+            <AccountSettings
+              title={t("app.account")}
+              accountHref={accountHref}
+              onOpenGroup={openGroup}
+              groupHref={(g) => urlFor({ page: "group", id: g.id }, home)}
+            />
           </>
         ) : page.page === "content" ? (
           <>
@@ -369,8 +376,8 @@ function Portal({
               <ItemSkeleton />
             ) : status === "ready" ? (
               // Missing, or one the user can't open: the same answer, so a link gives nothing away.
-              <EmptyState heading="Dataset not found" headingLevel={2}>
-                It may have moved, or the link may be wrong.
+              <EmptyState heading={t("app.datasetNotFound")} headingLevel={2}>
+                {t("app.itMayHaveMoved")}
               </EmptyState>
             ) : null}
           </>
@@ -461,6 +468,7 @@ function DatasetPage({
   updateHref?: (id: string) => string;
   onDeleted: () => void;
 }) {
+  const t = useT();
   const { self, adapter, can } = usePortal();
   const { getCollection, refreshCatalog } = usePortolan();
   const catchUp = useCatalogCatchUp();
@@ -475,10 +483,10 @@ function DatasetPage({
   // Everything an owner or administrator does to the dataset, past View and Share, lives in one More menu.
   const more: MenuItem[] = editable
     ? [
-        ...(adapter.updateItemDetails && collection ? [{ label: "Edit details", onSelect: () => setEditing(true) }] : []),
-        ...(adapter.setItemOwner && can("content:edit-any") ? [{ label: "Change owner", onSelect: () => setOwning(true) }] : []),
-        ...(updateHref && can("content:create") ? [{ label: "Upload new version", href: updateHref(itemId) }] : []),
-        ...(adapter.deleteItem ? [{ label: "Delete", onSelect: () => setDeleting(true) }] : []),
+        ...(adapter.updateItemDetails && collection ? [{ label: t("app.editDetails"), onSelect: () => setEditing(true) }] : []),
+        ...(adapter.setItemOwner && can("content:edit-any") ? [{ label: t("app.changeOwner"), onSelect: () => setOwning(true) }] : []),
+        ...(updateHref && can("content:create") ? [{ label: t("app.uploadNewVersion"), href: updateHref(itemId) }] : []),
+        ...(adapter.deleteItem ? [{ label: t("ui.delete"), onSelect: () => setDeleting(true) }] : []),
       ]
     : [];
   return (
@@ -501,7 +509,7 @@ function DatasetPage({
             <ShareAction itemId={itemId} title={collection?.title} />
             {more.length ? (
               <Dropdown
-                label="More actions"
+                label={t("app.moreActions")}
                 triggerVariant="secondary"
                 triggerClassName="rgl-item__more"
                 trigger={<MoreHorizontal size={18} aria-hidden="true" />}
@@ -538,8 +546,8 @@ function DatasetPage({
           open
           onClose={() => setDeleting(false)}
           kind="danger"
-          heading="Delete this dataset?"
-          confirmLabel="Delete dataset"
+          heading={t("app.deleteThisDataset")}
+          confirmLabel={t("app.deleteDataset")}
           onConfirm={async () => {
             await adapter.deleteItem!(itemId);
             await refreshCatalog().catch(() => false);
@@ -603,6 +611,7 @@ function PortalWebMapPage({
   onOpenLayer: (id: string) => void;
   onDeleted: () => void;
 }) {
+  const t = useT();
   const { self, adapter, can } = usePortal();
   const [ownerRevision, setOwnerRevision] = useState(0);
   const owner = usePortalQuery((a) => (a.getItemOwner ? a.getItemOwner(mapId) : Promise.resolve(null)), [mapId, self?.id, ownerRevision]);
@@ -620,9 +629,9 @@ function PortalWebMapPage({
   const catalogMap = record?.source === "catalog" && editable ? record : null;
   const more: MenuItem[] = [
     ...(edit.item ? [edit.item] : []),
-    ...(catalogMap && adapter.updateItemDetails ? [{ label: "Edit details", onSelect: () => setEditingCatalogMap(true) }] : []),
-    ...(adapter.setItemOwner && can("content:edit-any") ? [{ label: "Change owner", onSelect: () => setOwning(true) }] : []),
-    ...(catalogMap && adapter.deleteItem ? [{ label: "Delete", onSelect: () => setDeletingCatalogMap(true) }] : []),
+    ...(catalogMap && adapter.updateItemDetails ? [{ label: t("app.editDetails"), onSelect: () => setEditingCatalogMap(true) }] : []),
+    ...(adapter.setItemOwner && can("content:edit-any") ? [{ label: t("app.changeOwner"), onSelect: () => setOwning(true) }] : []),
+    ...(catalogMap && adapter.deleteItem ? [{ label: t("ui.delete"), onSelect: () => setDeletingCatalogMap(true) }] : []),
   ];
   return (
     <>
@@ -653,8 +662,8 @@ function PortalWebMapPage({
           open
           onClose={() => setDeletingCatalogMap(false)}
           kind="danger"
-          heading="Delete this map?"
-          confirmLabel="Delete map"
+          heading={t("app.deleteThisMap")}
+          confirmLabel={t("app.deleteMap")}
           onConfirm={async () => {
             await adapter.deleteItem!(mapId);
             await refreshCatalog().catch(() => false);
@@ -679,12 +688,13 @@ function PortalWebMapPage({
 /** "Edit details" for a saved web map, for people who may save over it: title, summary, description and tags. */
 function useEditMap(mapId: string): { item?: MenuItem; dialog: ReactNode } {
   const { getCollection, webMaps, reloadWebMaps } = usePortolan();
+  const t = useT();
   const [open, setOpen] = useState(false);
   const record = webMapOf(getCollection(mapId));
   if (!webMaps || !record || record.source !== "saved" || !record.canEdit) return { dialog: null };
   const { map } = record;
   return {
-    item: { label: "Edit details", onSelect: () => setOpen(true) },
+    item: { label: t("app.editDetails"), onSelect: () => setOpen(true) },
     dialog: (
       <ItemDetailsEditor
         open={open}
@@ -708,6 +718,7 @@ function useEditMap(mapId: string): { item?: MenuItem; dialog: ReactNode } {
 
 /** Share on an item page, only for someone who may change the item's sharing. */
 function ShareAction({ itemId, title }: { itemId: string; title?: string }) {
+  const t = useT();
   const { self } = usePortal();
   const sharing = usePortalQuery((a) => (self ? a.getSharing(itemId) : Promise.resolve(null)), [itemId, self?.id]);
   const [open, setOpen] = useState(false);
@@ -715,7 +726,7 @@ function ShareAction({ itemId, title }: { itemId: string; title?: string }) {
   return (
     <>
       <Button onClick={() => setOpen(true)} icon={<Share2 size={16} aria-hidden="true" />}>
-        Share
+        {t("app.share")}
       </Button>
       <ShareDialog open={open} onClose={() => setOpen(false)} itemId={itemId} itemTitle={title} />
     </>

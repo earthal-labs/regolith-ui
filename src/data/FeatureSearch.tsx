@@ -2,6 +2,7 @@ import { useMemo, useState, type ReactElement } from "react";
 import { usePortolan } from "../context/PortolanContext";
 import { Combobox } from "../ui/Combobox";
 import { useFeatureRows, zoomToRow, type FeatureRow } from "./useFeatureRows";
+import { useT } from "../i18n/I18n";
 
 export interface FeatureSearchProps {
   /** The id of the catalog collection to use. */
@@ -35,13 +36,15 @@ export function FeatureSearch({
   searchColumns,
   labelColumn,
   detailColumn,
-  label = "Find a feature",
+  label: labelGiven,
   placeholder,
   maxResults = 8,
   zoomOnSelect = true,
   onSelect,
   className,
 }: FeatureSearchProps): ReactElement {
+  const t = useT();
+  const label = labelGiven ?? t("search.label");
   const { map } = usePortolan();
   const data = useFeatureRows(collectionId);
   const [query, setQuery] = useState("");
@@ -73,17 +76,17 @@ export function FeatureSearch({
     <Combobox
       className={className}
       label={label}
-      placeholder={placeholder ?? (ready ? `Search ${data.rows.length.toLocaleString()} features` : "Loading…")}
+      placeholder={placeholder ?? (ready ? t("search.features", { count: data.rows.length }) : t("ui.loadingDots"))}
       disabled={data.status === "none" || data.status === "too-big" || data.status === "error"}
       query={query}
       onQueryChange={setQuery}
       options={results.map((r) => ({
         key: String(r.id),
-        title: String(r.props[title ?? ""] ?? `Feature ${r.id + 1}`),
+        title: String(r.props[title ?? ""] ?? t("search.feature", { n: r.id + 1 })),
         detail: detailColumn && r.props[detailColumn] != null ? String(r.props[detailColumn]) : undefined,
       }))}
       onChoose={(i) => choose(results[i]!)}
-      emptyText={ready ? "No matches" : "Loading…"}
+      emptyText={ready ? t("combobox.empty") : t("ui.loadingDots")}
       statusText={ready ? undefined : ""}
     />
   );

@@ -3,7 +3,7 @@ import { setWorkerUrl } from "maplibre-gl";
 import { createElement, Fragment, useLayoutEffect } from "react";
 // MapLibre 6 finds its worker next to its own module, which a bundler moves; point it at the real file.
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
-import { BRAND_SWATCHES, brandColorVars } from "../src";
+import { BRAND_SWATCHES, I18nProvider, INTERFACE_LANGUAGES, brandColorVars } from "../src";
 import "../src/styles.css";
 // The ready-made themes, and the free fonts they name (an app loads its own).
 import "@fontsource/inter/400.css";
@@ -55,6 +55,16 @@ const withSettings: Decorator = (Story, context) => {
       if (theme !== "default") root.classList.remove(`rgl-theme-${theme}`);
     };
   }, [accent, textSize, theme]);
+  // The interface language: components take it from I18nProvider; templates from the visitor's saved choice, as on a site.
+  const language = (context.globals.language as string | undefined) ?? "auto";
+  if (language !== "auto") {
+    try {
+      localStorage.setItem("rgl-language", language);
+    } catch {
+      // storage off: components still follow the provider
+    }
+    return createElement(I18nProvider, { language, children: createElement(Story) });
+  }
   return createElement(Fragment, null, createElement(Story));
 };
 
@@ -90,6 +100,15 @@ const preview: Preview = {
         dynamicTitle: true,
       },
     },
+    language: {
+      description: "Interface language",
+      toolbar: {
+        title: "Language",
+        icon: "globe",
+        items: [{ value: "auto", title: "Browser language" }, ...INTERFACE_LANGUAGES.map((l) => ({ value: l.code, title: l.name }))],
+        dynamicTitle: true,
+      },
+    },
     textSize: {
       description: "Browser text size",
       toolbar: {
@@ -105,6 +124,6 @@ const preview: Preview = {
       },
     },
   },
-  initialGlobals: { theme: "default", accent: "default", textSize: "100%" },
+  initialGlobals: { theme: "default", accent: "default", language: "auto", textSize: "100%" },
 };
 export default preview;

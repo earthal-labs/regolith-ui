@@ -2,6 +2,7 @@ import { X } from "lucide-react";
 import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { IconButton } from "../ui/Button";
 import { SheetContext, useSheetClose } from "./sheet";
+import { useT } from "../i18n/I18n";
 
 export interface TabItem {
   id: string;
@@ -22,6 +23,7 @@ export interface TabsProps {
 
 /** Tabs with arrow-key navigation (WAI-ARIA tabs pattern, automatic activation). */
 export function Tabs({ tabs, defaultTab, label, className }: TabsProps) {
+  const t = useT();
   const [active, setActive] = useState(defaultTab ?? tabs[0]?.id);
   const base = useId();
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -62,7 +64,13 @@ export function Tabs({ tabs, defaultTab, label, className }: TabsProps) {
         ))}
       </div>
       {sheet ? (
-        <IconButton className="rgl-tabs__close" label={`Close ${sheet.label.toLowerCase()}`} icon={<X aria-hidden="true" size={18} />} onClick={sheet.close} />
+        <IconButton
+          className="rgl-tabs__close"
+          label={t("ui.closeName", { name: sheet.label })}
+          data-sheet-close=""
+          icon={<X aria-hidden="true" size={18} />}
+          onClick={sheet.close}
+        />
       ) : null}
       {tabs.map((tab) => (
         <div

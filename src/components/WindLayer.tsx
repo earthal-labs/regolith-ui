@@ -15,6 +15,7 @@ import { AnimatedRasterGL } from "./animatedRaster";
 import { useFramePlayer, type FrameTarget } from "./useFramePlayer";
 import { firstBasemapSymbol } from "./useMapLayers";
 import { WindParticlesGL } from "./windParticles";
+import { useT } from "../i18n/I18n";
 
 /** The coloured field is see-through, so layers under it (temperature, say) still show between the streaks. */
 export const FIELD_OPACITY = 0.6;
@@ -55,6 +56,7 @@ export interface WindLayerProps {
 export function WindLayer({ collectionId, fallback = null, prefetch = 6, jumpDuration = 280 }: WindLayerProps): ReactElement | null {
   const collection = useCollection(collectionId);
   const { map, timeSummary, opacity, fetch, setRenderedLayers, setLayerLoading, symbologyFor, setSymbologyTarget, getCollection, titleOf } = usePortolan();
+  const t = useT();
   const { items, loading } = useItems(collectionId);
   const spec = useMemo(() => windOf(collection), [collection]);
   const steps = useMemo(() => stepItems(items, timeSummary?.period ?? "day"), [items, timeSummary]);
@@ -181,7 +183,7 @@ export function WindLayer({ collectionId, fallback = null, prefetch = 6, jumpDur
         metadata: { [LAYER_META_KEY]: collectionId, ...(legend ? { [RAMP_META_KEY]: legend } : {}), ...(title ? { [RAMP_TITLE_META_KEY]: title } : {}) },
       }) as LayerSpecification;
     const streakLegend = tinted ? tintDisplay : streaks === "speed" && !(l.field && showField) ? display : undefined;
-    const streakTitle = tinted ? `Streaks: ${titleOf(tintId!)}` : undefined;
+    const streakTitle = tinted ? t("wind.streaks", { name: titleOf(tintId!) }) : undefined;
     setRenderedLayers(collectionId, [
       ...(l.field ? [stand(l.field.id, showField ? display : undefined)] : []),
       stand(l.particles.id, streakLegend, streakTitle),

@@ -15,6 +15,8 @@ import { Flow } from "../ui/Flow";
 import { SearchBox } from "../ui/SearchBox";
 import { Switch } from "../ui/Switch";
 import { CollectionThumbnail } from "../ui/CollectionThumbnail";
+import { useT } from "../i18n/I18n";
+import { english, type Translate } from "../i18n/core";
 
 export interface CatalogBrowserProps {
   /** Show the catalog's title as a heading. Default true; turn off inside a panel that already names it. */
@@ -43,20 +45,21 @@ function matches(c: PortolanCollection, q: string) {
 }
 
 /** One short line saying what a collection is: "Vector · 3,235 features", "Raster", "Table". */
-export function collectionKind(c: PortolanCollection): string {
+export function collectionKind(c: PortolanCollection, t: Translate = english): string {
   const path = renderPath(c);
-  const rows = typeof c.raw["table:row_count"] === "number" ? ` · ${(c.raw["table:row_count"] as number).toLocaleString()} features` : "";
-  if (path.kind === "pmtiles" || path.kind === "geoparquet") return `Vector${rows}`;
-  if (path.kind === "cog") return c.itemLinks.length ? `Raster · ${c.itemLinks.length} scenes` : "Raster";
-  if (path.kind === "items") return `${c.itemLinks.length} items`;
-  if (path.kind === "join") return "Joined table";
-  if (/COG/.test(path.reason)) return "Raster · download only";
-  if (/table/i.test(path.reason)) return "Table · download only";
-  return "Download only";
+  const rows = c.raw["table:row_count"];
+  if (path.kind === "pmtiles" || path.kind === "geoparquet") return typeof rows === "number" ? t("kindLine.vectorRows", { n: rows }) : t("kind.vector");
+  if (path.kind === "cog") return c.itemLinks.length ? t("kindLine.rasterScenes", { n: c.itemLinks.length }) : t("kind.raster");
+  if (path.kind === "items") return t("kindLine.items", { n: c.itemLinks.length });
+  if (path.kind === "join") return t("kindLine.join");
+  if (path.code === "render.projection") return t("kindLine.rasterDownload");
+  if (path.code === "render.noGeometry" || path.code === "render.tooLarge") return t("kindLine.tableDownload");
+  return t("kindLine.download");
 }
 
 function CollectionRow({ collection, onDetails, showKind }: { collection: PortolanCollection; onDetails: (c: PortolanCollection) => void; showKind: boolean }) {
   const { visible, setVisible, styleKeys, setStyleKey, map, problems, getCollection } = usePortolan();
+  const t = useT();
   const id = useId();
   const on = visible.includes(collection.id);
   const path = useMemo(() => renderPath(collection, getCollection), [collection, getCollection]);
@@ -75,11 +78,11 @@ function CollectionRow({ collection, onDetails, showKind }: { collection: Portol
         </span>
         {showKind ? (
           <span className="rgl-row__meta" id={`${id}-meta`}>
-            {collectionKind(collection)}
+            {collectionKind(collection, t)}
           </span>
         ) : !drawable ? (
           <span className="rgl-visually-hidden" id={`${id}-meta`}>
-            Download only; it can't be drawn on the map.
+            {t("browser.notDrawable")}
           </span>
         ) : null}
         {on && drawable && collection.styles.length > 1 ? (
@@ -87,7 +90,7 @@ function CollectionRow({ collection, onDetails, showKind }: { collection: Portol
             className="rgl-row__style"
             size="sm"
             hideLabel
-            label={`Style for ${collection.title}`}
+            label={t("browser.styleFor", { name: collection.title })}
             value={currentStyle ?? ""}
             onChange={(v) => setStyleKey(collection.id, v)}
             options={collection.styles.map((st) => ({ value: st.key, label: st.title ?? st.key }))}
@@ -97,18 +100,18 @@ function CollectionRow({ collection, onDetails, showKind }: { collection: Portol
       </div>
       <div className="rgl-row__actions">
         <Dropdown
-          label={`More for ${collection.title}`}
+          label={t("browser.moreFor", { name: collection.title })}
           trigger={<MoreHorizontal size={18} aria-hidden="true" />}
           items={[
-            { label: "Details", onSelect: () => onDetails(collection) },
-            { label: "Zoom to", onSelect: zoom, disabled: !collection.bbox || !map },
+            { label: t("item.details"), onSelect: () => onDetails(collection) },
+            { label: t("ui.zoomTo"), onSelect: zoom, disabled: !collection.bbox || !map },
           ]}
         />
         <Switch
           checked={on}
           disabled={!drawable}
           onChange={(v) => setVisible(collection.id, v)}
-          aria-label={`Show ${collection.title} on the map`}
+          aria-label={t("browser.show", { name: collection.title })}
           aria-describedby={showKind || !drawable ? `${id}-meta` : undefined}
         />
       </div>
@@ -169,6 +172,7 @@ export function CatalogBrowser({
   className,
 }: CatalogBrowserProps) {
   const { catalog, collections, status, error, getCollection } = usePortolan();
+  const t = useT();
   const [query, setQuery] = useState("");
   const [details, setDetails] = useState<PortolanCollection | null>(null);
   const filter = useMemo(
@@ -185,7 +189,7 @@ export function CatalogBrowser({
     return (
       <PanelBox className={classes} aria-busy="true">
         <p className="rgl-muted" role="status">
-          Loading catalog&hellip;
+          {t("browser.loading")}
         </p>
       </PanelBox>
     );
@@ -194,7 +198,7 @@ export function CatalogBrowser({
     return (
       <PanelBox className={classes}>
         <p className="rgl-error" role="alert">
-          Couldn&rsquo;t load the catalog. {error?.message}
+          {t("browser.loadFailed")} {error?.message}
         </p>
       </PanelBox>
     );
@@ -205,15 +209,15 @@ export function CatalogBrowser({
       <Flow
         detail={details ? <CollectionInfo collectionId={details.id} headingLevel={(headingLevel + 1) as 3} /> : undefined}
         onBack={() => setDetails(null)}
-        backLabel="All collections"
+        backLabel={t("browser.all")}
       >
         {showTitle ? <TitleHeading className="rgl-catalog__title">{catalog.title}</TitleHeading> : null}
-        {showSearch ? <SearchBox label="Search collections" placeholder={`Search ${listed} collections`} value={query} onChange={setQuery} /> : null}
+        {showSearch ? <SearchBox label={t("browser.search")} placeholder={t("browser.searchN", { n: listed })} value={query} onChange={setQuery} /> : null}
         <List collections={catalog.collections.filter(filter)} onDetails={openDetails} showKind={showKind} />
         <Accordion>
           <Groups catalog={catalog} level={headingLevel + 1} filter={filter} onDetails={openDetails} showKind={showKind} />
         </Accordion>
-        {!hasMatch(catalog, filter) ? <p className="rgl-muted">No collections match &ldquo;{query}&rdquo;.</p> : null}
+        {!hasMatch(catalog, filter) ? <p className="rgl-muted">{t("browser.noMatch", { query })}</p> : null}
       </Flow>
     </PanelBox>
   );

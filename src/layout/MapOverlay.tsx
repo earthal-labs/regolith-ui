@@ -5,6 +5,7 @@ import { usePortolan } from "../context/PortolanContext";
 import { Button, IconButton } from "../ui/Button";
 import { isNarrowScreen, NARROW_SCREEN, useMediaQuery } from "../ui/media";
 import { PHONE_SHEET_EVENT } from "../ui/phoneSheet";
+import { useT } from "../i18n/I18n";
 
 export type OverlayPosition = "top-left" | "top-right" | "bottom-left" | "bottom-right";
 
@@ -34,6 +35,7 @@ export interface MapOverlayProps {
  * Must be inside a `<PortolanProvider>` with a loaded `<Map>`.
  */
 export function MapOverlay({ position = "top-left", card = true, label, icon, defaultOpen, className, children }: MapOverlayProps) {
+  const t = useT();
   const { map } = usePortolan();
   const node = useMemo(() => (typeof document === "undefined" ? null : document.createElement("div")), []);
   const foldable = card && !!label;
@@ -135,7 +137,7 @@ export function MapOverlay({ position = "top-left", card = true, label, icon, de
         <IconButton
           ref={foldButton}
           size="sm"
-          label={`Hide ${label!.toLowerCase()}`}
+          label={t("overlay.hide", { name: label! })}
           aria-expanded={true}
           icon={<Minimize2 size={14} aria-hidden="true" />}
           className="rgl-overlay__fold"

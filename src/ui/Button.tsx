@@ -1,6 +1,7 @@
 import { forwardRef, type AnchorHTMLAttributes, type ButtonHTMLAttributes, type ReactNode } from "react";
 import { CapIcon } from "./CapIcon";
 import { Spinner } from "./Spinner";
+import { useT } from "../i18n/I18n";
 
 export type ButtonVariant = "secondary" | "primary" | "quiet" | "danger" | "link";
 export type ButtonSize = "sm" | "md" | "lg";
@@ -107,6 +108,7 @@ export const ButtonLink = /* @__PURE__ */ forwardRef<HTMLAnchorElement, ButtonLi
   { variant, size, fullWidth, icon, iconEnd, external, className, children, ...rest },
   ref,
 ) {
+  const t = useT();
   const iconOnly = !!icon && isEmpty(children) && isEmpty(iconEnd);
   return (
     <a
@@ -118,7 +120,7 @@ export const ButtonLink = /* @__PURE__ */ forwardRef<HTMLAnchorElement, ButtonLi
       <ButtonContent icon={icon} iconEnd={iconEnd}>
         {children}
       </ButtonContent>
-      {external ? <span className="rgl-visually-hidden"> (opens in a new tab)</span> : null}
+      {external ? <span className="rgl-visually-hidden"> {t("ui.newTab")}</span> : null}
     </a>
   );
 });

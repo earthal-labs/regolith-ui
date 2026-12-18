@@ -8,6 +8,8 @@ import { FieldsTable } from "./FieldsTable";
 import { useCollection } from "../context/PortolanContext";
 import { resolveHref, safeHref } from "../catalog/url";
 import { Thumbnail } from "../ui/Thumbnail";
+import { useT } from "../i18n/I18n";
+import type { MessageKey } from "../i18n/messages";
 
 export interface CollectionInfoProps {
   /** The id of the catalog collection to use. */
@@ -26,15 +28,16 @@ interface Provider {
   roles?: string[];
 }
 
-const LINK_LABELS: Record<string, string> = {
-  describedby: "Documentation (README)",
-  via: "Original source",
-  license: "Licence text",
-  agents: "Guidance for AI agents",
+const LINK_LABELS: Record<string, MessageKey> = {
+  describedby: "info.readme",
+  via: "info.source",
+  license: "info.licenceText",
+  agents: "info.agents",
 };
 
 /** A collection's metadata as a readable page: description, licence, providers, extent, columns and links. */
 export function CollectionInfo({ collectionId, headingLevel = 3, showColumns = true, className }: CollectionInfoProps) {
+  const t = useT();
   const c = useCollection(collectionId);
   const Heading = `h${headingLevel}` as ElementType;
   const Sub = `h${Math.min(headingLevel + 1, 6)}` as ElementType;
@@ -49,7 +52,7 @@ export function CollectionInfo({ collectionId, headingLevel = 3, showColumns = t
       <Heading className="rgl-info__title">{c.title}</Heading>
       {c.description ? <p>{c.description}</p> : null}
       {c.keywords.length ? (
-        <ul className="rgl-info__keywords" aria-label="Keywords">
+        <ul className="rgl-info__keywords" aria-label={t("info.keywords")}>
           {c.keywords.map((k) => (
             <li key={k}>
               <Chip size="sm">{k}</Chip>
@@ -60,13 +63,13 @@ export function CollectionInfo({ collectionId, headingLevel = 3, showColumns = t
       <dl className="rgl-info__facts">
         {c.license ? (
           <>
-            <dt>Licence</dt>
+            <dt>{t("info.licence")}</dt>
             <dd>{c.license}</dd>
           </>
         ) : null}
         {providers.length ? (
           <>
-            <dt>Providers</dt>
+            <dt>{t("info.providers")}</dt>
             <dd>
               <ul className="rgl-plain-list">
                 {providers.map((p) => (
@@ -81,23 +84,21 @@ export function CollectionInfo({ collectionId, headingLevel = 3, showColumns = t
         ) : null}
         {start || end ? (
           <>
-            <dt>Time</dt>
-            <dd>
-              {start ? formatTime(start) : "Open"} to {end ? formatTime(end) : "present"}
-            </dd>
+            <dt>{t("info.time")}</dt>
+            <dd>{t("info.timeRange", { from: start ? formatTime(start) : t("info.open"), to: end ? formatTime(end) : t("info.present") })}</dd>
           </>
         ) : null}
         {c.bbox ? (
           <>
-            <dt>Extent</dt>
+            <dt>{t("info.extent")}</dt>
             <dd>
-              {c.bbox.map((n) => n.toFixed(2)).join(", ")} <span className="rgl-muted">(W, S, E, N)</span>
+              {c.bbox.map((n) => n.toFixed(2)).join(", ")} <span className="rgl-muted">{t("info.wsen")}</span>
             </dd>
           </>
         ) : null}
         {typeof c.raw["table:row_count"] === "number" ? (
           <>
-            <dt>Rows</dt>
+            <dt>{t("info.rows")}</dt>
             <dd>{(c.raw["table:row_count"] as number).toLocaleString()}</dd>
           </>
         ) : null}
@@ -105,7 +106,7 @@ export function CollectionInfo({ collectionId, headingLevel = 3, showColumns = t
       {showColumns && c.columns.length ? (
         <details className="rgl-info__columns">
           <summary>
-            <Sub className="rgl-info__subtitle">Columns ({c.columns.length})</Sub>
+            <Sub className="rgl-info__subtitle">{t("info.columns", { count: c.columns.length })}</Sub>
           </summary>
           <FieldsTable columns={c.columns} />
         </details>
@@ -114,14 +115,14 @@ export function CollectionInfo({ collectionId, headingLevel = 3, showColumns = t
         {links.map((l) => (
           <li key={l.href}>
             <a href={safeHref(resolveHref(l.href, c.url))}>
-              {LINK_LABELS[l.rel]}
+              {t(LINK_LABELS[l.rel]!)}
               <ExternalLink size={14} aria-hidden="true" />
             </a>
           </li>
         ))}
         <li>
           <a href={safeHref(c.url)}>
-            STAC metadata (JSON)
+            {t("info.stac")}
             <ExternalLink size={14} aria-hidden="true" />
           </a>
         </li>

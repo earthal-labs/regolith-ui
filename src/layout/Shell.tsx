@@ -5,6 +5,7 @@ import { isNarrowScreen, NARROW_SCREEN, useMediaQuery } from "../ui/media";
 import { PHONE_SHEET_EVENT } from "../ui/phoneSheet";
 import { ActionBar, type ActionItem } from "./ActionBar";
 import { SheetContext } from "./sheet";
+import { useT } from "../i18n/I18n";
 
 type Icon = ComponentType<{ size?: number; "aria-hidden"?: boolean | "true" }>;
 
@@ -71,6 +72,7 @@ export function Shell({
   style,
   children,
 }: ShellProps) {
+  const t = useT();
   const narrow = useMediaQuery(NARROW_SCREEN);
   const [open, setOpen] = useState<Region | null>(null);
   const id = useId();
@@ -116,7 +118,7 @@ export function Shell({
     if (!narrow) return;
     if (open) {
       returnTo.current = open;
-      root.current?.querySelector<HTMLButtonElement>(`.rgl-shell__${open} button[aria-label^="Close "]`)?.focus({ preventScroll: true });
+      root.current?.querySelector<HTMLButtonElement>(`.rgl-shell__${open} button[data-sheet-close]`)?.focus({ preventScroll: true });
       const onKey = (e: KeyboardEvent) => {
         if (e.key === "Escape" && !e.defaultPrevented) setOpen(null);
       };
@@ -160,7 +162,7 @@ export function Shell({
               onChange={(next) => setOpen(next as Region | null)}
               orientation="horizontal"
               expandToggle={false}
-              label="Panels"
+              label={t("shell.panels")}
               primary={sheets.length}
             />
           </div>
@@ -191,6 +193,7 @@ function SheetRegion({
   Tag: "aside" | "div";
   children: ReactNode;
 }) {
+  const t = useT();
   const [owner, setOwner] = useState<string | null>(null);
   const claim = useCallback((id: string) => setOwner((o) => o ?? id), []);
   const release = useCallback((id: string) => setOwner((o) => (o === id ? null : o)), []);
@@ -210,7 +213,8 @@ function SheetRegion({
         <IconButton
           className="rgl-shell__sheetclose"
           size="sm"
-          label={`Close ${label!.toLowerCase()}`}
+          label={t("ui.closeName", { name: label! })}
+          data-sheet-close=""
           icon={<X size={16} aria-hidden="true" />}
           onClick={onClose}
         />

@@ -3,6 +3,7 @@ import type { ReactElement, ReactNode } from "react";
 import { safeHref } from "../catalog/url";
 import { CapIcon } from "./CapIcon";
 import { IconButton } from "./Button";
+import { useT } from "../i18n/I18n";
 
 export interface BannerProps {
   /** "info" (default), "warning" or "critical": the colour and the icon. */
@@ -22,14 +23,16 @@ export interface BannerProps {
 }
 
 const ICONS = { info: Info, warning: AlertTriangle, critical: OctagonAlert };
-const SPOKEN = { info: "Notice", warning: "Warning", critical: "Important" };
+const SPOKEN = { info: "banner.info", warning: "banner.warning", critical: "banner.critical" } as const;
 
 /**
  * A full-width strip of news for everyone on the page: planned maintenance, an outage, a new dataset. A tinted band with
  * an icon, the words, an optional link and close button, centred in the same column as the site bar. It is a named
  * region, not a live one: it is there when the page opens, so it is read in order rather than interrupting.
  */
-export function Banner({ tone = "info", children, link, onDismiss, label = "Announcement", fluid = false, className }: BannerProps): ReactElement {
+export function Banner({ tone = "info", children, link, onDismiss, label: labelGiven, fluid = false, className }: BannerProps): ReactElement {
+  const t = useT();
+  const label = labelGiven ?? t("banner.label");
   const Icon = ICONS[tone];
   return (
     <div
@@ -42,7 +45,7 @@ export function Banner({ tone = "info", children, link, onDismiss, label = "Anno
           <Icon size={18} aria-hidden="true" />
         </CapIcon>
         <p className="rgl-banner__text">
-          <span className="rgl-visually-hidden">{SPOKEN[tone]}: </span>
+          <span className="rgl-visually-hidden">{t(SPOKEN[tone])}: </span>
           {children}
           {link ? (
             <>
@@ -54,7 +57,7 @@ export function Banner({ tone = "info", children, link, onDismiss, label = "Anno
           ) : null}
         </p>
         {onDismiss ? (
-          <IconButton label="Dismiss announcement" icon={<X size={16} aria-hidden="true" />} className="rgl-banner__close" onClick={onDismiss} />
+          <IconButton label={t("banner.dismiss")} icon={<X size={16} aria-hidden="true" />} className="rgl-banner__close" onClick={onDismiss} />
         ) : null}
       </div>
     </div>

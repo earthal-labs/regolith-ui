@@ -12,6 +12,7 @@ import { IconButton } from "../ui/Button";
 import { Checkbox } from "../ui/Choice";
 import { Pagination } from "../ui/Pagination";
 import { SearchBox } from "../ui/SearchBox";
+import { useT } from "../i18n/I18n";
 
 export interface AttributeTableProps {
   /** The id of the catalog collection to use. */
@@ -44,6 +45,7 @@ function long(value: unknown, column?: string): string | undefined {
  * Zoom to any row. A small or medium file is read whole in the browser; a larger one a page at a time.
  */
 export function AttributeTable({ collectionId, pageSize = 25, columns: only, defaultInView = false, maxBytes = 25_000_000, className }: AttributeTableProps) {
+  const t = useT();
   const { map, filters } = usePortolan();
   const [inView, setInView] = useState(defaultInView);
   const data = useFeatureRows(collectionId, { inView, maxBytes });
@@ -93,7 +95,7 @@ export function AttributeTable({ collectionId, pageSize = 25, columns: only, def
   if (!asset)
     return (
       <PanelBox className={classes}>
-        <p className="rgl-muted">No table data.</p>
+        <p className="rgl-muted">{t("table.noData")}</p>
       </PanelBox>
     );
   if (status === "too-big")
@@ -112,7 +114,7 @@ export function AttributeTable({ collectionId, pageSize = 25, columns: only, def
   if (error)
     return (
       <PanelBox className={classes}>
-        <Notice kind="error" title="Couldn't read the data">
+        <Notice kind="error" title={t("data.readFailed")}>
           {error}
         </Notice>
       </PanelBox>
@@ -120,17 +122,17 @@ export function AttributeTable({ collectionId, pageSize = 25, columns: only, def
   if (status !== "ready")
     return (
       <PanelBox className={classes}>
-        <Loader label={`Reading ${collection.title}`} />
+        <Loader label={t("data.reading", { name: collection.title })} />
       </PanelBox>
     );
 
   return (
     <PanelBox className={classes}>
       <div className="rgl-attrtable__toolbar">
-        <SearchBox label="Search rows" placeholder="Search rows" value={query} onChange={setQuery} />
-        <Checkbox label="Only rows in the map view" checked={inView} onChange={setInView} />
+        <SearchBox label={t("table.search")} placeholder={t("table.search")} value={query} onChange={setQuery} />
+        <Checkbox label={t("table.inView")} checked={inView} onChange={setInView} />
         <span className="rgl-muted" role="status">
-          {shown.length.toLocaleString()} of {data.all.length.toLocaleString()} rows{data.filtered ? " (filtered)" : ""}
+          {t(data.filtered ? "table.countFiltered" : "table.count", { shown: shown.length, total: data.all.length })}
         </span>
       </div>
       <RowsTable
@@ -146,7 +148,7 @@ export function AttributeTable({ collectionId, pageSize = 25, columns: only, def
           setSort(dir === 1 ? { column, dir: -1 } : dir === -1 ? null : { column, dir: 1 });
         }}
       />
-      <Pagination className="rgl-attrtable__pages" label="Table pages" page={page} pages={pages} onPage={setPage} />
+      <Pagination className="rgl-attrtable__pages" label={t("table.pages")} page={page} pages={pages} onPage={setPage} />
     </PanelBox>
   );
 }
@@ -166,13 +168,14 @@ interface RowsTableProps {
 
 /** The scrolling table itself: a zoom button and one line per row. */
 function RowsTable({ title, columns, rows, describe, labelColumn, map, sort, onSort, busy }: RowsTableProps) {
+  const t = useT();
   return (
-    <div className="rgl-attrtable__scroll" tabIndex={0} role="region" aria-label={`${title} table`} aria-busy={busy || undefined}>
+    <div className="rgl-attrtable__scroll" tabIndex={0} role="region" aria-label={t("table.region", { name: title })} aria-busy={busy || undefined}>
       <table className="rgl-table">
         <thead>
           <tr>
             <th scope="col">
-              <span className="rgl-visually-hidden">Zoom</span>
+              <span className="rgl-visually-hidden">{t("table.zoom")}</span>
             </th>
             {columns.map((c) => {
               const dir = sort?.column === c ? sort.dir : 0;
@@ -202,7 +205,7 @@ function RowsTable({ title, columns, rows, describe, labelColumn, map, sort, onS
             <tr key={r.id}>
               <td>
                 <IconButton
-                  label={`Zoom to ${labelColumn ? cell(r.props[labelColumn], labelColumn) : `row ${r.id + 1}`}`}
+                  label={labelColumn ? t("table.zoomTo", { name: cell(r.props[labelColumn], labelColumn) }) : t("table.zoomToRow", { row: r.id + 1 })}
                   icon={<Crosshair size={16} aria-hidden="true" />}
                   disabled={!map || !r.bbox}
                   onClick={() => zoomToRow(map, r)}
@@ -223,10 +226,12 @@ function RowsTable({ title, columns, rows, describe, labelColumn, map, sort, onS
 }
 
 function TooBig({ className, bytes }: { className: string; bytes: number | undefined }) {
+  const t = useT();
   return (
     <PanelBox className={className}>
-      <Notice kind="info" title="Too large to open in the browser">
-        {bytes ? `The data file is ${(bytes / 1e6).toFixed(0)} MB. ` : null}Download it from the files list to explore it.
+      <Notice kind="info" title={t("table.tooLarge")}>
+        {bytes ? t("table.tooLargeSize", { size: Math.round(bytes / 1e6) }) + " " : null}
+        {t("table.downloadToExplore")}
       </Notice>
     </PanelBox>
   );
@@ -250,6 +255,7 @@ interface PagedRowsProps {
  * can't serve ranges, it falls back to the download notice.
  */
 function PagedRows({ className, title, href, size, pageSize, columns: only, describe, maxBytes }: PagedRowsProps) {
+  const t = useT();
   const { map } = usePortolan();
   const [pager, setPager] = useState<ParquetPager | null>(null);
   const [failed, setFailed] = useState(false);
@@ -289,7 +295,7 @@ function PagedRows({ className, title, href, size, pageSize, columns: only, desc
   if (error)
     return (
       <PanelBox className={className}>
-        <Notice kind="error" title="Couldn't read the data">
+        <Notice kind="error" title={t("data.readFailed")}>
           {error}
         </Notice>
       </PanelBox>
@@ -297,7 +303,7 @@ function PagedRows({ className, title, href, size, pageSize, columns: only, desc
   if (!pager || !rows)
     return (
       <PanelBox className={className}>
-        <Loader label={`Reading ${title}`} />
+        <Loader label={t("data.reading", { name: title })} />
       </PanelBox>
     );
   const columns = only ?? pager.columns;
@@ -306,12 +312,12 @@ function PagedRows({ className, title, href, size, pageSize, columns: only, desc
     <PanelBox className={`${className} rgl-attrtable--paged`}>
       <div className="rgl-attrtable__toolbar">
         <span className="rgl-muted" role="status">
-          Rows {(start + 1).toLocaleString()}–{end.toLocaleString()} of {pager.numRows.toLocaleString()}
+          {t("table.rows", { from: start + 1, to: end, total: pager.numRows })}
         </span>
-        <span className="rgl-muted">Large file: read one page at a time. Download it to search or sort.</span>
+        <span className="rgl-muted">{t("table.paged")}</span>
       </div>
       <RowsTable title={title} columns={columns} rows={rows} describe={describe} labelColumn={guessLabelColumn(columns)} map={map} busy={loading} />
-      <Pagination className="rgl-attrtable__pages" label="Table pages" page={page} pages={Math.ceil(pager.numRows / pageSize)} onPage={setPage} />
+      <Pagination className="rgl-attrtable__pages" label={t("table.pages")} page={page} pages={Math.ceil(pager.numRows / pageSize)} onPage={setPage} />
     </PanelBox>
   );
 }

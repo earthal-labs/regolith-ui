@@ -119,6 +119,8 @@ export {
   agoLabel,
   freshnessLabel,
   FACET_TITLES,
+  FACET_KEYS,
+  kindLabel,
 } from "./catalog/discovery";
 export type { CatalogSort, DatasetFacts, DatasetKind, DiscoverOptions, FacetKey, FacetOption, FacetSelection } from "./catalog/discovery";
 export { BUILT_IN_ROLES, privilegesOf, can, canEditItem, canManageGroup, rolesWithin, shareLevels, widerAccess, accessLabel } from "./portal/privileges";
@@ -167,3 +169,11 @@ export {
 export type { WebMap, WebMapLayer, WebMapView, WebMapRecord } from "./catalog/webmap";
 export { createHttpWebMaps, createMemoryWebMaps } from "./webmap/adapter";
 export type { WebMapAdapter, HttpWebMapsOptions, MemoryWebMapsOptions } from "./webmap/adapter";
+
+// Interface text: the English messages, the message syntax and a translate function for code outside React.
+export { translate, english } from "./i18n/core";
+export type { Messages, Translate } from "./i18n/core";
+export { formatMessage } from "./i18n/format";
+export type { MessageValues } from "./i18n/format";
+export { en as englishMessages } from "./i18n/messages";
+export type { MessageKey } from "./i18n/messages";

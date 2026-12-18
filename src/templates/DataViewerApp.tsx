@@ -12,7 +12,7 @@ import { CollectionInfo } from "../data/CollectionInfo";
 import { FeatureFilter } from "../data/FeatureFilter";
 import { Panel } from "../layout/Panel";
 import { Shell } from "../layout/Shell";
-import { AppHeader, AppProviders, type AppBaseProps } from "./AppFrame";
+import { AppHeader, AppProviders, Translated, type AppBaseProps } from "./AppFrame";
 import { Tabs } from "../layout/Tabs";
 
 export interface DataViewerAppProps extends AppBaseProps {
@@ -34,34 +34,38 @@ function Header({ collectionId, title, subtitle, logo }: Pick<DataViewerAppProps
 export function DataViewerApp({ collectionId, title, subtitle, logo, bounds, ...data }: DataViewerAppProps): ReactElement {
   return (
     <AppProviders {...data} initialVisible={[collectionId]}>
-      <Shell
-        header={<Header collectionId={collectionId} title={title} subtitle={subtitle} logo={logo} />}
-        startLabel="Filter"
-        startIcon={ListFilter}
-        bottomLabel="Data"
-        bottomIcon={Table2}
-        start={
-          <Panel heading="Filter">
-            <FeatureFilter collectionId={collectionId} />
-          </Panel>
-        }
-        bottom={
-          <Tabs
-            label="Data"
-            tabs={[
-              { id: "table", label: "Table", content: <AttributeTable collectionId={collectionId} defaultInView /> },
-              { id: "details", label: "Details", content: <CollectionInfo collectionId={collectionId} headingLevel={2} /> },
-              { id: "downloads", label: "Downloads", content: <DownloadPanel collectionIds={[collectionId]} inView={false} headingLevel={2} /> },
-            ]}
-          />
-        }
-      >
-        <Map label="Data map" bounds={bounds}>
-          <CollectionLayer collectionId={collectionId} />
-          <FeatureInfo />
-          <MapLegend />
-        </Map>
-      </Shell>
+      <Translated>
+        {(t) => (
+          <Shell
+            header={<Header collectionId={collectionId} title={title} subtitle={subtitle} logo={logo} />}
+            startLabel={t("app.filter")}
+            startIcon={ListFilter}
+            bottomLabel={t("item.data")}
+            bottomIcon={Table2}
+            start={
+              <Panel heading={t("app.filter")}>
+                <FeatureFilter collectionId={collectionId} />
+              </Panel>
+            }
+            bottom={
+              <Tabs
+                label={t("item.data")}
+                tabs={[
+                  { id: "table", label: t("markdown.table"), content: <AttributeTable collectionId={collectionId} defaultInView /> },
+                  { id: "details", label: t("item.details"), content: <CollectionInfo collectionId={collectionId} headingLevel={2} /> },
+                  { id: "downloads", label: t("app.downloads"), content: <DownloadPanel collectionIds={[collectionId]} inView={false} headingLevel={2} /> },
+                ]}
+              />
+            }
+          >
+            <Map label={t("app.dataMap")} bounds={bounds}>
+              <CollectionLayer collectionId={collectionId} />
+              <FeatureInfo />
+              <MapLegend />
+            </Map>
+          </Shell>
+        )}
+      </Translated>
     </AppProviders>
   );
 }

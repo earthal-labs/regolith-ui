@@ -11,6 +11,8 @@ import { Chip } from "../ui/Chip";
 import { RadioGroup } from "../ui/Choice";
 import { Select } from "../ui/Select";
 import { TextField } from "../ui/TextField";
+import { useT } from "../i18n/I18n";
+import type { MessageKey } from "../i18n/messages";
 
 export interface FeatureFilterProps {
   /** Filter this collection. Without it, the person picks one of the visible vector collections. */
@@ -19,18 +21,19 @@ export interface FeatureFilterProps {
   className?: string;
 }
 
-const OP_LABELS: Record<FilterCondition["op"], string> = {
-  "==": "is",
-  "!=": "is not",
-  contains: "contains",
-  ">": "greater than",
-  ">=": "at least",
-  "<": "less than",
-  "<=": "at most",
+const OP_LABELS: Record<FilterCondition["op"], MessageKey> = {
+  "==": "filter.is",
+  "!=": "filter.isNot",
+  contains: "filter.contains",
+  ">": "filter.gt",
+  ">=": "filter.gte",
+  "<": "filter.lt",
+  "<=": "filter.lte",
 };
 
 /** Build attribute filters ("STATE_NAME is Kansas", "ALAND greater than 1000000") from the catalog's column list. */
 export function FeatureFilter({ collectionId, className }: FeatureFilterProps) {
+  const t = useT();
   const { visible, getCollection, setFilter } = usePortolan();
   const vectorVisible = visible.filter((id) => {
     const c = getCollection(id);
@@ -66,7 +69,7 @@ export function FeatureFilter({ collectionId, className }: FeatureFilterProps) {
   if (!collection) {
     return (
       <PanelBox className={["rgl-filter", className].filter(Boolean).join(" ")}>
-        <EmptyState compact icon={<Filter size={22} />} heading="Nothing to filter" headingLevel={3} />
+        <EmptyState compact icon={<Filter size={22} />} heading={t("filter.nothing")} headingLevel={3} />
       </PanelBox>
     );
   }
@@ -76,7 +79,7 @@ export function FeatureFilter({ collectionId, className }: FeatureFilterProps) {
       {!collectionId && vectorVisible.length > 1 ? (
         <Select
           size="sm"
-          label="Layer"
+          label={t("filter.layer")}
           value={target ?? ""}
           onChange={setPicked}
           options={vectorVisible.map((id) => ({ value: id, label: getCollection(id)?.title ?? id }))}
@@ -96,17 +99,24 @@ export function FeatureFilter({ collectionId, className }: FeatureFilterProps) {
       >
         <Select
           size="sm"
-          label="Column"
+          label={t("chart.column")}
           value={col?.name ?? ""}
           onChange={setColumn}
           options={columns.map((c) => ({ value: c.name, label: c.title?.trim() || c.name }))}
         />
         <div className="rgl-filter__row">
-          <Select size="sm" label="Condition" value={op} onChange={setOp} options={ops.map((o) => ({ value: o, label: OP_LABELS[o] }))} />
-          <TextField size="sm" label="Value" type={numeric ? "number" : "text"} inputMode={numeric ? "decimal" : undefined} value={value} onChange={setValue} />
+          <Select size="sm" label={t("filter.condition")} value={op} onChange={setOp} options={ops.map((o) => ({ value: o, label: t(OP_LABELS[o]) }))} />
+          <TextField
+            size="sm"
+            label={t("filter.value")}
+            type={numeric ? "number" : "text"}
+            inputMode={numeric ? "decimal" : undefined}
+            value={value}
+            onChange={setValue}
+          />
         </div>
         <Button type="submit" disabled={!col || value.trim() === ""}>
-          Add condition
+          {t("filter.add")}
         </Button>
       </form>
 
@@ -116,18 +126,18 @@ export function FeatureFilter({ collectionId, className }: FeatureFilterProps) {
             <RadioGroup
               inline
               className="rgl-filter__match"
-              label="Show features that match"
+              label={t("filter.match")}
               value={state.match}
               onChange={(m) => update({ ...state, match: m })}
               options={[
-                { value: "all", label: "all conditions" },
-                { value: "any", label: "any condition" },
+                { value: "all", label: t("filter.all") },
+                { value: "any", label: t("filter.any") },
               ]}
             />
           ) : null}
-          <ul className="rgl-filter__conditions" aria-label="Active conditions">
+          <ul className="rgl-filter__conditions" aria-label={t("filter.active")}>
             {state.conditions.map((c, i) => {
-              const text = `${c.column} ${OP_LABELS[c.op]} ${c.value}`;
+              const text = `${c.column} ${t(OP_LABELS[c.op])} ${c.value}`;
               return (
                 <li key={i}>
                   <Chip onRemove={() => update({ ...state, conditions: state.conditions.filter((_, j) => j !== i) })}>{text}</Chip>
@@ -136,7 +146,7 @@ export function FeatureFilter({ collectionId, className }: FeatureFilterProps) {
             })}
           </ul>
           <Button variant="quiet" onClick={() => update({ conditions: [], match: state.match })}>
-            Clear all
+            {t("filter.clearAll")}
           </Button>
         </>
       ) : null}

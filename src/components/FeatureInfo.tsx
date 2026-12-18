@@ -13,6 +13,7 @@ import { PHONE_SHEET_EVENT } from "../ui/phoneSheet";
 import { FeatureTimeline } from "./FeatureTimeline";
 import { joinedValuesAt, useJoinTable } from "./useTableJoin";
 import { IconButton } from "../ui/Button";
+import { useT } from "../i18n/I18n";
 
 export interface FeatureInfoProps {
   /** Most attributes to list. Default 20. */
@@ -59,6 +60,7 @@ export function featureSummary(
  */
 export function FeatureInfo({ maxRows = 20, render, timeline = true }: FeatureInfoProps): ReactElement | null {
   const { map, getCollection, activeTool, joins, time } = usePortolan();
+  const t = useT();
   const [picked, setPicked] = useState<{ feature: MapGeoJSONFeature; lngLat: maplibregl.LngLat } | null>(null);
   // A timed join's values follow the slider while the popup is open, instead of staying at the time it was clicked.
   const pickedJoin = picked ? joins[collectionOf(picked.feature) ?? ""] : undefined;
@@ -151,11 +153,11 @@ export function FeatureInfo({ maxRows = 20, render, timeline = true }: FeatureIn
       <div className="rgl-feature__head">
         <div className="rgl-feature__heading">
           <p className="rgl-feature__title" id={titleId}>
-            {name ?? collection?.title ?? "Feature"}
+            {name ?? collection?.title ?? t("feature.title")}
           </p>
           {name !== undefined && collection ? <p className="rgl-feature__sub">{collection.title}</p> : null}
         </div>
-        <IconButton label="Close" icon={<X size={18} aria-hidden="true" />} className="rgl-feature__close" onClick={close} />
+        <IconButton label={t("ui.close")} icon={<X size={18} aria-hidden="true" />} className="rgl-feature__close" onClick={close} />
       </div>
       <div className="rgl-feature__body">
         <table className="rgl-feature__table">
@@ -169,7 +171,7 @@ export function FeatureInfo({ maxRows = 20, render, timeline = true }: FeatureIn
                     {columnLabel(column, key)}
                   </th>
                   <td>
-                    {formatValue(value, key)}
+                    {formatValue(value, key, t)}
                     {unit}
                   </td>
                 </tr>
@@ -182,7 +184,7 @@ export function FeatureInfo({ maxRows = 20, render, timeline = true }: FeatureIn
             collectionId={collectionId}
             featureKey={featureKey}
             unit={timeColumn ? columns.get(timeColumn)?.unit : undefined}
-            heading={timeColumn ? `${columnLabel(columns.get(timeColumn), timeColumn)} over time` : undefined}
+            heading={timeColumn ? t("feature.overTime", { column: columnLabel(columns.get(timeColumn), timeColumn) }) : undefined}
           />
         ) : null}
       </div>

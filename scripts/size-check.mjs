@@ -14,17 +14,19 @@ const external = /^(react|react-dom|maplibre-gl|pmtiles|hyparquet|hyparquet-comp
 // dependencies and not counted). Set with a little headroom over v0.53.0. Raise one only with a reason in the PR.
 // Splitting the time and wind layers into lazy chunks was tried and made things worse: the chunks import each other,
 // and a page with one Button then pulled in 45 kB.
+// v0.64.0 raised the map and explorer budgets by the English interface text (about 7 kB), which every translated
+// component shares; the other languages load on their own when shown and aren't counted.
 const apps = [
   { name: "one button", code: `import { Button } from "@earthal-labs/regolith-ui"; export const x = Button;`, budget: 2 },
   {
     name: "map with catalog layers",
     code: `import { PortolanProvider, Map, CatalogLayers, Legend } from "@earthal-labs/regolith-ui"; export const x = [PortolanProvider, Map, CatalogLayers, Legend];`,
-    budget: 65,
+    budget: 72,
   },
   {
     name: "catalog explorer template",
     code: `import { CatalogExplorerApp } from "@earthal-labs/regolith-ui"; export const x = CatalogExplorerApp;`,
-    budget: 120,
+    budget: 128,
   },
   { name: "headless core", code: `import { loadCatalog } from "@earthal-labs/regolith-ui/core"; export const x = loadCatalog;`, budget: 5 },
 ];
@@ -53,8 +55,9 @@ try {
       },
     });
     const chunks = (Array.isArray(out) ? out : [out]).flatMap((o) => o.output).filter((f) => f.type === "chunk");
-    // The GeoTIFF worker loads only when a COG is drawn; it isn't part of the first download.
-    const first = chunks.filter((c) => !c.fileName.includes("tiffWorker"));
+    // The GeoTIFF worker loads only when a COG is drawn, and an interface language pack only when that language is
+    // shown (one at a time): neither is part of the first download.
+    const first = chunks.filter((c) => !c.fileName.includes("tiffWorker") && !(c.isDynamicEntry && /^(de|fr|es)\b/.test(c.name)));
     const kb = first.reduce((sum, c) => sum + gzipSync(c.code).length, 0) / 1024;
     const ok = kb <= app.budget;
     if (!ok) failed = true;

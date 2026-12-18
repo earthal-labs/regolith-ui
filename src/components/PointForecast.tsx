@@ -10,6 +10,7 @@ import { EmptyState } from "../ui/Skeleton";
 import { frameHrefs } from "./AnimatedRasterLayer";
 import { dayMidpoint } from "./FeatureTimeline";
 import { IconButton, Button } from "../ui/Button";
+import { useI18n, useT } from "../i18n/I18n";
 
 export interface PointForecastProps {
   /**
@@ -62,10 +63,12 @@ export function PointForecast({
   point: controlled,
   onPointChange,
   marker = true,
-  heading = "Forecast here",
+  heading: headingGiven,
   className,
 }: PointForecastProps): ReactElement {
   const { map, visible, getItems, getCollection, titleOf, fetch, timeSummary, time, setTime } = usePortolan();
+  const t = useT();
+  const heading = headingGiven ?? t("forecast.heading");
   const [clicked, setClicked] = useState<[number, number] | null>(null);
   const point = controlled !== undefined ? controlled : clicked;
   const [series, setSeries] = useState<Series[]>([]);
@@ -136,7 +139,7 @@ export function PointForecast({
   if (!point) {
     return (
       <div className={cls}>
-        <EmptyState compact icon={<MapPin size={18} />} heading="Click the map" />
+        <EmptyState compact icon={<MapPin size={18} />} heading={t("forecast.click")} />
       </div>
     );
   }
@@ -146,13 +149,13 @@ export function PointForecast({
         <div>
           <h3 className="rgl-pointcast__title">{heading}</h3>
           <p className="rgl-pointcast__where">
-            {coord(point[1], "N", "S")}, {coord(point[0], "E", "W")}
+            {coord(point[1], t("coord.n"), t("coord.s"))}, {coord(point[0], t("coord.e"), t("coord.w"))}
           </p>
         </div>
-        <IconButton label="Close forecast" icon={<X size={16} aria-hidden="true" />} onClick={close} />
+        <IconButton label={t("forecast.close")} icon={<X size={16} aria-hidden="true" />} onClick={close} />
       </header>
       {series.length > 0 && shown.length === 0 && series.every((s) => s.status === "empty") ? (
-        <p className="rgl-pointcast__none">No time series has data here.</p>
+        <p className="rgl-pointcast__none">{t("forecast.none")}</p>
       ) : null}
       {shown.map((s) => (
         <SeriesChart key={s.id} series={s} time={time} onPick={setTime} />
@@ -163,9 +166,10 @@ export function PointForecast({
 
 function SeriesChart({ series, time, onPick }: { series: Series; time: string | null; onPick: (time: string) => void }): ReactElement {
   const id = useId();
+  const { t, locale } = useI18n();
   const times = useMemo(() => series.values.map((v) => v.time), [series.values]);
   const scale = useMemo(() => timeScale(times), [times]);
-  const label = (iso: string) => shortTime(iso, { scale });
+  const label = (iso: string) => shortTime(iso, { scale, locale });
   const pick = (iso: string) => onPick(scale === "date" ? dayMidpoint(iso) : iso);
   const current = times.length ? stepIndexAt(times, time) : -1;
   const now = current >= 0 ? series.values[current]?.value : null;
@@ -201,7 +205,7 @@ function SeriesChart({ series, time, onPick }: { series: Series; time: string | 
       <figcaption id={`${id}-cap`} className="rgl-pointcast__name">
         <span>{series.title}</span>
         <span className="rgl-pointcast__now" aria-live="polite">
-          {series.status === "loading" ? "Reading…" : now !== null && now !== undefined ? `${formatFigure(now)}${unit}` : "No data"}
+          {series.status === "loading" ? t("forecast.reading") : now !== null && now !== undefined ? `${formatFigure(now)}${unit}` : t("legend.noData")}
         </span>
       </figcaption>
       {series.status !== "empty" ? (
@@ -232,11 +236,11 @@ function SeriesChart({ series, time, onPick }: { series: Series; time: string | 
             )}
           </div>
           <details className="rgl-pointcast__values">
-            <summary>All values</summary>
+            <summary>{t("forecast.all")}</summary>
             <table className="rgl-chart__table">
               <thead className="rgl-visually-hidden">
                 <tr>
-                  <th scope="col">Time</th>
+                  <th scope="col">{t("time.label")}</th>
                   <th scope="col">{series.title}</th>
                 </tr>
               </thead>
@@ -249,7 +253,7 @@ function SeriesChart({ series, time, onPick }: { series: Series; time: string | 
                         size="sm"
                         className="rgl-timeline__pick"
                         onClick={() => pick(v.time)}
-                        aria-label={`Show ${label(v.time)} on the map`}
+                        aria-label={t("time.showOnMap", { time: label(v.time) })}
                       >
                         {label(v.time)}
                       </Button>

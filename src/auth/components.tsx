@@ -8,6 +8,7 @@ import { ConfirmDialog } from "../ui/ConfirmDialog";
 import { useOptionalPortal } from "../portal/PortalContext";
 import type { Privilege } from "../portal/types";
 import { Button } from "../ui/Button";
+import { useT } from "../i18n/I18n";
 
 /** Shows its children only to a signed-in user. */
 export function SignedIn({ children }: { children?: ReactNode }) {
@@ -66,6 +67,7 @@ export interface UserMenuProps {
  * provider, the portal's member (a `<PortalProvider>`) is shown with your entries and no Sign out.
  */
 export function UserMenu({ items = [], signOut = true }: UserMenuProps) {
+  const t = useT();
   const auth = useAuth();
   const portal = useOptionalPortal();
   // Sign out asks first, as it does on the Account page.
@@ -74,7 +76,7 @@ export function UserMenu({ items = [], signOut = true }: UserMenuProps) {
   if (auth && (auth.status === "signed-out" || !auth.user)) {
     return (
       <Button onClick={auth.signIn} icon={<LogIn size={16} aria-hidden="true" />}>
-        Sign in
+        {t("app.signIn")}
       </Button>
     );
   }
@@ -82,12 +84,12 @@ export function UserMenu({ items = [], signOut = true }: UserMenuProps) {
   if (!auth?.user && !self) return null;
   const name = displayName(self, auth?.user);
   const picture = self?.imageUrl ?? auth?.user?.imageUrl;
-  const entries = auth && signOut ? [...items, { label: "Sign out", onSelect: () => setAsking(true) }] : items;
+  const entries = auth && signOut ? [...items, { label: t("app.signOut"), onSelect: () => setAsking(true) }] : items;
   if (!entries.length) return null;
   return (
     <>
       <Dropdown
-        label={`Account: ${name}`}
+        label={t("site.accountOf", { name })}
         triggerVariant="none"
         triggerClassName="rgl-avatar-button"
         labelAsText
@@ -95,8 +97,14 @@ export function UserMenu({ items = [], signOut = true }: UserMenuProps) {
         items={[{ group: name, items: entries }]}
       />
       {auth && signOut ? (
-        <ConfirmDialog open={asking} onClose={() => setAsking(false)} heading="Sign out?" confirmLabel="Sign out" onConfirm={() => auth.signOut()}>
-          <p>You&rsquo;ll need to sign in again to see your content and groups on this device.</p>
+        <ConfirmDialog
+          open={asking}
+          onClose={() => setAsking(false)}
+          heading={t("app.signOutQ")}
+          confirmLabel={t("app.signOut")}
+          onConfirm={() => auth.signOut()}
+        >
+          <p>{t("app.youllNeedToSign")}</p>
         </ConfirmDialog>
       ) : null}
     </>
@@ -113,12 +121,13 @@ export interface AccessBadgeProps {
  * nothing for public collections, and nothing for ones the user can't open: those must not be shown at all.
  */
 export function AccessBadge({ collection }: AccessBadgeProps) {
+  const t = useT();
   const auth = useAuth();
   if (collectionAccess(collection).level === "public" || !canAccess(collection, auth?.user)) return null;
   return (
     <span className="rgl-badge">
       <Lock size={12} aria-hidden="true" />
-      Restricted
+      {t("app.restricted")}
     </span>
   );
 }

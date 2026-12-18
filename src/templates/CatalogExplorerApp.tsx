@@ -37,6 +37,7 @@ import { EmptyState } from "../ui/Skeleton";
 import { WebMapSavePanel, WebMapTitle } from "../webmap/SaveMap";
 import { useWebMapSession, WebMapSessionProvider } from "../webmap/session";
 import { MapLayersPanel } from "../webmap/AddData";
+import { useT } from "../i18n/I18n";
 
 export interface CatalogExplorerAppProps extends AppBaseProps {
   /** Collections shown at start, in draw order (bottom first). Default: the catalog's `"regolith:viewer".visible`. */
@@ -101,8 +102,9 @@ export interface CatalogExplorerAppProps extends AppBaseProps {
 }
 
 function LayerDetails() {
+  const t = useT();
   const { visible, getCollection } = usePortolan();
-  if (visible.length === 0) return <EmptyState compact icon={<Info size={22} />} heading="No layers on" headingLevel={3} />;
+  if (visible.length === 0) return <EmptyState compact icon={<Info size={22} />} heading={t("legend.empty")} headingLevel={3} />;
   return <div className="rgl-stack">{[...visible].reverse().map((id) => (getCollection(id) ? <CollectionInfo key={id} collectionId={id} /> : null))}</div>;
 }
 
@@ -255,6 +257,7 @@ function Explorer({
   notificationsHref,
   settingsHref,
 }: Omit<CatalogExplorerAppProps, "catalogUrl" | "initialVisible" | "extraTools"> & { syncUrl: boolean; hoverInfo: boolean; extraTools: ActionItem[] }) {
+  const t = useT();
   const { catalog, status } = usePortolan();
   const session = useWebMapSession();
   const siteMap = useSiteFeatured()?.map;
@@ -263,15 +266,15 @@ function Explorer({
   const header = { export: true, share: true, ...config.header, ...headerActions };
   const choices = session ? session.layers : (layerChoices ?? config.layers);
   const panels: Record<ViewerTool, ActionItem> = {
-    catalog: { id: "catalog", label: "Data", icon: ListTree, content: <CatalogBrowser showTitle={false} headingLevel={2} /> },
-    legend: { id: "legend", label: "Legend", icon: LayoutList, content: <Legend /> },
-    layers: { id: "layers", label: "Layers", icon: Layers, content: session ? <MapLayersPanel /> : <LayerList choices={choices} /> },
-    details: { id: "details", label: "Details", icon: Info, content: <LayerDetails /> },
-    filter: { id: "filter", label: "Filter", icon: Filter, content: <FeatureFilter /> },
-    downloads: { id: "downloads", label: "Downloads", icon: Download, content: <DownloadPanel /> },
-    bookmarks: { id: "bookmarks", label: "Bookmarks", icon: Bookmark, content: <Bookmarks bookmarks={config.bookmarks ?? bookmarks} /> },
-    basemap: { id: "basemap", label: "Basemap", icon: MapIcon, content: <BasemapGallery options={basemaps} /> },
-    measure: { id: "measure", label: "Measure", icon: Ruler, content: <Measure key={siteMap?.units ?? "metric"} units={siteMap?.units} /> },
+    catalog: { id: "catalog", label: t("item.data"), icon: ListTree, content: <CatalogBrowser showTitle={false} headingLevel={2} /> },
+    legend: { id: "legend", label: t("legend.label"), icon: LayoutList, content: <Legend /> },
+    layers: { id: "layers", label: t("layers.label"), icon: Layers, content: session ? <MapLayersPanel /> : <LayerList choices={choices} /> },
+    details: { id: "details", label: t("item.details"), icon: Info, content: <LayerDetails /> },
+    filter: { id: "filter", label: t("app.filter"), icon: Filter, content: <FeatureFilter /> },
+    downloads: { id: "downloads", label: t("app.downloads"), icon: Download, content: <DownloadPanel /> },
+    bookmarks: { id: "bookmarks", label: t("app.bookmarks"), icon: Bookmark, content: <Bookmarks bookmarks={config.bookmarks ?? bookmarks} /> },
+    basemap: { id: "basemap", label: t("basemap.label"), icon: MapIcon, content: <BasemapGallery options={basemaps} /> },
+    measure: { id: "measure", label: t("measure.label"), icon: Ruler, content: <Measure key={siteMap?.units ?? "metric"} units={siteMap?.units} /> },
   };
   // A map's own tool list wins in a map viewer; elsewhere the app's props win over the catalog.
   // A map viewer opens on the map's own layers, with "Add data" there; the whole catalog isn't on show.
@@ -283,7 +286,7 @@ function Explorer({
     .sort((a, b) => GROUP_RANK[TOOL_GROUP[a]] - GROUP_RANK[TOOL_GROUP[b]])
     .map((t): ActionItem => ({ ...panels[t], group: TOOL_GROUP[t], end: TOOL_GROUP[t] === "end" }));
   const save: ActionItem[] = session
-    ? [{ id: "save", label: "Save", icon: Save, content: <WebMapSavePanel newMapHref={mapHome} />, group: "end", end: true }]
+    ? [{ id: "save", label: t("form.save"), icon: Save, content: <WebMapSavePanel newMapHref={mapHome} />, group: "end", end: true }]
     : [];
   const items = [...grouped.filter((i) => !i.end), ...extraTools, ...grouped.filter((i) => i.end), ...save];
   // Five tabs fit a phone, so short sets skip the More menu.
@@ -297,7 +300,7 @@ function Explorer({
       <ActionPanels
         key={items.map((i) => i.id).join()}
         items={items}
-        label="Map tools"
+        label={t("app.mapTools")}
         primary={items.length <= 5 ? items.length : 3}
         // Phones start with every panel closed (ActionPanels' own default); wide screens open the first panel, Layers.
       />
@@ -305,8 +308,8 @@ function Explorer({
   const actions =
     header.export || (syncUrl && header.share) || embedUrl ? (
       <>
-        {header.export ? <ExportImage label="Export" /> : null}
-        {syncUrl && header.share ? <ShareButton label="Share" /> : null}
+        {header.export ? <ExportImage label={t("app.export")} /> : null}
+        {syncUrl && header.share ? <ShareButton label={t("app.share")} /> : null}
         {embedUrl ? <EmbedButton embedUrl={embedUrl} /> : null}
       </>
     ) : undefined;
@@ -355,7 +358,7 @@ function Explorer({
       {/* Outside the map, which renders its children only once the basemap has loaded: links restore layers at once. */}
       {urlSync}
       <MapDefaults basemaps={basemaps} />
-      <Map label="Catalog map">
+      <Map label={t("app.catalogMap")}>
         <CatalogLayers />
         <FeatureInfo />
         <MapLoading />
@@ -365,14 +368,14 @@ function Explorer({
         </MapOverlay>
         {session && (session.status === "missing" || session.status === "error") ? (
           <MapOverlay position="top-left">
-            <Notice kind={session.status === "error" ? "error" : "warning"} title={session.status === "error" ? "The map couldn't be opened" : "Map not found"}>
-              <p>{session.status === "error" ? session.error : "It may have been deleted, or it isn't shared with you."}</p>
+            <Notice kind={session.status === "error" ? "error" : "warning"} title={session.status === "error" ? t("app.mapOpenFailed") : t("app.mapNotFound")}>
+              <p>{session.status === "error" ? session.error : t("app.mapNotFoundText")}</p>
             </Notice>
           </MapOverlay>
         ) : session && session.missing.length && session.canSave ? (
           <MapOverlay position="top-left">
-            <Notice kind="warning" title={session.missing.length === 1 ? "A layer is missing" : `${session.missing.length} layers are missing`}>
-              <p>The catalog no longer has them, or they aren&rsquo;t shared with you. Saving leaves them out.</p>
+            <Notice kind="warning" title={t("app.layersMissing", { n: session.missing.length })}>
+              <p>{t("app.theCatalogNoLonger")}</p>
             </Notice>
           </MapOverlay>
         ) : null}

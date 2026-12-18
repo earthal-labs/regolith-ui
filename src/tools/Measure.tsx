@@ -7,6 +7,7 @@ import { formatArea, formatDistance, pathLength, ringArea } from "../catalog/geo
 import { usePortolan } from "../context/PortolanContext";
 import { EmptyState } from "../ui/Skeleton";
 import { Button } from "../ui/Button";
+import { useI18n } from "../i18n/I18n";
 
 export interface MeasureProps {
   /** Units at start; the person can switch. Default "metric". */
@@ -21,6 +22,7 @@ const COLOR = "#c2410c";
 /** Measure a distance or an area by clicking points on the map. */
 export function Measure({ units: initialUnits = "metric", className }: MeasureProps) {
   const { map, setActiveTool } = usePortolan();
+  const { t, locale } = useI18n();
   const [mode, setMode] = useState<"distance" | "area" | null>(null);
   const [points, setPoints] = useState<[number, number][]>([]);
   const [units, setUnits] = useState(initialUnits);
@@ -95,9 +97,14 @@ export function Measure({ units: initialUnits = "metric", className }: MeasurePr
 
   const result = useMemo(() => {
     if (mode === "area")
-      return points.length > 2 ? `${formatArea(ringArea(points), units)} (perimeter ${formatDistance(pathLength([...points, points[0]!]), units)})` : null;
-    return points.length > 1 ? formatDistance(pathLength(points), units) : null;
-  }, [points, mode, units]);
+      return points.length > 2
+        ? t("measure.area", {
+            area: formatArea(ringArea(points), units, locale),
+            perimeter: formatDistance(pathLength([...points, points[0]!]), units, locale),
+          })
+        : null;
+    return points.length > 1 ? formatDistance(pathLength(points), units, locale) : null;
+  }, [points, mode, units, t, locale]);
 
   const start = (m: "distance" | "area") => {
     setPoints([]);
@@ -114,7 +121,7 @@ export function Measure({ units: initialUnits = "metric", className }: MeasurePr
       onClick={() => start(m)}
       icon={m === "distance" ? <Spline size={16} aria-hidden="true" /> : <SquareDashed size={16} aria-hidden="true" />}
     >
-      {m === "distance" ? "Distance" : "Area"}
+      {m === "distance" ? t("measure.distance") : t("measure.areaLabel")}
     </Button>
   );
 
@@ -125,10 +132,10 @@ export function Measure({ units: initialUnits = "metric", className }: MeasurePr
         <EmptyState
           compact
           icon={<Ruler size={22} />}
-          heading="Distance or area"
+          heading={t("measure.heading")}
           headingLevel={3}
           action={
-            <div className="rgl-measure__start" role="group" aria-label="Measure">
+            <div className="rgl-measure__start" role="group" aria-label={t("measure.label")}>
               {modeButton("distance", true)}
               {modeButton("area", true)}
             </div>
@@ -140,28 +147,28 @@ export function Measure({ units: initialUnits = "metric", className }: MeasurePr
 
   return (
     <PanelBox className={["rgl-measure", className].filter(Boolean).join(" ")}>
-      <div className="rgl-measure__modes" role="group" aria-label="Measure">
+      <div className="rgl-measure__modes" role="group" aria-label={t("measure.label")}>
         {modeButton("distance", false)}
         {modeButton("area", false)}
       </div>
       <p className={result ? "rgl-measure__result" : "rgl-muted"} aria-live="polite">
-        {result ?? `Click the map to add points${mode === "area" ? " (three or more)" : ""}.`}
+        {result ?? (mode === "area" ? t("measure.hintArea") : t("measure.hint"))}
       </p>
       <Select
         size="sm"
-        label="Units"
+        label={t("measure.units")}
         value={units}
         onChange={setUnits}
         options={[
-          { value: "metric", label: "Metric" },
-          { value: "imperial", label: "Imperial" },
+          { value: "metric", label: t("measure.metric") },
+          { value: "imperial", label: t("measure.imperial") },
         ]}
       />
       <div className="rgl-measure__actions">
         <Button variant="quiet" onClick={() => setPoints([])} disabled={points.length === 0}>
-          Clear
+          {t("catalog.clear")}
         </Button>
-        <Button onClick={done}>Done</Button>
+        <Button onClick={done}>{t("ui.done")}</Button>
       </div>
     </PanelBox>
   );

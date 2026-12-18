@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { CapIcon } from "../ui/CapIcon";
 import { Skeleton } from "../ui/Skeleton";
 import { Button } from "../ui/Button";
+import { useT } from "../i18n/I18n";
 
 export interface NoticeProps {
   /** Its colour and icon. Default "info". */
@@ -23,6 +24,7 @@ const ICONS = { info: Info, success: CheckCircle2, warning: AlertTriangle, error
 
 /** An inline message: information, success, a warning or an error. */
 export function Notice({ kind = "info", title, announce = true, onDismiss, children, className }: NoticeProps) {
+  const t = useT();
   const Icon = ICONS[kind];
   const role = !announce ? undefined : kind === "error" ? "alert" : "status";
   return (
@@ -36,7 +38,7 @@ export function Notice({ kind = "info", title, announce = true, onDismiss, child
       </div>
       {onDismiss ? (
         <Button variant="quiet" onClick={onDismiss}>
-          Dismiss
+          {t("toast.dismiss")}
         </Button>
       ) : null}
     </div>
@@ -63,7 +65,9 @@ export interface LoaderProps {
  * spinner appears only inside a control (a button, a field) or as a short note over a map. Either way the label is
  * announced to screen readers.
  */
-export function Loader({ label = "Loading", variant = "block", lines = 4, className }: LoaderProps) {
+export function Loader({ label: labelGiven, variant = "block", lines = 4, className }: LoaderProps) {
+  const t = useT();
+  const label = labelGiven ?? t("ui.loading");
   if (variant === "block")
     return (
       <div className={["rgl-loader rgl-loader--block", className].filter(Boolean).join(" ")} role="status">

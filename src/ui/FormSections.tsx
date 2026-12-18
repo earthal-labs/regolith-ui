@@ -1,5 +1,6 @@
 import { AlertCircle, ChevronDown } from "lucide-react";
 import { useId, useState, type ElementType, type ReactElement, type ReactNode } from "react";
+import { useT } from "../i18n/I18n";
 
 export interface FormSection {
   id: string;
@@ -29,6 +30,7 @@ export interface FormSectionsProps {
  * person opens only what they want to change.
  */
 export function FormSections({ sections, defaultOpen = null, headingLevel = 3, className }: FormSectionsProps): ReactElement {
+  const t = useT();
   const [open, setOpen] = useState<string | null>(defaultOpen);
   const base = useId();
   const H = `h${headingLevel}` as ElementType;
@@ -45,8 +47,8 @@ export function FormSections({ sections, defaultOpen = null, headingLevel = 3, c
                 <span className="rgl-formsections__title">{s.title}</span>
                 {!on ? (
                   <span className="rgl-formsections__preview">
-                    {s.invalid ? <AlertCircle size={14} aria-label="Needs fixing" /> : null}
-                    <span className="rgl-formsections__previewtext">{s.preview?.trim() || "Not set"}</span>
+                    {s.invalid ? <AlertCircle size={14} aria-label={t("form.needsFixing")} /> : null}
+                    <span className="rgl-formsections__previewtext">{s.preview?.trim() || t("form.notSet")}</span>
                   </span>
                 ) : null}
                 <ChevronDown size={18} aria-hidden="true" className="rgl-formsections__chevron" />

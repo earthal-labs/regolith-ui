@@ -5,6 +5,7 @@ import { usePortolan } from "../context/PortolanContext";
 import { Loader } from "../layout/feedback";
 import { registerProtocols } from "../protocols";
 import type { BBox } from "../catalog/types";
+import { useT } from "../i18n/I18n";
 
 /** OpenFreeMap's light basemap: free, no key, OpenStreetMap data. */
 export const DEFAULT_BASEMAP = "https://tiles.openfreemap.org/styles/positron";
@@ -63,7 +64,7 @@ export function Map({
   center = [-98, 39],
   zoom = 3,
   bounds,
-  label = "Map",
+  label: labelGiven,
   className,
   style,
   options,
@@ -73,6 +74,8 @@ export function Map({
 }: MapProps) {
   const container = useRef<HTMLDivElement>(null);
   const { setMap, setViewBBox, transformRequest, basemap: chosenBasemap, map: liveMap } = usePortolan();
+  const t = useT();
+  const label = labelGiven ?? t("map.label");
   const [loaded, setLoaded] = useState(false);
   const onLoadRef = useRef(onLoad);
   onLoadRef.current = onLoad;
@@ -169,7 +172,7 @@ export function Map({
         children
       ) : (
         <div className="rgl-map__loading">
-          <Loader label="Loading map" variant="inline" />
+          <Loader label={t("map.loading")} variant="inline" />
         </div>
       )}
     </div>

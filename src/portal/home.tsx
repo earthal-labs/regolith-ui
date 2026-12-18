@@ -3,7 +3,7 @@ import { safeHref } from "../catalog/url";
 import { ButtonLink } from "../ui/Button";
 import type { PortolanCollection } from "../catalog/types";
 import { usePortolan } from "../context/PortolanContext";
-import { datasetFacts, facetOptions, freshnessLabel, isListed } from "../catalog/discovery";
+import { datasetFacts, facetOptions, freshnessLabel, isListed, kindLabel } from "../catalog/discovery";
 import { CollectionThumbnail } from "../ui/CollectionThumbnail";
 import { cardSummary } from "../discovery/DatasetCard";
 import { catalogStats, HeroBackdrop, HeroSearch, HeroTopics } from "../discovery/HeroParts";
@@ -14,6 +14,7 @@ import { Switch } from "../ui/Switch";
 import { TextField } from "../ui/TextField";
 import { useOptionalPortal } from "./PortalContext";
 import type { FeaturedContent, HomeContent } from "./types";
+import { useT } from "../i18n/I18n";
 
 /** An image the home page may show: https, or a path on this site. Anything else is ignored. */
 /**
@@ -122,6 +123,7 @@ export interface HomePageProps {
  * bar and never scrolls: on short screens the featured row goes first.
  */
 export function HomePage({ onSearch, datasetsHref, onBrowse, onOpenItem, itemHref, content, defaults, className }: HomePageProps): ReactElement {
+  const t = useT();
   const { catalog, getCollection, collections, status } = usePortolan();
   // Until the catalog arrives, quiet bars hold the place of the tags and numbers so the page doesn't jump.
   const pending = status === "loading" && !collections.length;
@@ -134,7 +136,7 @@ export function HomePage({ onSearch, datasetsHref, onBrowse, onOpenItem, itemHre
   const shownText: HomeContent = waiting ? (cached ?? {}) : home;
   // Words that come from the catalog wait for it, rather than showing a stand-in that then changes size.
   const catalogWait = !catalog && status === "loading";
-  const title = waiting && !cached ? undefined : shownText.title || defaults?.title || (catalogWait ? undefined : catalog?.title || "Data catalog");
+  const title = waiting && !cached ? undefined : shownText.title || defaults?.title || (catalogWait ? undefined : catalog?.title || t("home.dataCatalog"));
   // While the headline waits, its placeholder holds the tagline's place too.
   const tagline = title === undefined ? undefined : shownText.tagline || defaults?.tagline || catalog?.description?.split(/(?<=\.)\s/)[0];
   const image = homeImageOk(home.image) ? home.image : undefined;
@@ -156,7 +158,7 @@ export function HomePage({ onSearch, datasetsHref, onBrowse, onOpenItem, itemHre
     .filter(({ f }) => f.updated || f.created)
     .sort((a, b) => Date.parse(b.f.updated ?? b.f.created!) - Date.parse(a.f.updated ?? a.f.created!))
     .slice(0, 3)
-    .map(({ c, f }) => ({ c, when: freshnessLabel(f), summary: cardSummary(c) }));
+    .map(({ c, f }) => ({ c, when: freshnessLabel(f, undefined, t), summary: cardSummary(c) }));
 
   return (
     <div
@@ -173,7 +175,7 @@ export function HomePage({ onSearch, datasetsHref, onBrowse, onOpenItem, itemHre
           ) : (
             <>
               <h1 id={`${searchId}-title`} className="rgl-visually-hidden">
-                Home
+                {t("home.home")}
               </h1>
               <span className="rgl-hero__title rgl-hero__pending" style={{ inlineSize: "min(22rem, 70%)" }} aria-hidden="true" />
               <span className="rgl-hero__text rgl-hero__pending" style={{ inlineSize: "min(30rem, 90%)" }} aria-hidden="true" />
@@ -201,7 +203,7 @@ export function HomePage({ onSearch, datasetsHref, onBrowse, onOpenItem, itemHre
                     : undefined
                 }
               >
-                Browse catalog
+                {t("home.browseCatalog")}
               </ButtonLink>
             ) : null}
           </div>
@@ -209,7 +211,7 @@ export function HomePage({ onSearch, datasetsHref, onBrowse, onOpenItem, itemHre
         {recent.length && home.align !== "center" ? (
           <aside className="rgl-home__recent" aria-labelledby={`${searchId}-recent`}>
             <h2 id={`${searchId}-recent`} className="rgl-home__recenttitle">
-              Recently updated
+              {t("catalog.sortUpdated")}
             </h2>
             <ul className="rgl-home__recentlist">
               {recent.map(({ c, when, summary }) => (
@@ -232,7 +234,7 @@ export function HomePage({ onSearch, datasetsHref, onBrowse, onOpenItem, itemHre
                       <span className="rgl-home__recentname">{c.title}</span>
                       {summary ? <span className="rgl-home__recentsummary">{summary}</span> : null}
                       <span className="rgl-home__recentwhen">
-                        {datasetFacts(c).kind}
+                        {kindLabel(datasetFacts(c).kind, t)}
                         {when ? ` · ${when}` : ""}
                       </span>
                     </span>
@@ -247,7 +249,7 @@ export function HomePage({ onSearch, datasetsHref, onBrowse, onOpenItem, itemHre
         <section className="rgl-home__featured" aria-labelledby={`${searchId}-featured`}>
           <div className="rgl-home__featuredinner">
             <h2 id={`${searchId}-featured`} className="rgl-home__featuredtitle">
-              {picks.length ? "Featured" : "In the catalog"}
+              {picks.length ? t("home.featured") : t("home.inCatalog")}
             </h2>
             <ul className="rgl-home__tiles">
               {tiles.map((c) => (
@@ -268,7 +270,7 @@ export function HomePage({ onSearch, datasetsHref, onBrowse, onOpenItem, itemHre
                     <CollectionThumbnail className="rgl-home__thumb" collection={c} loading="lazy" />
                     <span className="rgl-home__tiletext">
                       <span className="rgl-home__tiletitle">{c.title}</span>
-                      <span className="rgl-home__tilekind">{datasetFacts(c).kind}</span>
+                      <span className="rgl-home__tilekind">{kindLabel(datasetFacts(c).kind, t)}</span>
                     </span>
                   </a>
                 </li>
@@ -287,16 +289,17 @@ export function HomePage({ onSearch, datasetsHref, onBrowse, onOpenItem, itemHre
  * such as a dashboard or a band over a hero picture.
  */
 export function HomeStats({ collections }: { collections: PortolanCollection[] }): ReactElement {
-  const base = catalogStats(collections);
+  const t = useT();
+  const base = catalogStats(collections, t);
   const maps = collections.filter((c) => webMapOf(c)).length;
   const datasets = collections.length - maps;
   const sources = new Set(collections.map((c) => datasetFacts(c).publisher?.name).filter(Boolean)).size;
   const latest = base.find((s) => s.text);
   const tiles = [
-    { icon: Database, value: datasets.toLocaleString(), label: datasets === 1 ? "Dataset" : "Datasets" },
-    ...(maps ? [{ icon: MapIcon, value: maps.toLocaleString(), label: maps === 1 ? "Map" : "Maps" }] : []),
-    ...(sources ? [{ icon: Building2, value: sources.toLocaleString(), label: sources === 1 ? "Source" : "Sources" }] : []),
-    ...(latest ? [{ icon: Clock, value: String(latest.value), label: "Latest change", text: true }] : []),
+    { icon: Database, value: datasets.toLocaleString(t.locale), label: t("home.statDatasets", { n: datasets }) },
+    ...(maps ? [{ icon: MapIcon, value: maps.toLocaleString(t.locale), label: t("home.statMaps", { n: maps }) }] : []),
+    ...(sources ? [{ icon: Building2, value: sources.toLocaleString(t.locale), label: t("home.statSources", { n: sources }) }] : []),
+    ...(latest ? [{ icon: Clock, value: String(latest.value), label: t("hero.latest"), text: true }] : []),
   ];
   return (
     <dl className="rgl-homestats">

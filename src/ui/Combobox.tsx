@@ -1,5 +1,6 @@
 import { Search } from "lucide-react";
 import { useId, useState, type ReactElement, type ReactNode } from "react";
+import { useT } from "../i18n/I18n";
 
 export interface ComboboxOption {
   key: string;
@@ -44,11 +45,13 @@ export function Combobox({
   onQueryChange,
   options,
   onChoose,
-  emptyText = "No matches",
+  emptyText: emptyTextGiven,
   statusText,
   footer,
   className,
 }: ComboboxProps): ReactElement {
+  const t = useT();
+  const emptyText = emptyTextGiven ?? t("combobox.empty");
   const id = useId();
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);

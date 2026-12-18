@@ -17,6 +17,7 @@ import type { MenuItem } from "../ui/Dropdown";
 import type { WebMapAdapter } from "../webmap/adapter";
 import { Button } from "../ui/Button";
 import { CatalogLanguageProvider, LanguageMenu, useCatalogLanguage } from "./LanguageMenu";
+import { I18nProvider, useT, type Messages, type Translate } from "../i18n/I18n";
 
 /** Options every template shares: where the data is, how to reach it, and how the header looks. */
 export interface AppBaseProps {
@@ -46,6 +47,40 @@ export interface AppBaseProps {
    * from the site bar's language menu win over it. Untranslated text keeps its own language.
    */
   language?: string;
+  /** Interface languages to offer (tags), e.g. `["en", "de"]`. Default: every maintained language plus any in `messages`. */
+  interfaceLanguages?: string[];
+  /**
+   * Extra or changed interface text, by language: `{ it: {...} }` adds Italian, `{ de: { "site.catalog": "Daten" } }`
+   * changes one German string. See docs/translations.md.
+   */
+  messages?: Record<string, Messages>;
+  /** Names for languages added through `messages`, in themselves, e.g. `{ it: "Italiano" }`. */
+  languageNames?: Record<string, string>;
+}
+
+/** The interface language follows the same choice as the catalog's: the visitor's, else the site's, else the app's. */
+function InterfaceLanguage({
+  messages,
+  names,
+  offered,
+  children,
+}: {
+  messages?: Record<string, Messages>;
+  names?: Record<string, string>;
+  offered?: string[];
+  children: ReactNode;
+}) {
+  const state = useCatalogLanguage();
+  return (
+    <I18nProvider language={state?.language} messages={messages} names={names} offered={offered ?? state?.offered}>
+      {children}
+    </I18nProvider>
+  );
+}
+
+/** Calls `children` with the translate function, for a template that renders inside the providers it sets up. */
+export function Translated({ children }: { children: (t: Translate) => ReactNode }): ReactElement {
+  return <>{children(useT())}</>;
 }
 
 function DataProvider({
@@ -78,12 +113,13 @@ function DataProvider({
 
 /** What a template shows instead of a blank page when something inside it throws. */
 function AppError({ error, reset }: { error: Error; reset: () => void }) {
+  const t = useT();
   return (
     <div className="rgl-apperror">
-      <Notice kind="error" title="Something went wrong showing this map">
-        <p>Try again, or reload the page.</p>
+      <Notice kind="error" title={t("app.somethingWentWrongShowing")}>
+        <p>{t("app.tryAgainOrReload")}</p>
         <p className="rgl-muted">{error.message}</p>
-        <Button onClick={reset}>Try again</Button>
+        <Button onClick={reset}>{t("app.tryAgain")}</Button>
       </Notice>
     </div>
   );
@@ -93,7 +129,9 @@ function AppError({ error, reset }: { error: Error; reset: () => void }) {
 export function AppProviders(props: AppBaseProps & { initialVisible?: string[]; children: ReactNode }) {
   const data = (
     <CatalogLanguageProvider initial={props.language}>
-      <DataProvider {...props} />
+      <InterfaceLanguage messages={props.messages} names={props.languageNames} offered={props.interfaceLanguages}>
+        <DataProvider {...props} />
+      </InterfaceLanguage>
     </CatalogLanguageProvider>
   );
   return props.auth ? <AuthProvider adapter={props.auth}>{data}</AuthProvider> : data;
@@ -113,6 +151,7 @@ export function AppHeader({
   logo?: ReactNode;
   actions?: ReactNode;
 }) {
+  const t = useT();
   const { catalog } = usePortolan();
   const auth = useAuth();
   const all = (
@@ -122,7 +161,7 @@ export function AppHeader({
       {auth ? <UserMenu /> : null}
     </>
   );
-  return <HeaderBar title={title ?? fallbackTitle ?? catalog?.title ?? "Catalog"} subtitle={subtitle} logo={logo} actions={all} />;
+  return <HeaderBar title={title ?? fallbackTitle ?? catalog?.title ?? t("site.catalog")} subtitle={subtitle} logo={logo} actions={all} />;
 }
 
 /** A tab in the site bar: a page of your app. */
@@ -177,6 +216,7 @@ export function SiteBar({
   homeLink?: SiteHome;
   actions?: ReactNode;
 }): ReactElement {
+  const t = useT();
   const { catalog, status } = usePortolan();
   const auth = useAuth();
   const portal = useOptionalPortal();
@@ -186,12 +226,17 @@ export function SiteBar({
   // first visit, the name waits too, so a deploy's default name never flashes before the site's own.
   const { brand: site, loading: siteLoading } = useSiteBrand();
   // The site's default language (Organization > Site), until the visitor picks one from the menu.
-  const setSiteLanguage = useCatalogLanguage()?.setSiteDefault;
+  const languageState = useCatalogLanguage();
+  const setSiteLanguage = languageState?.setSiteDefault;
+  const setSiteLanguages = languageState?.setOffered;
+  const siteLanguages = site.languages?.join(",");
   useEffect(() => {
-    if (!siteLoading) setSiteLanguage?.(site.language && site.language !== "auto" ? site.language : undefined);
-  }, [site.language, siteLoading, setSiteLanguage]);
+    if (siteLoading) return;
+    setSiteLanguage?.(site.language && site.language !== "auto" ? site.language : undefined);
+    setSiteLanguages?.(siteLanguages ? siteLanguages.split(",") : undefined);
+  }, [site.language, siteLanguages, siteLoading, setSiteLanguage, setSiteLanguages]);
   const pending = siteLoading || (!site.name && title === undefined && !catalog?.title && status === "loading");
-  const name = site.name || (title ?? catalog?.title ?? "Catalog");
+  const name = site.name || (title ?? catalog?.title ?? t("site.catalog"));
   useApplySiteBrand(site, pending ? undefined : typeof name === "string" ? name : undefined);
   const mark = brandImageOk(site.logo) ? <img className="rgl-portalbar__logoimg" src={site.logo} alt="" /> : logo;
   const brand = (
@@ -230,7 +275,7 @@ export function SiteBar({
               </p>
             </div>
             {links.length ? (
-              <nav className="rgl-portalbar__nav" aria-label="Site">
+              <nav className="rgl-portalbar__nav" aria-label={t("app.site")}>
                 <ul className="rgl-portalbar__tabs">
                   {links.map((l) => (
                     <li key={l.href + l.label}>

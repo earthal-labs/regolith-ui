@@ -7,6 +7,7 @@ import { usePortolan } from "../context/PortolanContext";
 import { prefersReducedMotion } from "../ui/media";
 import { AppHeader, AppProviders, type AppBaseProps } from "./AppFrame";
 import { Button } from "../ui/Button";
+import { useT } from "../i18n/I18n";
 
 /** One step of a story: text on the side, and the map view, layers and time it shows. */
 export interface StoryChapter {
@@ -104,6 +105,7 @@ function useChapterEffect(chapter: StoryChapter | undefined) {
 }
 
 function Story({ chapters, intro, outro, legend }: Pick<StoryMapAppProps, "chapters" | "intro" | "outro" | "legend">) {
+  const t = useT();
   const scroller = useRef<HTMLDivElement>(null);
   const sections = useRef<(HTMLElement | null)[]>([]);
   const [active, setActive] = useState(0);
@@ -150,15 +152,15 @@ function Story({ chapters, intro, outro, legend }: Pick<StoryMapAppProps, "chapt
   return (
     <div className="rgl-story__body">
       <div className="rgl-story__map">
-        <Map label="Story map" bounds={first?.bounds} center={first?.center} zoom={first?.zoom}>
+        <Map label={t("app.storyMap")} bounds={first?.bounds} center={first?.center} zoom={first?.zoom}>
           <CatalogLayers />
           {legend ? <MapLegend /> : null}
         </Map>
       </div>
       {/* Focusable so the keyboard can scroll it; each chapter also has a button to the next. */}
-      <div className="rgl-story__text" ref={scroller} tabIndex={0} role="region" aria-label="Story">
+      <div className="rgl-story__text" ref={scroller} tabIndex={0} role="region" aria-label={t("app.story")}>
         {intro ? <div className="rgl-story__intro">{typeof intro === "string" ? <Body body={intro} /> : intro}</div> : null}
-        {chapters.length === 0 ? <p className="rgl-muted">This story has no chapters yet.</p> : null}
+        {chapters.length === 0 ? <p className="rgl-muted">{t("app.thisStoryHasNo")}</p> : null}
         {chapters.map((c, i) => {
           const headingId = `${baseId}-${c.id}`;
           const next = chapters[i + 1];

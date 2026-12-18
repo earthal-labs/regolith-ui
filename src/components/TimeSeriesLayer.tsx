@@ -15,6 +15,7 @@ import { rasterSymbologyRamp } from "../catalog/symbology";
 import { useRasterSymbologyTarget } from "./useSymbology";
 import { useJson } from "./useJson";
 import { firstBasemapSymbol, type LayerSet } from "./useMapLayers";
+import { useT } from "../i18n/I18n";
 
 export interface TimeSeriesLayerProps {
   /** A collection whose items each hold one time step : a PMTiles archive, a Web Mercator COG or a small GeoParquet file. */
@@ -171,6 +172,12 @@ export function TimeSeriesLayer({
 }: TimeSeriesLayerProps): ReactElement | null {
   const collection = useCollection(collectionId);
   const { map, time, timeSummary, opacity: opacities, filters, styleKeys, setRenderedLayers, setProblem, symbologyFor } = usePortolan();
+  // Read through a ref: a new translate function must not rebuild the frames.
+  const translate = useT();
+  const tr = useRef(translate);
+  useEffect(() => {
+    tr.current = translate;
+  }, [translate]);
   const { items, loading } = useItems(collectionId);
   const period = timeSummary?.period ?? "day";
   // Items that cover a whole period (a daily summary) aren't steps when there are finer items to step through.
@@ -250,8 +257,7 @@ export function TimeSeriesLayer({
             merged.layers.push(...own.layers);
           });
           frame.set = merged;
-          if (members.length > 0 && merged.layers.length === 0)
-            setProblem(collectionId, "Its items have no PMTiles, Web Mercator COG or GeoParquet file to draw.");
+          if (members.length > 0 && merged.layers.length === 0) setProblem(collectionId, tr.current("layer.noFiles"));
           if (frame.removed) return;
           const before = firstBasemapSymbol(map);
           for (const [id, source] of Object.entries(merged.sources)) if (!map.getSource(id)) map.addSource(id, source);

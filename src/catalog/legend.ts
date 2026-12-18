@@ -1,5 +1,6 @@
 import type { LayerSpecification } from "maplibre-gl";
 import type { ClassificationClass } from "./types";
+import { english, type Translate } from "../i18n/core";
 
 export type LegendSymbol = "fill" | "line" | "circle" | "raster";
 
@@ -57,17 +58,17 @@ export function isLabelNumberColumn(column: string | undefined): boolean {
  * One attribute value as text for a table cell or a feature's details: exact where `formatNumber` abbreviates (a table
  * shows 12,345.68, not 12.3k), ids, codes and years without thousands separators, dates as dates, empty values as a dash.
  */
-export function formatValue(value: unknown, column?: string): string {
+export function formatValue(value: unknown, column?: string, t: Translate = english): string {
   if (value === null || value === undefined || value === "") return "\u2014";
   if (typeof value === "bigint") return value.toString();
   if (typeof value === "number") {
     if (!Number.isFinite(value)) return String(value);
     if (isLabelNumberColumn(column) && Number.isInteger(value)) return String(value);
-    if (Number.isInteger(value)) return value.toLocaleString();
+    if (Number.isInteger(value)) return value.toLocaleString(t.locale);
     const abs = Math.abs(value);
-    return abs !== 0 && abs < 0.01 ? String(+value.toPrecision(3)) : value.toLocaleString(undefined, { maximumFractionDigits: abs < 1 ? 4 : 2 });
+    return abs !== 0 && abs < 0.01 ? String(+value.toPrecision(3)) : value.toLocaleString(t.locale, { maximumFractionDigits: abs < 1 ? 4 : 2 });
   }
-  if (typeof value === "boolean") return value ? "Yes" : "No";
+  if (typeof value === "boolean") return value ? t("ui.yes") : t("ui.no");
   if (value instanceof Date) {
     if (Number.isNaN(value.getTime())) return "\u2014";
     const iso = value.toISOString();
@@ -95,7 +96,13 @@ const isColor = (v: unknown): v is string => typeof v === "string";
  * Read one colour value (a constant or a `match` / `step` / `interpolate` expression) into legend entries.
  * Returns undefined for expressions it can't explain honestly (`case`, data-driven opacity tricks, and so on).
  */
-export function legendFromColor(value: unknown, symbol: LegendSymbol, title: string | undefined, maxEntries = 12): LegendSection | undefined {
+export function legendFromColor(
+  value: unknown,
+  symbol: LegendSymbol,
+  title: string | undefined,
+  maxEntries = 12,
+  t: Translate = english,
+): LegendSection | undefined {
   const cap = (entries: LegendEntry[]) => ({ entries: entries.slice(0, maxEntries), more: Math.max(0, entries.length - maxEntries) });
 
   if (isColor(value)) {
@@ -106,9 +113,9 @@ export function legendFromColor(value: unknown, symbol: LegendSymbol, title: str
 
   // ["case", <has a value>, <ramp>, <no-data colour>]: the ramp, plus a "No data" entry.
   if (op === "case" && args.length === 3 && isColor(args[2])) {
-    const inner = legendFromColor(args[1], symbol, title, maxEntries);
+    const inner = legendFromColor(args[1], symbol, title, maxEntries, t);
     if (!inner || inner.kind === "single") return undefined;
-    return { ...inner, entries: [...inner.entries, { label: "No data", color: args[2] }] };
+    return { ...inner, entries: [...inner.entries, { label: t("legend.noData"), color: args[2] }] };
   }
 
   if (op === "match" && args.length >= 3) {
@@ -120,7 +127,7 @@ export function legendFromColor(value: unknown, symbol: LegendSymbol, title: str
       const label = Array.isArray(pairs[i]) ? (pairs[i] as unknown[]).join(", ") : String(pairs[i]);
       if (isColor(pairs[i + 1])) entries.push({ label, color: pairs[i + 1] as string });
     }
-    if (isColor(fallback)) entries.push({ label: "Other", color: fallback });
+    if (isColor(fallback)) entries.push({ label: t("legend.other"), color: fallback });
     return { title: property ?? title, property, kind: "categories", symbol, ...cap(entries) };
   }
 
@@ -132,13 +139,13 @@ export function legendFromColor(value: unknown, symbol: LegendSymbol, title: str
     if (!isColor(base) || stops.some(([, c]) => !isColor(c))) return undefined;
     const entries: LegendEntry[] = [];
     if (stops.length === 0) {
-      entries.push({ label: "All", color: base });
+      entries.push({ label: t("legend.all"), color: base });
     } else {
-      entries.push({ label: `Under ${formatNumber(stops[0]![0])}`, color: base });
+      entries.push({ label: t("legend.under", { value: formatNumber(stops[0]![0]) }), color: base });
       stops.forEach(([at, color], i) => {
         const next = stops[i + 1];
         entries.push({
-          label: next ? `${formatNumber(at)} to ${formatNumber(next[0])}` : `${formatNumber(at)} and over`,
+          label: next ? t("legend.range", { from: formatNumber(at), to: formatNumber(next[0]) }) : t("legend.over", { value: formatNumber(at) }),
           color,
         });
       });
@@ -160,7 +167,7 @@ export function legendFromColor(value: unknown, symbol: LegendSymbol, title: str
 }
 
 /** Legend sections for a set of MapLibre layers (one collection's style). Symbol (label) layers are skipped. */
-export function legendFromLayers(layers: LayerSpecification[], title?: string, maxEntries?: number): LegendSection[] {
+export function legendFromLayers(layers: LayerSpecification[], title?: string, maxEntries?: number, t: Translate = english): LegendSection[] {
   const sections: LegendSection[] = [];
   for (const layer of layers) {
     const prop = COLOR_PROP[layer.type];
@@ -169,7 +176,7 @@ export function legendFromLayers(layers: LayerSpecification[], title?: string, m
     if ((layer.layout as Record<string, unknown> | undefined)?.visibility === "none") continue;
     const value = (layer.paint as Record<string, unknown> | undefined)?.[prop];
     if (value === undefined) continue;
-    const section = legendFromColor(value, symbol, title, maxEntries);
+    const section = legendFromColor(value, symbol, title, maxEntries, t);
     if (!section) continue;
     // A fill and its outline layer often share one expression: keep the first.
     const duplicate = sections.some((s) => s.kind === section.kind && JSON.stringify(s.entries) === JSON.stringify(section.entries));

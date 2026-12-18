@@ -5,6 +5,8 @@ import { Loader, Notice } from "../layout/feedback";
 import { formatFigure } from "./SummaryStats";
 import { numericValues, useFeatureRows, type FeatureRow } from "./useFeatureRows";
 import { Select } from "../ui/Select";
+import { useT } from "../i18n/I18n";
+import type { Translate } from "../i18n/core";
 
 export type ChartAggregate = "count" | "sum" | "mean";
 
@@ -38,7 +40,7 @@ interface Bar {
   value: number;
 }
 
-function categoryBars(rows: FeatureRow[], column: string, max: number, valueColumn?: string, aggregate: ChartAggregate = "count"): Bar[] {
+function categoryBars(rows: FeatureRow[], column: string, max: number, t: Translate, valueColumn?: string, aggregate: ChartAggregate = "count"): Bar[] {
   const groups = new globalThis.Map<string, number[]>();
   for (const r of rows) {
     const raw = r.props[column];
@@ -55,10 +57,10 @@ function categoryBars(rows: FeatureRow[], column: string, max: number, valueColu
   if (all.length <= max) return all;
   const rest = all.slice(max - 1);
   const restValues = rest.flatMap((b) => b.vs);
-  return [...all.slice(0, max - 1), { label: `Other (${rest.length})`, value: reduce(restValues) }];
+  return [...all.slice(0, max - 1), { label: t("chart.other", { count: rest.length }), value: reduce(restValues) }];
 }
 
-function histogramBars(values: number[], bins: number): Bar[] {
+function histogramBars(values: number[], bins: number, t: Translate): Bar[] {
   if (!values.length) return [];
   let min = Infinity;
   let max = -Infinity;
@@ -70,7 +72,7 @@ function histogramBars(values: number[], bins: number): Bar[] {
   const width = (max - min) / bins;
   const counts = new Array<number>(bins).fill(0);
   for (const v of values) counts[Math.min(bins - 1, Math.floor((v - min) / width))]! += 1;
-  return counts.map((value, i) => ({ label: `${formatFigure(min + i * width)} to ${formatFigure(min + (i + 1) * width)}`, value }));
+  return counts.map((value, i) => ({ label: t("legend.range", { from: formatFigure(min + i * width), to: formatFigure(min + (i + 1) * width) }), value }));
 }
 
 /**
@@ -90,36 +92,37 @@ export function Chart({
   title,
   className,
 }: ChartProps) {
+  const t = useT();
   const data = useFeatureRows(collectionId, { inView });
   const [column, setColumn] = useState(initialColumn);
   const id = useId();
   const meta = data.collection?.columns.find((c) => c.name === column);
   const numeric = kind === "histogram" || (kind === "auto" && isNumericColumn(meta) && !/(^|_)(id|fp|code|fid)$/i.test(column));
   const bars = useMemo(
-    () => (numeric ? histogramBars(numericValues(data.rows, column), bins) : categoryBars(data.rows, column, maxCategories, valueColumn, aggregate)),
-    [numeric, data.rows, column, bins, maxCategories, valueColumn, aggregate],
+    () => (numeric ? histogramBars(numericValues(data.rows, column), bins, t) : categoryBars(data.rows, column, maxCategories, t, valueColumn, aggregate)),
+    [numeric, data.rows, column, bins, maxCategories, valueColumn, aggregate, t],
   );
   const peak = Math.max(1, ...bars.map((b) => b.value));
-  const measure = numeric ? "Features" : valueColumn ? `${aggregate === "mean" ? "Mean" : "Total"} ${valueColumn}` : "Features";
-  const heading = title ?? (numeric ? `${column} distribution` : valueColumn ? `${measure} by ${column}` : `Features by ${column}`);
+  const measure = numeric || !valueColumn ? t("chart.features") : t(aggregate === "mean" ? "chart.mean" : "chart.total", { column: valueColumn });
+  const heading = title ?? (numeric ? t("chart.distribution", { column }) : t("chart.by", { measure, column }));
   const classes = ["rgl-chart", className].filter(Boolean).join(" ");
 
   if (data.status === "none")
     return (
       <PanelBox className={classes}>
-        <p className="rgl-muted">No table data to chart.</p>
+        <p className="rgl-muted">{t("chart.noData")}</p>
       </PanelBox>
     );
   if (data.status === "too-big")
     return (
       <PanelBox className={classes}>
-        <Notice kind="info" title="Too large to chart in the browser" />
+        <Notice kind="info" title={t("chart.tooLarge")} />
       </PanelBox>
     );
   if (data.status === "error")
     return (
       <PanelBox className={classes}>
-        <Notice kind="error" title="Couldn't read the data">
+        <Notice kind="error" title={t("data.readFailed")}>
           {data.error}
         </Notice>
       </PanelBox>
@@ -127,7 +130,7 @@ export function Chart({
   if (data.status === "loading")
     return (
       <PanelBox className={classes}>
-        <Loader label="Reading data" />
+        <Loader label={t("data.readingData")} />
       </PanelBox>
     );
 
@@ -138,16 +141,23 @@ export function Chart({
           {heading}
         </figcaption>
         {columnPicker ? (
-          <Select size="sm" hideLabel label="Column" value={column} onChange={setColumn} options={data.columns.map((c) => ({ value: c, label: c }))} />
+          <Select
+            size="sm"
+            hideLabel
+            label={t("chart.column")}
+            value={column}
+            onChange={setColumn}
+            options={data.columns.map((c) => ({ value: c, label: c }))}
+          />
         ) : null}
       </div>
       {bars.length === 0 ? (
-        <p className="rgl-muted">No features match.</p>
+        <p className="rgl-muted">{t("chart.noMatch")}</p>
       ) : (
         <table className="rgl-chart__table">
           <thead className="rgl-visually-hidden">
             <tr>
-              <th scope="col">{numeric ? `${column} range` : column}</th>
+              <th scope="col">{numeric ? t("chart.range", { column }) : column}</th>
               <th scope="col">{measure}</th>
             </tr>
           </thead>
@@ -167,9 +177,9 @@ export function Chart({
         </table>
       )}
       <p className="rgl-chart__foot rgl-muted">
-        {data.rows.length.toLocaleString()} of {data.all.length.toLocaleString()} features
-        {data.filtered ? ", filtered" : ""}
-        {inView ? ", in view" : ""}
+        {t("chart.foot", { shown: data.rows.length, total: data.all.length })}
+        {data.filtered ? t("chart.filtered") : ""}
+        {inView ? t("chart.inView") : ""}
       </p>
     </PanelBox>
   );

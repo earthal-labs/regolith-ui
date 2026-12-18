@@ -10,6 +10,8 @@ import { ConfirmDialog } from "../ui/ConfirmDialog";
 import { RowList } from "../ui/RowList";
 import { EmptyState, Skeleton } from "../ui/Skeleton";
 import { Button } from "../ui/Button";
+import { useI18n } from "../i18n/I18n";
+import { english, type Translate } from "../i18n/core";
 
 /**
  * A dataset's versions from the `versions.json` Portolan keeps beside its collection.json, newest first. Answers null
@@ -60,7 +62,7 @@ export function useItemVersions(collection: PortolanCollection | undefined): { v
 }
 
 /** Plain words for what changed: data, thumbnail, source file, by the files' names. */
-export function describeChanges(changes: string[]): string {
+export function describeChanges(changes: string[], t: Translate = english, locale = "en"): string {
   const kinds = new Set(
     changes.map((name) => {
       const n = name.toLowerCase();
@@ -71,9 +73,10 @@ export function describeChanges(changes: string[]): string {
     }),
   );
   const order = (["data", "source", "details", "thumbnail"] as const).filter((k) => kinds.has(k));
-  if (!order.length) return "No file changes";
-  const words = order.map((k, i) => (i === 0 ? k[0]!.toUpperCase() + k.slice(1) : k));
-  return words.length === 1 ? words[0]! : `${words.slice(0, -1).join(", ")} and ${words.at(-1)}`;
+  if (!order.length) return t("history.noChanges");
+  const words = order.map((k) => t(`history.${k}`));
+  const list = new Intl.ListFormat(locale, { type: "conjunction" }).format(words);
+  return list.charAt(0).toLocaleUpperCase(locale) + list.slice(1);
 }
 
 function formatWhen(iso: string): string {
@@ -96,11 +99,12 @@ export interface ItemHistoryProps {
 
 /** The History tab: every version, newest first, with Restore on the older ones. */
 export function ItemHistory({ versions, loading, onRestore, title, headingLevel = 3 }: ItemHistoryProps): ReactElement {
+  const { t, locale } = useI18n();
   const [asking, setAsking] = useState<ItemVersion | null>(null);
   if (loading && !versions) return <Skeleton lines={4} />;
   if (!versions?.length)
     return (
-      <EmptyState icon={<History size={20} />} heading="No history" headingLevel={headingLevel} compact>
+      <EmptyState icon={<History size={20} />} heading={t("history.none")} headingLevel={headingLevel} compact>
         {null}
       </EmptyState>
     );
@@ -108,23 +112,27 @@ export function ItemHistory({ versions, loading, onRestore, title, headingLevel 
   return (
     <>
       <RowList
-        label="Versions"
+        label={t("history.versions")}
         className="rgl-history"
         items={versions.map((v) => ({
           id: v.version,
-          title: `Version ${v.version}`,
+          title: t("history.version", { version: v.version }),
           badge: v.current ? (
             <Chip kind="success" size="sm">
-              Current
+              {t("history.current")}
             </Chip>
           ) : undefined,
-          meta: [formatWhen(v.created), v.message ?? (v.version === first ? "First published" : describeChanges(v.changes)), v.size ? formatBytes(v.size) : ""]
+          meta: [
+            formatWhen(v.created),
+            v.message ?? (v.version === first ? t("history.first") : describeChanges(v.changes, t, locale)),
+            v.size ? formatBytes(v.size) : "",
+          ]
             .filter(Boolean)
             .join(" · "),
           action:
             onRestore && !v.current ? (
               <Button onClick={() => setAsking(v)} icon={<RotateCcw size={14} aria-hidden="true" />}>
-                Restore
+                {t("history.restore")}
               </Button>
             ) : undefined,
         }))}
@@ -133,13 +141,11 @@ export function ItemHistory({ versions, loading, onRestore, title, headingLevel 
         <ConfirmDialog
           open
           onClose={() => setAsking(null)}
-          heading={`Restore version ${asking.version}?`}
-          confirmLabel="Restore"
+          heading={t("history.restoreQ", { version: asking.version })}
+          confirmLabel={t("history.restore")}
           onConfirm={() => onRestore(asking.version)}
         >
-          <p>
-            {title ? <>&ldquo;{title}&rdquo;</> : "The dataset"} goes back to how it was on {formatWhen(asking.created)}. Every version stays in its history.
-          </p>
+          <p>{t("history.restoreText", { name: title ? `\u201c${title}\u201d` : t("history.theDataset"), when: formatWhen(asking.created) })}</p>
         </ConfirmDialog>
       ) : null}
     </>

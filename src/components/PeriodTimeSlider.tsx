@@ -17,6 +17,8 @@ import {
 } from "../catalog/time";
 import { useItems, usePortolan } from "../context/PortolanContext";
 import { TimeTicks } from "./TimeSlider";
+import { useI18n } from "../i18n/I18n";
+import type { MessageKey } from "../i18n/messages";
 
 export interface PeriodTimeSliderProps {
   /** Take the steps from this collection's items. Items covering a whole period are its summaries. */
@@ -44,8 +46,8 @@ export interface PeriodTimeSliderProps {
   className?: string;
 }
 
-const SUMMARY_LABEL: Record<TimePeriod, string> = { day: "All day", month: "All month", year: "All year" };
-const PERIOD_LABEL: Record<TimePeriod, string> = { day: "Day", month: "Month", year: "Year" };
+const SUMMARY_LABEL = { day: "period.allDay", month: "period.allMonth", year: "period.allYear" } as const satisfies Record<TimePeriod, MessageKey>;
+const PERIOD_LABEL = { day: "period.day", month: "period.month", year: "period.year" } as const satisfies Record<TimePeriod, MessageKey>;
 
 /**
  * Two levels of time: a row of periods (days, months or years) as a toggle group, then a slider through the steps
@@ -64,6 +66,7 @@ export function PeriodTimeSlider({
   className,
 }: PeriodTimeSliderProps): ReactElement {
   const { time, setTime, timeSummary, setTimeSummary, playing, setPlaying, setPlayInterval } = usePortolan();
+  const { t, locale } = useI18n();
   const { items, loading } = useItems(given ? undefined : collectionId);
   const times = useMemo(() => (given ? canonicalTimes(given) : itemTimes(stepItems(items, period))), [given, items, period]);
   const hasSummaries = useMemo(() => items.some((i) => isSummaryItem(i, period)), [items, period]);
@@ -107,20 +110,20 @@ export function PeriodTimeSlider({
   };
 
   const periodName = (key: string, steps: string[]) => {
-    if (period === "day") return shortDay(steps[0]!, { scale: "hour", timeZone });
+    if (period === "day") return shortDay(steps[0]!, { scale: "hour", timeZone, locale });
     const d = new Date(steps[0]!);
-    return d.toLocaleDateString(undefined, { ...(period === "month" ? { month: "short", year: "numeric" } : { year: "numeric" }), timeZone }) || key;
+    return d.toLocaleDateString(locale, { ...(period === "month" ? { month: "short", year: "numeric" } : { year: "numeric" }), timeZone }) || key;
   };
   const stepName = (iso: string) =>
-    period === "day" ? shortHour(iso, { timeZone }) : new Date(iso).toLocaleString(undefined, { month: "short", day: "numeric", timeZone });
-  const ticks = period === "day" ? timeTicks(inPeriod, { scale: "hour", timeZone }) : [];
+    period === "day" ? shortHour(iso, { timeZone, locale }) : new Date(iso).toLocaleString(locale, { month: "short", day: "numeric", timeZone });
+  const ticks = period === "day" ? timeTicks(inPeriod, { scale: "hour", timeZone, locale }) : [];
 
   const classes = ["rgl-ptime", className].filter(Boolean).join(" ");
   if (loading) {
     return (
       <PanelBox className={classes} aria-busy="true">
         <p className="rgl-muted" role="status">
-          Loading dates&hellip;
+          {t("time.loading")}
         </p>
       </PanelBox>
     );
@@ -128,17 +131,17 @@ export function PeriodTimeSlider({
   if (times.length === 0) {
     return (
       <PanelBox className={classes}>
-        <p className="rgl-muted">No dates to step through.</p>
+        <p className="rgl-muted">{t("time.none")}</p>
       </PanelBox>
     );
   }
 
-  const fineLabel = label ?? (period === "day" ? "Hour" : "Day");
+  const fineLabel = label ?? (period === "day" ? t("period.hour") : t("period.day"));
   const last = Math.max(1, inPeriod.length - 1);
   const at = (i: number) => (i / last) * 100;
   return (
     <PanelBox className={classes} data-playing={playing || undefined}>
-      <div role="group" aria-label={PERIOD_LABEL[period]} className="rgl-ptime__periods">
+      <div role="group" aria-label={t(PERIOD_LABEL[period])} className="rgl-ptime__periods">
         {groups.map(([key, steps]) => (
           <Chip key={key} className="rgl-ptime__period" selected={key === currentKey} onClick={() => pickPeriod(steps)}>
             {periodName(key, steps)}
@@ -157,11 +160,11 @@ export function PeriodTimeSlider({
         <div className="rgl-time__track" style={{ "--rgl-time-at": `${at(Math.max(0, fine))}%` } as CSSProperties}>
           <div className="rgl-ptime__head">
             <output htmlFor={id} className="rgl-time__value" aria-live={playing ? "off" : "polite"}>
-              {whole ? SUMMARY_LABEL[period] : current ? stepName(current) : ""}
+              {whole ? t(SUMMARY_LABEL[period]) : current ? stepName(current) : ""}
             </output>
             {offerSummary ? (
               <Chip size="sm" className="rgl-ptime__whole" selected={whole} onClick={() => setWhole(!whole)}>
-                {SUMMARY_LABEL[period]}
+                {t(SUMMARY_LABEL[period])}
               </Chip>
             ) : null}
           </div>

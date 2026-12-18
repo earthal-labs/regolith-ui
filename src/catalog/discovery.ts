@@ -1,6 +1,8 @@
 import { renderPath } from "./render";
 import type { PortolanCollection } from "./types";
 import { isWebMap } from "./webmap";
+import { english, type Translate } from "../i18n/core";
+import type { MessageKey } from "../i18n/messages";
 
 /**
  * Headless data discovery: what a dataset card shows about a collection, the facets a catalog can be filtered by (with
@@ -75,15 +77,15 @@ function year(iso: string | null | undefined): number | undefined {
 }
 
 /** Years covered by a time extent, in words. */
-export function spanLabel(temporal: PortolanCollection["temporal"]): string | undefined {
+export function spanLabel(temporal: PortolanCollection["temporal"], t: Translate = english): string | undefined {
   if (!temporal) return undefined;
   const a = year(temporal[0]);
   const b = year(temporal[1]);
   if (a === undefined && b === undefined) return undefined;
-  if (a !== undefined && temporal[1] === null) return `Since ${a}`;
-  if (a === undefined) return `Until ${b}`;
+  if (a !== undefined && temporal[1] === null) return t("span.since", { year: String(a) });
+  if (a === undefined) return t("span.until", { year: String(b) });
   if (b === undefined || a === b) return String(a);
-  return `${a} to ${b}`;
+  return t("span.range", { from: String(a), to: String(b) });
 }
 
 function kindOf(c: PortolanCollection): DatasetKind {
@@ -93,13 +95,13 @@ function kindOf(c: PortolanCollection): DatasetKind {
   if (path.kind === "pmtiles" || path.kind === "geoparquet") return "Vector";
   if (path.kind === "items") return "Time series";
   if (path.kind === "join") return "Table";
-  if (/COG/.test(path.reason)) return "Raster";
-  if (/table/i.test(path.reason)) return "Table";
+  if (path.code === "render.projection") return "Raster";
+  if (path.code === "render.noGeometry") return "Table";
   return "Files";
 }
 
 /** What a card or a facet needs to know about one collection. */
-export function datasetFacts(c: PortolanCollection): DatasetFacts {
+export function datasetFacts(c: PortolanCollection, t: Translate = english): DatasetFacts {
   const raw = c.raw;
   const sizes = c.assets.map((a) => a.size).filter((s): s is number => typeof s === "number" && s > 0);
   return {
@@ -111,7 +113,7 @@ export function datasetFacts(c: PortolanCollection): DatasetFacts {
     publisher: publisherOf(c),
     created: isTime(raw.created) ? raw.created : undefined,
     updated: isTime(raw.updated) ? raw.updated : undefined,
-    span: spanLabel(c.temporal),
+    span: spanLabel(c.temporal, t),
     bytes: sizes.length ? sizes.reduce((a, b) => a + b, 0) : undefined,
   };
 }
@@ -126,6 +128,30 @@ export const FACET_TITLES: Record<FacetKey, string> = {
   keyword: "Tag",
   license: "License",
 };
+
+/** Message keys for the facet titles, for a translated interface. */
+export const FACET_KEYS = {
+  kind: "facet.kind",
+  group: "facet.group",
+  provider: "facet.provider",
+  keyword: "facet.keyword",
+  license: "facet.license",
+} as const satisfies Record<FacetKey, MessageKey>;
+
+const KIND_KEYS = {
+  Raster: "kind.raster",
+  Vector: "kind.vector",
+  Table: "kind.table",
+  "Time series": "kind.timeSeries",
+  Files: "kind.files",
+  Map: "kind.map",
+} as const satisfies Record<DatasetKind, MessageKey>;
+
+/** A dataset kind as the interface shows it ("Raster", "Zeitreihe"). */
+export function kindLabel(kind: string, t: Translate = english): string {
+  const key = KIND_KEYS[kind as DatasetKind];
+  return key ? t(key) : kind;
+}
 
 /** Chosen values per facet. Within a facet values are alternatives (OR); across facets all must hold (AND). */
 export type FacetSelection = Partial<Record<FacetKey, string[]>>;
@@ -229,30 +255,30 @@ export function toggleFacet(selection: FacetSelection, key: FacetKey, value: str
 }
 
 /** How long ago, in the fewest words: "today", "yesterday", "this week", "this month", else "in 2025". */
-export function agoLabel(iso: string | undefined, now: Date = new Date()): string | undefined {
+export function agoLabel(iso: string | undefined, now: Date = new Date(), t: Translate = english): string | undefined {
   if (!iso) return undefined;
-  const t = Date.parse(iso);
-  if (Number.isNaN(t)) return undefined;
+  const time = Date.parse(iso);
+  if (Number.isNaN(time)) return undefined;
   const day = (ms: number) => Math.floor(ms / 86_400_000);
   // Calendar days in the viewer's time zone, so "yesterday" means yesterday where they are.
   const local = (d: Date) => Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
-  const days = day(local(now) - local(new Date(t)));
-  if (days <= 0) return "today";
-  if (days === 1) return "yesterday";
-  if (days < 7) return "this week";
-  if (days < 31) return "this month";
-  return `in ${new Date(t).getFullYear()}`;
+  const days = day(local(now) - local(new Date(time)));
+  if (days <= 0) return t("ago.today");
+  if (days === 1) return t("ago.yesterday");
+  if (days < 7) return t("ago.week");
+  if (days < 31) return t("ago.month");
+  return t("ago.year", { year: String(new Date(time).getFullYear()) });
 }
 
 /**
  * A card's one line about freshness: "Published …" until the dataset has been updated since it was published, then
  * "Updated …". An update within an hour of publishing counts as the publishing itself.
  */
-export function freshnessLabel(facts: Pick<DatasetFacts, "created" | "updated">, now: Date = new Date()): string | undefined {
+export function freshnessLabel(facts: Pick<DatasetFacts, "created" | "updated">, now: Date = new Date(), t: Translate = english): string | undefined {
   const { created, updated } = facts;
   const wasUpdated = updated !== undefined && (created === undefined || Date.parse(updated) - Date.parse(created) > 3_600_000);
-  if (wasUpdated) return `Updated ${agoLabel(updated, now)}`;
-  if (created) return `Published ${agoLabel(created, now)}`;
+  if (wasUpdated) return t("fresh.updated", { when: agoLabel(updated, now, t) });
+  if (created) return t("fresh.published", { when: agoLabel(created, now, t) });
   return undefined;
 }
 

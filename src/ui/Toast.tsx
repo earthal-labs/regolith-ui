@@ -2,6 +2,7 @@ import { AlertTriangle, CheckCircle2, Info, X, XCircle } from "lucide-react";
 import { CapIcon } from "./CapIcon";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Button, IconButton } from "./Button";
+import { useT } from "../i18n/I18n";
 
 export type ToastKind = "info" | "success" | "warning" | "error";
 
@@ -48,6 +49,7 @@ let next = 0;
 
 /** Holds the toasts for everything inside it; call `useToast()` anywhere below to show one. */
 export function ToastProvider({ children, placement = "bottom", max = 3 }: ToastProviderProps) {
+  const t = useT();
   const [toasts, setToasts] = useState<Entry[]>([]);
   const dismiss = useCallback((id: string) => setToasts((list) => list.filter((t) => t.id !== id)), []);
   const show = useCallback(
@@ -72,7 +74,7 @@ export function ToastProvider({ children, placement = "bottom", max = 3 }: Toast
   return (
     <ToastContext.Provider value={api}>
       {children}
-      <section className={`rgl-toasts rgl-toasts--${placement}`} aria-label="Notifications">
+      <section className={`rgl-toasts rgl-toasts--${placement}`} aria-label={t("toast.region")}>
         {toasts.map((t) => (
           <Toast key={t.id} {...t} onDismiss={() => dismiss(t.id)} />
         ))}
@@ -97,6 +99,7 @@ export interface ToastProps extends ToastOptions {
 
 /** One toast. `ToastProvider` places and times these; render one yourself only for a custom stack. */
 export function Toast({ kind = "info", title, message, action, duration, onDismiss, className }: ToastProps) {
+  const t = useT();
   const ms = duration ?? (kind === "error" ? 0 : 5000);
   const [paused, setPaused] = useState(false);
   const left = useRef(ms);
@@ -149,7 +152,7 @@ export function Toast({ kind = "info", title, message, action, duration, onDismi
         </CapIcon>
       ) : null}
       <CapIcon>
-        <IconButton label="Dismiss" icon={<X size={16} aria-hidden="true" />} className="rgl-toast__close" onClick={onDismiss} />
+        <IconButton label={t("toast.dismiss")} icon={<X size={16} aria-hidden="true" />} className="rgl-toast__close" onClick={onDismiss} />
       </CapIcon>
       {ms ? <span className="rgl-toast__timer" style={{ animationDuration: `${ms}ms` }} aria-hidden="true" /> : null}
     </div>
