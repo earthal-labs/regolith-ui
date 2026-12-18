@@ -249,6 +249,21 @@ export interface OrganizationSettings {
 }
 
 /** Something that happened in the organization, for its activity log. */
+/** One of the signed-in person's access tokens (PortalAdapter.listTokens). The secret itself is never listed. */
+export interface AccessToken {
+  id: string;
+  /** What the person called it, e.g. "Nightly sync". */
+  name: string;
+  /** ISO times. */
+  created: string;
+  expires: string;
+}
+
+/** A token just made: `token` is the secret, shown this once. */
+export interface NewAccessToken extends AccessToken {
+  token: string;
+}
+
 /** Signed file links (PortalAdapter.fileLinks): add `query` to a file's address. */
 export interface FileLinks {
   /** Query string (without "?") that signs any file of the item, e.g. "Policy=...&Signature=...&Key-Pair-Id=...". */
@@ -287,6 +302,8 @@ export type ActivityAction =
   | "item.owner"
   | "item.restore"
   | "item.links"
+  | "token.create"
+  | "token.revoke"
   | "item.style"
   | "item.delete"
   | "role.save"
@@ -532,6 +549,15 @@ export interface PortalAdapter {
   saveRole?(role: PortalRole): Promise<PortalRole>;
   /** Delete a custom role nobody holds (portal:configure). */
   deleteRole?(id: string): Promise<void>;
+  /**
+   * The signed-in person's access tokens, for scripts and tools that can't sign in: each acts as the person until it
+   * runs out or is revoked. Optional (all three): without them, the Account page has no Access tokens section.
+   */
+  listTokens?(): Promise<AccessToken[]>;
+  /** Make a token lasting `days`; the answer carries the secret, once. */
+  createToken?(token: { name: string; days: number }): Promise<NewAccessToken>;
+  /** Revoke one of the person's tokens: it stops working at once. */
+  revokeToken?(id: string): Promise<void>;
   /**
    * Signed links to a protected item's files (ItemSharing.protectFiles), for tools that can't sign in: a query string
    * that opens any of the item's files until `expires`, `days` from now. Allowed to anyone who may see the item.

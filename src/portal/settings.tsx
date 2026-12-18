@@ -13,6 +13,7 @@ import { CapIcon } from "../ui/CapIcon";
 import { ConfirmDialog } from "../ui/ConfirmDialog";
 import { EmptyState, Skeleton } from "../ui/Skeleton";
 import { usePortal, usePortalQuery } from "./PortalContext";
+import { AccessTokens } from "./tokens";
 import type { PortalGroup, PortalSelf, ProfileEdit } from "./types";
 import { Button, ButtonLink } from "../ui/Button";
 import { useT } from "../i18n/I18n";
@@ -39,7 +40,7 @@ const validDate = (iso: string | undefined) => {
 
 /**
  * The signed-in person's account, as a plain settings page: Profile (who they are; Edit profile, Change password and
- * Sign out; role, dates, items, groups) and Delete account when the backend offers it.
+ * Sign out; role, dates, items, groups), Access tokens and Delete account when the backend offers them.
  */
 export function AccountSettings({ accountHref, headingLevel = 2, title, className }: AccountSettingsProps): ReactElement {
   const t = useT();
@@ -156,6 +157,8 @@ export function AccountSettings({ accountHref, headingLevel = 2, title, classNam
           </dl>
         </div>
       </section>
+
+      <AccessTokens headingLevel={headingLevel} />
 
       {deleteAccount ? (
         <section className="rgl-acct__section" aria-labelledby="rgl-account-delete">

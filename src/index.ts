@@ -279,6 +279,8 @@ export type { PortalContextValue, PortalProviderProps, PortalQuery } from "./por
 export { ShareDialog } from "./portal/ShareDialog";
 export type { ShareDialogProps } from "./portal/ShareDialog";
 export { FileLinksDialog, signedFileUrl } from "./portal/fileLinks";
+export { AccessTokens } from "./portal/tokens";
+export type { AccessTokensProps } from "./portal/tokens";
 export type { FileLinksDialogProps } from "./portal/fileLinks";
 export { ChangeOwnerDialog } from "./portal/ChangeOwnerDialog";
 export type { ChangeOwnerDialogProps } from "./portal/ChangeOwnerDialog";

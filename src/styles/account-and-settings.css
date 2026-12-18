@@ -127,6 +127,14 @@
   margin: 0;
   font-size: 1.05rem;
 }
+/* A section title with its button at the far end (Access tokens > New token). */
+.rgl-acct__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
 .rgl-acct__card {
   margin: 0;
   border: 1px solid var(--rgl-border);

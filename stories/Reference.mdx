@@ -6,7 +6,7 @@ import { Meta } from "@storybook/addon-docs/blocks";
 
 # Reference
 
-Every component and hook the package exports (224 in all), in the groups of `src/index.ts`, with the first line of its documentation. Each component's own page has its props, what each one does, and live examples. Types and the headless helpers in `/core` are documented in their source.
+Every component and hook the package exports (225 in all), in the groups of `src/index.ts`, with the first line of its documentation. Each component's own page has its props, what each one does, and live examples. Types and the headless helpers in `/core` are documented in their source.
 
 ## Components
 
@@ -2194,6 +2194,21 @@ Members, roles, groups, sharing and the site's own pages, with a backend through
     </tr>
     <tr>
       <td>
+        <code>AccessTokens</code>
+      </td>
+      <td>
+        {
+          "Access tokens on the Account page: the person's tokens for scripts and tools that can't sign in (each acts as them, until it runs out or is revoked), with New token and Revoke."
+        }
+      </td>
+      <td>
+        <a href="./index.html?path=/story/portal-site-and-organization--portal-app" target="_top">
+          Site and organization
+        </a>
+      </td>
+    </tr>
+    <tr>
+      <td>
         <code>ChangeOwnerDialog</code>
       </td>
       <td>{'Give an item to another active member (administrators: "content:edit-any", through setItemOwner).'}</td>
@@ -2360,7 +2375,7 @@ Members, roles, groups, sharing and the site's own pages, with a backend through
       </td>
       <td>
         {
-          "The signed-in person's account, as a plain settings page: Profile (who they are; Edit profile, Change password and Sign out; role, dates, items, groups) and Delete account when the backend offers it."
+          "The signed-in person's account, as a plain settings page: Profile (who they are; Edit profile, Change password and Sign out; role, dates, items, groups), Access tokens and Delete account when the backend offers them."
         }
       </td>
       <td>
