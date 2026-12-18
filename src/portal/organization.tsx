@@ -11,11 +11,13 @@ import { usePortal } from "./PortalContext";
 import { SiteSettings } from "./site";
 import type { HomeContent, Privilege } from "./types";
 import { useT } from "../i18n/I18n";
+import { textIn, type LocalText } from "../i18n/core";
 
 /** One more section of the Organization page, after Members and Site: an install receipt, billing, and so on. */
 export interface OrganizationSection {
   id: string;
-  label: string;
+  /** The tab's text: one string, or one per interface language (`{ en: "Deployment", de: "Installation" }`). */
+  label: LocalText;
   content: ReactNode;
   /** Show the section only to people with this privilege, e.g. "portal:configure" for an administrators' page. */
   privilege?: Privilege;
@@ -75,7 +77,7 @@ export function OrganizationPage({
       ? [{ id: "catalog", label: t("portal.members.status"), content: <CatalogPanel headingLevel={2} /> }]
       : []),
     ...(admin && adapter.listActivity ? [{ id: "activity", label: t("portal.activity.activity"), content: <ActivityLog headingLevel={2} /> }] : []),
-    ...sections.filter((s) => !s.privilege || can(s.privilege)).map(({ id, label, content }) => ({ id, label, content })),
+    ...sections.filter((s) => !s.privilege || can(s.privilege)).map(({ id, label, content }) => ({ id, label: textIn(label, t.locale ?? "en"), content })),
   ];
   if (!tabs.length) return null;
   return (

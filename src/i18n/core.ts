@@ -10,6 +10,16 @@ export function translate(key: MessageKey, values: MessageValues | undefined, me
   return formatMessage(text, values, locale);
 }
 
+/** A text given once, or once per interface language: `"About"` or `{ en: "About", de: "Über uns" }`. */
+export type LocalText = string | Record<string, string>;
+
+/** A text given once or per language, in `lang`: the exact tag, its base language (`de` for `de-CH`), English, then the first. */
+export function textIn(text: LocalText, lang: string): string {
+  if (typeof text === "string") return text;
+  const base = lang.split("-")[0]!;
+  return text[lang] ?? text[base] ?? text.en ?? Object.values(text)[0] ?? "";
+}
+
 /** A translate function: `t("site.signIn")`, `t("legend.count", { count: 3 })`. `locale` is its language, for number and date formats. */
 export type Translate = ((key: MessageKey, values?: MessageValues) => string) & { locale?: string };
 

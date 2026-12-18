@@ -112,6 +112,28 @@ describe("the site's name", () => {
 });
 
 describe("home page", () => {
+  it("reads an app's default headline in the interface language until an administrator writes one", async () => {
+    const homeDefaults = { title: { en: "Start exploring.", de: "Entdecken Sie los." }, tagline: "Maps and data." };
+    const app = (language: string) => (
+      <CatalogPortalApp
+        catalogUrl={`${BASE}catalog.json`}
+        fetch={fixtureFetch}
+        portal={createMemoryPortal(seed(null))}
+        home
+        homeDefaults={homeDefaults}
+        language={language}
+        syncUrl={false}
+      />
+    );
+    render(app("de"));
+    expect(await screen.findByRole("heading", { level: 1, name: "Entdecken Sie los." })).toBeTruthy();
+    expect(screen.getByText("Maps and data.")).toBeTruthy();
+    cleanup();
+    // A language the app gave no text for reads the English.
+    render(app("fr"));
+    expect(await screen.findByRole("heading", { level: 1, name: "Start exploring." })).toBeTruthy();
+  });
+
   it("shows the saved design, edited on the Organization page, with no edit button on Home for anyone", async () => {
     const portal = createMemoryPortal(seed("ada"));
     await portal.setFeatured({ items: [], groups: [], home: { title: "County open data", tagline: "Maps and tables." } });

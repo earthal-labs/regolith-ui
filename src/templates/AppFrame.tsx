@@ -24,6 +24,9 @@ import type { WebMapAdapter } from "../webmap/adapter";
 import { Button } from "../ui/Button";
 import { CatalogLanguageProvider, LanguageMenu, useCatalogLanguage } from "./LanguageMenu";
 import { I18nProvider, useT, type Messages, type Translate } from "../i18n/I18n";
+import { textIn, type LocalText } from "../i18n/core";
+
+export { textIn };
 
 /** Options every template shares: where the data is, how to reach it, and how the header looks. */
 export interface AppBaseProps {
@@ -251,19 +254,12 @@ export interface SiteLink {
    * The tab's text: one string, or one per interface language (`{ en: "About", de: "Über uns" }`). A per-language label
    * follows the language menu; a language without its own falls back to its base language, then English, then the first.
    */
-  label: string | Record<string, string>;
+  label: LocalText;
   href: string;
   /** This page (`aria-current="page"`), or `"section"` for a page inside it (an item page under Datasets). */
   current?: boolean | "section";
   /** Handle the click in the app instead of following the link (the link still works in a new tab). */
   onClick?: () => void;
-}
-
-/** A text given once or per language, in `lang`: the exact tag, its base language (`de` for `de-CH`), English, then the first. */
-export function textIn(text: string | Record<string, string>, lang: string): string {
-  if (typeof text === "string") return text;
-  const base = lang.split("-")[0]!;
-  return text[lang] ?? text[base] ?? text.en ?? Object.values(text)[0] ?? "";
 }
 
 /** Where the site's name leads: the site's first page (Home). A link, or a button-like link with `onClick` for an app that routes itself. */

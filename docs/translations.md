@@ -34,12 +34,18 @@ as well.
 <CatalogPortalApp catalogUrl="/catalog.json" language="auto" interfaceLanguages={["en", "de", "fr"]} />
 ```
 
-Your own tabs in the site bar (`links`) can carry a label per language; the tab follows the language menu, and a
-language without its own label falls back to its base language, then English:
+Text you hand a template can be given per language, and follows the language menu: your own tabs in the site bar
+(`links`), a tab you add to the Organization page (`organizationSections`) and what Home says until an administrator
+writes their own (`homeDefaults`). A language without its own text falls back to its base language, then English:
 
 ```tsx
-<CatalogPortalApp links={[{ label: { en: "About", de: "Über uns", fr: "À propos" }, href: "/about" }]} />
+<CatalogPortalApp
+  links={[{ label: { en: "About", de: "Über uns", fr: "À propos" }, href: "/about" }]}
+  homeDefaults={{ title: { en: "Start exploring.", de: "Entdecken Sie los." } }}
+/>
 ```
+
+`textIn(text, language)` picks the text the same way for your own components (`useI18n().locale` is the language).
 
 Outside a template, wrap your components in `I18nProvider`:
 

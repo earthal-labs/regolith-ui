@@ -6,6 +6,15 @@ All notable changes to this project are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.80.0] - 2026-12-18
+
+### Added
+
+- Text an app hands the portal template can be one per language, as a site bar tab's label already could: a tab added
+  to the Organization page (`OrganizationSection.label`) and what Home says until an administrator writes their own
+  (`homeDefaults.title` and `tagline`, typed `HomeDefaults`). Each follows the language menu and falls back to the
+  base language, then English. `LocalText` is the type for such a text.
+
 ## [0.79.0] - 2026-12-18
 
 ### Added

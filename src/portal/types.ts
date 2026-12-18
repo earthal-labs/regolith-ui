@@ -3,6 +3,7 @@
 // kept small and provider-neutral: a backend implements PortalAdapter, and every portal component reads it.
 
 import type { BasemapSpec } from "../catalog/basemaps";
+import type { LocalText } from "../i18n/core";
 
 /**
  * Something a role allows. Built-in privileges are below; a backend may add its own strings, and components ignore
@@ -418,6 +419,16 @@ export interface SiteBrand {
   languageMenu?: boolean;
   /** Interface languages offered in the menu (tags). Default: all of them. */
   languages?: string[];
+}
+
+/**
+ * What an app's Home says until an administrator designs it: `HomeContent` whose `title` and `tagline` may be given once
+ * or once per interface language (`{ en: "Start exploring.", de: "Entdecken Sie los." }`), so the first page of a fresh
+ * site reads in the visitor's language.
+ */
+export interface HomeDefaults extends Omit<HomeContent, "title" | "tagline"> {
+  title?: LocalText;
+  tagline?: LocalText;
 }
 
 /** The home page an administrator designs: one screen, no scrolling. Every field is optional. */
