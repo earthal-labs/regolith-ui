@@ -339,6 +339,13 @@ export interface SiteBrand {
   favicon?: string;
   /** Accent colour (#rrggbb) for buttons, links, focus rings and the Home band. Darkened as needed to stay readable. */
   accent?: string;
+  /**
+   * The language a translated catalog opens in for visitors who haven't picked one: `"auto"` (default) follows the
+   * visitor's browser, or a tag such as `de`.
+   */
+  language?: string;
+  /** Show the site bar's language menu when the catalog is published in more than one language. Default true. */
+  languageMenu?: boolean;
 }
 
 /** The home page an administrator designs: one screen, no scrolling. Every field is optional. */

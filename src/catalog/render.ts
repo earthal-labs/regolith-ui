@@ -8,6 +8,12 @@ export const isCOG = (a: PortolanAsset) => (a.type?.includes("image/tiff") ?? fa
 export const isGeoParquet = (a: PortolanAsset) =>
   a.type === "application/vnd.apache.parquet" || a.type === "application/x-parquet" || /\.(geo)?parquet(\?|#|$)/i.test(a.href);
 
+/**
+ * Largest GeoParquet file (bytes) the map reads whole when a collection has no PMTiles: 25 MB, the same limit as the
+ * data table's whole-file read. Larger vector data draws from PMTiles, which load only the tiles in view.
+ */
+export const MAX_DRAW_BYTES = 25_000_000;
+
 /** COGs can only be drawn in the browser when they are already Web Mercator. */
 export const isWebMercator = (a: PortolanAsset) => !a.projCode || /^EPSG:(3857|900913|3785)$/i.test(a.projCode);
 
@@ -33,7 +39,15 @@ export function renderPath(collection: PortolanCollection, getCollection?: (id: 
 
   const hasGeometry = collectionHasGeometry(collection);
   const parquet = data.find(isGeoParquet);
-  if (parquet && hasGeometry) return { kind: "geoparquet", asset: parquet };
+  if (parquet && hasGeometry) {
+    // Without PMTiles the map reads the whole file; past the limit that would mean downloading hundreds of MB.
+    if (parquet.size && parquet.size > MAX_DRAW_BYTES)
+      return {
+        kind: "none",
+        reason: `Its GeoParquet file is ${Math.round(parquet.size / 1e6)} MB, too large to draw in the browser. Publish PMTiles with it to show it on the map.`,
+      };
+    return { kind: "geoparquet", asset: parquet };
+  }
 
   // A table joined to another collection's tiles draws through them. With a lookup, check the target can be drawn.
   const join = joinFromCollection(collection);

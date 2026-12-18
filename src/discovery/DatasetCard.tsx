@@ -42,6 +42,8 @@ export interface DatasetCardProps {
   headingLevel?: 2 | 3 | 4;
   /** Extra class names on the outer element, for your own styles. */
   className?: string;
+  /** The language of the title, description and tags (an RFC 5646 tag), when it differs from the page's. */
+  lang?: string;
 }
 
 const KIND_ICONS: Record<string, ElementType> = {
@@ -72,6 +74,7 @@ export function DatasetCard({
   layout = "grid",
   headingLevel = 3,
   className,
+  lang,
 }: DatasetCardProps) {
   const Title = `h${headingLevel}` as ElementType;
   const KindIcon = (kind && KIND_ICONS[kind]) || Database;
@@ -104,7 +107,7 @@ export function DatasetCard({
         ) : null}
       </div>
       <div className="rgl-dcard__main">
-        <div className="rgl-dcard__body">
+        <div className="rgl-dcard__body" lang={lang}>
           <Title className="rgl-dcard__title">
             <CardLink className="rgl-dcard__link" href={link} onOpen={onOpen}>
               {title}
@@ -174,6 +177,7 @@ export function CollectionCard({ collection: c, ...rest }: CollectionCardProps):
       tags={f.keywords}
       badge={<AccessBadge collection={c} />}
       meta={[freshnessLabel(f)]}
+      lang={c.language?.code}
       {...rest}
     />
   );

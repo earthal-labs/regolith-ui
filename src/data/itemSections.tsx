@@ -1,6 +1,7 @@
 import { ExternalLink } from "lucide-react";
 import type { ElementType, ReactElement, ReactNode } from "react";
 import { safeHref } from "../catalog/url";
+import type { CatalogLanguage } from "../catalog/types";
 import { Chip } from "../ui/Chip";
 import { Markdown } from "../ui/Markdown";
 
@@ -34,6 +35,8 @@ export function firstSentence(text: string | undefined): string | undefined {
 }
 
 export interface OverviewProps {
+  /** The language the catalog's text is in, when it may differ from the page's: it is marked so screen readers read it right. */
+  language?: CatalogLanguage;
   /** One or two sentences, shown first as the lead. */
   summary?: string;
   /** The full description. */
@@ -71,7 +74,9 @@ export function ItemOverview({
   providers = [],
   links = [],
   headingLevel,
+  language,
 }: OverviewProps): ReactElement {
+  const own = language ? { lang: language.code, dir: language.dir } : {};
   const H = `h${headingLevel}` as ElementType;
   // Headings inside the text sit under the section titles.
   const sub = Math.min(4, headingLevel + 1) as 3 | 4;
@@ -79,10 +84,20 @@ export function ItemOverview({
   const lead = summary && !description?.trim().startsWith(summary.trim()) ? summary : undefined;
   return (
     <div className="rgl-itemsec">
-      {lead ? <p className="rgl-itemsec__lead">{lead}</p> : null}
+      {lead ? (
+        <p className="rgl-itemsec__lead" {...own}>
+          {lead}
+        </p>
+      ) : null}
       <section className="rgl-itemsec__section">
         <H className="rgl-itemsec__title">Description</H>
-        {description ? <ItemText text={description} headingBase={sub} /> : <p className="rgl-muted">No description.</p>}
+        {description ? (
+          <div {...own}>
+            <ItemText text={description} headingBase={sub} />
+          </div>
+        ) : (
+          <p className="rgl-muted">No description.</p>
+        )}
         {links.length ? (
           <ul className="rgl-plain-list rgl-item__links">
             {links.map((l) => (
@@ -117,13 +132,21 @@ export function ItemOverview({
               )}
             </p>
           ) : null}
-          {terms ? <ItemText text={terms} headingBase={sub} /> : null}
+          {terms ? (
+            <div {...own}>
+              <ItemText text={terms} headingBase={sub} />
+            </div>
+          ) : null}
         </section>
       ) : null}
       {acknowledgements || providers.length ? (
         <section className="rgl-itemsec__section">
           <H className="rgl-itemsec__title">Acknowledgements</H>
-          {acknowledgements ? <ItemText text={acknowledgements} headingBase={sub} /> : null}
+          {acknowledgements ? (
+            <div {...own}>
+              <ItemText text={acknowledgements} headingBase={sub} />
+            </div>
+          ) : null}
           {providers.length ? (
             <p>
               Data from{" "}

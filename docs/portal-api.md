@@ -152,10 +152,11 @@ which case the dialog calls `POST /users` once per person.
 `align`, `search`, `featured`). A `PUT /featured` without `home` keeps the saved one. The engine trims the text, keeps a
 picture only if it is an `https://` address or a path on the site, and drops unknown fields.
 
-It also carries the site's brand as `site` (`SiteBrand`: `name`, `logo`, `favicon`, `accent`), set on Organization >
+It also carries the site's brand as `site` (`SiteBrand`: `name`, `logo`, `favicon`, `accent`, `language`, `languageMenu`), set on Organization >
 Site. A `PUT /featured` without `site` keeps the saved one. The engine keeps a name of up to 80 characters, pictures
 only as `https://` addresses, site paths or `data:image/(png|jpeg|gif|webp|svg+xml);base64` of up to 40,000 characters,
-and an accent only as `#rrggbb`. `GET /featured` answers signed-out visitors too, since every page's bar shows the brand.
+an accent only as `#rrggbb`, `language` (the catalog language the site opens in: `auto` for the visitor's browser, or a
+language tag such as `de`) and `languageMenu: false` to hide the language menu. `GET /featured` answers signed-out visitors too, since every page's bar shows the brand.
 
 `PATCH /items/:id/details` is optional (`updateItemDetails`). It is allowed to the item's owner with
 `content:edit-own` and to anyone with `content:edit-any` (`engine.canEditItemDetails`); the backend cleans the body with

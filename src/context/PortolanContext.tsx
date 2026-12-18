@@ -179,6 +179,12 @@ export interface PortolanProviderProps {
   initialTime?: string | null;
   /** Custom fetch for catalog JSON, e.g. to sign URLs for a private catalog. */
   fetch?: FetchLike;
+  /**
+   * Read the catalog in this language (an RFC 5646 tag such as `de`) wherever it has a translation (Portolan's
+   * alternate-language trees); anything untranslated keeps its own language. The loaded catalog's `languages` lists
+   * what is offered. Changing it re-reads the catalog and keeps the view.
+   */
+  language?: string;
   /** Passed to MapLibre for tile and style requests. */
   transformRequest?: RequestTransformFunction;
   /** Called once the catalog has loaded. */
@@ -210,6 +216,7 @@ export function PortolanProvider({
   initialTime = null,
   fetch: customFetch,
   transformRequest,
+  language,
   onLoad,
   refresh,
   onRefresh,
@@ -268,7 +275,7 @@ export function PortolanProvider({
     catalogRef.current = null;
     // "no-cache": ask the server every time (a cheap 304 when nothing changed). A catalog served without
     // Cache-Control would otherwise be reused from the browser cache for hours, so a reload undid fresh edits.
-    loadCatalog(catalogUrl, { fetch: doFetch, signal: controller.signal, cache: "no-cache" })
+    loadCatalog(catalogUrl, { fetch: doFetch, signal: controller.signal, cache: "no-cache", language })
       .then((c) => {
         catalogRef.current = { url: catalogUrl, json: JSON.stringify(c) };
         // The catalog's own opening layers, set in the same render as the catalog so URL state restored after it wins.
@@ -288,13 +295,13 @@ export function PortolanProvider({
         setStatus("error");
       });
     return () => controller.abort();
-  }, [catalogUrl, doFetch]);
+  }, [catalogUrl, doFetch, language]);
 
   const refreshCatalog = useCallback((): Promise<boolean> => {
     if (refreshing.current) return refreshing.current;
     const url = catalogUrl;
     // "no-cache" also updates the browser's copy, so the next page load starts from what this refresh saw.
-    const run = loadCatalog(url, { fetch: doFetch, cache: "no-cache" })
+    const run = loadCatalog(url, { fetch: doFetch, cache: "no-cache", language })
       .then((c) => {
         const json = JSON.stringify(c);
         // Ignore a refresh that raced a catalogUrl change, or the first load still running, or nothing new.
@@ -314,7 +321,7 @@ export function PortolanProvider({
       });
     refreshing.current = run;
     return run;
-  }, [catalogUrl, doFetch]);
+  }, [catalogUrl, doFetch, language]);
 
   const refreshInterval = typeof refresh === "number" ? refresh : refresh?.interval;
   const refreshOnFocus = refresh !== undefined && (typeof refresh === "number" || refresh.onFocus !== false);

@@ -6,6 +6,27 @@ All notable changes to this project are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.63.0] - 2026-12-18
+
+### Added
+
+- Catalogs in more than one language. A catalog published with translated copies (STAC Language extension:
+  `language`, and `alternate` links with `hreflang`, as the Portolan spec describes) gets a language menu in the site
+  bar. Picking a language reloads the catalog's text in it and remembers the choice; anything not translated keeps
+  its own language. `PortolanProvider` and the templates take a `language` prop, and catalog text on cards, the hero
+  and item pages carries a `lang` attribute. Site settings gain a Language section: the language the site opens in
+  (default: the visitor's browser) and whether the menu shows. Exports: `LanguageMenu`, `CatalogLanguageProvider`,
+  `useCatalogLanguage`, `languageName`, `languageOf`, `sameLanguage`.
+- `checkCatalog(url)` in the headless core, and a `regolith-check-catalog <url>` command: checks that a server can host
+  a catalog for the browser (cross-origin reads, byte ranges, the CORS headers range readers need) against the
+  Portolan spec's Data Storage rules, and says what to fix in plain words.
+
+### Changed
+
+- The map no longer reads a GeoParquet file over 25 MB (`MAX_DRAW_BYTES`) whole when a collection has no PMTiles. The
+  layer says the file is too large to draw and to publish PMTiles with it, instead of stalling the page. The data
+  table still pages through it.
+
 ## [0.62.0] - 2026-12-17
 
 Fixes from the first deployment outside our own.

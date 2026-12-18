@@ -1,7 +1,31 @@
 // Headless core: plain TypeScript, no React and no map. Safe in Node, workers and tests.
-export { loadCatalog, loadItems, flattenCollections, pruneCatalog, parseCollection, parseItem, parseAsset, fetchJson } from "./catalog/load";
+export {
+  loadCatalog,
+  loadItems,
+  flattenCollections,
+  pruneCatalog,
+  parseCollection,
+  parseItem,
+  parseAsset,
+  fetchJson,
+  languageOf,
+  sameLanguage,
+} from "./catalog/load";
 export type { FetchLike, LoadOptions } from "./catalog/load";
-export { renderPath, downloadableAssets, bboxIntersects, formatBytes, formatLabel, isPMTiles, isCOG, isGeoParquet, isWebMercator } from "./catalog/render";
+export { checkCatalog, formatCatalogCheck, isPartialRead } from "./catalog/check";
+export type { CatalogCheckReport, CatalogCheckFinding, CatalogCheckOptions, CheckLevel } from "./catalog/check";
+export {
+  renderPath,
+  downloadableAssets,
+  bboxIntersects,
+  formatBytes,
+  formatLabel,
+  isPMTiles,
+  isCOG,
+  isGeoParquet,
+  isWebMercator,
+  MAX_DRAW_BYTES,
+} from "./catalog/render";
 export { prepareStyle, fallbackVectorLayers, namespaceFor, LAYER_META_KEY } from "./catalog/style";
 export type { PreparedStyle } from "./catalog/style";
 export { legendFromLayers, legendFromColor, legendFromClasses, formatValue } from "./catalog/legend";
