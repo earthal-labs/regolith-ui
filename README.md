@@ -29,7 +29,8 @@ Earthal Labs' serverless GIS, and works with any Portolan catalog.
 - **Made for phones too.** Full-screen maps with foldable widgets and sheets on small screens.
 - **Accessible.** Keyboard-operable, with axe WCAG 2.2 AA checks on every component at desktop and phone widths.
 - **Your look.** `--rgl-*` design tokens and ready-made themes, with the same behaviour in every one.
-- **Small.** A map with catalog layers stays under 65 kB gzipped; heavy readers load only when needed.
+- **Your language.** The interface in English, German, French and Spanish, and catalogs in as many languages as you publish ([docs/translations.md](docs/translations.md)).
+- **Small.** A map with catalog layers stays under 72 kB gzipped; heavy readers load only when needed.
 
 ## Status
 
@@ -40,7 +41,7 @@ Pre-release (v0): the API may change before 1.0. Install a release tag from git 
 ```json
 {
   "dependencies": {
-    "@earthal-labs/regolith-ui": "git+https://github.com/earthal-labs/regolith-ui.git#v0.63.0",
+    "@earthal-labs/regolith-ui": "git+https://github.com/earthal-labs/regolith-ui.git#v0.64.0",
     "maplibre-gl": "^6",
     "react": "^19",
     "react-dom": "^19"

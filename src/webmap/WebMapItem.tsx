@@ -72,7 +72,7 @@ export function WebMapItem({
   const { map } = record;
   const Heading = `h${headingLevel}` as ElementType;
   const info = datasetFacts(c);
-  const freshness = freshnessLabel(info);
+  const freshness = freshnessLabel(info, undefined, t);
   const who = byline ?? info.publisher;
   const canDelete = !!webMaps && record.source === "saved" && !!record.canEdit;
   const topFirst = [...map.layers].reverse();

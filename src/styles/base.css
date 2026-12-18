@@ -183,3 +183,8 @@ a[x-apple-data-detectors] {
 .rgl-accent__hex {
   max-inline-size: 10rem;
 }
+
+/* The interface-language wrapper (I18nProvider) sets lang and dir for what it holds, and takes no space of its own. */
+.rgl-i18n {
+  display: contents;
+}

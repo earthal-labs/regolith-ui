@@ -23,7 +23,9 @@ import { HomePreview } from "./homePreview";
 import { isWebMap } from "../catalog/webmap";
 import { BannerFields, bannerDraft, bannerProblems, bannerSummary, bannerToSave } from "./bannerEditor";
 import { Button, IconButton } from "../ui/Button";
-import { languageName } from "../templates/LanguageMenu";
+import { languageName, menuLanguages } from "../templates/LanguageMenu";
+import { INTERFACE_LANGUAGES } from "../i18n/I18n";
+import { CheckboxGroup } from "../ui/Choice";
 
 /** Accent colours to start from, each readable on white. The first is the library's own. */
 export const BRAND_SWATCHES: { value: string; label: string }[] = [
@@ -364,6 +366,7 @@ export function SiteSettings({ homeDefaults, headingLevel = 2, basemaps = DEFAUL
   const fallbackName = catalog?.title ?? "Catalog";
 
   const offered = catalog?.languages ?? [];
+  const pickable = menuLanguages(INTERFACE_LANGUAGES, offered);
   const featuring = home.featured !== false;
   const sub = Math.min(headingLevel + 1, 4) as 3 | 4;
   const sections: FormSection[] = [
@@ -398,18 +401,24 @@ export function SiteSettings({ homeDefaults, headingLevel = 2, basemaps = DEFAUL
             label="Opens in"
             hint={
               offered.length > 1
-                ? "For visitors who haven't picked a language. Anything not translated keeps its own language."
-                : "The catalog is in one language. Publish translated copies of it to offer more."
+                ? "For visitors who haven't picked a language: the interface and the catalog. Anything not translated keeps its own language."
+                : "For visitors who haven't picked a language. The catalog is in one language; publish translated copies of it to offer more."
             }
             value={site.language ?? "auto"}
             onChange={(language) => setSite({ language })}
             options={[
               { value: "auto", label: "Visitor's browser" },
-              ...offered.map((l) => ({ value: l.code, label: languageName(l) })),
-              ...(site.language && site.language !== "auto" && !offered.some((l) => l.code === site.language)
+              ...pickable.map((l) => ({ value: l.code, label: languageName(l) })),
+              ...(site.language && site.language !== "auto" && !pickable.some((l) => l.code === site.language)
                 ? [{ value: site.language, label: site.language }]
                 : []),
             ]}
+          />
+          <CheckboxGroup
+            label="Interface languages in the menu"
+            value={site.languages ?? INTERFACE_LANGUAGES.map((l) => l.code)}
+            onChange={(codes) => codes.length && setSite({ languages: codes.length === INTERFACE_LANGUAGES.length ? undefined : codes })}
+            options={INTERFACE_LANGUAGES.map((l) => ({ value: l.code, label: l.name }))}
           />
           <Switch
             label="Language menu in the site bar"

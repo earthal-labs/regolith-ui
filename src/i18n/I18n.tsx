@@ -11,6 +11,7 @@ export interface InterfaceLanguage {
   code: string;
   /** The language's name in itself, e.g. `Deutsch`. */
   name: string;
+  /** `rtl` for a right-to-left language. */
   dir?: "ltr" | "rtl";
 }
 
@@ -46,7 +47,7 @@ interface I18nState {
   languages: InterfaceLanguage[];
 }
 
-const I18nContext = createContext<I18nState>({ locale: "en", dir: "ltr", t: english, languages: INTERFACE_LANGUAGES });
+const I18nContext = /* @__PURE__ */ createContext<I18nState>({ locale: "en", dir: "ltr", t: english, languages: INTERFACE_LANGUAGES });
 
 export interface I18nProviderProps {
   /** The language wanted, e.g. `de-CH` or the browser's; matched to the nearest pack, English when none. */

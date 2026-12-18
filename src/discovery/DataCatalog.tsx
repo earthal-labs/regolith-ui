@@ -229,7 +229,7 @@ export function DataCatalog({
             <h2 className="rgl-discover__sidetitle">{t("catalog.filters")}</h2>
             {active.length ? (
               <Button variant="link" size="sm" onClick={() => setSelection({})}>
-                Clear
+                {t("catalog.clear")}
               </Button>
             ) : null}
           </div>
@@ -290,7 +290,7 @@ export function DataCatalog({
               ))}
               <li>
                 <Button variant="link" size="sm" onClick={() => setSelection({})}>
-                  Clear all
+                  {t("filter.clearAll")}
                 </Button>
               </li>
             </ul>
