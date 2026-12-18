@@ -834,9 +834,11 @@ const messages: Messages = {
   "render.joinNoTiles": "Seine Verknüpfung braucht PMTiles in {id}.",
   "render.noGeometry": "Es ist eine Tabelle ohne Geometrie.",
   "render.nothing": "Es hat keine PMTiles-, COG- oder GeoParquet-Datei zum Darstellen.",
-  "render.projection": "Sein COG liegt in {crs} vor; Browser können COGs nur in Web Mercator (EPSG:3857) darstellen.",
+  "render.projection":
+    "Sein COG liegt in {crs} vor, einer Projektion, die die Karte nicht kennt. Geben Sie dem Asset proj:projjson oder proj:wkt2, um es darzustellen.",
   "render.tooLarge":
     "Seine GeoParquet-Datei ist {size} MB groß, zu groß für die Darstellung im Browser. Veröffentlichen Sie PMTiles dazu, um es auf der Karte zu zeigen.",
+  "render.warpFailed": "Sein COG ließ sich nicht nach Web Mercator umprojizieren: {message}",
   "role.administrator": "Administrator",
   "role.administratorAbout": "Verwaltet Mitglieder, alle Elemente und Gruppen sowie die Einstellungen der Organisation.",
   "role.contributor": "Mitwirkende",

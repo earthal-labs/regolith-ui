@@ -26,6 +26,10 @@ export {
   isWebMercator,
   MAX_DRAW_BYTES,
 } from "./catalog/render";
+export { assetCrs, knownCrs, epsgNumber, isLonLatCrs, crsConverter, WEB_MERCATOR_CODES } from "./catalog/crs";
+export type { CrsDefinition, CrsConverter } from "./catalog/crs";
+export { warpCog, warpGrid, warpIndices, colorWarped, MAX_WARP_SIZE, WARP_READ_WIDTH } from "./catalog/reproject";
+export type { SourceRaster, WarpGrid, WarpedRaster } from "./catalog/reproject";
 export { prepareStyle, fallbackVectorLayers, namespaceFor, LAYER_META_KEY } from "./catalog/style";
 export type { PreparedStyle } from "./catalog/style";
 export { legendFromLayers, legendFromColor, legendFromClasses, formatValue } from "./catalog/legend";

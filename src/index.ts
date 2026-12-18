@@ -147,8 +147,15 @@ export type { ThumbnailCacheOptions } from "./catalog/thumbnailStore";
 
 export { Map, DEFAULT_BASEMAP, BLANK_STYLE } from "./components/Map";
 export type { MapProps } from "./components/Map";
-export { CatalogLayers, CollectionLayer, StaticCollectionLayer, PMTilesLayer, COGLayer, GeoParquetLayer } from "./components/layers";
-export type { CatalogLayersProps, CollectionLayerProps, PMTilesLayerProps, COGLayerProps, GeoParquetLayerProps } from "./components/layers";
+export { CatalogLayers, CollectionLayer, StaticCollectionLayer, PMTilesLayer, COGLayer, WarpedCOGLayer, GeoParquetLayer } from "./components/layers";
+export type {
+  CatalogLayersProps,
+  CollectionLayerProps,
+  PMTilesLayerProps,
+  COGLayerProps,
+  WarpedCOGLayerProps,
+  GeoParquetLayerProps,
+} from "./components/layers";
 export { Legend, MapLegend } from "./components/Legend";
 export type { LegendProps, MapLegendProps } from "./components/Legend";
 export { FeatureInfo } from "./components/FeatureInfo";
@@ -406,7 +413,7 @@ export type { EmbedMapAppProps } from "./templates/EmbedMapApp";
 // ---------------------------------------------------------------------------------------------------------------------
 
 export * from "./core";
-export { readGeoParquet, readGeoParquetCached } from "./catalog/geoparquet";
+export { readGeoParquet, readGeoParquetCached, mapGeometry } from "./catalog/geoparquet";
 export type { ReadGeoParquetOptions } from "./catalog/geoparquet";
 export { openParquetPager } from "./catalog/parquetPages";
 export type { ParquetPager, ParquetPageRow } from "./catalog/parquetPages";

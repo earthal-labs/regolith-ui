@@ -838,9 +838,10 @@ const messages: Messages = {
   "render.joinNoTiles": "Sa jointure a besoin de PMTiles dans {id}.",
   "render.noGeometry": "C’est une table sans géométrie.",
   "render.nothing": "Elle n’a aucun fichier PMTiles, COG ou GeoParquet à afficher.",
-  "render.projection": "Son COG est en {crs} ; les navigateurs ne peuvent afficher que des COG en Web Mercator (EPSG:3857).",
+  "render.projection": "Son COG est en {crs}, une projection que la carte ne connaît pas. Ajoutez proj:projjson ou proj:wkt2 à l’asset pour l’afficher.",
   "render.tooLarge":
     "Son fichier GeoParquet fait {size} Mo, trop pour être affiché dans le navigateur. Publiez des PMTiles avec lui pour l’afficher sur la carte.",
+  "render.warpFailed": "Impossible de reprojeter son COG en Web Mercator : {message}",
   "role.administrator": "Administrateur",
   "role.administratorAbout": "Gère les membres, tous les éléments et groupes, et les paramètres de l’organisation.",
   "role.contributor": "Contributeur",

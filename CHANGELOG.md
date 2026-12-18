@@ -6,6 +6,19 @@ All notable changes to this project are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.68.0] - 2026-12-18
+
+### Added
+
+- COGs in other projections draw on the map: warped to Web Mercator in the browser from an overview about a screen
+  wide, read over range requests (`WarpedCOGLayer`, `warpCog`, `colorWarped`). Single-band data takes its ramp and the
+  Symbology panel, palette files their palette, RGB files their own colours; thumbnails are drawn the same way.
+- The projection comes from `proj:projjson`, a built-in definition for `proj:code` (UTM on WGS 84, NAD83 and ETRS89,
+  common national and regional grids, longitude/latitude), or `proj:wkt2` (`assetCrs`, `knownCrs`, `crsConverter`;
+  docs/projections.md). The projection library loads only when a map needs it.
+- GeoParquet geometry in another CRS (the file's `geo` metadata) is projected to longitude and latitude as it is read;
+  it used to draw in the wrong place.
+
 ## [0.67.0] - 2026-12-18
 
 ### Added

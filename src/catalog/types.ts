@@ -1,4 +1,5 @@
 /** Shapes the library works with. Raw STAC JSON is kept on `raw` for anything not modelled here. */
+import type { CrsDefinition } from "./crs";
 
 export type BBox = [west: number, south: number, east: number, north: number];
 
@@ -133,7 +134,11 @@ export interface PortolanItem {
 /** How a collection can be drawn, decided by inspection as the Portolan spec says. */
 export type RenderPath =
   | { kind: "pmtiles"; asset: PortolanAsset }
-  | { kind: "cog"; asset: PortolanAsset }
+  /**
+   * A Cloud Optimized GeoTIFF. With `crs` it is in another projection and is warped to Web Mercator in the browser
+   * (one image read from an overview, so less detail than the file has); without, it is Web Mercator and drawn by tile.
+   */
+  | { kind: "cog"; asset: PortolanAsset; crs?: CrsDefinition }
   | { kind: "geoparquet"; asset: PortolanAsset }
   /** Nothing drawable on the collection itself, but it has items: drawn from them (a time series, one step at a time). */
   | { kind: "items" }

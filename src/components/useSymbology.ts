@@ -2,13 +2,15 @@ import type { Map as MapLibreMap } from "maplibre-gl";
 import { useEffect, useMemo, useRef } from "react";
 import type { RasterRamp } from "../catalog/colormap";
 import { filterableColumns, isNumericColumn } from "../catalog/filter";
-import { decodeRasterFrame } from "../catalog/rasterFrames";
+import type { CrsDefinition } from "../catalog/crs";
+import { decodeRasterFrame, frameLevels } from "../catalog/rasterFrames";
 import { levelValues } from "../catalog/symbology";
 import type { JoinedTable, TableJoin } from "../catalog/table";
 import type { SymbologyField, SymbologyTarget, VectorGeometry } from "../catalog/symbologyTarget";
 import type { TableColumn } from "../catalog/types";
 import { usePortolan } from "../context/PortolanContext";
 import { fieldReader, type LayerSet, type VectorSymbology } from "./useMapLayers";
+import { warpCogCached } from "./warpedLayerSet";
 
 const GEOMETRY: Record<string, VectorGeometry> = {
   fill: "polygon",
@@ -149,10 +151,12 @@ export function useVectorSymbology(collectionId: string, set: LayerSet | null, o
  * Register a single-band raster with the Symbology panel. `href` gives the file to sample for stretches and breaks (the
  * current step's, for a time series); a small overview is read, so it costs one modest request.
  */
-export function useRasterSymbologyTarget(collectionId: string, base: RasterRamp | undefined, href: string | undefined): void {
+export function useRasterSymbologyTarget(collectionId: string, base: RasterRamp | undefined, href: string | undefined, crs?: CrsDefinition): void {
   const { setSymbologyTarget, fetch } = usePortolan();
   const hrefRef = useRef(href);
   hrefRef.current = href;
+  const crsRef = useRef(crs);
+  crsRef.current = crs;
   const baseKey = base ? JSON.stringify(base) : "";
   const ready = !!href;
   useEffect(() => {
@@ -160,6 +164,11 @@ export function useRasterSymbologyTarget(collectionId: string, base: RasterRamp 
     const values = async () => {
       const at = hrefRef.current;
       if (!at) return [];
+      if (crsRef.current) {
+        // Another projection: sample the overview the warped layer already read.
+        const { source } = await warpCogCached(at, crsRef.current);
+        return levelValues(frameLevels(source.bands[0]!, { ...base, nodata: base.nodata ?? source.nodata ?? undefined }), base);
+      }
       const frame = await decodeRasterFrame(at, base, fetch, undefined, SAMPLE_WIDTH);
       return levelValues(frame.data, base);
     };
