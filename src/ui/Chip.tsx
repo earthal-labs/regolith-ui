@@ -31,7 +31,9 @@ export function Chip({ children, icon, kind = "neutral", selected, onClick, onRe
   const label = (
     <>
       {icon ? <span className="rgl-tag__icon">{icon}</span> : null}
-      <span className="rgl-tag__label rgl-trim">{children}</span>
+      <span className="rgl-tag__label rgl-trim" title={typeof children === "string" && children.length > 24 ? children : undefined}>
+        {children}
+      </span>
     </>
   );
   const name = removeLabel ?? (typeof children === "string" ? children : "");

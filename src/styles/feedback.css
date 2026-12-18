@@ -432,7 +432,7 @@
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  max-inline-size: 80rem;
+  max-inline-size: var(--rgl-page-width, 80rem);
   margin-inline: auto;
   padding-block: 0.5rem;
   padding-inline: 1.25rem;

@@ -15,7 +15,7 @@ export interface BannerProps {
   onDismiss?: () => void;
   /** Names the region for screen readers. Default "Announcement". */
   label?: string;
-  /** Run the text the full width of the window (a full-screen map) instead of the site's 80rem column. */
+  /** Run the text the full width of the window (a full-screen map) instead of the site's content column (`--rgl-page-width`, 80rem by default). */
   fluid?: boolean;
   /** Extra class names on the outer element, for your own styles. */
   className?: string;

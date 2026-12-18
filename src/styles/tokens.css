@@ -63,6 +63,7 @@
    *   --rgl-heading-case      letter case of headings: none | uppercase (none)
    *   --rgl-heading-tracking  letter spacing of headings              (normal)
    *   --rgl-page              the page behind everything: a colour, gradient or image (--rgl-surface)
+   *   --rgl-page-width        widest the page's content column grows (site bar, hero, catalog, item pages), e.g. none (80rem)
    *   --rgl-raised            panels, cards, menus, dialogs, sheets and map overlays (--rgl-bg)
    *   --rgl-raised-blur       backdrop-filter behind raised surfaces, e.g. blur(18px) for frosted glass (none)
    *   --rgl-primary           fill of primary buttons, when it differs from links and controls (--rgl-accent)

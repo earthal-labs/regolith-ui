@@ -34,6 +34,19 @@ export interface FeatureRowsState {
   filtered: boolean;
 }
 
+/**
+ * Whether a catalog column holds geometry or bounds rather than a value to show: typed as geometry, a struct, or the
+ * usual geometry name stored as WKB `binary` (how many writers describe a GeoParquet geometry column).
+ */
+export function isGeometryOrBBoxColumn(c: { name: string; type?: string }): boolean {
+  const type = c.type ?? "";
+  return (
+    /^(geometry|geography|struct)/i.test(type) ||
+    c.name === "bbox" ||
+    (/^binary/i.test(type) && /^(geometry|geom|geog|wkb_geometry|the_geom|shape)$/i.test(c.name))
+  );
+}
+
 /** Find the column that best names a feature. */
 export function guessLabelColumn(columns: string[]): string | undefined {
   return (
@@ -71,7 +84,7 @@ export function useFeatureRows(collectionId: string, { inView = false, maxBytes 
   }, [asset, tooBig]);
 
   const columns = useMemo(() => {
-    const fromCatalog = collection?.columns.filter((c) => !/^(geometry|geography|struct)/i.test(c.type ?? "") && c.name !== "bbox").map((c) => c.name);
+    const fromCatalog = collection?.columns.filter((c) => !isGeometryOrBBoxColumn(c)).map((c) => c.name);
     if (fromCatalog?.length) return fromCatalog;
     return Object.keys(all?.[0]?.props ?? {});
   }, [collection, all]);

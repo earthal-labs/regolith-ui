@@ -375,6 +375,8 @@ export type { EmbedMapAppProps } from "./templates/EmbedMapApp";
 export * from "./core";
 export { readGeoParquet, readGeoParquetCached } from "./catalog/geoparquet";
 export type { ReadGeoParquetOptions } from "./catalog/geoparquet";
+export { openParquetPager } from "./catalog/parquetPages";
+export type { ParquetPager, ParquetPageRow } from "./catalog/parquetPages";
 export { registerProtocols, getPMTiles, colorCog } from "./protocols";
 export { readTable, loadJoinTable, joinFromCollection, autoJoinColor, groupByTime, joinColumns, joinColorExpression } from "./catalog/table";
 export type { TableJoin, CatalogJoinSpec, JoinColor, JoinedTable, TableRow } from "./catalog/table";

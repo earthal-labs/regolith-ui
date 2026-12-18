@@ -152,7 +152,7 @@ export function SiteBar({
   links: SiteLink[];
   /** Something for the middle of the bar, centred on the page (a map viewer's map title). Hidden on phones. */
   center?: ReactNode;
-  /** Run the bar the full width of the window (a full-screen map) instead of the site's 80rem column. */
+  /** Run the bar the full width of the window (a full-screen map) instead of the site's content column (`--rgl-page-width`, 80rem by default). */
   fluid?: boolean;
   /** Show the organization's banner (Organization > Site > Banner) under the bar while it is on. Default true. */
   banner?: boolean;

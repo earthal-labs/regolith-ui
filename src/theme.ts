@@ -24,6 +24,7 @@ export const THEME_TOKENS = {
   surface: "--rgl-surface",
   border: "--rgl-border",
   page: "--rgl-page",
+  pageWidth: "--rgl-page-width",
   raised: "--rgl-raised",
   raisedBlur: "--rgl-raised-blur",
   primary: "--rgl-primary",

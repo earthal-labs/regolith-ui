@@ -289,6 +289,40 @@ span.rgl-item__thumb {
   .rgl-item__side {
     align-self: start;
   }
+  /* A table tab (Fields, Data) fills the card down to the side column's foot instead of stopping at a fixed height
+     with blank card under it. `contain: size` keeps the table's own length from stretching the card; the card is then
+     as tall as the side column (at least 26rem), and the table scrolls inside it. */
+  .rgl-item__main {
+    display: flex;
+    flex-direction: column;
+  }
+  .rgl-item__main > .rgl-tabs {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+  }
+  .rgl-item__main > .rgl-tabs:has(> .rgl-tabs__panel:not([hidden]) > :is(.rgl-attrtable__scroll, .rgl-attrtable:has(.rgl-attrtable__scroll))) {
+    contain: size;
+    min-block-size: 26rem;
+  }
+  .rgl-item__main .rgl-tabs__panel:not([hidden]):has(> :is(.rgl-attrtable__scroll, .rgl-attrtable)) {
+    flex: 1;
+    min-block-size: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .rgl-item__main .rgl-tabs__panel > .rgl-attrtable {
+    flex: 1;
+    min-block-size: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .rgl-item__main .rgl-tabs__panel > .rgl-attrtable > .rgl-attrtable__scroll,
+  .rgl-item__main .rgl-tabs__panel > .rgl-attrtable__scroll {
+    flex: 0 1 auto;
+    min-block-size: 8rem;
+    max-height: none;
+  }
 }
 
 /* A web map's item page: its layers, top first. */
