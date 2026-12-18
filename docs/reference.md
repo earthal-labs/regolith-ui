@@ -2,7 +2,7 @@
 
 # Component reference
 
-Every component and hook the package exports (225 in all), in the groups of `src/index.ts`, with the first line of its documentation. Each component's own page has its props, what each one does, and live examples. Types and the headless helpers in `/core` are documented in their source.
+Every component and hook the package exports (226 in all), in the groups of `src/index.ts`, with the first line of its documentation. Each component's own page has its props, what each one does, and live examples. Types and the headless helpers in `/core` are documented in their source.
 
 ## Components
 
@@ -327,6 +327,7 @@ Whole apps from a catalog URL, and the site bar they share.
 | `SitePage`                | A page of your own (an upload wizard, a notifications page) under the same site bar as CatalogPortalApp and CatalogExplorerApp: same name, tabs and user menu.                             | [Site and organization](https://earthal-labs.github.io/regolith-ui/gallery/?path=/story/portal-site-and-organization--portal-app) |
 | `useSiteNav`              | The site's navigation, the same on every page.                                                                                                                                             | [CatalogExplorerApp](https://earthal-labs.github.io/regolith-ui/gallery/?path=/docs/templates-catalogexplorerapp--docs)           |
 | `SiteFooter`              | The foot of a portal page: the links an administrator lists on Organization > Site (terms, privacy, accessibility), after the organization's name.                                         | [CatalogPortalApp](https://earthal-labs.github.io/regolith-ui/gallery/?path=/story/templates-catalogportalapp--portal)            |
+| `ErrorPage`               | A standard error page: not found (404), sign in (401), no access (403) or something went wrong (500), in the site's own words when an administrator wrote some on Organization > Site.     | [CatalogPortalApp](https://earthal-labs.github.io/regolith-ui/gallery/?path=/story/templates-catalogportalapp--portal)            |
 | `CatalogExplorerApp`      | A complete catalog explorer: an action bar of tools (catalog, layers, legend, filter, details, downloads, bookmarks, basemap, measure) beside the map, with coordinates, export and share. | [CatalogExplorerApp](https://earthal-labs.github.io/regolith-ui/gallery/?path=/docs/templates-catalogexplorerapp--docs)           |
 | `CatalogPortalApp`        | A data portal: the catalog as a searchable marketplace (filters, cards, sort), an item page for each (overview, fields, data, files, and URLs for desktop GIS), and a map page.            | [CatalogPortalApp](https://earthal-labs.github.io/regolith-ui/gallery/?path=/story/templates-catalogportalapp--portal)            |
 | `DataViewerApp`           | A single-dataset app: map with legend, a filter panel, and tabs for the attribute table, details and downloads.                                                                            | [DataViewerApp](https://earthal-labs.github.io/regolith-ui/gallery/?path=/story/templates-dataviewerapp--data-viewer)             |

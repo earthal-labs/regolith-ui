@@ -1,5 +1,5 @@
 import { Settings } from "lucide-react";
-import { useState, type ReactElement } from "react";
+import { useState, type ReactElement, type ReactNode } from "react";
 import type { PortolanCollection } from "../catalog/types";
 import { usePortolan } from "../context/PortolanContext";
 import { DataCatalog } from "../discovery/DataCatalog";
@@ -18,6 +18,8 @@ export interface GroupPageProps {
   groupId: string;
   /** Opens one of the group's datasets. */
   onOpenItem: (collection: PortolanCollection) => void;
+  /** Shown instead when the group is missing or not shared with the person. Default: a short notice. */
+  notFound?: ReactNode;
   /** Heading level of the group's name. Use 1 when this is the page. Default 1. */
   headingLevel?: 1 | 2;
   /** Extra class names on the outer element, for your own styles. */
@@ -28,7 +30,7 @@ export interface GroupPageProps {
  * A group's page: its picture, name and description, the datasets shared with it (searchable, as in the catalog), and
  * its members. Owners and managers get Settings. A group the person can't see looks the same as one that doesn't exist.
  */
-export function GroupPage({ groupId, onOpenItem, headingLevel = 1, className }: GroupPageProps): ReactElement {
+export function GroupPage({ groupId, onOpenItem, notFound, headingLevel = 1, className }: GroupPageProps): ReactElement {
   const t = useT();
   const { self } = usePortal();
   const group = usePortalQuery((a) => a.getGroup(groupId), [groupId]);
@@ -43,7 +45,7 @@ export function GroupPage({ groupId, onOpenItem, headingLevel = 1, className }: 
 
   if (group.loading && !group.data) return <Skeleton lines={5} />;
   const g = group.data;
-  if (!g) return <Notice kind="info">{t("portal.groups.thatGroupDoesntExist")}</Notice>;
+  if (!g) return notFound ? <>{notFound}</> : <Notice kind="info">{t("portal.groups.thatGroupDoesntExist")}</Notice>;
 
   return (
     <div className={["rgl-grouppage", className].filter(Boolean).join(" ")}>

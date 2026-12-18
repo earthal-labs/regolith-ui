@@ -13,6 +13,7 @@ import {
   type ItemOwner,
   type ActivityEntry,
   type BannerContent,
+  type ErrorPagesText,
   type FeaturedContent,
   type FooterLink,
   type GroupMember,
@@ -162,6 +163,7 @@ function copyFeatured(f: FeaturedContent): FeaturedContent {
       : {}),
     ...(f.footer ? { footer: f.footer.map((l) => ({ ...l })) } : {}),
     ...(f.banner ? { banner: copyBanner(f.banner) } : {}),
+    ...(f.errors ? { errors: Object.fromEntries(Object.entries(f.errors).map(([k, v]) => [k, { ...v }])) } : {}),
   };
 }
 
@@ -656,6 +658,7 @@ export function createPortalEngine(state: PortalState, options: PortalEngineOpti
           ...(s.featured.footer ? { footer: s.featured.footer.map((l) => ({ ...l })) } : {}),
           // A banner that is off is an administrator's draft: nobody else gets it.
           ...(s.featured.banner && (s.featured.banner.enabled || can(me, "portal:configure")) ? { banner: copyBanner(s.featured.banner) } : {}),
+          ...(s.featured.errors ? { errors: copyFeatured(s.featured).errors } : {}),
         };
       }),
     setFeatured: (f) =>
@@ -674,6 +677,7 @@ export function createPortalEngine(state: PortalState, options: PortalEngineOpti
         const links = f.footer === undefined ? s.featured.footer : footerFields(f.footer);
         const footer = links?.length ? links : undefined;
         const banner = f.banner === undefined ? s.featured.banner : bannerFields(f.banner);
+        const errors = f.errors === undefined ? s.featured.errors : errorPagesFields(f.errors);
         const before = JSON.stringify(copyFeatured(s.featured));
         s.featured = {
           items: [...new Set(f.items)],
@@ -684,6 +688,7 @@ export function createPortalEngine(state: PortalState, options: PortalEngineOpti
           ...(map ? { map } : {}),
           ...(footer ? { footer } : {}),
           ...(banner ? { banner } : {}),
+          ...(errors ? { errors } : {}),
         };
         if (JSON.stringify(s.featured) !== before) log("site.change", { id: "site", kind: "site" });
         return copyFeatured(s.featured);
@@ -851,6 +856,26 @@ export function footerFields(input: FooterLink[]): FooterLink[] {
     if (!LINK_RE.test(l.href)) throw new PortalError(`"${l.label}" needs an https:// or mailto: address, or a path such as /terms.`);
   }
   return out;
+}
+
+/** The error page kinds an administrator may reword. */
+export const ERROR_PAGE_KINDS = ["notFound", "signIn", "noAccess", "error"] as const;
+
+/**
+ * An administrator's words for the error pages, checked: known kinds only, plain text, a title of at most 80 characters
+ * and a message of at most 280. Undefined when nothing is left.
+ */
+export function errorPagesFields(input: ErrorPagesText | null): ErrorPagesText | undefined {
+  if (!input || typeof input !== "object") return undefined;
+  const out: ErrorPagesText = {};
+  for (const kind of ERROR_PAGE_KINDS) {
+    const v = input[kind];
+    if (!v || typeof v !== "object") continue;
+    const flat = (x: unknown) => (typeof x === "string" ? x.replace(/\s+/g, " ") : x);
+    const page = clean({ title: text(flat(v.title), 80), message: text(flat(v.message), BANNER_MAX) });
+    if (Object.keys(page).length) out[kind] = page;
+  }
+  return Object.keys(out).length ? out : undefined;
 }
 
 /** The longest banner message, in characters. */

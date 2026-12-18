@@ -161,6 +161,8 @@ export {
   footerFields,
   bannerFields,
   BANNER_MAX,
+  errorPagesFields,
+  ERROR_PAGE_KINDS,
 } from "./portal/engine";
 export type { PortalEngine, PortalEngineOptions, PortalState, NewItem, SignInClaims, ClaimResult } from "./portal/engine";
 export { createHttpPortal } from "./portal/http";

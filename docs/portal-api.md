@@ -219,6 +219,9 @@ backend writes into the root catalog's host provider), `map` (the basemap, openi
 `enabled`, `message` up to 280 characters of plain text, `tone` info, warning or critical, an optional `link`, an
 optional `starts`/`ends` window in ISO 8601, and `dismissible`). `getFeatured` gives everyone a banner that is on, and
 gives a banner that is off only to administrators (it is their draft). Saving one with no words and off removes it.
+`errors` holds the site's own words for its error pages (`notFound`, `signIn`, `noAccess`, `error`; each an optional
+`title` of up to 80 characters and `message` of up to 280, plain text); empty ones keep the library's, and a
+`PUT /featured` without `errors` keeps the saved ones.
 
 History reads `versions.json` beside each collection (Portolan's version log), so `GET` needs no route; only restoring
 does. A saved style is written as `styles/<slug>.json` beside the collection with roles `["style"]`, plus `"default"`

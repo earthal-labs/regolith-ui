@@ -6,6 +6,23 @@ All notable changes to this project are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.76.0] - 2026-12-18
+
+### Added
+
+- `ErrorPage`: standard error pages for not found (404), sign in required (401), no access (403) and something went
+  wrong (500), each with its status code, Go to Home, and Sign in or Try again where they help. Administrators can
+  reword each one on Organization > Site > Error pages (`FeaturedContent.errors`, `ErrorPageKind`, `ErrorPageText`,
+  checked by `errorPagesFields`).
+
+### Fixed
+
+- `CatalogPortalApp`: a `#map=` link to a map or dataset that is missing or not shared with the visitor showed an
+  empty map; it now shows "Map not found". Missing items and groups show the same not-found page, so a link gives
+  nothing away. A members' page (My content, Organization) opened signed out asks to sign in, and one the person's role
+  doesn't include says so, instead of silently showing the start page. A catalog that fails to load shows the error
+  page on item and map links.
+
 ## [0.75.0] - 2026-12-18
 
 ### Added

@@ -1,5 +1,5 @@
 import { MoreHorizontal, Plus, Share2 } from "lucide-react";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactElement, type ReactNode } from "react";
 import { FeatureInfo } from "../components/FeatureInfo";
 import { CollectionLayer } from "../components/layers";
 import { MapLegend } from "../components/Legend";
@@ -9,7 +9,6 @@ import { usePortolan } from "../context/PortolanContext";
 import { DataCatalog } from "../discovery/DataCatalog";
 import { ItemDetails, ItemSkeleton } from "../data/ItemDetails";
 import { Shell } from "../layout/Shell";
-import { EmptyState } from "../ui/Skeleton";
 import { ConfirmDialog } from "../ui/ConfirmDialog";
 import { Dropdown, type MenuItem } from "../ui/Dropdown";
 import { AppProviders, SiteBar, SiteBasemaps, type AppBaseProps, type SiteLink } from "./AppFrame";
@@ -26,7 +25,8 @@ import { canEditItem } from "../portal/privileges";
 import { ShareDialog } from "../portal/ShareDialog";
 import { FileLinksAction } from "../portal/fileLinks";
 import { SiteFooter } from "../portal/SiteFooter";
-import type { HomeContent, PortalAdapter } from "../portal/types";
+import { ErrorPage, type ErrorPageSubject } from "../portal/ErrorPage";
+import type { ErrorPageKind, HomeContent, PortalAdapter } from "../portal/types";
 import type { BasemapOption } from "../tools/BasemapGallery";
 import { CatalogLayers } from "../components/layers";
 import { isWebMap, webMapOf } from "../catalog/webmap";
@@ -216,6 +216,10 @@ function Portal({
             ? home
             : true;
   const page: View = allowed(view) || (portal && self === undefined) ? view : start;
+  // A members' page opened by someone who can't use it: sign in (signed out) or no access (signed in). Other pages the
+  // site doesn't have (Home turned off, Groups without a portal) fall back to the start page.
+  const membersPage = view.page === "content" || view.page === "settings" || view.page === "organization" || view.page === "groups" || view.page === "group";
+  const refused: ErrorPageKind | null = !allowed(view) && portal && self !== undefined && membersPage ? (self ? "noAccess" : "signIn") : null;
   const section: PortalSection =
     page.page === "group" ? "groups" : page.page === "item" || page.page === "map" || page.page === "gallery" ? "datasets" : page.page;
   const nav = useSiteNav({
@@ -231,9 +235,24 @@ function Portal({
     links,
   });
   const header = <SiteBar title={title} subtitle={subtitle} logo={logo} links={nav.links} menu={nav.menu} homeLink={nav.homeLink} signOut={nav.signOut} />;
+  const errorPage = (kind: ErrorPageKind, subject?: ErrorPageSubject) => (
+    <ErrorPage kind={kind} subject={subject} homeHref={urlFor(start, home)} onHome={() => go(start)} />
+  );
+  // A page that is only an error: the site bar, the error and the footer.
+  const errorShell = (body: ReactElement) => (
+    <div className="rgl-portal">
+      {header}
+      <main className="rgl-portal__main">{body}</main>
+      <SiteFooter />
+    </div>
+  );
   const openItem = (c: { id: string }) => go({ page: "item", id: c.id });
   const openGroup = (g: { id: string }) => go({ page: "group", id: g.id });
 
+  if (refused) return errorShell(errorPage(refused));
+  // A map that is missing, or one the visitor can't open: the same page, so a link gives nothing away.
+  if (page.page === "map" && !getCollection(page.id) && (status === "ready" || status === "error"))
+    return errorShell(status === "error" ? errorPage("error") : errorPage("notFound", "map"));
   if (page.page === "home") {
     return (
       <div className="rgl-portal">
@@ -329,7 +348,7 @@ function Portal({
             <GroupsBrowser title={t("app.groups")} onOpenGroup={openGroup} groupHref={(g) => urlFor({ page: "group", id: g.id }, home)} headingLevel={2} />
           </>
         ) : page.page === "group" ? (
-          <GroupPage groupId={page.id} onOpenItem={openItem} />
+          <GroupPage groupId={page.id} onOpenItem={openItem} notFound={errorPage("notFound", "group")} />
         ) : page.page === "settings" ? (
           <>
             <AccountSettings
@@ -377,9 +396,9 @@ function Portal({
               <ItemSkeleton />
             ) : status === "ready" ? (
               // Missing, or one the user can't open: the same answer, so a link gives nothing away.
-              <EmptyState heading={t("app.datasetNotFound")} headingLevel={2}>
-                {t("app.itMayHaveMoved")}
-              </EmptyState>
+              errorPage("notFound", "dataset")
+            ) : status === "error" ? (
+              errorPage("error")
             ) : null}
           </>
         )}
