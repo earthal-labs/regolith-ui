@@ -329,6 +329,8 @@ export {
   KNOWN_PRIVILEGES,
   bannerFields,
   BANNER_MAX,
+  errorPagesFields,
+  ERROR_PAGE_KINDS,
 } from "./portal/engine";
 export type { PortalEngine, PortalEngineOptions, PortalState, NewItem, SignInClaims, ClaimResult } from "./portal/engine";
 export {
@@ -397,6 +399,8 @@ export type { MessageKey } from "./i18n/messages";
 export { SitePage, useSiteNav, portalHash } from "./templates/site";
 export type { SitePageProps, SiteNavOptions, SiteNav, SiteSection, PortalSection } from "./templates/site";
 export { SiteFooter } from "./portal/SiteFooter";
+export { ErrorPage, ERROR_PAGE_STATUS } from "./portal/ErrorPage";
+export type { ErrorPageProps, ErrorPageSubject } from "./portal/ErrorPage";
 export { CatalogExplorerApp, webMapPageUrl } from "./templates/CatalogExplorerApp";
 export type { CatalogExplorerAppProps } from "./templates/CatalogExplorerApp";
 export { CatalogPortalApp } from "./templates/CatalogPortalApp";

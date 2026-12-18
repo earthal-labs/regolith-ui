@@ -6,7 +6,7 @@ import { Meta } from "@storybook/addon-docs/blocks";
 
 # Reference
 
-Every component and hook the package exports (225 in all), in the groups of `src/index.ts`, with the first line of its documentation. Each component's own page has its props, what each one does, and live examples. Types and the headless helpers in `/core` are documented in their source.
+Every component and hook the package exports (226 in all), in the groups of `src/index.ts`, with the first line of its documentation. Each component's own page has its props, what each one does, and live examples. Types and the headless helpers in `/core` are documented in their source.
 
 ## Components
 
@@ -2514,7 +2514,7 @@ Members, roles, groups, sharing and the site's own pages, with a backend through
       </td>
       <td>
         {
-          'Organization > Site in one form (needs "portal:configure"), grouped as Identity (brand and organization, language), Pages (Home page with its featured groups, banner, footer links) and Maps (defaults and basemaps).'
+          'Organization > Site in one form (needs "portal:configure"), grouped as Identity (brand and organization, language), Pages (Home page with its featured groups, banner, footer links, error pages) and Maps (defaults and basemaps).'
         }
       </td>
       <td>
@@ -2894,6 +2894,21 @@ Whole apps from a catalog URL, and the site bar they share.
       </td>
       <td>
         {"The foot of a portal page: the links an administrator lists on Organization > Site (terms, privacy, accessibility), after the organization's name."}
+      </td>
+      <td>
+        <a href="./index.html?path=/story/templates-catalogportalapp--portal" target="_top">
+          CatalogPortalApp
+        </a>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>ErrorPage</code>
+      </td>
+      <td>
+        {
+          "A standard error page: not found (404), sign in (401), no access (403) or something went wrong (500), in the site's own words when an administrator wrote some on Organization > Site."
+        }
       </td>
       <td>
         <a href="./index.html?path=/story/templates-catalogportalapp--portal" target="_top">

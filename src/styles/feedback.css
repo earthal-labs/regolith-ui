@@ -398,6 +398,23 @@
 .rgl-empty__action {
   margin-block-start: 0.5rem;
 }
+/* A whole-page error (ErrorPage): the empty state, a little lower on the page, with its status code and buttons in a row. */
+.rgl-errorpage {
+  padding-block: 4rem;
+}
+.rgl-errorpage .rgl-empty__text {
+  display: grid;
+  gap: 0.35rem;
+}
+.rgl-errorpage__code {
+  font-size: var(--rgl-font-sm);
+}
+.rgl-errorpage__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+}
 /* In a tool panel: the same message, sized for a 340 px column. */
 .rgl-empty--compact {
   gap: 0.35rem;

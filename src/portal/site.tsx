@@ -10,7 +10,7 @@ import { InputMessage, TextField } from "../ui/TextField";
 import { previewSiteBrand } from "./brand";
 import { BRAND_DATA_URL_MAX, brandColorOk, brandImageOk, contrastRatio, readableAccent, siteBrandFields } from "./brandCore";
 import { usePortal, usePortalQuery } from "./PortalContext";
-import type { FeaturedContent as Featured, FooterLink, HomeContent, MapDefaults, OrganizationProfile, SiteBrand } from "./types";
+import type { ErrorPageKind, ErrorPageText, FeaturedContent as Featured, FooterLink, HomeContent, MapDefaults, OrganizationProfile, SiteBrand } from "./types";
 import { DEFAULT_BASEMAPS, type BasemapOption } from "../tools/BasemapGallery";
 import { BasemapsFields, basemapRowProblems } from "./basemapsEditor";
 
@@ -309,11 +309,19 @@ function footerOf(links: FooterLink[] | undefined): FooterLink[] {
   return (links ?? []).map((l) => ({ label: l.label.trim(), href: l.href.trim() })).filter((l) => l.label || l.href);
 }
 
+/** The error pages an administrator may reword, with their standard words as placeholders. */
+const ERROR_KINDS: { kind: ErrorPageKind; label: MessageKey; title: MessageKey; message: MessageKey }[] = [
+  { kind: "notFound", label: "portal.site.errorNotFound", title: "error.notFound.page", message: "app.itMayHaveMoved" },
+  { kind: "signIn", label: "portal.site.errorSignIn", title: "error.signIn.title", message: "error.signIn.message" },
+  { kind: "noAccess", label: "portal.site.errorNoAccess", title: "error.noAccess.title", message: "error.noAccess.message" },
+  { kind: "error", label: "portal.site.errorError", title: "error.error.title", message: "error.error.message" },
+];
+
 const sameBox = (a?: number[], b?: number[]) => !!a && !!b && a.length === b.length && a.every((v, i) => Math.abs(v - b[i]!) < 1e-9);
 
 /**
  * Organization > Site in one form (needs "portal:configure"), grouped as Identity (brand and organization, language),
- * Pages (Home page with its featured groups, banner, footer links) and Maps (defaults and basemaps). One skeleton while
+ * Pages (Home page with its featured groups, banner, footer links, error pages) and Maps (defaults and basemaps). One skeleton while
  * it loads, one Save for all of it. The page previews the brand as you change it; Preview Home shows the Home page as a
  * laptop would.
  */
@@ -384,6 +392,10 @@ export function SiteSettings({ homeDefaults, headingLevel = 2, basemaps = DEFAUL
     basemapChoices.find((b) => basemaps.some((p) => p.id === b.id && p.online)) ??
     basemapChoices[0]
   )?.title;
+  const errors = draft.errors ?? {};
+  const setError_ = (kind: ErrorPageKind, patch: ErrorPageText) =>
+    setDraft((d) => ({ ...d, errors: { ...d.errors, [kind]: { ...d.errors?.[kind], ...patch } } }));
+  const ownErrors = Object.values(errors).some((e) => !!e?.title?.trim() || !!e?.message?.trim());
   const banner = draft.banner ?? { message: "" };
   const bannerBad = Object.keys(bannerProblems(banner, t)).length > 0;
   const invalid =
@@ -600,6 +612,38 @@ export function SiteSettings({ homeDefaults, headingLevel = 2, basemaps = DEFAUL
               </Button>
             </div>
           ) : null}
+        </div>
+      ),
+    },
+    {
+      id: "errors",
+      group: pages,
+      title: t("portal.site.errorPages"),
+      preview: ownErrors ? t("portal.site.errorOwn") : t("portal.site.errorStandard"),
+      children: (
+        <div className="rgl-errorsedit">
+          <p className="rgl-errorsedit__hint">{t("portal.site.errorPagesHint")}</p>
+          {ERROR_KINDS.map(({ kind, label, title, message }) => (
+            <fieldset key={kind} className="rgl-errorsedit__kind">
+              <legend className="rgl-errorsedit__legend">{t(label)}</legend>
+              <div className="rgl-sitesettings__grid">
+                <TextField
+                  label={t("portal.site.errorHeading")}
+                  value={errors[kind]?.title ?? ""}
+                  onChange={(v) => setError_(kind, { title: v })}
+                  placeholder={t(title)}
+                  maxLength={80}
+                />
+                <TextField
+                  label={t("portal.site.errorMessage")}
+                  value={errors[kind]?.message ?? ""}
+                  onChange={(v) => setError_(kind, { message: v })}
+                  placeholder={t(message)}
+                  maxLength={280}
+                />
+              </div>
+            </fieldset>
+          ))}
         </div>
       ),
     },
