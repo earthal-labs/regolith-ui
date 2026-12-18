@@ -571,6 +571,10 @@
   padding: 0;
   list-style: none;
 }
+.rgl-share__layers {
+  margin: 0.5rem 0 0;
+  padding-inline-start: 1.25rem;
+}
 .rgl-share__levels,
 .rgl-share__groups {
   display: grid;

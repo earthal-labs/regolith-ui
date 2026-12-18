@@ -8,7 +8,7 @@ import { Skeleton } from "../ui/Skeleton";
 import { CapIcon } from "../ui/CapIcon";
 import { usePortal, usePortalQuery } from "./PortalContext";
 import { accessLabel, can, canEditItem, shareLevels } from "./privileges";
-import type { Access } from "./types";
+import { PortalError, type Access, type NarrowerLayer } from "./types";
 import { useT } from "../i18n/I18n";
 import type { MessageKey } from "../i18n/messages";
 
@@ -42,13 +42,18 @@ export function ShareDialog({ open, onClose, itemId, itemTitle, onSaved }: Share
   const allGroups = usePortalQuery((a) => (open && self ? a.listGroups() : Promise.resolve([])), [open, self?.id]);
   const [access, setAccess] = useState<Access>("private");
   const [picked, setPicked] = useState<string[]>([]);
+  const [protect, setProtect] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // A web map can't be shared wider than its layers: the server names the narrower ones, and the person may share them too.
+  const [narrower, setNarrower] = useState<NarrowerLayer[] | null>(null);
 
   useEffect(() => {
     if (!sharing.data) return;
     setAccess(sharing.data.access);
     setPicked(sharing.data.groups);
+    setProtect(!!sharing.data.protectFiles);
     setError(null);
+    setNarrower(null);
   }, [sharing.data]);
 
   const allowed = shareLevels(self);
@@ -62,16 +67,31 @@ export function ShareDialog({ open, onClose, itemId, itemTitle, onSaved }: Share
     ...allGroups,
     data: allGroups.data?.filter((g) => self?.groups.includes(g.id) || original?.groups.includes(g.id) || can(self, "groups:manage-any")),
   };
-  const dirty = !!original && (original.access !== access || [...original.groups].sort().join() !== [...picked].sort().join());
+  // Files can be protected only while the item isn't public; making it public opens them again.
+  const protectable = original?.protectFiles !== undefined;
+  const protecting = protectable && access !== "public" && protect;
+  const dirty =
+    !!original &&
+    (original.access !== access || [...original.groups].sort().join() !== [...picked].sort().join() || (protectable && !!original.protectFiles !== protecting));
 
   const save = async () => {
     setError(null);
     try {
-      const next = await adapter.setSharing(itemId, { access, groups: picked });
+      const next = await adapter.setSharing(itemId, {
+        access,
+        groups: picked,
+        ...(protectable ? { protectFiles: protecting } : {}),
+        ...(narrower ? { shareLayers: true } : {}),
+      });
       changed();
       onSaved?.(next);
       onClose();
     } catch (e) {
+      // Not saved: the button says so, then offers to share the layers too.
+      if (e instanceof PortalError && e.layers?.length && !narrower) {
+        setNarrower(e.layers);
+        throw e;
+      }
       setError(e instanceof Error ? e.message : String(e));
       throw e;
     }
@@ -82,7 +102,14 @@ export function ShareDialog({ open, onClose, itemId, itemTitle, onSaved }: Share
       open={open}
       onClose={onClose}
       heading={itemTitle ? t("portal.ShareDialog.share", { itemTitle }) : t("app.share")}
-      footer={<FormActions onCancel={onClose} onSave={save} disabled={!editable || !dirty} />}
+      footer={
+        <FormActions
+          onCancel={onClose}
+          onSave={save}
+          saveLabel={narrower ? t("portal.ShareDialog.shareLayersToo") : undefined}
+          disabled={!editable || !dirty}
+        />
+      }
     >
       {!loading && !sharing.data ? (
         <Notice kind="error">{sharing.error ?? t("portal.ShareDialog.youCantChangeWho")}</Notice>
@@ -109,7 +136,18 @@ export function ShareDialog({ open, onClose, itemId, itemTitle, onSaved }: Share
             })}
           />
           {access === "public" && original?.access !== "public" ? <Notice kind="warning">{t("portal.ShareDialog.anyoneOnTheInternet")}</Notice> : null}
-          {access !== "public" && original?.filesPublic ? <Notice kind="info">{t("portal.ShareDialog.filesStayPublic")}</Notice> : null}
+          {protectable && access !== "public" ? (
+            <Checkbox
+              label={t("portal.ShareDialog.protectFiles")}
+              description={t("portal.ShareDialog.protectFilesHint")}
+              checked={protect}
+              disabled={loading || !editable || !!original?.filesMoving}
+              onChange={setProtect}
+            />
+          ) : null}
+          {original?.filesMoving ? <Notice kind="info">{t("portal.ShareDialog.filesMoving")}</Notice> : null}
+          {original?.filesFailed ? <Notice kind="error">{t("portal.ShareDialog.filesFailed")}</Notice> : null}
+          {access !== "public" && original?.filesPublic && !protecting ? <Notice kind="info">{t("portal.ShareDialog.filesStayPublic")}</Notice> : null}
           <fieldset className="rgl-share__groups" disabled={loading || !editable || !groupsAllowed}>
             <legend className="rgl-share__legend">
               <CapIcon>
@@ -137,6 +175,18 @@ export function ShareDialog({ open, onClose, itemId, itemTitle, onSaved }: Share
               <p className="rgl-muted">{t("portal.ShareDialog.youArentInAny")}</p>
             )}
           </fieldset>
+          {narrower ? (
+            <Notice kind="warning">
+              <p>{t("portal.ShareDialog.layersNarrower")}</p>
+              <ul className="rgl-share__layers">
+                {narrower.map((l) => (
+                  <li key={l.id}>
+                    {l.title || l.id} ({accessLabel(l.access, "item", t)})
+                  </li>
+                ))}
+              </ul>
+            </Notice>
+          ) : null}
           {error ? <Notice kind="error">{error}</Notice> : null}
         </div>
       )}

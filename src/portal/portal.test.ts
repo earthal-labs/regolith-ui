@@ -192,6 +192,16 @@ describe("http portal", () => {
     };
     return { calls, fetch };
   }
+  it("http adapter passes on the layers a web map is waiting for", async () => {
+    const fetchFn = (async () =>
+      new Response(JSON.stringify({ message: "Share its layers first.", layers: [{ id: "wells", title: "Wells", access: "private" }] }), {
+        status: 409,
+      })) as typeof fetch;
+    const p = createHttpPortal({ baseUrl: "/api/portal", fetch: fetchFn });
+    const error = await p.setSharing("map-1", { access: "org", groups: [] }).catch((e: unknown) => e);
+    expect(error).toMatchObject({ status: 409, message: "Share its layers first.", layers: [{ id: "wells", title: "Wells", access: "private" }] });
+  });
+
   it("calls the documented routes", async () => {
     const f = fake(200, []);
     const p = createHttpPortal({ baseUrl: "/api/portal/", fetch: f.fetch });

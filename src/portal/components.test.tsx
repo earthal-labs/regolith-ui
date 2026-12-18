@@ -6,6 +6,7 @@ import { acceptsFile, FileDrop } from "../ui/FileDrop";
 import { Stepper } from "../ui/Stepper";
 import { GroupsBrowser } from "./groups";
 import { createMemoryPortal, type MemoryPortalSeed } from "./memory";
+import { PortalError } from "./types";
 import { MembersTable } from "./members";
 import { CatalogPanel } from "./catalogPanel";
 import { OrganizationPage } from "./organization";
@@ -146,6 +147,67 @@ describe("portal components", () => {
     );
     await screen.findByRole("checkbox", { name: "Staff" });
     expect(screen.queryByText(/its files stay public/)).toBeNull();
+  });
+
+  it("ShareDialog offers to protect a hidden item's files when the backend can, and sends the choice", async () => {
+    const portal = createMemoryPortal(seed("cora"));
+    const sent: unknown[] = [];
+    const protectable = {
+      ...portal,
+      getSharing: async (id: string) => ({ ...(await portal.getSharing(id))!, filesPublic: true, protectFiles: false }),
+      setSharing: async (id: string, next: Parameters<typeof portal.setSharing>[1]) => (sent.push(next), portal.setSharing(id, next)),
+    };
+    render(
+      <PortalProvider adapter={protectable}>
+        <ShareDialog open onClose={() => {}} itemId="parcels" itemTitle="Parcels" />
+      </PortalProvider>,
+    );
+    const box = await screen.findByRole("checkbox", { name: /Protect its files too/ });
+    expect(screen.getByText(/its files stay public/)).toBeTruthy();
+    fireEvent.click(box);
+    // Protected files aren't public, so the notice that says they are goes.
+    expect(screen.queryByText(/its files stay public/)).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(sent).toEqual([{ access: "private", groups: [], protectFiles: true }]));
+    cleanup();
+    // A public item has nothing to protect, and a backend that can't protect files offers no choice.
+    render(
+      <PortalProvider adapter={portal}>
+        <ShareDialog open onClose={() => {}} itemId="parcels" itemTitle="Parcels" />
+      </PortalProvider>,
+    );
+    await screen.findByRole("checkbox", { name: "Staff" });
+    expect(screen.queryByRole("checkbox", { name: /Protect its files/ })).toBeNull();
+  });
+
+  it("ShareDialog lists a web map's narrower layers and shares them too only when asked", async () => {
+    const portal = createMemoryPortal(seed("cora"));
+    const sent: unknown[] = [];
+    const maps = {
+      ...portal,
+      setSharing: async (id: string, next: Parameters<typeof portal.setSharing>[1]) => {
+        sent.push(next);
+        if (!next.shareLayers) throw new PortalError("Share its layers first.", 409, [{ id: "wells", title: "Wells", access: "private" }]);
+        return portal.setSharing(id, next);
+      },
+    };
+    const closed: string[] = [];
+    render(
+      <PortalProvider adapter={maps}>
+        <ShareDialog open onClose={() => closed.push("closed")} itemId="parcels" itemTitle="Parcels map" />
+      </PortalProvider>,
+    );
+    await waitFor(() => expect(screen.getByRole("radio", { name: /^Owner only/ })).toHaveProperty("checked", true));
+    fireEvent.click(screen.getByRole("radio", { name: /^Organization/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(document.querySelector(".rgl-share__layers")?.textContent).toBe("Wells (Owner only)"));
+    expect(closed).toEqual([]);
+    fireEvent.click(await screen.findByRole("button", { name: "Share the layers too" }, { timeout: 5000 }));
+    await waitFor(() => expect(closed).toEqual(["closed"]));
+    expect(sent).toEqual([
+      { access: "org", groups: [] },
+      { access: "org", groups: [], shareLayers: true },
+    ]);
   });
 
   it("ShareDialog keeps its size while the sharing loads: the same form, switched off, nothing picked", async () => {
