@@ -148,6 +148,37 @@ describe("portal components", () => {
     expect(screen.queryByText(/its files stay public/)).toBeNull();
   });
 
+  it("ShareDialog offers to protect a hidden item's files when the backend can, and sends the choice", async () => {
+    const portal = createMemoryPortal(seed("cora"));
+    const sent: unknown[] = [];
+    const protectable = {
+      ...portal,
+      getSharing: async (id: string) => ({ ...(await portal.getSharing(id))!, filesPublic: true, protectFiles: false }),
+      setSharing: async (id: string, next: Parameters<typeof portal.setSharing>[1]) => (sent.push(next), portal.setSharing(id, next)),
+    };
+    render(
+      <PortalProvider adapter={protectable}>
+        <ShareDialog open onClose={() => {}} itemId="parcels" itemTitle="Parcels" />
+      </PortalProvider>,
+    );
+    const box = await screen.findByRole("checkbox", { name: /Protect its files too/ });
+    expect(screen.getByText(/its files stay public/)).toBeTruthy();
+    fireEvent.click(box);
+    // Protected files aren't public, so the notice that says they are goes.
+    expect(screen.queryByText(/its files stay public/)).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(sent).toEqual([{ access: "private", groups: [], protectFiles: true }]));
+    cleanup();
+    // A public item has nothing to protect, and a backend that can't protect files offers no choice.
+    render(
+      <PortalProvider adapter={portal}>
+        <ShareDialog open onClose={() => {}} itemId="parcels" itemTitle="Parcels" />
+      </PortalProvider>,
+    );
+    await screen.findByRole("checkbox", { name: "Staff" });
+    expect(screen.queryByRole("checkbox", { name: /Protect its files/ })).toBeNull();
+  });
+
   it("ShareDialog keeps its size while the sharing loads: the same form, switched off, nothing picked", async () => {
     const portal = createMemoryPortal(seed("cora"));
     let release: () => void = () => {};

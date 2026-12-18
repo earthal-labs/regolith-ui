@@ -42,12 +42,14 @@ export function ShareDialog({ open, onClose, itemId, itemTitle, onSaved }: Share
   const allGroups = usePortalQuery((a) => (open && self ? a.listGroups() : Promise.resolve([])), [open, self?.id]);
   const [access, setAccess] = useState<Access>("private");
   const [picked, setPicked] = useState<string[]>([]);
+  const [protect, setProtect] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!sharing.data) return;
     setAccess(sharing.data.access);
     setPicked(sharing.data.groups);
+    setProtect(!!sharing.data.protectFiles);
     setError(null);
   }, [sharing.data]);
 
@@ -62,12 +64,17 @@ export function ShareDialog({ open, onClose, itemId, itemTitle, onSaved }: Share
     ...allGroups,
     data: allGroups.data?.filter((g) => self?.groups.includes(g.id) || original?.groups.includes(g.id) || can(self, "groups:manage-any")),
   };
-  const dirty = !!original && (original.access !== access || [...original.groups].sort().join() !== [...picked].sort().join());
+  // Files can be protected only while the item isn't public; making it public opens them again.
+  const protectable = original?.protectFiles !== undefined;
+  const protecting = protectable && access !== "public" && protect;
+  const dirty =
+    !!original &&
+    (original.access !== access || [...original.groups].sort().join() !== [...picked].sort().join() || (protectable && !!original.protectFiles !== protecting));
 
   const save = async () => {
     setError(null);
     try {
-      const next = await adapter.setSharing(itemId, { access, groups: picked });
+      const next = await adapter.setSharing(itemId, { access, groups: picked, ...(protectable ? { protectFiles: protecting } : {}) });
       changed();
       onSaved?.(next);
       onClose();
@@ -109,7 +116,17 @@ export function ShareDialog({ open, onClose, itemId, itemTitle, onSaved }: Share
             })}
           />
           {access === "public" && original?.access !== "public" ? <Notice kind="warning">{t("portal.ShareDialog.anyoneOnTheInternet")}</Notice> : null}
-          {access !== "public" && original?.filesPublic ? <Notice kind="info">{t("portal.ShareDialog.filesStayPublic")}</Notice> : null}
+          {protectable && access !== "public" ? (
+            <Checkbox
+              label={t("portal.ShareDialog.protectFiles")}
+              description={t("portal.ShareDialog.protectFilesHint")}
+              checked={protect}
+              disabled={loading || !editable || !!original?.filesMoving}
+              onChange={setProtect}
+            />
+          ) : null}
+          {original?.filesMoving ? <Notice kind="info">{t("portal.ShareDialog.filesMoving")}</Notice> : null}
+          {access !== "public" && original?.filesPublic && !protecting ? <Notice kind="info">{t("portal.ShareDialog.filesStayPublic")}</Notice> : null}
           <fieldset className="rgl-share__groups" disabled={loading || !editable || !groupsAllowed}>
             <legend className="rgl-share__legend">
               <CapIcon>

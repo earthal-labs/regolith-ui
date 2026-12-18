@@ -123,6 +123,13 @@ export interface ItemSharing {
    * a link to them. The share dialog says so when the item isn't public. Left out: the backend protects what it hides.
    */
   filesPublic?: boolean;
+  /**
+   * True when the item's files open only for the people it is shared with, false when they could but don't. Left out
+   * when the backend can't protect files, and the share dialog then offers no choice.
+   */
+  protectFiles?: boolean;
+  /** True while the backend is moving the item's files after a change of protectFiles. */
+  filesMoving?: boolean;
 }
 
 /** An item's owner as item pages show them. */
@@ -467,7 +474,7 @@ export interface PortalAdapter {
 
   /** Null when the item doesn't exist or the user may not see its sharing. */
   getSharing(itemId: string): Promise<ItemSharing | null>;
-  setSharing(itemId: string, sharing: Pick<ItemSharing, "access" | "groups">): Promise<ItemSharing>;
+  setSharing(itemId: string, sharing: Pick<ItemSharing, "access" | "groups" | "protectFiles">): Promise<ItemSharing>;
   /** Ids of the items the current user owns. */
   myItems(): Promise<string[]>;
   /**

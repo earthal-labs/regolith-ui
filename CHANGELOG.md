@@ -6,6 +6,13 @@ All notable changes to this project are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.72.0] - 2026-12-18
+
+### Added
+
+- `ShareDialog` offers "Protect its files too" when the backend can protect an item's files (`ItemSharing.protectFiles`),
+  for any level but public, and says while the files are moving (`filesMoving`). `setSharing` may carry `protectFiles`.
+
 ## [0.71.0] - 2026-12-18
 
 ### Added

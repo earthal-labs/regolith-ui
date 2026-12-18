@@ -437,6 +437,10 @@ const messages: Messages = {
   "portal.ShareDialog.anyoneOnTheInternet": "Tout le monde sur Internet pourra le trouver, le consulter et le télécharger.",
   "portal.ShareDialog.anyoneWithoutSigningIn": "Tout le monde, sans connexion. Il apparaît dans le catalogue public.",
   "portal.ShareDialog.everyoneWhoSignsIn": "Toute personne connectée à cette organisation.",
+  "portal.ShareDialog.protectFiles": "Protéger aussi ses fichiers",
+  "portal.ShareDialog.protectFilesHint":
+    "Seules les personnes avec qui il est partagé peuvent ouvrir ses fichiers. Les liens vers ceux-ci depuis l'extérieur du site cessent de fonctionner.",
+  "portal.ShareDialog.filesMoving": "Ses fichiers sont en cours de déplacement. Cela prend une minute ou deux ; rechargez la page pour voir le changement.",
   "portal.ShareDialog.filesStayPublic":
     "Il n'apparaît plus dans le catalogue public, la recherche ni l'accueil, mais ses fichiers restent publics : toute personne qui en a le lien peut encore les ouvrir.",
   "portal.ShareDialog.onlyYouPlusAny": "Vous seul, plus les groupes choisis ci-dessous.",
