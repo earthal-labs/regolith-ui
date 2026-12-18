@@ -6,6 +6,17 @@ All notable changes to this project are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.71.0] - 2026-12-18
+
+### Added
+
+- `ItemSharing.filesPublic`: a backend that uses sharing only to decide who finds an item, and leaves its files open
+  to anyone with a link, says so, and the share dialog tells the person sharing in plain words.
+
+### Fixed
+
+- The share dialog's Groups heading was English in every language.
+
 ## [0.70.0] - 2026-12-18
 
 ### Added

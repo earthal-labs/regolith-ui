@@ -140,6 +140,10 @@ Item ids are collection ids, URL-encoded (they may contain `/`).
 | `GET /featured`                      |                                               | `FeaturedContent`                                        |
 | `PUT /featured`                      | `FeaturedContent`                             | `FeaturedContent`                                        |
 
+`ItemSharing.filesPublic` is `true` when a backend uses sharing only to decide who _finds_ an item (catalogs, search,
+Home) and leaves its files open to anyone with a link. The share dialog then says so for any level but public. Leave it
+out when the backend protects what it hides.
+
 `POST /users/bulk` invites several people at once (the `BulkInviteDialog`, from a CSV file). Each invitation stands
 alone: the answer is `{ email, ok: true, user }` or `{ email, ok: false, message, status }` for each, and the valid ones
 are saved even when others are refused (409 already a member or invited, 400 a bad email or role). A list over 100 is

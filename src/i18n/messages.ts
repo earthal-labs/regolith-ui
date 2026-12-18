@@ -438,6 +438,8 @@ export const en = {
   "portal.ShareDialog.anyoneOnTheInternet": "Anyone on the internet will be able to find, view and download it.",
   "portal.ShareDialog.anyoneWithoutSigningIn": "Anyone, without signing in. It shows in the public catalog.",
   "portal.ShareDialog.everyoneWhoSignsIn": "Everyone who signs in to this organization.",
+  "portal.ShareDialog.filesStayPublic":
+    "It's left out of the public catalog, search and Home, but its files stay public: anyone with a link to them can still open them.",
   "portal.ShareDialog.onlyYouPlusAny": "Only you, plus any groups you pick below.",
   "portal.ShareDialog.share": "Share {itemTitle}",
   "portal.ShareDialog.whoCanSeeIt": "Who can see it",

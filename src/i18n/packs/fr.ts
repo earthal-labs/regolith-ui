@@ -437,6 +437,8 @@ const messages: Messages = {
   "portal.ShareDialog.anyoneOnTheInternet": "Tout le monde sur Internet pourra le trouver, le consulter et le télécharger.",
   "portal.ShareDialog.anyoneWithoutSigningIn": "Tout le monde, sans connexion. Il apparaît dans le catalogue public.",
   "portal.ShareDialog.everyoneWhoSignsIn": "Toute personne connectée à cette organisation.",
+  "portal.ShareDialog.filesStayPublic":
+    "Il n'apparaît plus dans le catalogue public, la recherche ni l'accueil, mais ses fichiers restent publics : toute personne qui en a le lien peut encore les ouvrir.",
   "portal.ShareDialog.onlyYouPlusAny": "Vous seul, plus les groupes choisis ci-dessous.",
   "portal.ShareDialog.share": "Partager {itemTitle}",
   "portal.ShareDialog.whoCanSeeIt": "Qui peut le voir",

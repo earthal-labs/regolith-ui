@@ -109,12 +109,13 @@ export function ShareDialog({ open, onClose, itemId, itemTitle, onSaved }: Share
             })}
           />
           {access === "public" && original?.access !== "public" ? <Notice kind="warning">{t("portal.ShareDialog.anyoneOnTheInternet")}</Notice> : null}
+          {access !== "public" && original?.filesPublic ? <Notice kind="info">{t("portal.ShareDialog.filesStayPublic")}</Notice> : null}
           <fieldset className="rgl-share__groups" disabled={loading || !editable || !groupsAllowed}>
             <legend className="rgl-share__legend">
               <CapIcon>
                 <Users size={16} aria-hidden="true" />
               </CapIcon>{" "}
-              Groups
+              {t("app.groups")}
             </legend>
             {!groupsAllowed ? (
               <p className="rgl-muted">{t("portal.ShareDialog.yourRoleDoesntAllow")}</p>

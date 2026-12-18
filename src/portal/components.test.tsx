@@ -129,6 +129,25 @@ describe("portal components", () => {
     await waitFor(async () => expect(await portal.getSharing("parcels")).toMatchObject({ access: "org", groups: ["staff"] }));
   });
 
+  it("ShareDialog says when hiding an item leaves its files public", async () => {
+    const portal = createMemoryPortal(seed("cora"));
+    const listingOnly = { ...portal, getSharing: async (id: string) => ({ ...(await portal.getSharing(id))!, filesPublic: true }) };
+    render(
+      <PortalProvider adapter={listingOnly}>
+        <ShareDialog open onClose={() => {}} itemId="parcels" itemTitle="Parcels" />
+      </PortalProvider>,
+    );
+    expect(await screen.findByText(/its files stay public/)).toBeTruthy();
+    cleanup();
+    render(
+      <PortalProvider adapter={portal}>
+        <ShareDialog open onClose={() => {}} itemId="parcels" itemTitle="Parcels" />
+      </PortalProvider>,
+    );
+    await screen.findByRole("checkbox", { name: "Staff" });
+    expect(screen.queryByText(/its files stay public/)).toBeNull();
+  });
+
   it("ShareDialog keeps its size while the sharing loads: the same form, switched off, nothing picked", async () => {
     const portal = createMemoryPortal(seed("cora"));
     let release: () => void = () => {};
