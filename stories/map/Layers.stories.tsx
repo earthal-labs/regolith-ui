@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Download, Layers } from "lucide-react";
 import { ActionPanels, CatalogBrowser, CatalogLayers, DownloadPanel, FeatureInfo, Map, MapLegend, PortolanProvider, Shell } from "../../src";
-import { CATALOG_URL } from "../catalog";
+import { CATALOG_URL, US_VIEW } from "../catalog";
 
 /**
  * Every component together: the "catalog URL in, map out" case, in a few lines of JSX. `Shell` and `ActionPanels` keep
@@ -9,7 +9,7 @@ import { CATALOG_URL } from "../catalog";
  */
 function Explorer({ catalogUrl, initialVisible, bounds }: { catalogUrl: string; initialVisible: string[]; bounds?: [number, number, number, number] }) {
   return (
-    <PortolanProvider catalogUrl={catalogUrl} initialVisible={initialVisible}>
+    <PortolanProvider catalogUrl={catalogUrl} initialVisible={initialVisible} view={US_VIEW}>
       <Shell
         start={
           <ActionPanels

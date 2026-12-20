@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { CatalogExplorerApp, CatalogPortalApp, themeCss, themeStyle, type RegolithTheme } from "../../src";
-import { CATALOG_URL } from "../catalog";
+import { CATALOG_URL, US_VIEW } from "../catalog";
 import type { ArgTypes } from "@storybook/react-vite";
 import { Showcase } from "./Showcase";
 
@@ -76,7 +76,7 @@ export const GlassMapViewer: Story = {
   name: "Glass: map viewer",
   render: () => (
     <div className="rgl-theme-glass" style={{ height: "100vh" }}>
-      <CatalogExplorerApp catalogUrl={CATALOG_URL} title="County explorer" initialVisible={["boundaries/us-counties"]} />
+      <CatalogExplorerApp catalogUrl={CATALOG_URL} title="County explorer" initialVisible={["boundaries/us-counties"]} view={US_VIEW} />
     </div>
   ),
 };

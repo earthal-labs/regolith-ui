@@ -3,7 +3,9 @@ import { useEffect } from "react";
 import { afterEach, describe, expect, it } from "vitest";
 import { PortolanProvider, usePortolan } from "../context/PortolanContext";
 import { LayerList } from "../tools/LayerList";
-import { resolveStartView, viewerConfig } from "./viewer";
+import { BASE, fixtureFetch } from "../../test/fixtureFetch";
+import { loadCatalog, pruneCatalog } from "./load";
+import { catalogStartView, resolveStartView, viewerConfig } from "./viewer";
 
 afterEach(cleanup);
 
@@ -79,6 +81,47 @@ describe("viewerConfig", () => {
     expect(viewerConfig(null)).toEqual({});
     expect(viewerConfig({ "regolith:viewer": [] })).toEqual({});
     expect(viewerConfig({ "regolith:viewer": "x" })).toEqual({});
+  });
+});
+
+describe("catalogStartView", () => {
+  const reference = () => loadCatalog(`${BASE}catalog.json`, { fetch: fixtureFetch });
+
+  it("fits the box around the datasets, at any depth, and no closer than a neighbourhood", async () => {
+    const two = pruneCatalog(await reference(), (c) => c.id === "boundaries/boston-open-space" || c.id === "mirror/san-francisco-addresses");
+    expect(catalogStartView(two)).toEqual({ bbox: [-122.510927, 37.708391, -70.874864, 42.396534], maxZoom: 14 });
+  });
+
+  it("leaves out datasets that reach round the world when others are smaller", async () => {
+    // The reference catalog holds the world's countries and places, and counties with islands on both sides of the
+    // antimeridian. Its six smaller datasets, from San Francisco to Europe, decide where maps open.
+    expect(catalogStartView(await reference())?.bbox).toEqual([-122.510927, 23.564991, 46.5, 71.5]);
+  });
+
+  it("opens on the whole of a catalog whose every dataset reaches round the world", async () => {
+    const catalog = await reference();
+    expect(catalogStartView(pruneCatalog(catalog, (c) => c.id.startsWith("reference/")))?.bbox).toEqual([-180, -90, 180, 83.64513]);
+    expect(catalogStartView(pruneCatalog(catalog, (c) => c.id === "boundaries/us-counties"))?.bbox).toEqual([-179.146711, -14.548699, 179.77847, 71.387815]);
+  });
+
+  it("counts a box written across the antimeridian as reaching round the world", async () => {
+    const catalog = await reference();
+    const islands = catalog.catalogs[1]!.collections.find((c) => c.id === "boundaries/netherlands-provinces")!;
+    const crossing = {
+      ...catalog,
+      catalogs: [],
+      collections: [{ ...islands, id: "islands", bbox: [172, -48, -176, -34] as [number, number, number, number] }],
+    };
+    expect(catalogStartView(crossing)?.bbox).toEqual([-180, -48, 180, -34]);
+    expect(catalogStartView({ ...crossing, collections: [...crossing.collections, islands] })?.bbox).toEqual(islands.bbox);
+  });
+
+  it("has nothing to say for a catalog with no dataset that says where it is", async () => {
+    const catalog = await reference();
+    expect(catalogStartView(pruneCatalog(catalog, () => false))).toBeUndefined();
+    const placeless = pruneCatalog(catalog, (c) => c.id === "boundaries/boston-open-space");
+    placeless.catalogs.forEach((g) => g.collections.forEach((c) => delete c.bbox));
+    expect(catalogStartView(placeless)).toBeUndefined();
   });
 });
 

@@ -1,6 +1,6 @@
 import type { ComponentType, ReactNode } from "react";
 import { CatalogLayers, FeatureInfo, Map, PortolanProvider, Shell } from "../../src";
-import { CATALOG_URL } from "../catalog";
+import { CATALOG_URL, US_VIEW } from "../catalog";
 
 /**
  * A tool panel beside a live map, so each story shows the tool doing its job. Built from `Shell`, like the templates:
@@ -32,7 +32,7 @@ export function WithMap({
   children?: ReactNode;
 }) {
   return (
-    <PortolanProvider catalogUrl={catalogUrl} initialVisible={visible}>
+    <PortolanProvider catalogUrl={catalogUrl} initialVisible={visible} view={US_VIEW}>
       {children}
       <style>{`
         .tool-demo__side { inline-size: min(340px, 35vw); overflow: auto; padding: 12px; display: grid; grid-auto-rows: max-content; gap: 12px; align-content: start; background: var(--rgl-surface); }

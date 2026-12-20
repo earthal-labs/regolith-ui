@@ -45,7 +45,7 @@ Pre-release (v0): the API may change before 1.0. Install a release tag from git 
 ```json
 {
   "dependencies": {
-    "@earthal-labs/regolith-ui": "git+https://github.com/earthal-labs/regolith-ui.git#v0.83.1",
+    "@earthal-labs/regolith-ui": "git+https://github.com/earthal-labs/regolith-ui.git#v0.84.0",
     "maplibre-gl": "^6",
     "react": "^19",
     "react-dom": "^19"

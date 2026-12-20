@@ -64,7 +64,7 @@ export {
 export type { ShortTimeOptions, TimeScale, TimeTick } from "./catalog/time";
 export { zoomRange, inZoomRange, narrowLayerZoom, animationOf } from "./catalog/zoom";
 export type { ZoomRange, AnimationSpec } from "./catalog/zoom";
-export { viewerConfig, resolveStartView, VIEWER_TOOLS } from "./catalog/viewer";
+export { viewerConfig, resolveStartView, catalogStartView, VIEWER_TOOLS } from "./catalog/viewer";
 export { gradeCatalog } from "./catalog/grade";
 export type { CatalogGrade, CatalogAreaGrade, CatalogGradeLetter, GradeArea, GradeNote, GradeFinding } from "./catalog/grade";
 export {
@@ -95,7 +95,7 @@ export type * from "./catalog/types";
 export { columnLabel } from "./catalog/types";
 export { conditionsToFilter, evaluateFilter, filterableColumns, isNumericColumn } from "./catalog/filter";
 export type { FilterCondition } from "./catalog/filter";
-export { distance, pathLength, ringArea, formatDistance, formatArea, geometryBBox, formatLngLat, zoomToBBox, EARTH_RADIUS_M } from "./catalog/geo";
+export { distance, pathLength, ringArea, formatDistance, formatArea, geometryBBox, unionBBox, formatLngLat, zoomToBBox, EARTH_RADIUS_M } from "./catalog/geo";
 export type { FitsBounds } from "./catalog/geo";
 export { photonGeocoder, parsePhotonFeature, PLACE_ZOOM } from "./places/geocoder";
 export type { Geocoder, GeocodeOptions, PlaceResult, PlaceKind, PhotonOptions } from "./places/geocoder";

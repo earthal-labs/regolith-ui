@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { CatalogBrowser, CatalogLayers, HeaderBar, Legend, Map, Panel, PortolanProvider, Shell } from "../../src";
-import { CATALOG_URL } from "../catalog";
+import { CATALOG_URL, US_VIEW } from "../catalog";
 
 const meta = { title: "Layout/Shell", component: Shell, tags: ["autodocs"], parameters: { layout: "fullscreen" } } satisfies Meta<typeof Shell>;
 export default meta;
@@ -13,7 +13,7 @@ type Story = StoryObj<typeof meta>;
 export const Playground: Story = {
   args: { children: null },
   render: () => (
-    <PortolanProvider catalogUrl={CATALOG_URL} initialVisible={["boundaries/us-counties"]}>
+    <PortolanProvider catalogUrl={CATALOG_URL} initialVisible={["boundaries/us-counties"]} view={US_VIEW}>
       <Shell
         header={<HeaderBar title="County explorer" subtitle="Built from Shell, HeaderBar and Panel" />}
         startLabel="Catalog"

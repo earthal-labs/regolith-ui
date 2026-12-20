@@ -328,11 +328,13 @@ json("catalog.json", {
   title: "Demo weather",
   description: "Made-up hourly weather for trying the time slider, animated rasters and wind. Not real data.",
   links: children.map((href) => ({ rel: "child", href })),
-  // How the stock explorer opens this catalog with no props (docs/catalog-conventions.md): temperature with wind on top.
+  // How the stock explorer opens this catalog with no props (docs/catalog-conventions.md): temperature with wind on top,
+  // over the area of the weather grids. Left to itself a map would open on all the data, Alaska and Hawaii included.
   "regolith:viewer": {
     visible: ["grid-temp", "wind"],
     tools: ["catalog", "layers", "legend", "bookmarks", "measure", "downloads"],
     bookmarks: [{ name: "Front Range", bbox: [-106, 38.5, -104, 40.6] }],
+    view: { bbox: [-125, 24, -66.5, 49.6] },
   },
 });
 console.log(`Wrote ${out}/catalog.json${reference ? "" : " (grid only: pass a Portolan reference catalog path for the joined forecast and loop)"}`);

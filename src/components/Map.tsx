@@ -19,7 +19,10 @@ export const BLANK_STYLE: StyleSpecification = {
   layers: [{ id: "background", type: "background", paint: { "background-color": "#eef1f5" } }],
 };
 
-/** Where a map opens when nothing says otherwise. */
+/**
+ * Where a map opens when nothing says where and the catalog can't either: one that is still loading (the map moves to
+ * the start view when it arrives) or one with no dataset that says where it is.
+ */
 const FALLBACK_CENTER: [number, number] = [-98, 39];
 const FALLBACK_ZOOM = 3;
 
@@ -32,11 +35,12 @@ export interface MapProps {
    */
   basemap?: string | StyleSpecification | null;
   /**
-   * Where the map opens, as [longitude, latitude]. Default: the app's start view (the provider's `view`, the catalog's
-   * `"regolith:viewer".view` or the site's own area), else [-98, 39]. `bounds` wins when given.
+   * Where the map opens, as [longitude, latitude]. Default: the app's start view (the site's own area, the provider's
+   * `view`, the catalog's `"regolith:viewer".view`, else the area of the catalog's data), and [-98, 39] for a catalog
+   * with no dataset that says where it is. `bounds` wins when given.
    */
   center?: LngLatLike;
-  /** The opening zoom. Default: the app's start view, else 3. */
+  /** The opening zoom. Default: the app's start view, and 3 when there is none. */
   zoom?: number;
   /**
    * Fit to these bounds at start; takes precedence over center/zoom and the app's start view. Bounds that are only
@@ -81,13 +85,15 @@ const movedFrom = (map: maplibregl.Map, was: Camera): boolean => {
   const at = cameraOf(map);
   return Math.abs(at.lng - was.lng) > 1e-6 || Math.abs(at.lat - was.lat) > 1e-6 || Math.abs(at.zoom - was.zoom) > 1e-6;
 };
-const fitTo = (map: maplibregl.Map, [w, s, e, n]: BBox): void => {
+/** How a box is fitted: with room around it, and no closer than `maxZoom` when the box may be as small as a point. */
+const fitOptions = (maxZoom?: number) => ({ padding: 24, ...(maxZoom === undefined ? {} : { maxZoom }) });
+const fitTo = (map: maplibregl.Map, [w, s, e, n]: BBox, maxZoom?: number): void => {
   map.fitBounds(
     [
       [w, s],
       [e, n],
     ],
-    { padding: 24, animate: false },
+    { ...fitOptions(maxZoom), animate: false },
   );
 };
 
@@ -136,7 +142,7 @@ export function Map({ basemap: basemapProp, center, zoom, bounds, label: labelGi
       style: start ?? BLANK_STYLE,
       center: center ?? view?.center ?? FALLBACK_CENTER,
       zoom: zoom ?? view?.zoom ?? FALLBACK_ZOOM,
-      ...(fit ? { bounds: fit as [number, number, number, number], fitBoundsOptions: { padding: 24 } } : {}),
+      ...(fit ? { bounds: fit as [number, number, number, number], fitBoundsOptions: fitOptions(bounds ? undefined : view?.maxZoom) } : {}),
       transformRequest,
       attributionControl: { compact: true },
       locale: mapLocale(t),
@@ -204,14 +210,14 @@ export function Map({ basemap: basemapProp, center, zoom, bounds, label: labelGi
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [settingReady]);
 
-  // A start view that arrives after the map (a catalog still loading when the map opened) moves it once, without
-  // animation, unless a link, a saved map or a person has already moved it.
+  // A start view that arrives after the map (a catalog still loading when the map opened, whose own view or extent
+  // is only known then) moves it once, without animation, unless a link, a saved map or a person has already moved it.
   useEffect(() => {
     const was = fallbackView.current;
     if (!liveMap || !startView || !was) return;
     fallbackView.current = null;
     if (movedFrom(liveMap, was)) return;
-    if (startView.bbox) fitTo(liveMap, startView.bbox);
+    if (startView.bbox) fitTo(liveMap, startView.bbox, startView.maxZoom);
     else liveMap.jumpTo({ center: startView.center, zoom: startView.zoom });
     if (resting.current) resting.current = cameraOf(liveMap);
   }, [liveMap, startView]);

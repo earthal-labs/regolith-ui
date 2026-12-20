@@ -1,12 +1,14 @@
 // Where a map opens: its own props, then the app's start view (the site's area, the provider's `view`, the catalog's
-// `"regolith:viewer".view`), then the built-in fallback. MapLibre is replaced by a recorder.
+// `"regolith:viewer".view`, the area the catalog's datasets cover together), then the built-in fallback. MapLibre is
+// replaced by a recorder.
 import { cleanup, render, waitFor } from "@testing-library/react";
+import { useEffect, type ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { PortolanProvider } from "../context/PortolanContext";
+import { PortolanProvider, usePortolan } from "../context/PortolanContext";
 import { Map } from "./Map";
 
 interface FakeMap {
-  options: { center?: unknown; zoom?: number; bounds?: unknown };
+  options: { center?: unknown; zoom?: number; bounds?: unknown; fitBoundsOptions?: unknown };
   camera: { lng: number; lat: number; zoom: number };
   jumps: unknown[];
   fits: unknown[];
@@ -81,6 +83,40 @@ const catalogWith = (viewer: unknown) => async () =>
   new Response(JSON.stringify({ type: "Catalog", id: "root", stac_version: "1.1.0", description: "", links: [], "regolith:viewer": viewer }));
 const plain = catalogWith(undefined);
 
+type Box = [number, number, number, number];
+const BOSTON: Box = [-71.19, 42.23, -70.87, 42.4];
+const PROVINCES: Box = [3.31, 50.75, 7.23, 53.58];
+/** A catalog with one dataset per box, each a child of the root; `more` adds fields to a dataset by id. */
+const catalogOf =
+  (boxes: Record<string, Box>, viewer?: unknown, more: Record<string, Record<string, unknown>> = {}) =>
+  async (input: RequestInfo | URL) => {
+    const id = /\/([^/]+)\/collection\.json$/.exec(String(input))?.[1];
+    const links = Object.keys(boxes).map((key) => ({ rel: "child", href: `./${key}/collection.json` }));
+    const json = id
+      ? {
+          type: "Collection",
+          id,
+          stac_version: "1.1.0",
+          description: "",
+          license: "CC0-1.0",
+          links: [],
+          ...more[id],
+          extent: { spatial: { bbox: [boxes[id]] } },
+        }
+      : { type: "Catalog", id: "root", stac_version: "1.1.0", description: "", links, "regolith:viewer": viewer };
+    return new Response(JSON.stringify(json));
+  };
+/** Draws its children once the catalog has been read, as the templates do. */
+function WhenRead({ children }: { children: ReactNode }) {
+  return usePortolan().status === "ready" ? children : null;
+}
+/** The site's own area, as Organization > Site passes it in. */
+function SiteArea({ bbox }: { bbox: Box }) {
+  const { setSiteStartView } = usePortolan();
+  useEffect(() => setSiteStartView({ bbox }), [bbox, setSiteStartView]);
+  return null;
+}
+
 describe("where a map opens", () => {
   it("opens on the provider's view when it has no place of its own", () => {
     render(
@@ -104,9 +140,100 @@ describe("where a map opens", () => {
     expect(maps[1]!.options).toMatchObject({ center: [10, 10], zoom: 3 });
     expect(maps[1]!.options.bounds).toBeUndefined();
     expect(maps[2]!.options.bounds).toEqual([0, 0, 1, 1]);
+    // A box someone chose is fitted as it is, however small.
+    expect(maps[0]!.options.fitBoundsOptions).toEqual({ padding: 24 });
+    expect(maps[2]!.options.fitBoundsOptions).toEqual({ padding: 24 });
   });
 
-  it("keeps North America when nothing says otherwise", async () => {
+  it("opens on the area the catalog's datasets cover together when nothing says where", async () => {
+    render(
+      <PortolanProvider catalogUrl={ROOT} fetch={catalogOf({ boston: BOSTON, provinces: PROVINCES })}>
+        <WhenRead>
+          <Map />
+        </WhenRead>
+      </PortolanProvider>,
+    );
+    await waitFor(() => expect(maps.length).toBe(1));
+    expect(maps[0]!.options.bounds).toEqual([-71.19, 42.23, 7.23, 53.58]);
+    // No closer than a neighbourhood, so a catalog of one point doesn't open at the deepest zoom.
+    expect(maps[0]!.options.fitBoundsOptions).toEqual({ padding: 24, maxZoom: 14 });
+    await new Promise((r) => setTimeout(r, 30));
+    expect(maps[0]!.jumps).toEqual([]);
+    expect(maps[0]!.fits).toEqual([]);
+  });
+
+  it("moves once to that area when the catalog arrives after the map", async () => {
+    render(
+      <PortolanProvider catalogUrl={ROOT} fetch={catalogOf({ boston: BOSTON, provinces: PROVINCES })}>
+        <Map />
+      </PortolanProvider>,
+    );
+    expect(maps[0]!.options).toMatchObject({ center: [-98, 39], zoom: 3 });
+    await waitFor(() => expect(maps[0]!.fits.length).toBe(1));
+    expect(maps[0]!.fits[0]).toEqual([
+      [
+        [-71.19, 42.23],
+        [7.23, 53.58],
+      ],
+      { padding: 24, maxZoom: 14, animate: false },
+    ]);
+  });
+
+  it("lets the site's area, the app's view and the catalog's own view win over the datasets' area", async () => {
+    const data = { boston: BOSTON, provinces: PROVINCES };
+    const opened = async (view: ReactNode) => {
+      render(view);
+      await waitFor(() => expect(maps.length).toBe(1));
+      const { options } = maps[0]!;
+      cleanup();
+      maps.length = 0;
+      return options;
+    };
+    const own = await opened(
+      <PortolanProvider catalogUrl={ROOT} fetch={catalogOf(data, { view: { center: [8.2, 46.8], zoom: 7 } })}>
+        <WhenRead>
+          <Map />
+        </WhenRead>
+      </PortolanProvider>,
+    );
+    expect(own).toMatchObject({ center: [8.2, 46.8], zoom: 7 });
+    expect(own.bounds).toBeUndefined();
+    const app = await opened(
+      <PortolanProvider catalogUrl={ROOT} fetch={catalogOf(data, { view: { center: [8.2, 46.8], zoom: 7 } })} view={{ bbox: HARBOUR as Box }}>
+        <WhenRead>
+          <Map />
+        </WhenRead>
+      </PortolanProvider>,
+    );
+    expect(app.bounds).toEqual(HARBOUR);
+    const site = await opened(
+      <PortolanProvider catalogUrl={ROOT} fetch={catalogOf(data)} view={{ bbox: HARBOUR as Box }}>
+        <SiteArea bbox={BOSTON} />
+        <WhenRead>
+          <Map />
+        </WhenRead>
+      </PortolanProvider>,
+    );
+    expect(site.bounds).toEqual(BOSTON);
+    expect(site.fitBoundsOptions).toEqual({ padding: 24 });
+  });
+
+  it("leaves a dataset out of the area when the visitor may not open it", async () => {
+    render(
+      <PortolanProvider
+        catalogUrl={ROOT}
+        fetch={catalogOf({ boston: BOSTON, provinces: PROVINCES }, undefined, { provinces: { "regolith:access": "restricted" } })}
+      >
+        <WhenRead>
+          <Map />
+        </WhenRead>
+      </PortolanProvider>,
+    );
+    await waitFor(() => expect(maps.length).toBe(1));
+    expect(maps[0]!.options.bounds).toEqual(BOSTON);
+  });
+
+  it("keeps the built-in view for a catalog with no dataset that says where it is", async () => {
     render(
       <PortolanProvider catalogUrl={ROOT} fetch={plain}>
         <Map />

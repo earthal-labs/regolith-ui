@@ -3,7 +3,7 @@
 // opacity, symbology, basemap); this reads it into a WebMap document on save and writes a document into it on open.
 import type { Map as MapLibreMap } from "maplibre-gl";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { zoomToBBox } from "../catalog/geo";
+import { unionBBox, zoomToBBox } from "../catalog/geo";
 import type { BBox } from "../catalog/types";
 import { catalogWebMaps, checkWebMap, isWebMap, newWebMap, type WebMap, type WebMapLayer, type WebMapRecord, type WebMapView } from "../catalog/webmap";
 import { EXTERNAL_FIELD, isExternal, usePortolan, type PortolanContextValue } from "../context/PortolanContext";
@@ -93,11 +93,6 @@ function currentView(map: MapLibreMap | null): WebMapView | undefined {
 const contentKey = (layers: WebMapLayer[], basemap: unknown, basemapId?: string) =>
   JSON.stringify({ layers, basemap: basemapId ?? (typeof basemap === "string" || basemap === null ? basemap : undefined) });
 
-function unionBBox(boxes: BBox[]): BBox | undefined {
-  if (!boxes.length) return undefined;
-  return [Math.min(...boxes.map((b) => b[0])), Math.min(...boxes.map((b) => b[1])), Math.max(...boxes.map((b) => b[2])), Math.max(...boxes.map((b) => b[3]))];
-}
-
 export interface WebMapSessionProviderProps {
   /** The map to open. Without it, a new, empty map. */
   id?: string | null;
@@ -177,7 +172,7 @@ export function WebMapSessionProvider({ id = null, map: given, viewOnly = false,
       );
     else if (doc.basemap !== undefined) c.setBasemap(doc.basemap);
     setLayers(ids);
-    const boxes = usable.map((l) => c.getCollection(l.collection)?.bbox).filter((b): b is BBox => !!b);
+    const boxes = usable.map((l) => c.getCollection(l.collection)?.bbox);
     // A link with a view in its URL (#map=zoom/lat/lng) opens there instead. A portal's "#map=<id>" is a page, not a view.
     const linked = typeof location !== "undefined" && parseHash(location.hash).zoom !== undefined;
     pendingView.current = linked ? null : doc.view ? { view: doc.view } : { bbox: unionBBox(boxes) };

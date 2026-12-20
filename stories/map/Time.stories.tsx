@@ -71,7 +71,7 @@ export const SimpleViewer: Story = {
     )),
 };
 
-/** No props beyond the URL: the catalog's `"regolith:viewer"` field picks the opening layers, tools and header buttons. */
+/** No props beyond the URL: the catalog's `"regolith:viewer"` field picks the opening layers, tools, header buttons and start view. */
 export const CatalogChosenViewer: Story = {
   render: () => needsCatalog(() => <CatalogExplorerApp catalogUrl={TS_CATALOG_URL!} syncUrl={false} />),
 };

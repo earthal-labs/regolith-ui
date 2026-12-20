@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { conditionsToFilter, evaluateFilter, filterableColumns, isNumericColumn } from "./filter";
-import { formatArea, formatDistance, geometryBBox, pathLength, ringArea } from "./geo";
+import { formatArea, formatDistance, geometryBBox, pathLength, ringArea, unionBBox } from "./geo";
 import { formatHash, parseHash } from "../tools/ShareLink";
 
 describe("filters", () => {
@@ -74,6 +74,29 @@ describe("geodesy", () => {
         ],
       }),
     ).toEqual([1, -4, 3, 2]);
+  });
+  it("puts one box around several", () => {
+    expect(
+      unionBBox([
+        [3.3, 50.7, 7.2, 53.6],
+        [-71.2, 42.2, -70.9, 42.4],
+      ]),
+    ).toEqual([-71.2, 42.2, 7.2, 53.6]);
+    expect(unionBBox([[4, 51, 5, 52]])).toEqual([4, 51, 5, 52]);
+    expect(unionBBox([])).toBeUndefined();
+  });
+  it("counts a box written across the antimeridian as the whole way round", () => {
+    expect(
+      unionBBox([
+        [172, -48, -176, -34],
+        [10, 0, 20, 5],
+      ]),
+    ).toEqual([-180, -48, 180, 5]);
+  });
+  it("leaves out boxes that say nothing usable", () => {
+    const broken = [undefined, [Number.NaN, 0, 1, 1], [0, 10, 1, 5], [0, 0, 1] as unknown, [0, 0, Infinity, 1]] as Parameters<typeof unionBBox>[0];
+    expect(unionBBox(broken)).toBeUndefined();
+    expect(unionBBox([...broken, [1, 2, 3, 4]])).toEqual([1, 2, 3, 4]);
   });
 });
 

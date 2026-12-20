@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { CatalogExplorerApp, type ViewerTool } from "../../src";
-import { CATALOG_URL } from "../catalog";
+import { CATALOG_URL, US_VIEW } from "../catalog";
 import { hidden, storyArg } from "../support/controls";
 
 /** The tool panels the viewer offers, in their default order. */
@@ -49,6 +49,7 @@ const meta = {
       key={[args.tools?.join(), args.initialVisible?.join(), topBar].join("|")}
       {...args}
       catalogUrl={CATALOG_URL}
+      view={US_VIEW}
       syncUrl={false}
       headerActions={{ export: exportButton, share: shareButton }}
       links={
@@ -78,6 +79,7 @@ export const CatalogExplorer: Story = {
       catalogUrl={CATALOG_URL}
       subtitle="Portolan reference catalog"
       initialVisible={["boundaries/us-counties"]}
+      view={US_VIEW}
       syncUrl={false}
       bookmarks={[
         { name: "Contiguous United States", bbox: [-125, 24, -66.9, 49.5] },
@@ -94,6 +96,7 @@ export const ExplorerWithEmbed: Story = {
       catalogUrl={CATALOG_URL}
       subtitle="Portolan reference catalog"
       initialVisible={["boundaries/us-counties"]}
+      view={US_VIEW}
       syncUrl={false}
       embedUrl={EMBED_PAGE}
     />
