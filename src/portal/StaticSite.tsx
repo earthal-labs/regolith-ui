@@ -13,7 +13,9 @@ const StaticSiteContext = createContext<FeaturedContent | null>(null);
 export function StaticSiteProvider({ site, children }: { site?: SiteContent; children: ReactNode }): ReactElement {
   const { catalog } = usePortolan();
   const fromCatalog = useMemo(() => viewerConfig(catalog).site, [catalog]);
-  const value = useMemo(() => siteFeatured(fromCatalog, site), [fromCatalog, site]);
+  // A banner written in the app's settings is on unless it says otherwise, as one in the catalog is.
+  const own = useMemo(() => (site?.banner ? { ...site, banner: { enabled: true, ...site.banner } } : site), [site]);
+  const value = useMemo(() => siteFeatured(fromCatalog, own), [fromCatalog, own]);
   return <StaticSiteContext.Provider value={value}>{children}</StaticSiteContext.Provider>;
 }
 

@@ -3,7 +3,6 @@ import type { ReactElement } from "react";
 import { FeatureInfo } from "../components/FeatureInfo";
 import { CollectionLayer } from "../components/layers";
 import { Legend } from "../components/Legend";
-import { Map } from "../components/Map";
 import { useCollection } from "../context/PortolanContext";
 import { Chart, type ChartAggregate } from "../data/Chart";
 import { FeatureFilter } from "../data/FeatureFilter";
@@ -11,7 +10,7 @@ import { FeatureSearch } from "../data/FeatureSearch";
 import { SummaryStats } from "../data/SummaryStats";
 import { Panel } from "../layout/Panel";
 import { Shell } from "../layout/Shell";
-import { AppHeader, AppProviders, Translated, type AppBaseProps } from "./AppFrame";
+import { AppHeader, AppProviders, DatasetMap, Translated, type AppBaseProps } from "./AppFrame";
 import type { BBox } from "../catalog/types";
 import { useT } from "../i18n/I18n";
 
@@ -107,10 +106,10 @@ export function DashboardApp({
               </Panel>
             }
           >
-            <Map label={t("app.dashboardMap")} bounds={bounds} controls={{ fullscreen: true }}>
+            <DatasetMap collectionId={collectionId} label={t("app.dashboardMap")} bounds={bounds} controls={{ fullscreen: true }}>
               <CollectionLayer collectionId={collectionId} />
               <FeatureInfo />
-            </Map>
+            </DatasetMap>
           </Shell>
         )}
       </Translated>

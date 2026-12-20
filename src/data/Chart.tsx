@@ -1,10 +1,11 @@
 import { PanelBox } from "../layout/Panel";
 import { useId, useMemo, useState } from "react";
 import { isNumericColumn } from "../catalog/filter";
-import { Loader, Notice } from "../layout/feedback";
+import { Notice } from "../layout/feedback";
 import { formatFigure } from "./SummaryStats";
 import { numericValues, useFeatureRows, type FeatureRow } from "./useFeatureRows";
 import { Select } from "../ui/Select";
+import { Skeleton } from "../ui/Skeleton";
 import { useT } from "../i18n/I18n";
 import type { Translate } from "../i18n/core";
 
@@ -127,18 +128,15 @@ export function Chart({
         </Notice>
       </PanelBox>
     );
-  if (data.status === "loading")
-    return (
-      <PanelBox className={classes}>
-        <Loader label={t("data.readingData")} />
-      </PanelBox>
-    );
+  const loading = data.status === "loading";
+  // While the data is read: the chart's own outline, with as many rows as it can hold, so what sits under it stays put.
+  const placeholders = numeric ? bins : maxCategories;
 
   return (
-    <PanelBox as="figure" className={classes} aria-labelledby={`${id}-cap`}>
+    <PanelBox as="figure" className={classes} aria-labelledby={`${id}-cap`} aria-busy={loading || undefined}>
       <div className="rgl-chart__head">
         <figcaption id={`${id}-cap`} className="rgl-chart__title">
-          {heading}
+          {title ?? (data.collection ? heading : <Skeleton inline width="9em" />)}
         </figcaption>
         {columnPicker ? (
           <Select
@@ -147,11 +145,32 @@ export function Chart({
             label={t("chart.column")}
             value={column}
             onChange={setColumn}
-            options={data.columns.map((c) => ({ value: c, label: c }))}
+            options={(data.columns.length ? data.columns : [column]).map((c) => ({ value: c, label: c }))}
           />
         ) : null}
       </div>
-      {bars.length === 0 ? (
+      {loading ? (
+        <>
+          <span className="rgl-visually-hidden" role="status">
+            {t("data.readingData")}&hellip;
+          </span>
+          <table className="rgl-chart__table" aria-hidden="true">
+            <tbody>
+              {Array.from({ length: placeholders }, (_, i) => (
+                <tr key={i}>
+                  <th className="rgl-chart__label">
+                    <Skeleton inline width={`${70 - ((i * 13) % 35)}%`} />
+                  </th>
+                  <td className="rgl-chart__cell">
+                    <Skeleton shape="rect" height="0.9rem" width={`${Math.round(72 / (1 + i * 0.6))}%`} />
+                    <span className="rgl-chart__value">&nbsp;</span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </>
+      ) : bars.length === 0 ? (
         <p className="rgl-muted">{t("chart.noMatch")}</p>
       ) : (
         <table className="rgl-chart__table">
@@ -177,9 +196,15 @@ export function Chart({
         </table>
       )}
       <p className="rgl-chart__foot rgl-muted">
-        {t("chart.foot", { shown: data.rows.length, total: data.all.length })}
-        {data.filtered ? t("chart.filtered") : ""}
-        {inView ? t("chart.inView") : ""}
+        {loading ? (
+          <Skeleton inline width="11em" />
+        ) : (
+          <>
+            {t("chart.foot", { shown: data.rows.length, total: data.all.length })}
+            {data.filtered ? t("chart.filtered") : ""}
+            {inView ? t("chart.inView") : ""}
+          </>
+        )}
       </p>
     </PanelBox>
   );

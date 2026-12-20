@@ -200,6 +200,12 @@
   border-radius: var(--rgl-radius-sm);
   background: var(--rgl-surface);
 }
+/* What follows the name waits for it: the subtitle and the tabs appear in their final place instead of sliding along
+   when a name longer or shorter than its placeholder lands. */
+.rgl-portalbar--pending .rgl-portalbar__subtitle,
+.rgl-portalbar--pending .rgl-portalbar__nav:not(.rgl-portalbar__nav--menu) {
+  visibility: hidden;
+}
 .rgl-portalbar__subtitle {
   padding-inline-start: 0.6rem;
   border-inline-start: 1px solid var(--rgl-border);

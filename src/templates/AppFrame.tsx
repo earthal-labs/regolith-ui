@@ -5,7 +5,8 @@ import { AuthProvider, useAuth, useAuthFetch, type AuthAdapter, type AuthFetchOp
 import { UserMenu } from "../auth/components";
 import type { FetchLike } from "../catalog/load";
 import { CatalogUpdateNotice } from "../components/CatalogUpdateNotice";
-import { PortolanProvider, usePortolan, type CatalogRefreshOptions } from "../context/PortolanContext";
+import { Map, type MapProps } from "../components/Map";
+import { PortolanProvider, useCollection, usePortolan, type CatalogRefreshOptions } from "../context/PortolanContext";
 import { HeaderBar } from "../layout/Shell";
 import { Notice } from "../layout/feedback";
 import { ErrorBoundary } from "../ui/ErrorBoundary";
@@ -13,6 +14,7 @@ import { safeHref } from "../catalog/url";
 import { useOptionalPortal } from "../portal/PortalContext";
 import { useApplySiteBrand, useSiteBrand, useSiteFeaturedState } from "../portal/brand";
 import { StaticSiteProvider } from "../portal/StaticSite";
+import type { SiteBrand } from "../portal/types";
 import type { SiteContent } from "../catalog/siteContent";
 import { BasemapProvider, SiteBasemapSettings } from "../basemaps/BasemapContext";
 import type { BasemapSettings } from "../catalog/basemaps";
@@ -55,7 +57,7 @@ export interface AppBaseProps {
   /**
    * The language to read a translated catalog in (Portolan's alternate-language trees): `"auto"` (default) follows the
    * visitor's browser, or give a tag such as `de`. A site default (Organization > Site) and the visitor's own choice
-   * from the site bar's language menu win over it. Untranslated text keeps its own language.
+   * from the language menu win over it. Untranslated text keeps its own language.
    */
   language?: string;
   /** Interface languages to offer (tags), e.g. `["en", "de"]`. Default: every maintained language plus any in `messages`. */
@@ -236,7 +238,33 @@ export function AppProviders(props: AppBaseProps & AppProviderExtras & { childre
   return props.auth ? <AuthProvider adapter={props.auth}>{data}</AuthProvider> : data;
 }
 
-/** A template's header: title (falling back to the catalog's), subtitle, logo, actions, and the user menu when signed-in is possible. */
+/**
+ * The map of a template about one dataset: it opens on the dataset's extent, unless the app says where (`bounds`).
+ * The extent is known once the catalog has loaded; the map fits it then.
+ */
+export function DatasetMap({ collectionId, bounds, ...map }: MapProps & { collectionId: string }): ReactElement {
+  const extent = useCollection(collectionId)?.bbox;
+  return <Map {...map} bounds={bounds ?? extent} />;
+}
+
+/** Applies the site's language settings (Organization > Site, or the `site` prop): its default language and the ones its menu offers. */
+function useSiteLanguages(site: SiteBrand, loading: boolean): void {
+  const languageState = useCatalogLanguage();
+  const setSiteLanguage = languageState?.setSiteDefault;
+  const setSiteLanguages = languageState?.setOffered;
+  const siteLanguages = site.languages?.join(",");
+  useEffect(() => {
+    if (loading) return;
+    setSiteLanguage?.(site.language && site.language !== "auto" ? site.language : undefined);
+    setSiteLanguages?.(siteLanguages ? siteLanguages.split(",") : undefined);
+  }, [site.language, siteLanguages, loading, setSiteLanguage, setSiteLanguages]);
+}
+
+/**
+ * A template's header: title (falling back to the catalog's), subtitle, logo, actions, the language menu and the user
+ * menu when signed-in is possible, with the site's banner under it while one is on. The compact header of the templates
+ * about one dataset and of a map that stands alone; a site with several pages uses `SiteBar`.
+ */
 export function AppHeader({
   title,
   fallbackTitle,
@@ -253,14 +281,23 @@ export function AppHeader({
   const t = useT();
   const { catalog } = usePortolan();
   const auth = useAuth();
+  // The site's settings (the `site` prop or the catalog's) reach this header as they reach the site bar.
+  const { brand: site, loading: siteLoading } = useSiteBrand();
+  useSiteLanguages(site, siteLoading);
   const all = (
     <>
       <CatalogUpdateNotice variant="inline" />
       {actions}
+      {site.languageMenu === false ? null : <LanguageMenu />}
       {auth ? <UserMenu /> : null}
     </>
   );
-  return <HeaderBar title={title ?? fallbackTitle ?? catalog?.title ?? t("site.catalog")} subtitle={subtitle} logo={logo} actions={all} />;
+  return (
+    <>
+      <HeaderBar title={title ?? fallbackTitle ?? catalog?.title ?? t("site.catalog")} subtitle={subtitle} logo={logo} actions={all} />
+      <SiteBanner fluid />
+    </>
+  );
 }
 
 /** A tab in the site bar: a page of your app. */
@@ -330,15 +367,7 @@ export function SiteBar({
   // first visit, the name waits too, so a deploy's default name never flashes before the site's own.
   const { brand: site, loading: siteLoading } = useSiteBrand();
   // The site's default language (Organization > Site), until the visitor picks one from the menu.
-  const languageState = useCatalogLanguage();
-  const setSiteLanguage = languageState?.setSiteDefault;
-  const setSiteLanguages = languageState?.setOffered;
-  const siteLanguages = site.languages?.join(",");
-  useEffect(() => {
-    if (siteLoading) return;
-    setSiteLanguage?.(site.language && site.language !== "auto" ? site.language : undefined);
-    setSiteLanguages?.(siteLanguages ? siteLanguages.split(",") : undefined);
-  }, [site.language, siteLanguages, siteLoading, setSiteLanguage, setSiteLanguages]);
+  useSiteLanguages(site, siteLoading);
   const pending = siteLoading || (!site.name && title === undefined && !catalog?.title && status === "loading");
   const name = site.name || (title ?? catalog?.title ?? t("site.catalog"));
   useApplySiteBrand(site, pending ? undefined : typeof name === "string" ? name : undefined);
@@ -374,7 +403,11 @@ export function SiteBar({
   ) : null;
   return (
     <>
-      <header className={["rgl-portalbar", center ? "rgl-portalbar--center" : "", fluid ? "rgl-portalbar--fluid" : ""].filter(Boolean).join(" ")}>
+      <header
+        className={["rgl-portalbar", center ? "rgl-portalbar--center" : "", fluid ? "rgl-portalbar--fluid" : "", pending ? "rgl-portalbar--pending" : ""]
+          .filter(Boolean)
+          .join(" ")}
+      >
         <div className="rgl-portalbar__inner">
           <div className="rgl-portalbar__left">
             {pagesMenu}

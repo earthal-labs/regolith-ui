@@ -82,7 +82,7 @@ export function menuLanguages(ui: CatalogLanguage[], catalog: CatalogLanguage[])
 }
 
 /**
- * The site bar's language menu: the interface languages on offer plus any the catalog is published in (Portolan's
+ * The language menu in a template's header: the interface languages on offer plus any the catalog is published in (Portolan's
  * alternate-language trees). Picking one switches the interface and re-reads the catalog in it; anything untranslated
  * keeps its own language. Hidden when there is only one.
  */

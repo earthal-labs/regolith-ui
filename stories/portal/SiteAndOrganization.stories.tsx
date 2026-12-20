@@ -16,7 +16,7 @@ import {
   usePortolan,
 } from "../../src";
 import { SAMPLE_CATALOG_URL, sampleFetch } from "../sampleCatalog";
-import { bannerSeed, fullSeed, sampleSeed, SITE_USER } from "../support/portalDemo";
+import { bannerSeed, fullSeed, sampleSeed, SITE_USER, useDemoSite } from "../support/portalDemo";
 import { PortolanProvider, createMemoryWebMaps } from "../../src";
 
 const meta = { title: "Portal/Site and organization", parameters: { layout: "padded" } } satisfies Meta;
@@ -32,8 +32,7 @@ export const PortalApp: Story = {
   name: "CatalogPortalApp with a portal",
   parameters: { layout: "fullscreen" },
   render: function Render() {
-    const portal = useMemo(() => createMemoryPortal({ ...sampleSeed(), latency: 0 }), []);
-    const auth = useDemoAuth(SITE_USER);
+    const { portal, auth } = useDemoSite(() => ({ ...sampleSeed(), latency: 0 }));
     return (
       <CatalogPortalApp
         catalogUrl={SAMPLE_CATALOG_URL}
@@ -58,8 +57,7 @@ export const PortalWithBanner: Story = {
   name: "Organization banner",
   parameters: { layout: "fullscreen" },
   render: function Render() {
-    const portal = useMemo(() => createMemoryPortal(bannerSeed()), []);
-    const auth = useDemoAuth(SITE_USER);
+    const { portal, auth } = useDemoSite(bannerSeed);
     return <CatalogPortalApp catalogUrl={SAMPLE_CATALOG_URL} fetch={sampleFetch} auth={auth} portal={portal} home mapHref="#map" syncUrl={false} />;
   },
 };
@@ -69,8 +67,7 @@ export const MapWithBanner: Story = {
   name: "Organization banner on a map",
   parameters: { layout: "fullscreen" },
   render: function Render() {
-    const portal = useMemo(() => createMemoryPortal(bannerSeed()), []);
-    const auth = useDemoAuth(SITE_USER);
+    const { portal, auth } = useDemoSite(bannerSeed);
     return <CatalogExplorerApp catalogUrl={SAMPLE_CATALOG_URL} fetch={sampleFetch} auth={auth} portal={portal} portalHref="#portal" home syncUrl={false} />;
   },
 };
@@ -134,8 +131,7 @@ export const OwnPage: Story = {
   name: "SitePage (your own page)",
   parameters: { layout: "fullscreen" },
   render: function Render() {
-    const portal = useMemo(() => createMemoryPortal({ ...sampleSeed(), latency: 0 }), []);
-    const auth = useDemoAuth(SITE_USER);
+    const { portal, auth } = useDemoSite(() => ({ ...sampleSeed(), latency: 0 }));
     return (
       <SitePage
         catalogUrl={SAMPLE_CATALOG_URL}

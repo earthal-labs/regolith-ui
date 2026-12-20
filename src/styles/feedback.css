@@ -354,6 +354,13 @@
 .rgl-skeleton--text {
   block-size: 0.75rem;
 }
+/* In a line of text: as tall as its capitals, so the line keeps the height the real value will have. */
+.rgl-skeleton--inline {
+  display: inline-block;
+  inline-size: 4em;
+  max-inline-size: 100%;
+  block-size: 0.7em;
+}
 .rgl-skeleton--rect {
   inline-size: 100%;
   block-size: 6rem;

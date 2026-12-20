@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { formatNumber } from "../catalog/legend";
-import { Loader, Notice } from "../layout/feedback";
+import { Notice } from "../layout/feedback";
+import { Skeleton } from "../ui/Skeleton";
 import { numericValues, useFeatureRows } from "./useFeatureRows";
 import { useT } from "../i18n/I18n";
 import type { MessageKey } from "../i18n/messages";
@@ -55,7 +56,7 @@ export function SummaryStats({ collectionId, column, stats, inView = false, unit
         {data.error}
       </Notice>
     );
-  if (data.status === "loading") return <Loader label={t("data.readingData")} />;
+  const loading = data.status === "loading";
 
   const figure = (s: Statistic): string => {
     if (s === "count") return data.rows.length.toLocaleString(t.locale);
@@ -65,18 +66,33 @@ export function SummaryStats({ collectionId, column, stats, inView = false, unit
     return formatFigure(n, t.locale);
   };
 
+  // While the data is read, the same cards with their labels and a placeholder for each number: nothing under them moves
+  // when the numbers land.
   return (
-    <dl className={classes}>
-      {show.map((s) => (
+    <dl className={classes} aria-busy={loading || undefined}>
+      {show.map((s, i) => (
         <div key={s} className="rgl-stat">
           <dt className="rgl-stat__label">
             {s === "count" ? t(NAMES.count) : t("stats.of", { stat: t(NAMES[s]), column: columnLabel ?? column ?? "" }).trim()}
           </dt>
-          <dd className="rgl-stat__value">
-            {figure(s)}
-            {s !== "count" && unit ? <span className="rgl-stat__unit"> {unit}</span> : null}
-          </dd>
-          {s === "count" && (data.filtered || inView) ? <dd className="rgl-stat__note">{t("stats.ofTotal", { total: data.all.length })}</dd> : null}
+          {loading ? (
+            <dd className="rgl-stat__value">
+              {i === 0 ? (
+                <span className="rgl-visually-hidden" role="status">
+                  {t("data.readingData")}&hellip;
+                </span>
+              ) : null}
+              <Skeleton inline />
+            </dd>
+          ) : (
+            <dd className="rgl-stat__value">
+              {figure(s)}
+              {s !== "count" && unit ? <span className="rgl-stat__unit"> {unit}</span> : null}
+            </dd>
+          )}
+          {s === "count" && (data.filtered || inView) ? (
+            <dd className="rgl-stat__note">{loading ? <Skeleton inline /> : t("stats.ofTotal", { total: data.all.length })}</dd>
+          ) : null}
         </div>
       ))}
     </dl>

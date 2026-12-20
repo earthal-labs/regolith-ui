@@ -13,6 +13,7 @@ import { resolveHref } from "../catalog/url";
 import { DownloadPanel } from "../components/DownloadPanel";
 import { FieldsTable } from "./FieldsTable";
 import { useCollection } from "../context/PortolanContext";
+import { Loader } from "../layout/feedback";
 import { Tabs } from "../layout/Tabs";
 import { useItemByline } from "../discovery/itemOwners";
 import { AttributeTable } from "./AttributeTable";
@@ -136,15 +137,20 @@ export function ItemDetails({ collectionId, headingLevel = 2, onOpenInMap, actio
       label: t("item.overview"),
       content: (
         <Expandable className="rgl-item__prose" height="11rem" fill fillTo={itemSideColumn}>
-          <ItemOverview
-            language={c.language}
-            headingLevel={(headingLevel + 1) as 2 | 3 | 4}
-            summary={textField(c.raw, "regolith:summary", 300) ?? firstSentence(c.description)}
-            description={readme ?? c.description}
-            acknowledgements={textField(c.raw, "regolith:acknowledgements")}
-            providers={providers.filter((p) => typeof p?.name === "string").map((p) => ({ name: p.name, url: p.url }))}
-            links={links.filter((l) => l.rel !== "license").map((l) => ({ label: t(LINK_LABELS[l.rel]!), href: resolveHref(l.href, c.url) }))}
-          />
+          {readme.loading ? (
+            // The README replaces the description: wait for it in the same box, so the text never swaps under the reader.
+            <Loader lines={6} />
+          ) : (
+            <ItemOverview
+              language={c.language}
+              headingLevel={(headingLevel + 1) as 2 | 3 | 4}
+              summary={textField(c.raw, "regolith:summary", 300) ?? firstSentence(c.description)}
+              description={readme.text ?? c.description}
+              acknowledgements={textField(c.raw, "regolith:acknowledgements")}
+              providers={providers.filter((p) => typeof p?.name === "string").map((p) => ({ name: p.name, url: p.url }))}
+              links={links.filter((l) => l.rel !== "license").map((l) => ({ label: t(LINK_LABELS[l.rel]!), href: resolveHref(l.href, c.url) }))}
+            />
+          )}
         </Expandable>
       ),
     },

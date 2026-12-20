@@ -9,6 +9,8 @@ export interface SkeletonProps {
   width?: CSSProperties["width"];
   /** Any CSS height, for "rect" and "circle". */
   height?: CSSProperties["height"];
+  /** For text: sit in a line of text and keep that line's height, for one value on its way beside a label that is already known. */
+  inline?: boolean;
   /** Extra class names on the outer element, for your own styles. */
   className?: string;
 }
@@ -17,9 +19,10 @@ export interface SkeletonProps {
  * A grey placeholder in the shape of content that's on its way, so the page doesn't jump when it lands. Decorative:
  * pair it with one `Loader` or a status message for screen readers. The shimmer stops under reduced motion.
  */
-export function Skeleton({ shape = "text", lines = 1, width, height, className }: SkeletonProps) {
+export function Skeleton({ shape = "text", lines = 1, width, height, inline = false, className }: SkeletonProps) {
   const cls = [`rgl-skeleton rgl-skeleton--${shape}`, className].filter(Boolean).join(" ");
   if (shape !== "text") return <span className={cls} style={{ width, height }} aria-hidden="true" />;
+  if (inline) return <span className={`${cls} rgl-skeleton--inline`} style={{ width, height }} aria-hidden="true" />;
   return (
     <span className="rgl-skeleton-lines" style={{ width }} aria-hidden="true">
       {Array.from({ length: lines }, (_, i) => (

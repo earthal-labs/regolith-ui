@@ -64,7 +64,7 @@ export function guessLabelColumn(columns: string[]): string | undefined {
  */
 export function useFeatureRows(collectionId: string, { inView = false, maxBytes = 25_000_000 }: UseFeatureRowsOptions = {}): FeatureRowsState {
   const collection = useCollection(collectionId);
-  const { filters, viewBBox } = usePortolan();
+  const { filters, viewBBox, status: catalogStatus } = usePortolan();
   const asset = collection?.assets.find((a) => a.roles.includes("data") && isGeoParquet(a));
   const tooBig = !!asset?.size && asset.size > maxBytes;
   const [all, setAll] = useState<FeatureRow[] | null>(null);
@@ -95,7 +95,9 @@ export function useFeatureRows(collectionId: string, { inView = false, maxBytes 
     [all, filter, inView, viewBBox],
   );
 
-  const status = !asset ? "none" : tooBig ? "too-big" : error ? "error" : all ? "ready" : "loading";
+  // Until the catalog is read there is no telling whether the collection has a table: that is loading, not "none".
+  const waiting = !collection && catalogStatus === "loading";
+  const status = !asset ? (waiting ? "loading" : "none") : tooBig ? "too-big" : error ? "error" : all ? "ready" : "loading";
   return { collection, status, error, all: all ?? [], rows, columns, labelColumn: guessLabelColumn(columns), filtered: !!filter };
 }
 

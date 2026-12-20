@@ -5,12 +5,11 @@ import { DownloadPanel } from "../components/DownloadPanel";
 import { FeatureInfo } from "../components/FeatureInfo";
 import { CollectionLayer } from "../components/layers";
 import { MapLegend } from "../components/Legend";
-import { Map } from "../components/Map";
 import { TimeSlider } from "../components/TimeSlider";
 import { useCollection } from "../context/PortolanContext";
 import { Panel } from "../layout/Panel";
 import { Shell } from "../layout/Shell";
-import { AppHeader, AppProviders, Translated, type AppBaseProps } from "./AppFrame";
+import { AppHeader, AppProviders, DatasetMap, Translated, type AppBaseProps } from "./AppFrame";
 
 export interface TimeViewerAppProps extends AppBaseProps {
   /** The id of the time-enabled collection to play. */
@@ -47,11 +46,11 @@ export function TimeViewerApp({ collectionId, times, timeLabel, title, subtitle,
             }
             bottom={<TimeSlider collectionId={collectionId} times={times} label={timeLabel} />}
           >
-            <Map label={t("app.timeMap")} bounds={bounds}>
+            <DatasetMap collectionId={collectionId} label={t("app.timeMap")} bounds={bounds}>
               {children ?? <CollectionLayer collectionId={collectionId} />}
               <FeatureInfo />
               <MapLegend />
-            </Map>
+            </DatasetMap>
           </Shell>
         )}
       </Translated>

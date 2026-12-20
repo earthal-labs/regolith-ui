@@ -115,6 +115,47 @@ describe("Legend", () => {
     expect(within(block).getByText("ALAND")).toBeTruthy();
     expect(within(block).getByText("10B and over")).toBeTruthy();
   });
+
+  it("waits for a layer that is on but not drawn yet, instead of saying no layer is on", async () => {
+    let value: ReturnType<typeof usePortolan> | undefined;
+    const { container } = render(
+      wrap(
+        <>
+          <Legend />
+          <Probe onValue={(v) => (value = v)} />
+        </>,
+        ["boundaries/us-counties"],
+      ),
+    );
+    // While the catalog loads, and after it while the map has yet to draw the layer.
+    expect(container.querySelector(".rgl-legend .rgl-loader")).not.toBeNull();
+    expect(screen.queryByText("No layers on")).toBeNull();
+    await waitFor(() => expect(value!.status).toBe("ready"));
+    expect(container.querySelector(".rgl-legend .rgl-loader")).not.toBeNull();
+    expect(screen.queryByText("No layers on")).toBeNull();
+    // A layer that can't be drawn is not on its way.
+    act(() => value!.setProblem("boundaries/us-counties", "No drawable asset"));
+    expect(await screen.findByText("No layers on")).toBeTruthy();
+    expect(container.querySelector(".rgl-legend .rgl-loader")).toBeNull();
+  });
+
+  it("says no layer is on when none is, or when one names a collection the catalog doesn't have", async () => {
+    render(wrap(<Legend />));
+    expect(await screen.findByText("No layers on")).toBeTruthy();
+    cleanup();
+    let value: ReturnType<typeof usePortolan> | undefined;
+    render(
+      wrap(
+        <>
+          <Legend />
+          <Probe onValue={(v) => (value = v)} />
+        </>,
+        ["not/in-the-catalog"],
+      ),
+    );
+    await waitFor(() => expect(value!.status).toBe("ready"));
+    expect(await screen.findByText("No layers on")).toBeTruthy();
+  });
 });
 
 describe("TimeSlider", () => {

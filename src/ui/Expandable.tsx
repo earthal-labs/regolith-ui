@@ -108,6 +108,10 @@ export function Expandable({
         >
           {open ? t("ui.viewLess") : t("ui.viewMore")}
         </Button>
+      ) : fill && fit === "fixed" && !toSide ? (
+        // Filling the window: the button's room is kept while there is no button, so what follows the box stays where it
+        // is when longer text arrives (or on the next item).
+        <span className="rgl-expandable__room" aria-hidden="true" />
       ) : null}
     </div>
   );
