@@ -57,6 +57,15 @@ describe("LayerList", () => {
     expect(ctx.visible).toEqual(["reference/natural-earth-countries"]);
   });
 
+  it("is for looking only without rename, reorder and symbology: a switch, Zoom to and Opacity", async () => {
+    const both = ["reference/natural-earth-countries", "boundaries/us-counties"];
+    render(wrap(<LayerList choices={both} rename={false} reorder={false} symbology={false} />, both));
+    await waitFor(() => expect(screen.getAllByRole("switch").length).toBe(2));
+    expect(screen.queryByRole("button", { name: /Reorder/ })).toBeNull();
+    fireEvent.click(await screen.findByRole("button", { name: /Options for United States Counties/ }));
+    expect(screen.getAllByRole("menuitem").map((m) => m.textContent)).toEqual(["Zoom to", "Opacity"]);
+  });
+
   it("reorders by dragging the handle", async () => {
     render(wrap(<LayerList />, ["reference/natural-earth-countries", "boundaries/us-counties"]));
     await waitFor(() => expect(screen.getAllByRole("listitem")[0]!.textContent).toMatch(/United States Counties/));
@@ -192,6 +201,25 @@ describe("layout", () => {
     expect(screen.queryByText("layers body")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Close panel" }));
     expect(screen.queryByText("data body")).toBeNull();
+  });
+
+  it("ActionPanels draws an action with an address as a link, in the bar and behind More", () => {
+    const items = [
+      { id: "layers", label: "Layers", icon: Layers, content: "layers body" },
+      { id: "data", label: "Data", icon: Database, content: "data body" },
+      { id: "open", label: "Open in Map", icon: Layers, href: "./map.html?webmap=m1&edit=1" },
+      { id: "bad", label: "Bad", icon: Layers, href: "javascript:alert(1)" },
+    ];
+    render(<ActionPanels items={items} primary={1} />);
+    const link = screen.getByRole("link", { name: "Open in Map" });
+    expect(link.getAttribute("href")).toBe("./map.html?webmap=m1&edit=1");
+    // A link is not a toggle, and an address that can't be a link is switched off instead of followed.
+    expect(link.hasAttribute("aria-pressed")).toBe(false);
+    expect(screen.queryByRole("link", { name: "Bad" })).toBeNull();
+    expect((screen.getByRole("button", { name: "Bad" }) as HTMLButtonElement).disabled).toBe(true);
+    // Behind More (a phone's sheet), it is a link too.
+    fireEvent.click(screen.getByRole("button", { name: "More" }));
+    expect(screen.getAllByRole("link", { name: "Open in Map" }).length).toBe(2);
   });
 
   it("Notice uses alert for errors and status otherwise", () => {

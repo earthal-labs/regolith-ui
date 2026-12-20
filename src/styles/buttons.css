@@ -167,6 +167,11 @@ a.rgl-button {
   cursor: pointer;
   text-align: start;
 }
+/* An action that is a link to another page (Edit, Open in Map) looks like the buttons beside it. */
+a.rgl-action {
+  box-sizing: border-box;
+  text-decoration: none;
+}
 .rgl-action:hover:not(:disabled) {
   background: var(--rgl-surface);
 }

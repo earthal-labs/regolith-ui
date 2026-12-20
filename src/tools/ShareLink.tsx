@@ -113,6 +113,8 @@ const URL_WRITE_INTERVAL = 1000;
 export interface ShareButtonProps {
   /** The button's text. Default "Copy link to this view". */
   label?: string;
+  /** The address to copy. Default: the page's own, as it is when the button is pressed. */
+  url?: () => string;
   /** Extra class names on the outer element, for your own styles. */
   className?: string;
 }
@@ -121,11 +123,11 @@ export interface ShareButtonProps {
  * Copy a link to the current view. Pair it with `<UrlStateSync />` so the link restores the view. On success the button
  * itself shows it (a tick, a success colour) for a moment: no text appears beside it, so nothing moves.
  */
-export function ShareButton({ label: labelGiven, className }: ShareButtonProps) {
+export function ShareButton({ label: labelGiven, url, className }: ShareButtonProps) {
   const t = useT();
   const label = labelGiven ?? t("share.label");
   return (
-    <CopyButton value={() => window.location.href} what={t("share.link")} icon={<Link2 size={16} aria-hidden="true" />} collapse className={className}>
+    <CopyButton value={url ?? (() => window.location.href)} what={t("share.link")} icon={<Link2 size={16} aria-hidden="true" />} collapse className={className}>
       {label}
     </CopyButton>
   );

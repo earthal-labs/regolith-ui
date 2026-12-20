@@ -32,6 +32,8 @@ const external = /^(react|react-dom|maplibre-gl|pmtiles|hyparquet|hyparquet-comp
 // load on their own, like the first three.
 // v0.81.0 raised the map's and the explorer's by 1 kB: every map reads a start view (0.5 kB), and the explorer's site
 // bar folds its tabs into a menu on phones and gained the Share tool and the Map tab (0.6 kB more).
+// v0.83.0 raised the explorer's by 1 kB: a saved web map opens view-only, so the explorer carries the second mode
+// (links in the tool bar, the address that opens the workspace, three more messages; 0.7 kB).
 const apps = [
   { name: "one button", code: `import { Button } from "@earthal-labs/regolith-ui"; export const x = Button;`, budget: 2 },
   {
@@ -43,8 +45,8 @@ const apps = [
     name: "catalog explorer template",
     code: `import { CatalogExplorerApp } from "@earthal-labs/regolith-ui"; export const x = CatalogExplorerApp;`,
     // 143 since v0.78.0: reading a listed style's hosts for the online-basemaps guard, and per-language tab labels.
-    // 144 since v0.79.0, 145 since v0.81.0: see above.
-    budget: 145,
+    // 144 since v0.79.0, 145 since v0.81.0, 146 since v0.83.0: see above.
+    budget: 146,
   },
   { name: "headless core", code: `import { loadCatalog } from "@earthal-labs/regolith-ui/core"; export const x = loadCatalog;`, budget: 5 },
 ];

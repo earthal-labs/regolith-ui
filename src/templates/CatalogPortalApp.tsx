@@ -1,17 +1,13 @@
 import { MoreHorizontal, Plus, Share2 } from "lucide-react";
 import { useEffect, useMemo, useState, type ReactElement, type ReactNode } from "react";
-import { FeatureInfo } from "../components/FeatureInfo";
-import { CollectionLayer } from "../components/layers";
-import { MapLegend } from "../components/Legend";
-import { CatalogTimeSlider } from "../components/TimeSlider";
-import { Map } from "../components/Map";
+import { viewerConfig } from "../catalog/viewer";
 import { usePortolan } from "../context/PortolanContext";
 import { DataCatalog } from "../discovery/DataCatalog";
 import { ItemDetails, ItemSkeleton } from "../data/ItemDetails";
-import { Shell } from "../layout/Shell";
 import { ConfirmDialog } from "../ui/ConfirmDialog";
 import { Dropdown, type MenuItem } from "../ui/Dropdown";
 import { AppProviders, SiteBar, SiteBasemaps, type AppBaseProps, type SiteLink } from "./AppFrame";
+import { MapWorkbench } from "./MapWorkbench";
 import { useSiteNav, type PortalSection } from "./site";
 import { HomePage, useHomeText } from "../portal/home";
 import { AccountSettings } from "../portal/settings";
@@ -28,8 +24,8 @@ import { SiteFooter } from "../portal/SiteFooter";
 import { ErrorPage, type ErrorPageSubject } from "../portal/ErrorPage";
 import type { ErrorPageKind, HomeContent, HomeDefaults, PortalAdapter } from "../portal/types";
 import type { BasemapOption } from "../tools/BasemapGallery";
-import { CatalogLayers } from "../components/layers";
-import { isWebMap, webMapOf } from "../catalog/webmap";
+import { formatHash } from "../tools/ShareLink";
+import { isWebMap, webMapOf, type WebMap } from "../catalog/webmap";
 import { itemDetailsOf } from "../portal/itemDetails";
 import { ItemDetailsEditor } from "../portal/itemEditor";
 import { ChangeOwnerDialog } from "../portal/ChangeOwnerDialog";
@@ -102,7 +98,8 @@ export interface CatalogPortalAppProps extends AppBaseProps {
   accountHref?: string;
   /**
    * Where a web map's "View" goes, e.g. `(id) => "./?webmap=" + encodeURIComponent(id)` for a
-   * CatalogExplorerApp map viewer. Without it, the map opens read-only on the portal's own map page.
+   * CatalogExplorerApp map viewer. Without it, the map opens view-only on the portal's own map page, as a dataset's
+   * "View" does: its layers, styles and view, the tools to look at it, and (with `mapHref`) Open in Map for a dataset.
    */
   mapViewerHref?: (mapId: string) => string;
 }
@@ -114,6 +111,19 @@ function viewFromHash(hash: string): View | null {
   if (q) return q[1] ? { page: "gallery", query: decodeURIComponent(q[1]) } : { page: "gallery" };
   const p = /^#(groups|content|organization|settings)$/.exec(hash);
   return p ? { page: p[1] as "groups" | "content" | "organization" | "settings" } : null;
+}
+
+/** The site's map page with one dataset switched on, at the view the visitor has now. */
+function workspaceUrl(
+  mapHref: string,
+  datasetId: string,
+  map: { getZoom: () => number; getCenter: () => { lat: number; lng: number } } | null,
+  here: unknown,
+): string {
+  // `here` changes whenever the map moves, so the link is worked out again; the map itself says where it is.
+  const center = map && here ? map.getCenter() : null;
+  const hash = formatHash({ ...(center ? { zoom: map!.getZoom(), lat: center.lat, lng: center.lng } : {}), layers: [datasetId] });
+  return mapHref.split("#")[0] + hash;
 }
 
 /** The page's address. With a Home page, the bare address is Home and the catalog is #datasets. */
@@ -185,19 +195,24 @@ function Portal({
     return { ...rest, ...(title === undefined ? {} : { title: textIn(title, lang) }), ...(tagline === undefined ? {} : { tagline: textIn(tagline, lang) }) };
   }, [givenHomeDefaults, t.locale]);
   const start: View = home ? { page: "home" } : { page: "gallery" };
-  const { setVisible, visible, getCollection, status } = usePortolan();
+  const { catalog, getCollection, status, map: liveMap, viewBBox } = usePortolan();
   const portal = useOptionalPortal();
   const [view, setView] = useState<View>(
     () => (syncUrl && typeof location !== "undefined" ? viewFromHash(location.hash) : null) ?? (initialItem ? { page: "item", id: initialItem } : start),
   );
 
-  // Show only the chosen collection on the map page.
-  const mapId = view.page === "map" && !isWebMap(getCollection(view.id)) ? view.id : null;
-  useEffect(() => {
-    if (!mapId) return;
-    visible.filter((v) => v !== mapId).forEach((v) => setVisible(v, false));
-    if (!visible.includes(mapId)) setVisible(mapId, true);
-  }, [mapId, visible, setVisible]);
+  // A dataset's "View" is a map of that dataset alone, opened like a saved web map: view-only, with the site's tools.
+  const viewed = view.page === "map" ? getCollection(view.id) : undefined;
+  const datasetId = viewed && !isWebMap(viewed) ? viewed.id : null;
+  const datasetTitle = datasetId ? viewed!.title : undefined;
+  const siteTools = viewerConfig(catalog).tools;
+  const datasetMap = useMemo<WebMap | undefined>(
+    () =>
+      datasetId ? { version: 1, title: datasetTitle || datasetId, layers: [{ collection: datasetId }], ...(siteTools ? { tools: siteTools } : {}) } : undefined,
+    // The tool list is compared by what it says: the catalog hands out a new one each time it is read.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [datasetId, datasetTitle, siteTools?.join()],
+  );
 
   useEffect(() => {
     if (!syncUrl) return;
@@ -291,8 +306,8 @@ function Portal({
       </div>
     );
   }
-  // A map page has the map viewer's bar: the site's name (a link Home) on the left, the layer or map's title centred,
-  // the user on the right, and no page tabs.
+  // A map page has the map viewer's bar: the site's name (a link Home), the same tabs as every other page (so the way
+  // back to the catalog stays where it was), the layer or map's title centred, and the user.
   const mapTitle = (title: string | undefined) => (
     <div className="rgl-webmapbar">
       <p className="rgl-webmapbar__title">
@@ -308,7 +323,7 @@ function Portal({
         title={title}
         subtitle={subtitle}
         logo={logo}
-        links={[]}
+        links={mapTab === false ? [] : nav.links}
         menu={nav.menu}
         homeLink={nav.homeLink}
         signOut={nav.signOut}
@@ -316,30 +331,21 @@ function Portal({
         fluid
       />
     ) : null;
-  if (page.page === "map" && isWebMap(getCollection(page.id))) {
-    // A web map opened read-only: its layers, styles and view, with the legend, and the time slider for timed layers.
-    return (
-      <Shell header={mapHeader} bottom={<CatalogTimeSlider />}>
-        <WebMapSessionProvider id={page.id}>
-          <Map label={getCollection(page.id)?.title ?? t("kind.map")}>
-            <CatalogLayers />
-            <FeatureInfo />
-            <MapLegend />
-          </Map>
-        </WebMapSessionProvider>
-      </Shell>
-    );
-  }
   if (page.page === "map") {
-    // A dataset on its own; a time series gets the time slider at once.
+    // One view-only map for a saved web map and for a dataset on its own: the author's layers, styles and view (for a
+    // dataset, the dataset at its extent), the tools to look at it, Share, and a way into the Map workspace.
+    const webMap = isWebMap(getCollection(page.id));
     return (
-      <Shell header={mapHeader} bottom={<CatalogTimeSlider collectionIds={[page.id]} />}>
-        <Map label={t("app.datasetMap")} bounds={getCollection(page.id)?.bbox}>
-          <CollectionLayer collectionId={page.id} />
-          <FeatureInfo />
-          <MapLegend />
-        </Map>
-      </Shell>
+      <WebMapSessionProvider id={webMap ? page.id : null} map={webMap ? undefined : datasetMap} viewOnly>
+        <MapWorkbench
+          header={mapHeader}
+          syncUrl={false}
+          shareLink
+          hoverInfo
+          // A dataset opens in the site's Map workspace as a layer, where the visitor is looking now.
+          workspaceHref={datasetId && mapHref ? workspaceUrl(mapHref, datasetId, liveMap, viewBBox) : undefined}
+        />
+      </WebMapSessionProvider>
     );
   }
   return (

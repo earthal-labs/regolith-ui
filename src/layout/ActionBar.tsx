@@ -1,5 +1,6 @@
 import { ChevronsLeft, ChevronsRight, Ellipsis } from "lucide-react";
 import { Fragment, useEffect, useRef, useState, type ComponentType, type ReactNode } from "react";
+import { safeHref } from "../catalog/url";
 import { isNarrowScreen as narrowScreen } from "../ui/media";
 import { PHONE_SHEET_EVENT } from "../ui/phoneSheet";
 import { Panel } from "./Panel";
@@ -16,6 +17,8 @@ export interface ActionItem {
   description?: ReactNode;
   /** Called on click instead of opening a panel. */
   onSelect?: () => void;
+  /** Makes the action a link to another page (Edit, Open in Map), instead of a button that opens a panel. */
+  href?: string;
   disabled?: boolean;
   /** Items with the same group sit together; a thin line separates one group from the next (wide screens). */
   group?: string;
@@ -77,21 +80,30 @@ export function ActionBar({
           const startsEnd = !!item.end && !prev?.end;
           const startsGroup = !!prev && !startsEnd && (item.group ?? "") !== (prev.group ?? "");
           const extra = overflow.length && index >= primary;
+          // An address that can't be a link (javascript: and the like) leaves the action switched off.
+          const href = item.disabled ? undefined : safeHref(item.href);
           return (
             <Fragment key={item.id}>
               {startsGroup ? <li className={["rgl-actionbar__sep", extra ? "rgl-actionbar__extra" : ""].filter(Boolean).join(" ")} aria-hidden="true" /> : null}
               <li className={[extra ? "rgl-actionbar__extra" : "", startsEnd ? "rgl-actionbar__end" : ""].filter(Boolean).join(" ") || undefined}>
-                <button
-                  type="button"
-                  className="rgl-action"
-                  aria-pressed={item.onSelect ? undefined : pressed}
-                  disabled={item.disabled}
-                  title={expanded ? undefined : item.label}
-                  onClick={() => (item.onSelect ? item.onSelect() : onChange?.(pressed ? null : item.id))}
-                >
-                  <Icon size={20} aria-hidden="true" />
-                  <span className={expanded ? "rgl-action__label" : "rgl-visually-hidden rgl-action__tab"}>{item.label}</span>
-                </button>
+                {href ? (
+                  <a className="rgl-action" href={href} title={expanded ? undefined : item.label}>
+                    <Icon size={20} aria-hidden="true" />
+                    <span className={expanded ? "rgl-action__label" : "rgl-visually-hidden rgl-action__tab"}>{item.label}</span>
+                  </a>
+                ) : (
+                  <button
+                    type="button"
+                    className="rgl-action"
+                    aria-pressed={item.onSelect || item.href ? undefined : pressed}
+                    disabled={item.disabled || !!item.href}
+                    title={expanded ? undefined : item.label}
+                    onClick={() => (item.onSelect ? item.onSelect() : onChange?.(pressed ? null : item.id))}
+                  >
+                    <Icon size={20} aria-hidden="true" />
+                    <span className={expanded ? "rgl-action__label" : "rgl-visually-hidden rgl-action__tab"}>{item.label}</span>
+                  </button>
+                )}
               </li>
             </Fragment>
           );
@@ -173,17 +185,25 @@ export function ActionPanels({ items, defaultActive, label, primary = 4, classNa
         <ul className="rgl-morelist">
           {overflow.map((item) => {
             const Icon = item.icon;
+            const href = item.disabled ? undefined : safeHref(item.href);
             return (
               <li key={item.id}>
-                <button
-                  type="button"
-                  className="rgl-action"
-                  disabled={item.disabled}
-                  onClick={() => (item.onSelect ? (setActive(null), item.onSelect()) : setActive(item.id))}
-                >
-                  <Icon size={20} aria-hidden="true" />
-                  <span className="rgl-action__label">{item.label}</span>
-                </button>
+                {href ? (
+                  <a className="rgl-action" href={href}>
+                    <Icon size={20} aria-hidden="true" />
+                    <span className="rgl-action__label">{item.label}</span>
+                  </a>
+                ) : (
+                  <button
+                    type="button"
+                    className="rgl-action"
+                    disabled={item.disabled || !!item.href}
+                    onClick={() => (item.onSelect ? (setActive(null), item.onSelect()) : setActive(item.id))}
+                  >
+                    <Icon size={20} aria-hidden="true" />
+                    <span className="rgl-action__label">{item.label}</span>
+                  </button>
+                )}
               </li>
             );
           })}

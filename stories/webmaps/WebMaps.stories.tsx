@@ -32,10 +32,23 @@ const referenceMaps = (): WebMapRecord[] => [
 ];
 
 /**
- * `<CatalogExplorerApp webMaps={...} />`: the map viewer. It opens a saved map (here "Counties over countries"); turn
- * layers on from Data, rename or restyle them in Layers, then Save. "New map" in the Save menu starts an empty one.
+ * `<CatalogExplorerApp webMaps={...} edit />`: the Map workspace with a saved map open to change (here "Counties over
+ * countries"). Add data, rename or restyle layers in Layers, then Save. "New map" in the Save panel starts an empty one.
  */
 export const MapViewer: Story = {
+  render: function Render() {
+    const webMaps = useMemo(() => createMemoryWebMaps({ owner: me, maps: referenceMaps() }), []);
+    return <CatalogExplorerApp catalogUrl={CATALOG_URL} webMaps={webMaps} webMap="counties-and-countries" edit syncUrl={false} links={[]} />;
+  },
+};
+
+/**
+ * The same saved map as people open it: view-only. Its author's layers, styles, view and tools, with the legend first
+ * and nothing that changes the map. Edit (here, for its owner) leads to the workspace; everyone else gets Open in Map,
+ * a copy of their own to explore.
+ */
+export const ViewOnly: Story = {
+  name: "View-only map",
   render: function Render() {
     const webMaps = useMemo(() => createMemoryWebMaps({ owner: me, maps: referenceMaps() }), []);
     return <CatalogExplorerApp catalogUrl={CATALOG_URL} webMaps={webMaps} webMap="counties-and-countries" syncUrl={false} links={[]} />;
