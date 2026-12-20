@@ -1,0 +1,25 @@
+name: Build the gallery
+description: >-
+  The component gallery (Storybook) in storybook-static, with its demo catalogs beside it so the map and time stories
+  work. Run it after `pnpm install`.
+inputs:
+  portolan-spec-sha:
+    description: The commit of the Portolan reference catalog the map stories read, pinned so the gallery doesn't change under us.
+    default: 8181e74b8810f73bc128107e600084326fce4bb4
+runs:
+  using: composite
+  steps:
+    - name: Fetch the Portolan reference catalog
+      shell: bash
+      env:
+        PORTOLAN_SPEC_SHA: ${{ inputs.portolan-spec-sha }}
+      run: |
+        git init -q "$RUNNER_TEMP/portolan-spec"
+        cd "$RUNNER_TEMP/portolan-spec"
+        git remote add origin https://github.com/portolan-sdi/portolan-spec.git
+        git sparse-checkout set examples/catalog/portolan-reference
+        git fetch -q --depth 1 --filter=blob:none origin "$PORTOLAN_SPEC_SHA"
+        git checkout -q FETCH_HEAD
+    - name: Build the gallery
+      shell: bash
+      run: pnpm build-gallery "$RUNNER_TEMP/portolan-spec/examples/catalog/portolan-reference"

@@ -24,3 +24,45 @@ jobs:
       - run: pnpm build-storybook
       - run: pnpm --dir site install --frozen-lockfile
       - run: pnpm --dir site build
+
+  # What the unit tests can't see, on the template stories (the whole apps): accessibility (axe, WCAG 2.2 AA) at desktop
+  # and phone sizes, and layout (sideways scroll, layout shift, tap targets, clipped text) at four sizes, in a real
+  # browser against the built gallery. `pnpm smoke` and `pnpm layout` without SMOKE_ONLY / LAYOUT_ONLY run every story.
+  browser:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        run: [smoke, layout]
+    env:
+      # Not a dependency of the package: apps that install it from git would download it too.
+      PLAYWRIGHT_VERSION: 1.63.0
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - uses: ./.github/actions/gallery
+      - name: Install the browser
+        run: |
+          npm install --global "playwright@$PLAYWRIGHT_VERSION"
+          playwright install --with-deps chromium
+          echo "NODE_PATH=$(npm root --global)" >> "$GITHUB_ENV"
+      - name: Serve the gallery
+        run: |
+          node scripts/serve-static.mjs storybook-static 6006 &
+          curl --silent --fail --retry 10 --retry-connrefused --output /dev/null http://localhost:6006/index.json
+      - run: pnpm ${{ matrix.run }}
+        env:
+          SMOKE_ONLY: templates-
+          LAYOUT_ONLY: templates-
+      # The screenshots of a failed run, to see what the browser saw.
+      - uses: actions/upload-artifact@v4
+        if: failure() && matrix.run == 'smoke'
+        with:
+          name: smoke-screens
+          path: .artifacts/screens
+          retention-days: 7
