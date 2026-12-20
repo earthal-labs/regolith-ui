@@ -6,6 +6,14 @@ All notable changes to this project are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.83.1] - 2026-12-20
+
+### Fixed
+
+- A site with a logo no longer shows the Home icon first on a phone. On a first visit the site bar drew the icon
+  while the portal's settings were on their way, then swapped it for the logo. The icon now waits for the answer, with
+  a quiet placeholder in its place; a later visit shows the logo at once, as before.
+
 ## [0.83.0] - 2026-12-20
 
 One view-only map for a saved web map and for a dataset on its own. A web map is its author's: people open it to look

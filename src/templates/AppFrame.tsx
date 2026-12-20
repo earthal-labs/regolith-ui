@@ -375,13 +375,16 @@ export function SiteBar({
   // A phone's bar has room for a mark, not a name: the logo, or a Home icon where the name is the way Home. The name
   // stays in the page for screen readers. With neither, the name is all there is, so it stays and shortens.
   const asMark = !!mark || !!homeLink;
+  // On a first visit the portal hasn't said yet whether the site has a logo. The Home icon waits for the answer, its
+  // place held, so a site with a logo never shows the icon first.
+  const markPending = siteLoading && !mark;
   const brand = (
     <>
       {mark ? (
         <span className="rgl-portalbar__logo">{mark}</span>
       ) : homeLink ? (
-        <span className="rgl-portalbar__homeicon">
-          <House size={20} aria-hidden="true" />
+        <span className={markPending ? "rgl-portalbar__homeicon rgl-portalbar__homeicon--pending" : "rgl-portalbar__homeicon"}>
+          {markPending ? null : <House size={20} aria-hidden="true" />}
         </span>
       ) : null}
       {pending ? <span className="rgl-portalbar__pending" aria-hidden="true" /> : <span className="rgl-trim rgl-portalbar__name">{name}</span>}
