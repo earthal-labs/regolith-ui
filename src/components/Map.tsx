@@ -38,7 +38,10 @@ export interface MapProps {
   center?: LngLatLike;
   /** The opening zoom. Default: the app's start view, else 3. */
   zoom?: number;
-  /** Fit to these bounds at start; takes precedence over center/zoom and the app's start view. */
+  /**
+   * Fit to these bounds at start; takes precedence over center/zoom and the app's start view. Bounds that are only
+   * known later (a dataset's extent) are fitted once when they arrive, unless the map has been moved by then.
+   */
   bounds?: BBox;
   /** Accessible name for the map region. */
   label?: string;
@@ -68,6 +71,26 @@ function readBounds(map: maplibregl.Map): BBox {
   return [b.getWest(), b.getSouth(), b.getEast(), b.getNorth()];
 }
 
+interface Camera {
+  lng: number;
+  lat: number;
+  zoom: number;
+}
+const cameraOf = (map: maplibregl.Map): Camera => ({ lng: map.getCenter().lng, lat: map.getCenter().lat, zoom: map.getZoom() });
+const movedFrom = (map: maplibregl.Map, was: Camera): boolean => {
+  const at = cameraOf(map);
+  return Math.abs(at.lng - was.lng) > 1e-6 || Math.abs(at.lat - was.lat) > 1e-6 || Math.abs(at.zoom - was.zoom) > 1e-6;
+};
+const fitTo = (map: maplibregl.Map, [w, s, e, n]: BBox): void => {
+  map.fitBounds(
+    [
+      [w, s],
+      [e, n],
+    ],
+    { padding: 24, animate: false },
+  );
+};
+
 /** A MapLibre map wired to the surrounding `<PortolanProvider>`. */
 export function Map({ basemap: basemapProp, center, zoom, bounds, label: labelGiven, className, style, options, controls = {}, onLoad, children }: MapProps) {
   const container = useRef<HTMLDivElement>(null);
@@ -77,7 +100,10 @@ export function Map({ basemap: basemapProp, center, zoom, bounds, label: labelGi
   const startViewRef = useRef(startView);
   startViewRef.current = startView;
   // Set while the map sits on the built-in fallback view, so a start view that arrives later can still move it.
-  const fallbackView = useRef<{ lng: number; lat: number; zoom: number } | null>(null);
+  const fallbackView = useRef<Camera | null>(null);
+  // Where the map last placed itself, while it has no `bounds`: bounds that arrive later (a dataset's extent, known
+  // once the catalog has loaded) can still move it.
+  const resting = useRef<Camera | null>(null);
   const setting = useBasemaps();
   const transformRequest = setting ? setting.guard(requestHook) : requestHook;
   const settingReady = setting?.ready ?? true;
@@ -116,7 +142,8 @@ export function Map({ basemap: basemapProp, center, zoom, bounds, label: labelGi
       locale: mapLocale(t),
       ...options,
     });
-    fallbackView.current = placed || view ? null : { lng: map.getCenter().lng, lat: map.getCenter().lat, zoom: map.getZoom() };
+    fallbackView.current = placed || view ? null : cameraOf(map);
+    resting.current = bounds === undefined ? cameraOf(map) : null;
     // Each style (the first, and every basemap swap) gets its place names in the reader's language.
     map.on("style.load", () => {
       forgetBasemapLabels(map);
@@ -183,19 +210,21 @@ export function Map({ basemap: basemapProp, center, zoom, bounds, label: labelGi
     const was = fallbackView.current;
     if (!liveMap || !startView || !was) return;
     fallbackView.current = null;
-    const at = liveMap.getCenter();
-    if (Math.abs(at.lng - was.lng) > 1e-6 || Math.abs(at.lat - was.lat) > 1e-6 || Math.abs(liveMap.getZoom() - was.zoom) > 1e-6) return;
-    if (startView.bbox) {
-      const [w, s, e, n] = startView.bbox;
-      liveMap.fitBounds(
-        [
-          [w, s],
-          [e, n],
-        ],
-        { padding: 24, animate: false },
-      );
-    } else liveMap.jumpTo({ center: startView.center, zoom: startView.zoom });
+    if (movedFrom(liveMap, was)) return;
+    if (startView.bbox) fitTo(liveMap, startView.bbox);
+    else liveMap.jumpTo({ center: startView.center, zoom: startView.zoom });
+    if (resting.current) resting.current = cameraOf(liveMap);
   }, [liveMap, startView]);
+
+  // Bounds that arrive after the map win over the start view in the same way: once, without animation, and never over
+  // a link, a saved map or a person.
+  useEffect(() => {
+    const was = resting.current;
+    if (!liveMap || !bounds || !was) return;
+    resting.current = null;
+    fallbackView.current = null;
+    if (!movedFrom(liveMap, was)) fitTo(liveMap, bounds);
+  }, [liveMap, bounds]);
 
   // A language change relabels the open map: its buttons and its place names.
   useEffect(() => {

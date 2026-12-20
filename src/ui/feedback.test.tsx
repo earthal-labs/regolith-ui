@@ -4,6 +4,7 @@ import { ActionButton } from "./ActionButton";
 import { Avatar, avatarColor, initialsOf } from "./Avatar";
 import { Chip } from "./Chip";
 import { ConfirmDialog } from "./ConfirmDialog";
+import { Expandable } from "./Expandable";
 import { ProgressBar } from "./ProgressBar";
 import { TextField } from "./TextField";
 import { ToastProvider, useToast, type ToastApi } from "./Toast";
@@ -246,5 +247,42 @@ describe("ConfirmDialog", () => {
     expect(confirm.disabled).toBe(false);
     fireEvent.click(confirm);
     expect(onConfirm).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("Expandable", () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it("filling the window, keeps the View more button's room while the text is short, so what follows doesn't move when it grows", () => {
+    const { container, rerender } = render(
+      <Expandable fill>
+        <p>Short.</p>
+      </Expandable>,
+    );
+    expect(container.querySelector(".rgl-expandable__room")).not.toBeNull();
+    expect(screen.queryByRole("button", { name: "View more" })).toBeNull();
+    // Longer text arrives: the button takes the room that was kept for it.
+    vi.spyOn(HTMLElement.prototype, "scrollHeight", "get").mockReturnValue(900);
+    rerender(
+      <Expandable fill>
+        <p>Long.</p>
+      </Expandable>,
+    );
+    expect(screen.getByRole("button", { name: "View more" })).toBeTruthy();
+    expect(container.querySelector(".rgl-expandable__room")).toBeNull();
+  });
+
+  it("keeps no room in a box of a set height, or one that takes only what short text needs", () => {
+    const { container } = render(
+      <>
+        <Expandable>
+          <p>Short.</p>
+        </Expandable>
+        <Expandable fill fit="max">
+          <p>Short.</p>
+        </Expandable>
+      </>,
+    );
+    expect(container.querySelector(".rgl-expandable__room")).toBeNull();
   });
 });

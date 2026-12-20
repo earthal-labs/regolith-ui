@@ -1,7 +1,17 @@
 // The sample organization behind the portal stories: people in every role, groups, shared items and a deploy's extras,
 // in a memory portal. Switch who is signed in with SignedInAs to see what each role gets.
 import { useMemo, useState, type ReactNode } from "react";
-import { createMemoryPortal, PortalProvider, SegmentedControl, usePortal, type AuthUser, type MemoryPortal, type MemoryPortalSeed } from "../../src";
+import {
+  createMemoryPortal,
+  PortalProvider,
+  SegmentedControl,
+  useDemoAuth,
+  usePortal,
+  type AuthAdapter,
+  type AuthUser,
+  type MemoryPortal,
+  type MemoryPortalSeed,
+} from "../../src";
 
 export const days = (n: number) => new Date(Date.now() - n * 86_400_000).toISOString();
 
@@ -216,3 +226,28 @@ export function bannerSeed(): MemoryPortalSeed {
 }
 
 export const SITE_USER: AuthUser = { id: "ada", name: "Ada Okafor", email: "ada@example.org", roles: ["administrator"] };
+
+/**
+ * The demo sign-in and the memory portal as one: the portal answers as whoever is signed in, and as a visitor while
+ * nobody is. Paired by hand, a page can show "Sign in" while the portal still acts as the administrator it was seeded
+ * with, and offers a visitor what only a member may do.
+ */
+export function useDemoSite(seed: () => MemoryPortalSeed, startSignedIn = false): { portal: MemoryPortal; auth: AuthAdapter } {
+  const [portal] = useState(() => createMemoryPortal({ ...seed(), signedIn: startSignedIn ? SITE_USER.id : null }));
+  const demo = useDemoAuth(SITE_USER, startSignedIn);
+  const auth = useMemo<AuthAdapter>(
+    () => ({
+      ...demo,
+      signIn: () => {
+        portal.signInAs(SITE_USER.id);
+        demo.signIn();
+      },
+      signOut: () => {
+        portal.signInAs(null);
+        demo.signOut();
+      },
+    }),
+    [demo, portal],
+  );
+  return { portal, auth };
+}

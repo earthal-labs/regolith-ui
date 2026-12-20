@@ -1,4 +1,6 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { BASE, fixtureFetch } from "../../test/fixtureFetch";
 import { createMemoryPortal, type MemoryPortalSeed } from "../portal/memory";
@@ -124,6 +126,37 @@ describe("a Map tab", () => {
       </SitePage>,
     );
     await waitFor(() => expect(tabs("Website")).toEqual(["Katalog", "Karte*"]));
+  });
+});
+
+describe("while the site's name is on its way", () => {
+  it("holds the tabs and the subtitle back, so they appear in place instead of sliding along when the name lands", async () => {
+    let release: () => void = () => {};
+    const held = new Promise<void>((r) => (release = r));
+    const slow: typeof fixtureFetch = async (input) => {
+      await held;
+      return fixtureFetch(input);
+    };
+    render(
+      <SitePage catalogUrl={`${BASE}catalog.json`} fetch={slow} portalHref="./" mapHref="./map.html" subtitle="Open data">
+        <p>page</p>
+      </SitePage>,
+    );
+    const bar = document.querySelector("header.rgl-portalbar")!;
+    // The tabs are in the page (they don't depend on the catalog), behind a placeholder for the name.
+    expect(bar.classList.contains("rgl-portalbar--pending")).toBe(true);
+    expect(bar.querySelector(".rgl-portalbar__pending")).not.toBeNull();
+    release();
+    await waitFor(() => expect(bar.querySelector(".rgl-portalbar__name")?.textContent).toBe("Portolan Reference Catalog"));
+    expect(bar.classList.contains("rgl-portalbar--pending")).toBe(false);
+    expect(tabs()).toEqual(["Catalog", "Map"]);
+  });
+
+  it("the stylesheet hides what follows the name for exactly that long", () => {
+    const css = readFileSync(resolve("src/styles/portal.css"), "utf8");
+    const rule =
+      /\.rgl-portalbar--pending \.rgl-portalbar__subtitle,\s*\.rgl-portalbar--pending \.rgl-portalbar__nav:not\(\.rgl-portalbar__nav--menu\) \{\s*visibility: hidden;\s*\}/;
+    expect(rule.test(css)).toBe(true);
   });
 });
 

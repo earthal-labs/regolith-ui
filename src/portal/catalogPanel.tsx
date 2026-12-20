@@ -130,15 +130,16 @@ export function CatalogPanel({ headingLevel = 2, className }: CatalogPanelProps)
   if (!can("portal:configure") || (!adapter.usage && !adapter.catalogHealth)) return null;
   const H = `h${headingLevel}` as "h2" | "h3";
   const u = usage.data;
-  const stats: [string, string | ReactElement | undefined][] = u
-    ? [
-        [t("catalog.datasets"), u.datasets?.toLocaleString(t.locale)],
-        [t("portal.site.maps"), u.maps?.toLocaleString(t.locale)],
-        [t("portal.organization.members"), u.members?.toLocaleString(t.locale)],
-        [t("app.groups"), u.groups?.toLocaleString(t.locale)],
-        [t("portal.catalogPanel.storage"), formatBytes(u.storageBytes)],
-      ]
-    : [];
+  // The same five tiles while the figures are on their way, each with a placeholder, so the section under them stays put
+  // (on a phone the strip is three rows tall, and a short grey block in its place pushed Health down when it filled).
+  const usagePending = usage.loading && !u;
+  const stats: [string, string | ReactElement | undefined][] = [
+    [t("catalog.datasets"), u?.datasets?.toLocaleString(t.locale)],
+    [t("portal.site.maps"), u?.maps?.toLocaleString(t.locale)],
+    [t("portal.organization.members"), u?.members?.toLocaleString(t.locale)],
+    [t("app.groups"), u?.groups?.toLocaleString(t.locale)],
+    [t("portal.catalogPanel.storage"), u ? formatBytes(u.storageBytes) : undefined],
+  ];
   const title = (id?: string) => (id ? (portolan?.getCollection(id)?.title ?? id) : t("site.catalog"));
   const findings = [...(health.data?.findings ?? [])].sort((a, b) => SEVERITY[a.severity] - SEVERITY[b.severity]);
   // Kinds of finding an administrator accepted for this catalog: listed apart, out of the counts.
@@ -241,18 +242,14 @@ export function CatalogPanel({ headingLevel = 2, className }: CatalogPanelProps)
             ) : null}
           </div>
           {usage.error ? <Notice kind="error">{usage.error}</Notice> : null}
-          {usage.loading && !u ? (
-            <Skeleton shape="rect" height="4.75rem" />
-          ) : (
-            <dl className="rgl-statstrip">
-              {stats.map(([k, v]) => (
-                <div key={k}>
-                  <dt>{k}</dt>
-                  <dd>{v ?? "–"}</dd>
-                </div>
-              ))}
-            </dl>
-          )}
+          <dl className="rgl-statstrip" aria-busy={usagePending || undefined}>
+            {stats.map(([k, v]) => (
+              <div key={k}>
+                <dt>{k}</dt>
+                <dd>{usagePending ? <Skeleton inline width="2.5em" /> : (v ?? "–")}</dd>
+              </div>
+            ))}
+          </dl>
         </section>
       ) : null}
       {adapter.catalogHealth ? (
@@ -262,7 +259,9 @@ export function CatalogPanel({ headingLevel = 2, className }: CatalogPanelProps)
               <H id="rgl-health-h" className="rgl-orgmembers__title">
                 {t("portal.catalogPanel.health")}
               </H>
-              <span className="rgl-muted">{checkedLabel(health.data ?? undefined, t)}</span>
+              {/* A placeholder for "Checked ..." while it is on its way: on a narrow phone it wraps the row, and the button
+                  under it stays where it is when the words land. */}
+              <span className="rgl-muted">{health.loading && !health.data ? <Skeleton inline width="6em" /> : checkedLabel(health.data ?? undefined, t)}</span>
             </span>
             {adapter.checkCatalog ? (
               <ActionButton

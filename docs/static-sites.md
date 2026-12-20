@@ -40,7 +40,7 @@ The prop wins, key by key. Every field is optional.
 | `home`   | Home's title, tagline and picture, where the text sits, and whether search and featured datasets show                        |
 | `items`  | Featured datasets (collection ids), in order                                                                                 |
 | `footer` | Links along the foot of each page                                                                                            |
-| `banner` | A notice under the site bar; on unless `"enabled": false`, inside `starts` and `ends` when given                             |
+| `banner` | A notice under the header of every template; on unless `"enabled": false`, inside `starts` and `ends` when given             |
 | `map`    | Where maps open (`bbox`), units, and basemaps (or use `"regolith:viewer".basemaps`, see [basemaps.md](basemaps.md))          |
 
 Maps open on North America until you say where. `site.map.bbox` is one way; the templates' `view` prop and the

@@ -107,4 +107,13 @@ describe("StoryMapApp", () => {
     expect(moves.length).toBe(before);
     expect(screen.queryByRole("button", { name: "Next: No change" })).not.toBeNull();
   });
+
+  it("counts its chapters and names the next one in the interface language", async () => {
+    render(<StoryMapApp catalogUrl={`${BASE}catalog.json`} fetch={fixtureFetch} chapters={chapters} language="de" />);
+    expect(await screen.findByRole("button", { name: "Weiter: Countries" })).toBeTruthy();
+    expect(screen.getByText("1 von 3")).toBeTruthy();
+    expect(screen.getByText("3 von 3")).toBeTruthy();
+    expect(screen.queryByText("1 of 3")).toBeNull();
+    expect(screen.queryByRole("button", { name: /^Next:/ })).toBeNull();
+  });
 });

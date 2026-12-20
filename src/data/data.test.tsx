@@ -14,15 +14,29 @@ const PARKS = [
   { SITE_NAME: "Jamaica Pond", DISTRICT: "Jamaica Plain", ACRES: 68 },
 ];
 
+// Set to hold the file back, to see what a widget shows while it is read.
+let reading: Promise<void> | null = null;
 vi.mock("../catalog/geoparquet", () => ({
-  readGeoParquetCached: () =>
-    Promise.resolve({
+  readGeoParquetCached: async () => {
+    if (reading) await reading;
+    return {
       type: "FeatureCollection",
       features: PARKS.map((p, i) => ({ type: "Feature", properties: p, geometry: { type: "Point", coordinates: [-71 - i / 100, 42.3] } })),
-    }),
+    };
+  },
 }));
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  reading = null;
+});
+
+/** Holds something back until `release()`. */
+function gate(): { wait: Promise<void>; release: () => void } {
+  let release: () => void = () => {};
+  const wait = new Promise<void>((r) => (release = r));
+  return { wait, release };
+}
 
 let ctx: PortolanContextValue;
 function Probe() {
@@ -49,6 +63,63 @@ describe("SummaryStats", () => {
     await waitFor(() => expect(screen.getByText("Features").nextElementSibling!.textContent).toBe("2"));
     expect(screen.getByText("of 4")).toBeTruthy();
     expect(screen.getByText("Total ACRES").nextElementSibling!.textContent).toBe("74");
+  });
+});
+
+describe("while the data is on its way", () => {
+  it("SummaryStats keeps its cards, with their labels and a placeholder for each number", async () => {
+    const file = gate();
+    reading = file.wait;
+    const { container } = render(wrap(<SummaryStats collectionId={ID} column="ACRES" stats={["count", "sum"]} inView />));
+    const placeholders = () => {
+      expect([...container.querySelectorAll(".rgl-stat dt")].map((d) => d.textContent)).toEqual(["Features", "Total ACRES"]);
+      expect(container.querySelectorAll(".rgl-stat__value .rgl-skeleton--inline").length).toBe(2);
+      expect(container.querySelectorAll(".rgl-stat__note").length).toBe(1);
+      expect(screen.getByRole("status").textContent).toBe("Reading data…");
+    };
+    // Before the catalog is read, and while the file is: the same two cards, so nothing under them moves later.
+    placeholders();
+    await waitFor(() => expect(ctx.status).toBe("ready"));
+    placeholders();
+    file.release();
+    await waitFor(() => expect(screen.getByText("Features").nextElementSibling!.textContent).toBe("4"));
+    expect(container.querySelector(".rgl-skeleton")).toBeNull();
+    expect(screen.queryByRole("status")).toBeNull();
+    expect(container.querySelectorAll(".rgl-stat").length).toBe(2);
+  });
+
+  it("Chart keeps its outline: the title, a row for each bar it can hold, and the foot", async () => {
+    const file = gate();
+    reading = file.wait;
+    const { container } = render(
+      wrap(
+        <>
+          <Chart collectionId={ID} column="DISTRICT" title="Parks by district" maxCategories={5} />
+          <Chart collectionId={ID} column="ACRES" bins={3} />
+        </>,
+      ),
+    );
+    // Never "No table data" while the catalog itself is still loading.
+    expect(screen.queryByText("No table data to chart.")).toBeNull();
+    await waitFor(() => expect(ctx.status).toBe("ready"));
+    const [byDistrict, byAcres] = [...container.querySelectorAll("figure.rgl-chart")];
+    expect(byDistrict!.getAttribute("aria-busy")).toBe("true");
+    expect(byDistrict!.querySelector("figcaption")!.textContent).toBe("Parks by district");
+    expect(byDistrict!.querySelectorAll("table[aria-hidden='true'] tr").length).toBe(5);
+    // A number column is a histogram: one row per bin.
+    expect(byAcres!.querySelectorAll("table[aria-hidden='true'] tr").length).toBe(3);
+    expect(byAcres!.querySelector(".rgl-chart__foot .rgl-skeleton")).not.toBeNull();
+    expect(screen.queryAllByRole("row")).toEqual([]);
+    file.release();
+    await waitFor(() => expect(screen.getAllByRole("row").length).toBeGreaterThan(2));
+    expect(container.querySelector(".rgl-skeleton")).toBeNull();
+    expect(byDistrict!.isConnected).toBe(true);
+    expect(byDistrict!.getAttribute("aria-busy")).toBeNull();
+  });
+
+  it("a collection without a table still says so once the catalog is read", async () => {
+    render(wrap(<Chart collectionId="raster/sample-cog" column="x" />));
+    expect(await screen.findByText("No table data to chart.")).toBeTruthy();
   });
 });
 
@@ -113,6 +184,48 @@ describe("ItemDetails and DataUrls", () => {
     expect(screen.getByRole("button", { name: "Copy URL for PMTiles" })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: /^View$/ }));
     expect(open).toHaveBeenCalled();
+  });
+
+  it("waits for a README in the Overview's place instead of showing the short description first", async () => {
+    const { ItemDetails } = await import("./ItemDetails");
+    const readme = gate();
+    const withReadme: typeof fixtureFetch = async (input) => {
+      if (!String(input).endsWith("/README.md")) return fixtureFetch(input);
+      await readme.wait;
+      return new Response("# Counties\n\nThe long text, written by hand.");
+    };
+    render(
+      <PortolanProvider catalogUrl={`${BASE}catalog.json`} fetch={withReadme}>
+        <ItemDetails collectionId="boundaries/us-counties" headingLevel={1} />
+      </PortolanProvider>,
+    );
+    expect(await screen.findByRole("heading", { level: 1, name: /United States Counties/ })).toBeTruthy();
+    const overview = screen.getByRole("tabpanel");
+    expect(overview.querySelector(".rgl-loader")).not.toBeNull();
+    expect(screen.queryByRole("heading", { name: "Description" })).toBeNull();
+    readme.release();
+    expect(await screen.findByText("The long text, written by hand.")).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Description" })).toBeTruthy();
+    expect(overview.querySelector(".rgl-loader")).toBeNull();
+  });
+
+  it("shows the catalog's description when the README is missing or can't be reached", async () => {
+    const { ItemDetails } = await import("./ItemDetails");
+    const offline: typeof fixtureFetch = async (input) => {
+      if (String(input).endsWith("/README.md")) throw new TypeError("Failed to fetch");
+      return fixtureFetch(input);
+    };
+    // The fixtures have no README file (a 404), then the network fails outright.
+    for (const fetch of [fixtureFetch, offline]) {
+      render(
+        <PortolanProvider catalogUrl={`${BASE}catalog.json`} fetch={fetch}>
+          <ItemDetails collectionId="boundaries/us-counties" headingLevel={1} />
+        </PortolanProvider>,
+      );
+      expect(await screen.findByRole("heading", { name: "Description" })).toBeTruthy();
+      expect(screen.getAllByText(/County and equivalent boundaries/).length).toBeGreaterThan(0);
+      cleanup();
+    }
   });
 });
 

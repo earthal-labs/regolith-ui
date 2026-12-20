@@ -6,6 +6,46 @@ All notable changes to this project are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.82.0] - 2026-12-20
+
+### Added
+
+- The compact header (the templates about one dataset, the story map, and a map that stands alone) has the language
+  menu, opens in the site's language, and shows the site's banner under it, as the site bar does. Until now only pages
+  with the site bar had them. `"languageMenu": false` in the site's settings hides the menu here too.
+- `Skeleton` takes `inline`: a placeholder that sits in a line of text and keeps that line's height, for one value on
+  its way beside a label that is already known.
+- `Map`: `bounds` that are only known after the map opened (a dataset's extent, once the catalog has loaded) are
+  fitted once, without animation, unless the map has been moved by then.
+
+### Changed
+
+- While their data loads, `SummaryStats` shows its cards with their labels and a placeholder for each number, and
+  `Chart` its title and a row for each bar it can hold, instead of a few grey lines: what sits under them no longer
+  moves when the numbers land. A dashboard's charts and legend jumped down their panel as each part arrived.
+- An item page waits for a hand-written README in the Overview's place, instead of showing the catalog's short
+  description first and swapping the long text in over it.
+- `Legend` shows a loading placeholder while a layer is switched on but not drawn yet, instead of "No layers on".
+- Organization > Catalog keeps its usage tiles while the figures are read, a placeholder in each, and holds the place
+  of "Checked ..." beside Health: on a phone the strip is three rows tall, and Health jumped down when it filled.
+- `Expandable` with `fill` keeps the View more button's room while the text is short, so what follows it stays where
+  it is when longer text arrives, and from one item to the next.
+
+### Fixed
+
+- `DataViewerApp`, `TimeViewerApp` and `DashboardApp` open their map on their dataset, as their documentation said.
+  They opened on North America unless the app passed `bounds`: a table of the world's cities listed only the rows in
+  that view.
+- `StoryMapApp` wrote "1 of 3" and "Next: ..." in English in every language.
+- A banner in a template's `site` prop is on unless it says `enabled: false`, as one in the catalog is. It was never
+  shown without `enabled: true`.
+- Charts, figures and search no longer say there is no table, or switch themselves off, during the moment before the
+  catalog has loaded.
+- The site bar's tabs and subtitle wait for the site's name instead of sliding along when a name longer or shorter
+  than its placeholder arrives.
+- A link in a Markdown list (a README's list of files) is a full line tall, so a finger has 24 px to land on. It was
+  as tall as its letters.
+
 ## [0.81.0] - 2026-12-20
 
 ### Added

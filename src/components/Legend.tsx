@@ -7,6 +7,7 @@ import { formatNumber, legendFromClasses, legendFromLayers, type LegendSection }
 import { renderPath } from "../catalog/render";
 import { RAMP_META_KEY, RAMP_TITLE_META_KEY } from "../catalog/style";
 import { usePortolan } from "../context/PortolanContext";
+import { Loader } from "../layout/feedback";
 import { EmptyState } from "../ui/Skeleton";
 import { useT } from "../i18n/I18n";
 import type { Translate } from "../i18n/core";
@@ -81,9 +82,11 @@ function rasterSection(ramp: RasterRamp, t: Translate, title?: string): LegendSe
 
 /** A legend for the collections on the map, built from the styles actually drawn and the catalog's metadata. */
 export function Legend({ collectionIds, maxEntries, headingLevel = 3, empty, className }: LegendProps) {
-  const { visible, getCollection, renderedLayers, styleKeys, titleOf } = usePortolan();
+  const { visible, getCollection, renderedLayers, styleKeys, titleOf, status, problems } = usePortolan();
   const t = useT();
   const ids = collectionIds ?? visible;
+  // A layer that is on but not drawn yet (the catalog or the map is still loading) is on its way, not missing.
+  const waiting = ids.some((id) => visible.includes(id) && !renderedLayers[id] && !problems[id] && (status === "loading" || !!getCollection(id)));
   const Heading = `h${headingLevel}` as ElementType;
 
   const blocks = useMemo(
@@ -125,6 +128,12 @@ export function Legend({ collectionIds, maxEntries, headingLevel = 3, empty, cla
 
   if (blocks.length === 0) {
     if (empty !== undefined) return <>{empty}</>;
+    if (waiting)
+      return (
+        <PanelBox className={["rgl-legend", className].filter(Boolean).join(" ")}>
+          <Loader label={t("ui.loading")} />
+        </PanelBox>
+      );
     return (
       <PanelBox className={["rgl-legend", className].filter(Boolean).join(" ")}>
         <EmptyState compact icon={<LayoutList size={22} />} heading={t("legend.empty")} headingLevel={Math.min(headingLevel, 4) as 2 | 3 | 4} />

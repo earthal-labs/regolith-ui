@@ -156,3 +156,71 @@ describe("where a map opens", () => {
     expect(maps[0]!.fits).toEqual([]);
   });
 });
+
+// A template about one dataset passes the dataset's extent as `bounds`, and only knows it once the catalog has loaded.
+describe("bounds that arrive after the map", () => {
+  const shell = (bounds?: [number, number, number, number]) => (
+    <PortolanProvider catalogUrl={ROOT} fetch={plain}>
+      <Map bounds={bounds} />
+    </PortolanProvider>
+  );
+  const live = () => new Promise((r) => setTimeout(r, 20));
+
+  it("are fitted once, without animation", async () => {
+    const view = render(shell());
+    await live();
+    expect(maps[0]!.fits).toEqual([]);
+    view.rerender(shell([4, 51.85, 4.6, 52.05]));
+    await waitFor(() => expect(maps[0]!.fits.length).toBe(1));
+    expect(maps[0]!.fits[0]).toEqual([
+      [
+        [4, 51.85],
+        [4.6, 52.05],
+      ],
+      { padding: 24, animate: false },
+    ]);
+    // Once: the same or other bounds on a later render leave the map where the reader has it.
+    view.rerender(shell([4, 51.85, 4.6, 52.05]));
+    view.rerender(shell([0, 0, 1, 1]));
+    await live();
+    expect(maps[0]!.fits.length).toBe(1);
+    expect(maps.length).toBe(1);
+  });
+
+  it("win over a start view that arrived with them", async () => {
+    let release: () => void = () => {};
+    const slow = async () => {
+      await new Promise<void>((r) => (release = r));
+      return catalogWith({ view: { center: [8.2, 46.8], zoom: 7 } })();
+    };
+    const page = (bounds?: [number, number, number, number]) => (
+      <PortolanProvider catalogUrl={ROOT} fetch={slow}>
+        <Map bounds={bounds} />
+      </PortolanProvider>
+    );
+    const view = render(page());
+    await live();
+    release();
+    await waitFor(() => expect(maps[0]!.jumps.length).toBe(1));
+    view.rerender(page([4, 51.85, 4.6, 52.05]));
+    await waitFor(() => expect(maps[0]!.fits.length).toBe(1));
+  });
+
+  it("leave a map alone that a link or a person moved first", async () => {
+    const view = render(shell());
+    await live();
+    (maps[0] as unknown as { jumpTo: (v: unknown) => void }).jumpTo({ center: [1, 2], zoom: 9 });
+    view.rerender(shell([4, 51.85, 4.6, 52.05]));
+    await live();
+    expect(maps[0]!.fits).toEqual([]);
+  });
+
+  it("change nothing on a map that opened on its bounds", async () => {
+    const view = render(shell([0, 0, 1, 1]));
+    await live();
+    expect(maps[0]!.options.bounds).toEqual([0, 0, 1, 1]);
+    view.rerender(shell([4, 51.85, 4.6, 52.05]));
+    await live();
+    expect(maps[0]!.fits).toEqual([]);
+  });
+});

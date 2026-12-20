@@ -175,9 +175,7 @@ function Story({ chapters, intro, outro, legend }: Pick<StoryMapAppProps, "chapt
               aria-current={i === active ? "step" : undefined}
               className={["rgl-story__chapter", i === active ? "is-active" : ""].filter(Boolean).join(" ")}
             >
-              <p className="rgl-story__count">
-                {i + 1} of {chapters.length}
-              </p>
+              <p className="rgl-story__count">{t("app.storyChapter", { n: i + 1, total: chapters.length })}</p>
               <h2 id={headingId}>{c.title}</h2>
               {c.body ? (
                 <div className="rgl-story__prose">
@@ -192,7 +190,7 @@ function Story({ chapters, intro, outro, legend }: Pick<StoryMapAppProps, "chapt
               ) : null}
               {next ? (
                 <Button variant="quiet" className="rgl-story__next" onClick={() => goTo(i + 1)}>
-                  Next: {next.title}
+                  {t("app.storyNext", { title: next.title })}
                 </Button>
               ) : null}
             </section>

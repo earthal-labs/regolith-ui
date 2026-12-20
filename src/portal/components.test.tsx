@@ -411,6 +411,31 @@ describe("portal pages", () => {
     expect(await pages(null)).toEqual([]);
   });
 
+  it("CatalogPanel keeps the usage tiles while the figures are on their way, with a placeholder in each", async () => {
+    const adapter = createMemoryPortal(seed("ada"));
+    let answer: (u: { datasets: number; maps: number; members: number; groups: number; storageBytes: number }) => void = () => {};
+    adapter.usage = () => new Promise((resolve) => (answer = resolve));
+    let checked: () => void = () => {};
+    adapter.catalogHealth = () => new Promise((resolve) => (checked = () => resolve({ checked: null, state: "idle", findings: [] })));
+    const { container } = render(
+      <PortalProvider adapter={adapter}>
+        <CatalogPanel />
+      </PortalProvider>,
+    );
+    const labels = ["Datasets", "Maps", "Members", "Groups", "Storage"];
+    await waitFor(() => expect([...container.querySelectorAll(".rgl-statstrip dt")].map((d) => d.textContent)).toEqual(labels));
+    expect(container.querySelectorAll(".rgl-statstrip dd .rgl-skeleton--inline").length).toBe(5);
+    await act(async () => answer({ datasets: 12, maps: 3, members: 6, groups: 2, storageBytes: 2_500_000_000 }));
+    await waitFor(() => expect(screen.getByText("Datasets").nextElementSibling!.textContent).toBe("12"));
+    expect([...container.querySelectorAll(".rgl-statstrip dt")].map((d) => d.textContent)).toEqual(labels);
+    expect(container.querySelector(".rgl-statstrip .rgl-skeleton")).toBeNull();
+    // Health holds the place of "Never checked" beside its title the same way.
+    expect(container.querySelector(".rgl-catalogpanel__heading .rgl-skeleton--inline")).not.toBeNull();
+    await act(async () => checked());
+    expect(await screen.findByText("Never checked")).toBeTruthy();
+    expect(container.querySelector(".rgl-catalogpanel__heading .rgl-skeleton")).toBeNull();
+  });
+
   it("CatalogPanel shows why a first check failed, without also saying it was never checked", async () => {
     const adapter = createMemoryPortal(seed("ada"));
     adapter.catalogHealth = async () => ({ checked: null, state: "failed", findings: [], error: "The check stopped." });

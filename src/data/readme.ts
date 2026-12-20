@@ -20,8 +20,11 @@ export function readmeText(markdown: string): string | undefined {
   return text ? text.slice(0, 40_000) : undefined;
 }
 
-/** Fetches the collection's hand-written README, for the Overview. */
-export function useReadme(c: PortolanCollection | undefined): string | undefined {
+/**
+ * Fetches the collection's hand-written README, for the Overview. `loading` is true until the fetch settles, so the page
+ * can hold the Overview back instead of showing the short description and then swapping the long one in over it.
+ */
+export function useReadme(c: PortolanCollection | undefined): { text: string | undefined; loading: boolean } {
   const { fetch } = usePortolan();
   const href = c ? readmeHref(c) : undefined;
   const [state, setState] = useState<{ href?: string; text?: string }>({});
@@ -36,5 +39,6 @@ export function useReadme(c: PortolanCollection | undefined): string | undefined
       live = false;
     };
   }, [href, fetch]);
-  return state.href === href ? state.text : undefined;
+  const settled = state.href === href;
+  return { text: settled ? state.text : undefined, loading: !!href && !settled };
 }

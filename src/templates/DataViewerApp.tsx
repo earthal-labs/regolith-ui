@@ -5,20 +5,19 @@ import { DownloadPanel } from "../components/DownloadPanel";
 import { FeatureInfo } from "../components/FeatureInfo";
 import { CollectionLayer } from "../components/layers";
 import { MapLegend } from "../components/Legend";
-import { Map } from "../components/Map";
 import { useCollection } from "../context/PortolanContext";
 import { AttributeTable } from "../data/AttributeTable";
 import { CollectionInfo } from "../data/CollectionInfo";
 import { FeatureFilter } from "../data/FeatureFilter";
 import { Panel } from "../layout/Panel";
 import { Shell } from "../layout/Shell";
-import { AppHeader, AppProviders, Translated, type AppBaseProps } from "./AppFrame";
+import { AppHeader, AppProviders, DatasetMap, Translated, type AppBaseProps } from "./AppFrame";
 import { Tabs } from "../layout/Tabs";
 
 export interface DataViewerAppProps extends AppBaseProps {
   /** The one collection this app is about. */
   collectionId: string;
-  /** Start the map on this box; default the whole world view. */
+  /** Where the map opens, as [west, south, east, north]. Default: the collection's extent. */
   bounds?: BBox;
 }
 
@@ -58,11 +57,11 @@ export function DataViewerApp({ collectionId, title, subtitle, logo, bounds, ...
               />
             }
           >
-            <Map label={t("app.dataMap")} bounds={bounds}>
+            <DatasetMap collectionId={collectionId} label={t("app.dataMap")} bounds={bounds}>
               <CollectionLayer collectionId={collectionId} />
               <FeatureInfo />
               <MapLegend />
-            </Map>
+            </DatasetMap>
           </Shell>
         )}
       </Translated>

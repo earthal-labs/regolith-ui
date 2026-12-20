@@ -8,7 +8,7 @@ the package's `prepare` script, which builds it on install:
 ```json
 {
   "dependencies": {
-    "@earthal-labs/regolith-ui": "git+https://github.com/earthal-labs/regolith-ui.git#v0.81.0",
+    "@earthal-labs/regolith-ui": "git+https://github.com/earthal-labs/regolith-ui.git#v0.82.0",
     "maplibre-gl": "^6",
     "react": "^19",
     "react-dom": "^19"
@@ -119,7 +119,7 @@ to change it.
   and `createMemoryPortal` runs in the browser for demos and tests. **Web maps** save through a `WebMapAdapter` the same
   way ([web map API](webmap-api.md)).
 - **Languages.** The interface comes in nine languages, Arabic right to left among them, and translated copies of the catalog
-  (Portolan's alternate-language trees) add a language menu to the site bar ([translations](translations.md)).
+  (Portolan's alternate-language trees) add to the language menu in every template's header ([translations](translations.md)).
 - **Hosting.** Browsers read the catalog straight from its server, which must allow cross-origin reads and byte ranges.
   `npx regolith-check-catalog https://your.host/catalog.json` (or `checkCatalog` from `/core`) says what is missing.
 
