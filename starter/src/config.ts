@@ -17,5 +17,10 @@ export const SITE: SiteContent = {
   // items: ["parks", "rivers"],
   // footer: [{ label: "Privacy", href: "./privacy.html" }],
   // banner: { message: "Planned maintenance on Sunday.", tone: "info" },
-  // map: { basemap: "own", basemaps: [{ id: "own", title: "Our basemap", url: "./basemap.pmtiles" }], allowOnlineBasemaps: false },
+  // map: {
+  //   bbox: [4.0, 51.85, 4.6, 52.05], // where maps open: west, south, east, north
+  //   basemap: "own",
+  //   basemaps: [{ id: "own", title: "Our basemap", url: "./basemap.pmtiles" }],
+  //   allowOnlineBasemaps: false,
+  // },
 };

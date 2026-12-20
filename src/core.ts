@@ -64,7 +64,7 @@ export {
 export type { ShortTimeOptions, TimeScale, TimeTick } from "./catalog/time";
 export { zoomRange, inZoomRange, narrowLayerZoom, animationOf } from "./catalog/zoom";
 export type { ZoomRange, AnimationSpec } from "./catalog/zoom";
-export { viewerConfig, VIEWER_TOOLS } from "./catalog/viewer";
+export { viewerConfig, resolveStartView, VIEWER_TOOLS } from "./catalog/viewer";
 export { gradeCatalog } from "./catalog/grade";
 export type { CatalogGrade, CatalogAreaGrade, CatalogGradeLetter, GradeArea, GradeNote, GradeFinding } from "./catalog/grade";
 export {
@@ -82,7 +82,7 @@ export {
 } from "./catalog/basemaps";
 export type { BasemapKind, BasemapSpec, BasemapSettings, PmtilesFlavor } from "./catalog/basemaps";
 export { itemsMirrorUrl, loadItemsFromMirror } from "./catalog/items";
-export type { ViewerConfig, ViewerTool, ViewerBookmark } from "./catalog/viewer";
+export type { ViewerConfig, ViewerTool, ViewerBookmark, StartView, ResolvedStartView } from "./catalog/viewer";
 export { decodeRasterFrame, frameLevels, rampRGBA } from "./catalog/rasterFrames";
 export type { RasterFrame } from "./catalog/rasterFrames";
 export { sampleCogAt, samplePointSeries, pixelAt, physicalValue, toMercator } from "./catalog/pointSample";

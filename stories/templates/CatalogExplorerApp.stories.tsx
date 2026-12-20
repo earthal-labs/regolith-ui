@@ -31,8 +31,8 @@ const meta = {
       options: ["boundaries/us-counties", "reference/natural-earth-countries", "reference/natural-earth-populated-places", "boundaries/boston-open-space"],
     },
     hoverInfo: { control: "boolean" },
-    exportButton: storyArg("Export button in the header (`headerActions.export`).", "boolean"),
-    shareButton: storyArg("Share button in the header (`headerActions.share`).", "boolean"),
+    exportButton: storyArg("Download map image in the Share tool (`headerActions.export`).", "boolean"),
+    shareButton: storyArg("Copy link in the Share tool (`headerActions.share`).", "boolean"),
     topBar: storyArg("Use the site's full-width top bar with tabs (`links`) instead of the compact app header.", "boolean"),
     catalogUrl: hidden,
     syncUrl: hidden,
@@ -65,7 +65,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** The whole map viewer. Choose its tool panels, header buttons and starting layers; try it at phone size from the toolbar. */
+/** The whole map viewer. Choose its tool panels, what Share offers and the starting layers; try it at phone size from the toolbar. */
 export const Playground: Story = {};
 
 /** The embed page as this gallery serves it: the "Embed map" story on its own, ready for an iframe. */

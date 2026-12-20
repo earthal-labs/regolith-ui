@@ -959,6 +959,7 @@ const messages: Messages = {
   "shell.panels": "面板",
   "site.accountOf": "账户：{name}",
   "site.catalog": "目录",
+  "site.menu": "菜单",
   "site.myContent": "我的内容",
   "site.notifications": "通知",
   "site.organization": "组织",

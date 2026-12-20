@@ -16,8 +16,13 @@ export interface SiteNavOptions {
   portalHref?: string;
   /** The portal opens on its Home page (CatalogPortalApp `home`): the site's name leads there, and Datasets moves to `#datasets`. */
   home?: boolean;
-  /** Where the map (CatalogExplorerApp) is, e.g. "./". No longer a tab: maps open from their items. */
+  /** Where the map (CatalogExplorerApp) is, e.g. "./map.html". The bar then has a Map tab that leads there. */
   mapHref?: string;
+  /**
+   * The Map tab, after Catalog, for a site with a map page (`mapHref`). Default true; `false` leaves it out, for a
+   * site whose maps open only from their items or that lists the map page among its own `links`.
+   */
+  mapTab?: boolean;
   /** Your notifications page. The user menu lists Notifications only when it is set. */
   notificationsHref?: string;
   /** Your own settings page, instead of the portal's built-in one. */
@@ -33,7 +38,7 @@ export interface SiteNavOptions {
 }
 
 export interface SiteNav {
-  /** Tabs: Datasets, then your links. */
+  /** Tabs: Catalog, Map (with `mapTab`), then your links. */
   links: SiteLink[];
   /** The user menu's pages: Notifications, My content, Groups, Organization, Account. Sign out is added by the menu. */
   menu: MenuItem[];
@@ -56,14 +61,16 @@ export function portalHash(section: PortalSection, home = false): string {
 }
 
 /**
- * The site's navigation, the same on every page. One tab, Catalog (the datasets page), plus your `links`; the site's name
- * leads to the portal's first page (Home, when it has one). The signed-in user's menu: Account, Notifications (when you
- * have that page), My content, Groups and Organization (people who can see members or configure the portal). A page
- * someone can't use is left out.
+ * The site's navigation, the same on every page. The tabs are Catalog (the datasets page), Map when the site has a map
+ * page (`mapHref`), then your `links`; the site's name leads to the portal's first page (Home, when it has one). The
+ * signed-in user's menu: Account, Notifications (when you have that page), My content, Groups and Organization (people
+ * who can see members or configure the portal). A page someone can't use is left out.
  */
 export function useSiteNav({
   portalHref,
   home = false,
+  mapHref,
+  mapTab = true,
   notificationsHref,
   settingsHref,
   current,
@@ -87,8 +94,10 @@ export function useSiteNav({
   };
 
   const tabs: SiteLink[] = [];
-  // One tab: Catalog (the datasets page). The site's name leads Home, and maps open from their items, so neither needs a tab.
+  // Catalog (the datasets page), then Map: the open workspace where anyone puts layers together. The site's name leads
+  // Home, so Home needs no tab.
   if (portalHref !== undefined) tabs.push(tab("datasets", t("site.catalog"), at("datasets")));
+  if (mapTab && mapHref !== undefined) tabs.push(tab("map", t("kind.map"), mapHref));
 
   const menu: MenuItem[] = [];
   if (self) {
@@ -120,14 +129,15 @@ export interface SitePageProps extends AppBaseProps, Omit<SiteNavOptions, "onNav
 
 /**
  * A page of your own (an upload wizard, a notifications page) under the same site bar as CatalogPortalApp and
- * CatalogExplorerApp: same name, tabs and user menu. Pass the same `catalogUrl`, `auth`, `portal`, `portalHref`, `home`
- * and `mapHref` as the templates.
+ * CatalogExplorerApp: same name, tabs and user menu. Pass the same `catalogUrl`, `auth`, `portal`, `portalHref`, `home`,
+ * `mapHref` and `mapTab` as the templates.
  */
 export function SitePage({
   portal,
   portalHref,
   home,
   mapHref,
+  mapTab,
   notificationsHref,
   settingsHref,
   current = null,
@@ -141,7 +151,7 @@ export function SitePage({
   ...data
 }: SitePageProps): ReactElement {
   const page = (
-    <SitePageBody {...{ portalHref, home, mapHref, notificationsHref, settingsHref, current, inside, links, actions, title, subtitle, logo }}>
+    <SitePageBody {...{ portalHref, home, mapHref, mapTab, notificationsHref, settingsHref, current, inside, links, actions, title, subtitle, logo }}>
       {children}
     </SitePageBody>
   );

@@ -189,6 +189,10 @@
   block-size: 1.75rem;
   inline-size: auto;
 }
+/* The Home icon stands in for the name on phones only. */
+.rgl-portalbar__homeicon {
+  display: none;
+}
 .rgl-portalbar__pending {
   display: inline-block;
   inline-size: 7rem;
@@ -250,6 +254,7 @@
 }
 .rgl-portalbar__actions {
   display: flex;
+  flex: none;
   align-items: center;
   gap: 0.5rem;
   margin-inline-start: auto;
@@ -258,8 +263,8 @@
   white-space: nowrap;
 }
 @media (max-width: 720px) {
-  /* Phones: one row, as on a computer: the name (shortened if it must be), the tabs (scrolling sideways if there are
-   many), then the user menu. A second row cost a band of the small screen for a single tab. */
+  /* Phones: one row. The name gives way to a mark (the logo, or a Home icon), one tab stays a tab, and two or more fold
+   into a menu button at the start of the bar, so nothing scrolls sideways and the buttons at the end keep their size. */
   .rgl-portalbar__inner {
     column-gap: 0.25rem;
     padding-inline: 0.75rem;
@@ -276,6 +281,12 @@
   .rgl-portalbar__nav::-webkit-scrollbar {
     display: none;
   }
+  /* The menu button's list opens below the bar: it must not be clipped by the tab row's sideways scrolling. */
+  .rgl-portalbar__nav--menu {
+    flex: none;
+    align-items: center;
+    overflow: visible;
+  }
   .rgl-portalbar__subtitle {
     display: none;
   }
@@ -284,6 +295,39 @@
     overflow: hidden;
     /* Room for descenders: the trimmed label is only as tall as its capitals. */
     padding-block: 0.35em;
+  }
+  /* A name with no mark to stand in for it shortens with an ellipsis. Clipping needs the same room for descenders. */
+  .rgl-portalbar__name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    padding-block: 0.35em;
+  }
+  /* A brand shown as a mark: the name is kept for screen readers only, and nothing holds its place while it loads. */
+  .rgl-portalbar__brand--mark {
+    overflow: visible;
+    padding-block: 0;
+  }
+  .rgl-portalbar__brand--mark .rgl-portalbar__name {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .rgl-portalbar__brand--mark .rgl-portalbar__pending {
+    display: none;
+  }
+  .rgl-portalbar__homeicon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 2.5rem;
+    block-size: 2.5rem;
+  }
+  .rgl-portalbar__brand--mark .rgl-portalbar__home {
+    min-inline-size: 2.5rem;
+    justify-content: center;
   }
   .rgl-portalbar__tab {
     padding-inline: 0.5rem;

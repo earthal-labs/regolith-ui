@@ -33,11 +33,13 @@
   min-height: 0;
   padding: 0;
 }
+/* The title, any buttons and the close button share one middle line: a title on the row's top edge sat visibly higher
+   than the close button beside it. A title with a line under it is centred as a block. */
 .rgl-panel__header {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 0.5rem;
-  padding: 0.75rem 0.75rem 0.5rem;
+  padding: 0.625rem 0.75rem;
   border-bottom: 1px solid var(--rgl-border);
 }
 .rgl-panel__heading {

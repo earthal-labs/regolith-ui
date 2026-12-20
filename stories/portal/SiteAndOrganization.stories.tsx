@@ -25,9 +25,8 @@ type Story = StoryObj<typeof meta>;
 
 /**
  * `CatalogPortalApp` with a `portal` and `home`: it opens on a one-screen Home page, designed on the Organization page
- * and the same for everyone; tabs Home, Datasets, Map; the user menu holds Notifications, My content, Groups,
- * Organization and Settings for the pages this person's role can use. Item pages and their maps have the way back at
- * the bar's far left.
+ * and the same for everyone. The site's name leads Home; the tabs are Catalog and Map; the user menu holds Account,
+ * Notifications, My content, Groups and Organization for the pages this person's role can use.
  */
 export const PortalApp: Story = {
   name: "CatalogPortalApp with a portal",
@@ -77,15 +76,17 @@ export const MapWithBanner: Story = {
 };
 
 /**
- * The map under the same top bar as the portal: `portalHref` gives it the portal's tabs for this person's role, with Map
- * marked, and the same user menu. With `webMaps` it is a map viewer, and its Save controls sit in the same bar.
+ * The map under the same top bar as the portal: `portalHref` gives it the site's name (a link Home), the portal's tabs
+ * with Map marked, and the same user menu, with the map's title in the middle. With `webMaps` it is a map viewer;
+ * Share and Save sit with the map's tools.
  */
 export const MapWithSiteBar: Story = {
   name: "CatalogExplorerApp with the site bar",
   parameters: { layout: "fullscreen" },
   render: function Render() {
     const portal = useMemo(() => createMemoryPortal({ ...sampleSeed(), latency: 0 }), []);
-    const auth = useDemoAuth(SITE_USER);
+    // Signed in from the start: Save is a tool only for someone who may save maps.
+    const auth = useDemoAuth(SITE_USER, true);
     const webMaps = useMemo(() => createMemoryWebMaps({ owner: { id: SITE_USER.id, name: SITE_USER.name } }), []);
     return (
       <CatalogExplorerApp
@@ -102,6 +103,30 @@ export const MapWithSiteBar: Story = {
       />
     );
   },
+};
+
+/**
+ * A site with several pages: a map page (`mapHref`) brings a Map tab, and `links` adds pages of your own. On a phone
+ * the tabs fold into one menu button and the site's name gives way to a Home icon (or the logo), so the bar keeps to
+ * one row whatever the name's length. Try it at phone size from the toolbar.
+ */
+export const SeveralPages: Story = {
+  name: "Site bar with several pages",
+  parameters: { layout: "fullscreen" },
+  render: () => (
+    <CatalogPortalApp
+      catalogUrl={SAMPLE_CATALOG_URL}
+      fetch={sampleFetch}
+      title="Open data of the harbour authority"
+      home
+      mapHref="#map"
+      links={[
+        { label: { en: "Documentation", de: "Dokumentation", fr: "Documentation" }, href: "#docs" },
+        { label: { en: "About", de: "Über uns", fr: "À propos" }, href: "#about" },
+      ]}
+      syncUrl={false}
+    />
+  ),
 };
 
 /** `SitePage`: a page of your own (here an upload wizard's first step) under the identical bar. */

@@ -4,14 +4,13 @@ import {
   Bookmarks,
   Coordinates,
   DownloadPanel,
-  ExportImage,
   FeatureFilter,
   LayerList,
   Legend,
   MapOverlay,
   Measure,
   Panel,
-  ShareButton,
+  SharePanel,
   PortolanProvider,
 } from "../../src";
 import { WithMap } from "../support/WithMap";
@@ -64,7 +63,7 @@ export const BasemapGalleryStory: Story = {
   ),
 };
 
-/** Measure, bookmarks, export, share and coordinates together. */
+/** Measure, bookmarks, share (a link to this view and the map as an image) and coordinates together. */
 export const MapTools: Story = {
   render: () => (
     <WithMap
@@ -78,11 +77,8 @@ export const MapTools: Story = {
           <Panel heading="Bookmarks">
             <Bookmarks bookmarks={[{ name: "Washington State", bbox: [-124.8, 45.5, -116.9, 49] }]} />
           </Panel>
-          <Panel heading="Export and share">
-            <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-              <ExportImage />
-              <ShareButton />
-            </div>
+          <Panel heading="Share">
+            <SharePanel />
           </Panel>
           <CoordinatesOverlay />
         </>

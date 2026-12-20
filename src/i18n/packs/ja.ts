@@ -968,6 +968,7 @@ const messages: Messages = {
   "shell.panels": "パネル",
   "site.accountOf": "アカウント：{name}",
   "site.catalog": "カタログ",
+  "site.menu": "メニュー",
   "site.myContent": "マイコンテンツ",
   "site.notifications": "通知",
   "site.organization": "組織",

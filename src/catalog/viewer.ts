@@ -12,6 +12,24 @@ export interface ViewerBookmark {
 }
 
 /**
+ * Where maps open: a centre and zoom, a box to fit, or one of the catalog's bookmarks by name. A bookmark wins over a
+ * box, and a box over a centre.
+ */
+export interface StartView {
+  /** [longitude, latitude]. Used with `zoom`. */
+  center?: [number, number];
+  /** The zoom to open at, with `center`. Default 3. */
+  zoom?: number;
+  /** West, south, east, north: the map fits this box. */
+  bbox?: BBox;
+  /** The name of a bookmark in `"regolith:viewer".bookmarks`: the map opens on its box. */
+  bookmark?: string;
+}
+
+/** A start view worked out: a box to fit, or a centre and zoom. */
+export type ResolvedStartView = { bbox: BBox; center?: undefined; zoom?: undefined } | { center: [number, number]; zoom: number; bbox?: undefined };
+
+/**
  * How a catalog asks to be opened, from `"regolith:viewer"` on its root catalog.json. Every field is optional; a
  * template's props win over it. Unknown tool ids, malformed bookmarks and non-string ids are dropped, never thrown.
  */
@@ -22,10 +40,12 @@ export interface ViewerConfig {
   layers?: string[];
   /** Tool panels in the action bar, in this order. Leave out "catalog" to hide the Data panel. */
   tools?: ViewerTool[];
-  /** Header buttons. Both default to true. */
+  /** What the Share tool offers: `export` (the map as an image) and `share` (a link to this view). Both default to true. */
   header?: { export?: boolean; share?: boolean };
   /** Fixed places in the Bookmarks panel. */
   bookmarks?: ViewerBookmark[];
+  /** Where maps open. Default: North America, or the area set on Organization > Site. */
+  view?: StartView;
   /** Basemaps for a site with no backend: its own, the default, and whether public ones are allowed. */
   basemaps?: BasemapSettings;
   /** Site settings for a site with no backend: name, logo, language, Home, featured datasets, footer, banner, map defaults. */
@@ -38,6 +58,35 @@ function bbox(v: unknown): BBox | undefined {
   if (!Array.isArray(v) || v.length !== 4 || !v.every((n) => typeof n === "number" && Number.isFinite(n))) return undefined;
   const [w, s, e, n] = v as BBox;
   return s <= n ? [w, s, e, n] : undefined;
+}
+
+const finite = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
+
+/** Read a start view from untrusted JSON, keeping only well-formed parts. Undefined when nothing usable is left. */
+export function cleanStartView(input: unknown): StartView | undefined {
+  if (!input || typeof input !== "object" || Array.isArray(input)) return undefined;
+  const v = input as Record<string, unknown>;
+  const out: StartView = {};
+  if (Array.isArray(v.center) && v.center.length === 2 && finite(v.center[0]) && finite(v.center[1]) && Math.abs(v.center[1]) <= 90)
+    out.center = [v.center[0], v.center[1]];
+  if (finite(v.zoom)) out.zoom = Math.min(24, Math.max(0, v.zoom));
+  const box = bbox(v.bbox);
+  if (box) out.bbox = box;
+  if (typeof v.bookmark === "string" && v.bookmark.trim()) out.bookmark = v.bookmark.trim();
+  return out.center || out.bbox || out.bookmark ? out : undefined;
+}
+
+/**
+ * Work out a start view: the named bookmark's box when it exists, else the view's own box, else its centre and zoom.
+ * Undefined when the view names nothing usable (an unknown bookmark and no fallback).
+ */
+export function resolveStartView(view: StartView | undefined, bookmarks: ViewerBookmark[] = []): ResolvedStartView | undefined {
+  if (!view) return undefined;
+  const wanted = view.bookmark?.trim().toLowerCase();
+  const marked = wanted ? bookmarks.find((b) => b.name.trim().toLowerCase() === wanted) : undefined;
+  if (marked) return { bbox: marked.bbox };
+  if (view.bbox) return { bbox: view.bbox };
+  return view.center ? { center: view.center, zoom: view.zoom ?? 3 } : undefined;
 }
 
 /** Read and clean `"regolith:viewer"` from a catalog (or any STAC JSON object). Returns {} when it's absent. */
@@ -68,6 +117,8 @@ export function viewerConfig(source: PortolanCatalog | Record<string, unknown> |
       return typeof name === "string" && name && parsed ? [{ name, bbox: parsed }] : [];
     });
   }
+  const view = cleanStartView(json.view);
+  if (view) config.view = view;
   const basemaps = cleanBasemapSettings(json.basemaps);
   if (basemaps) config.basemaps = basemaps;
   const site = cleanSiteContent(json.site);

@@ -963,6 +963,7 @@ const messages: Messages = {
   "shell.panels": "पैनल",
   "site.accountOf": "खाता: {name}",
   "site.catalog": "कैटलॉग",
+  "site.menu": "मेनू",
   "site.myContent": "मेरी सामग्री",
   "site.notifications": "सूचनाएँ",
   "site.organization": "संगठन",

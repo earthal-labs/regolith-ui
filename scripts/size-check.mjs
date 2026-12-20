@@ -30,19 +30,21 @@ const external = /^(react|react-dom|maplibre-gl|pmtiles|hyparquet|hyparquet-comp
 // v0.79.0 raised the map's and the explorer's by 1 kB: 29 messages that components had written in English moved into
 // the English table every bundle carries, and time labels follow the interface language. The five new language packs
 // load on their own, like the first three.
+// v0.81.0 raised the map's and the explorer's by 1 kB: every map reads a start view (0.5 kB), and the explorer's site
+// bar folds its tabs into a menu on phones and gained the Share tool and the Map tab (0.6 kB more).
 const apps = [
   { name: "one button", code: `import { Button } from "@earthal-labs/regolith-ui"; export const x = Button;`, budget: 2 },
   {
     name: "map with catalog layers",
     code: `import { PortolanProvider, Map, CatalogLayers, Legend } from "@earthal-labs/regolith-ui"; export const x = [PortolanProvider, Map, CatalogLayers, Legend];`,
-    budget: 86,
+    budget: 87,
   },
   {
     name: "catalog explorer template",
     code: `import { CatalogExplorerApp } from "@earthal-labs/regolith-ui"; export const x = CatalogExplorerApp;`,
     // 143 since v0.78.0: reading a listed style's hosts for the online-basemaps guard, and per-language tab labels.
-    // 144 since v0.79.0: see above.
-    budget: 144,
+    // 144 since v0.79.0, 145 since v0.81.0: see above.
+    budget: 145,
   },
   { name: "headless core", code: `import { loadCatalog } from "@earthal-labs/regolith-ui/core"; export const x = loadCatalog;`, budget: 5 },
 ];

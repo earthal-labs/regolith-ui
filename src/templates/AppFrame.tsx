@@ -1,3 +1,4 @@
+import { House, Menu } from "lucide-react";
 import type { RequestTransformFunction } from "maplibre-gl";
 import { useEffect, useMemo, type ReactElement, type ReactNode } from "react";
 import { AuthProvider, useAuth, useAuthFetch, type AuthAdapter, type AuthFetchOptions } from "../auth/AuthContext";
@@ -15,11 +16,12 @@ import { StaticSiteProvider } from "../portal/StaticSite";
 import type { SiteContent } from "../catalog/siteContent";
 import { BasemapProvider, SiteBasemapSettings } from "../basemaps/BasemapContext";
 import type { BasemapSettings } from "../catalog/basemaps";
-import { viewerConfig } from "../catalog/viewer";
+import { viewerConfig, type StartView } from "../catalog/viewer";
 import type { BasemapOption } from "../tools/basemapOptions";
 import { brandImageOk } from "../portal/brandCore";
 import { SiteBanner } from "../portal/SiteBanner";
-import type { MenuItem } from "../ui/Dropdown";
+import { Dropdown, type MenuItem } from "../ui/Dropdown";
+import { NARROW_SCREEN, useMediaQuery } from "../ui/media";
 import type { WebMapAdapter } from "../webmap/adapter";
 import { Button } from "../ui/Button";
 import { CatalogLanguageProvider, LanguageMenu, useCatalogLanguage } from "./LanguageMenu";
@@ -72,6 +74,12 @@ export interface AppBaseProps {
    */
   basemapSettings?: BasemapSettings;
   /**
+   * Where maps open: `{ center: [lon, lat], zoom }`, `{ bbox }` or `{ bookmark: "name" }` (one of the catalog's
+   * bookmarks). Default: the catalog's `"regolith:viewer".view`. The area set on Organization > Site (or `site.map.bbox`)
+   * wins over it; a link's own view and a saved map's view win over both.
+   */
+  view?: StartView;
+  /**
    * The site's settings when there is no portal backend: name and logo, language, Home text, featured datasets, footer
    * links, a banner, and map defaults (see docs/static-sites.md). The catalog's `"regolith:viewer".site` fills what this
    * leaves out. With a portal, Organization > Site is used instead.
@@ -80,12 +88,17 @@ export interface AppBaseProps {
 }
 
 /**
- * Passes Organization > Site > Basemaps (or, without a portal, the `site` prop's map settings) to every map. Put it
- * inside both the portal and the app providers.
+ * Passes Organization > Site > Maps (or, without a portal, the `site` prop's map settings) to every map: the basemaps
+ * and the area maps open on. Put it inside both the portal and the app providers.
  */
 export function SiteBasemaps(): ReactElement {
   const featured = useSiteFeaturedState();
   const map = featured?.map;
+  const { setSiteStartView } = usePortolan();
+  const area = map?.bbox?.join();
+  useEffect(() => {
+    setSiteStartView(area ? { bbox: area.split(",").map(Number) as [number, number, number, number] } : undefined);
+  }, [area, setSiteStartView]);
   const settings: BasemapSettings | undefined | "pending" =
     featured === undefined
       ? "pending"
@@ -171,6 +184,7 @@ function DataProvider({
   publicBasemaps,
   awaitSiteSettings,
   site,
+  view,
   children,
 }: AppBaseProps & AppProviderExtras & { children: ReactNode }) {
   const signedFetch = useAuthFetch(authFetch);
@@ -185,6 +199,7 @@ function DataProvider({
       transformRequest={transformRequest}
       refresh={refresh}
       webMaps={webMaps}
+      view={view}
     >
       <StaticSiteProvider site={site}>
         <AppBasemaps settings={basemapSettings} publicBasemaps={publicBasemaps} awaitSite={awaitSiteSettings}>
@@ -271,7 +286,8 @@ export interface SiteHome {
 /**
  * The app's top bar: the site's name at the far left (a link Home with `homeLink`), then tabs for its pages, then the catalog update notice,
  * `actions` and sign-in on the right. One line, the full width. The portal and the map explorer share it, so moving
- * between them keeps the same header.
+ * between them keeps the same header. On a phone the name gives way to a mark (the logo, or a Home icon), and two or
+ * more tabs fold into one menu button, so the bar never scrolls sideways.
  */
 export function SiteBar({
   title,
@@ -327,19 +343,43 @@ export function SiteBar({
   const name = site.name || (title ?? catalog?.title ?? t("site.catalog"));
   useApplySiteBrand(site, pending ? undefined : typeof name === "string" ? name : undefined);
   const mark = brandImageOk(site.logo) ? <img className="rgl-portalbar__logoimg" src={site.logo} alt="" /> : logo;
+  // A phone's bar has room for a mark, not a name: the logo, or a Home icon where the name is the way Home. The name
+  // stays in the page for screen readers. With neither, the name is all there is, so it stays and shortens.
+  const asMark = !!mark || !!homeLink;
   const brand = (
     <>
-      {mark ? <span className="rgl-portalbar__logo">{mark}</span> : null}
-      {pending ? <span className="rgl-portalbar__pending" aria-hidden="true" /> : <span className="rgl-trim">{name}</span>}
+      {mark ? (
+        <span className="rgl-portalbar__logo">{mark}</span>
+      ) : homeLink ? (
+        <span className="rgl-portalbar__homeicon">
+          <House size={20} aria-hidden="true" />
+        </span>
+      ) : null}
+      {pending ? <span className="rgl-portalbar__pending" aria-hidden="true" /> : <span className="rgl-trim rgl-portalbar__name">{name}</span>}
     </>
   );
+  // Phones: two or more pages fold into one menu button at the start of the bar. One page stays a tab.
+  const phone = useMediaQuery(NARROW_SCREEN);
+  const folded = phone && links.length > 1;
+  const language = t.locale ?? "en";
+  const pagesMenu = folded ? (
+    <nav className="rgl-portalbar__nav rgl-portalbar__nav--menu" aria-label={t("app.site")}>
+      <Dropdown
+        label={t("site.menu")}
+        align="start"
+        trigger={<Menu size={20} aria-hidden="true" />}
+        items={links.map((l) => ({ label: textIn(l.label, language), href: l.href, current: !!l.current, ...(l.onClick ? { onSelect: l.onClick } : {}) }))}
+      />
+    </nav>
+  ) : null;
   return (
     <>
       <header className={["rgl-portalbar", center ? "rgl-portalbar--center" : "", fluid ? "rgl-portalbar--fluid" : ""].filter(Boolean).join(" ")}>
         <div className="rgl-portalbar__inner">
           <div className="rgl-portalbar__left">
+            {pagesMenu}
             <div className="rgl-portalbar__start">
-              <p className="rgl-portalbar__brand">
+              <p className={asMark ? "rgl-portalbar__brand rgl-portalbar__brand--mark" : "rgl-portalbar__brand"}>
                 {homeLink ? (
                   <a
                     className="rgl-portalbar__home"
@@ -362,7 +402,7 @@ export function SiteBar({
                 {subtitle ? <span className="rgl-portalbar__subtitle rgl-trim">{subtitle}</span> : null}
               </p>
             </div>
-            {links.length ? (
+            {links.length && !folded ? (
               <nav className="rgl-portalbar__nav" aria-label={t("app.site")}>
                 <ul className="rgl-portalbar__tabs">
                   {links.map((l) => (
@@ -381,7 +421,7 @@ export function SiteBar({
                             : undefined
                         }
                       >
-                        <span className="rgl-trim">{textIn(l.label, t.locale ?? "en")}</span>
+                        <span className="rgl-trim">{textIn(l.label, language)}</span>
                       </a>
                     </li>
                   ))}

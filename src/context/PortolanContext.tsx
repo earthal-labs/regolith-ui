@@ -1,6 +1,6 @@
 import type { FilterSpecification, LayerSpecification, Map as MapLibreMap, RequestTransformFunction, StyleSpecification } from "maplibre-gl";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactElement, type ReactNode } from "react";
-import { viewerConfig } from "../catalog/viewer";
+import { resolveStartView, viewerConfig, type ResolvedStartView, type StartView } from "../catalog/viewer";
 import { canAccess, useAuth } from "../auth/AuthContext";
 import { flattenCollections, loadCatalog, loadItems, pruneCatalog, type FetchLike } from "../catalog/load";
 import type { TableJoin } from "../catalog/table";
@@ -107,6 +107,13 @@ export interface PortolanContextValue {
   /** Current map view as [west, south, east, north]. */
   viewBBox: BBox | null;
   setViewBBox: (bbox: BBox | null) => void;
+  /**
+   * Where a `<Map>` without its own `center`, `zoom` or `bounds` opens: the site's area (Organization > Site), else the
+   * provider's `view`, else the catalog's `"regolith:viewer".view`. Undefined when none is set.
+   */
+  startView: ResolvedStartView | undefined;
+  /** Used by the templates to pass in the site's own start area (Organization > Site > Maps). */
+  setSiteStartView: (view: StartView | undefined) => void;
 
   /** Layers each collection actually drew, for the legend. */
   renderedLayers: Record<string, LayerSpecification[]>;
@@ -201,6 +208,11 @@ export interface PortolanProviderProps {
   onRefresh?: (catalog: PortolanCatalog) => void;
   /** Saved web maps (createHttpWebMaps, or your own). They are listed beside the catalog's datasets. */
   webMaps?: WebMapAdapter;
+  /**
+   * Where maps open: `{ center: [lon, lat], zoom }`, `{ bbox }` or `{ bookmark: "name" }` (one of the catalog's
+   * bookmarks). Default: the catalog's `"regolith:viewer".view`. A `<Map>`'s own `center`, `zoom` or `bounds` win.
+   */
+  view?: StartView;
   /** The app; any part of it can then call `usePortolan`. */
   children?: ReactNode;
 }
@@ -224,6 +236,7 @@ export function PortolanProvider({
   refresh,
   onRefresh,
   webMaps,
+  view,
   children,
 }: PortolanProviderProps): ReactElement {
   const t = useT();
@@ -258,6 +271,15 @@ export function PortolanProvider({
   const [playInterval, setPlayInterval] = useState(1000);
   const [map, setMap] = useState<MapLibreMap | null>(null);
   const [viewBBox, setViewBBox] = useState<BBox | null>(null);
+  // Where maps open: the site's own area wins, then the app's `view`, then the catalog's.
+  const [siteView, setSiteStartView] = useState<StartView | undefined>(undefined);
+  const viewKey = JSON.stringify([siteView ?? null, view ?? null]);
+  const startView = useMemo(() => {
+    const config = viewerConfig(catalog);
+    return resolveStartView(siteView, config.bookmarks) ?? resolveStartView(view, config.bookmarks) ?? resolveStartView(config.view, config.bookmarks);
+    // The views are compared by content, so an object written inline doesn't move the map on every render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [catalog, viewKey]);
   const [renderedLayers, setRendered] = useState<Record<string, LayerSpecification[]>>({});
   const [problems, setProblems] = useState<Record<string, string>>({});
   const [loadingLayers, setLoadingLayers] = useState<string[]>([]);
@@ -529,6 +551,8 @@ export function PortolanProvider({
       setMap,
       viewBBox,
       setViewBBox,
+      startView,
+      setSiteStartView,
       renderedLayers,
       setRenderedLayers,
       problems,
@@ -586,6 +610,7 @@ export function PortolanProvider({
       playInterval,
       map,
       viewBBox,
+      startView,
       renderedLayers,
       setRenderedLayers,
       problems,

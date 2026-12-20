@@ -43,8 +43,43 @@ The prop wins, key by key. Every field is optional.
 | `banner` | A notice under the site bar; on unless `"enabled": false`, inside `starts` and `ends` when given                             |
 | `map`    | Where maps open (`bbox`), units, and basemaps (or use `"regolith:viewer".basemaps`, see [basemaps.md](basemaps.md))          |
 
+Maps open on North America until you say where. `site.map.bbox` is one way; the templates' `view` prop and the
+catalog's `"regolith:viewer".view` also take a centre and zoom, or the name of one of the catalog's bookmarks:
+
+```json
+"regolith:viewer": {
+  "bookmarks": [{ "name": "Harbour", "bbox": [4.0, 51.85, 4.6, 52.05] }],
+  "view": { "bookmark": "Harbour" }
+}
+```
+
+`"view": { "center": [4.3, 51.95], "zoom": 10 }` and `"view": { "bbox": [4.0, 51.85, 4.6, 52.05] }` work the same way.
+
 Catalog text is untrusted: unknown fields and wrong types are dropped, links go through `safeHref`, and pictures must
 be https, a path on the site, or a small `data:` image.
+
+## A map page of its own
+
+The portal opens each dataset on its own map. For one map where people put any of the catalog's layers together, with
+the Data panel and the map tools, add a second page that renders `CatalogExplorerApp`. In the starter:
+
+1. Copy `index.html` to `map.html`, and point its script at `/src/map.tsx`.
+2. Add `src/map.tsx`. `./setup` brings the stylesheet and MapLibre's worker, which every page needs once:
+
+   ```tsx
+   import "./setup";
+   import { createRoot } from "react-dom/client";
+   import { CatalogExplorerApp } from "@earthal-labs/regolith-ui";
+   import { CATALOG_URL, SITE } from "./config";
+
+   createRoot(document.getElementById("root")!).render(<CatalogExplorerApp catalogUrl={CATALOG_URL} site={SITE} portalHref="./" home />);
+   ```
+
+3. Build both pages. In `vite.config.ts`: `build: { rolldownOptions: { input: ["index.html", "map.html"] } }`.
+4. Tell the portal where the map is, in `src/App.tsx`: `<CatalogPortalApp ... mapHref="./map.html" />`.
+
+Both pages then share one bar: the site's name, Catalog, Map and your `links`. `mapTab={false}` on both leaves the
+Map tab out; the map page still works, reached by its address or a link of your own.
 
 ## Hosting
 

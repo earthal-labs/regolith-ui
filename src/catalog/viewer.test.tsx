@@ -3,7 +3,7 @@ import { useEffect } from "react";
 import { afterEach, describe, expect, it } from "vitest";
 import { PortolanProvider, usePortolan } from "../context/PortolanContext";
 import { LayerList } from "../tools/LayerList";
-import { viewerConfig } from "./viewer";
+import { resolveStartView, viewerConfig } from "./viewer";
 
 afterEach(cleanup);
 
@@ -53,6 +53,26 @@ describe("viewerConfig", () => {
       header: { export: false },
       bookmarks: [{ name: "Austin", bbox: [-97.94, 30.13, -97.56, 30.52] }],
     });
+  });
+
+  it("reads where maps open, dropping what is malformed", () => {
+    const view = (v: unknown) => viewerConfig({ "regolith:viewer": { view: v } }).view;
+    expect(view({ center: [8.2, 46.8], zoom: 7.3 })).toEqual({ center: [8.2, 46.8], zoom: 7.3 });
+    expect(view({ bbox: [4, 51.85, 4.6, 52.05], extra: 1 })).toEqual({ bbox: [4, 51.85, 4.6, 52.05] });
+    expect(view({ bookmark: " Harbour " })).toEqual({ bookmark: "Harbour" });
+    expect(view({ center: [8.2, 146.8], zoom: 99 })).toBeUndefined();
+    expect(view({ zoom: 4 })).toBeUndefined();
+    expect(view("Harbour")).toBeUndefined();
+  });
+
+  it("works a start view out: a bookmark by name, then a box, then a centre and zoom", () => {
+    const bookmarks = [{ name: "Harbour", bbox: [4, 51.85, 4.6, 52.05] as [number, number, number, number] }];
+    expect(resolveStartView({ bookmark: "harbour", bbox: [0, 0, 1, 1] }, bookmarks)).toEqual({ bbox: [4, 51.85, 4.6, 52.05] });
+    // An unknown bookmark falls back to the rest of the view.
+    expect(resolveStartView({ bookmark: "Nowhere", bbox: [0, 0, 1, 1] }, bookmarks)).toEqual({ bbox: [0, 0, 1, 1] });
+    expect(resolveStartView({ center: [8.2, 46.8] })).toEqual({ center: [8.2, 46.8], zoom: 3 });
+    expect(resolveStartView({ bookmark: "Nowhere" }, bookmarks)).toBeUndefined();
+    expect(resolveStartView(undefined)).toBeUndefined();
   });
 
   it("is empty without the field or with a malformed one", () => {

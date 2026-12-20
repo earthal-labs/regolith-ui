@@ -22,8 +22,8 @@ const seed = (signedIn: string | null): MemoryPortalSeed => ({
   items: {},
 });
 
-const tabs = () =>
-  within(screen.getByRole("navigation", { name: "Site" }))
+const tabs = (nav = "Site") =>
+  within(screen.getByRole("navigation", { name: nav }))
     .getAllByRole("link")
     .map((a) => `${a.textContent}${a.getAttribute("aria-current") ? "*" : ""}`);
 
@@ -37,7 +37,7 @@ describe("one site bar on every page", () => {
   it("gives the portal and an app page the same tabs and the same user menu, by role", async () => {
     const portal = createMemoryPortal(seed("ada"));
     render(<CatalogPortalApp catalogUrl={`${BASE}catalog.json`} fetch={fixtureFetch} portal={portal} home mapHref="./" syncUrl={false} />);
-    await waitFor(() => expect(tabs()).toEqual(["Catalog"]));
+    await waitFor(() => expect(tabs()).toEqual(["Catalog", "Map"]));
     expect(await menuEntries()).toEqual(["Account", "My content", "Groups", "Organization"]);
     cleanup();
 
@@ -54,7 +54,7 @@ describe("one site bar on every page", () => {
         <h1>Add data</h1>
       </SitePage>,
     );
-    await waitFor(() => expect(tabs()).toEqual(["Catalog"]));
+    await waitFor(() => expect(tabs()).toEqual(["Catalog", "Map"]));
     expect(screen.getByRole("link", { name: "Catalog" }).getAttribute("href")).toBe("./portal.html#datasets");
     expect(await menuEntries()).toEqual(["Account", "Notifications", "My content", "Groups", "Organization"]);
     expect(screen.getByRole("menuitem", { name: "Groups" }).getAttribute("href")).toBe("./portal.html#groups");
@@ -81,8 +81,49 @@ describe("one site bar on every page", () => {
         <p>map</p>
       </SitePage>,
     );
-    await waitFor(() => expect(tabs()).toEqual(["Catalog"]));
+    await waitFor(() => expect(tabs()).toEqual(["Catalog", "Map*"]));
     expect(screen.queryByRole("button", { name: /^Account:/ })).toBeNull();
+  });
+});
+
+describe("a Map tab", () => {
+  const portal = (props: Partial<Parameters<typeof CatalogPortalApp>[0]>) => (
+    <CatalogPortalApp
+      catalogUrl={`${BASE}catalog.json`}
+      fetch={fixtureFetch}
+      home
+      syncUrl={false}
+      links={[{ label: "About", href: "./about.html" }]}
+      {...props}
+    />
+  );
+
+  it("leads to the site's map page, after Catalog and before the site's own links", async () => {
+    render(portal({ mapHref: "./map.html" }));
+    await waitFor(() => expect(tabs()).toEqual(["Catalog", "Map", "About"]));
+    expect(screen.getByRole("link", { name: "Map" }).getAttribute("href")).toBe("./map.html");
+  });
+
+  it("is left out of a site with no map page, and of one that switches it off", async () => {
+    render(portal({}));
+    await waitFor(() => expect(tabs()).toEqual(["Catalog", "About"]));
+    cleanup();
+    render(portal({ mapHref: "./map.html", mapTab: false }));
+    await waitFor(() => expect(tabs()).toEqual(["Catalog", "About"]));
+  });
+
+  it("never second-guesses the site's own links: a link to the map page is drawn as well", async () => {
+    render(portal({ mapHref: "./map.html", links: [{ label: "Our map", href: "./map.html#map=7.30/46.80000/8.23000" }] }));
+    await waitFor(() => expect(tabs()).toEqual(["Catalog", "Map", "Our map"]));
+  });
+
+  it("is the same on a page of your own, marked there as the page you are on, and in the interface language", async () => {
+    render(
+      <SitePage catalogUrl={`${BASE}catalog.json`} fetch={fixtureFetch} portalHref="./" mapHref="./map.html" current="map" language="de">
+        <p>map</p>
+      </SitePage>,
+    );
+    await waitFor(() => expect(tabs("Website")).toEqual(["Katalog", "Karte*"]));
   });
 });
 
