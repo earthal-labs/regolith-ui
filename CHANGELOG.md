@@ -26,6 +26,8 @@ All notable changes to this project are listed here. The format follows
 - An item page waits for a hand-written README in the Overview's place, instead of showing the catalog's short
   description first and swapping the long text in over it.
 - `Legend` shows a loading placeholder while a layer is switched on but not drawn yet, instead of "No layers on".
+- Organization > Catalog keeps its usage tiles while the figures are read, a placeholder in each, and holds the place
+  of "Checked ..." beside Health: on a phone the strip is three rows tall, and Health jumped down when it filled.
 - `Expandable` with `fill` keeps the View more button's room while the text is short, so what follows it stays where
   it is when longer text arrives, and from one item to the next.
 

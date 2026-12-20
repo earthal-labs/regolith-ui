@@ -750,6 +750,11 @@
   display: grid;
   gap: 0.85rem;
 }
+/* A section's head is as tall as its button from the start, so the head doesn't grow when a link that depends on the
+   answer (Billing) arrives. */
+.rgl-catalogpanel__section > .rgl-orgmembers__head {
+  min-block-size: 2rem;
+}
 .rgl-catalogpanel__heading {
   display: inline-flex;
   align-items: baseline;
