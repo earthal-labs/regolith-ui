@@ -43,6 +43,8 @@ All notable changes to this project are listed here. The format follows
   catalog has loaded.
 - The site bar's tabs and subtitle wait for the site's name instead of sliding along when a name longer or shorter
   than its placeholder arrives.
+- A link in a Markdown list (a README's list of files) is a full line tall, so a finger has 24 px to land on. It was
+  as tall as its letters.
 
 ## [0.81.0] - 2026-12-20
 

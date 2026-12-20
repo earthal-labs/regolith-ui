@@ -543,6 +543,11 @@
 .rgl-markdown li + li {
   margin-block-start: 0.2em;
 }
+/* And each link in a list is a full line tall, so a finger has 24 px to land on, not the height of the letters. */
+.rgl-markdown li a {
+  display: inline-block;
+  min-block-size: 1.5rem;
+}
 .rgl-markdown__h {
   margin-block: 1.1em 0.4em;
   line-height: 1.25;

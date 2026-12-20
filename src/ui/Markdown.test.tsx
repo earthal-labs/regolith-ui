@@ -1,4 +1,6 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { useState } from "react";
 import { afterEach, describe, expect, it } from "vitest";
 import { Markdown, markdownText } from "./Markdown";
@@ -34,6 +36,14 @@ describe("Markdown", () => {
     expect(out).toContain("<ul><li>one</li><li>two</li></ul>");
     expect(out).toContain('<ol start="3"><li>three</li><li>four</li></ol>');
     expect(out).toContain("<blockquote>");
+  });
+
+  it("gives a link in a list a full line to tap, not the height of its letters", () => {
+    const { container } = render(<Markdown>{"- [Data](https://example.org/a.parquet)\n- [Tiles](https://example.org/a.pmtiles)"}</Markdown>);
+    expect(container.querySelectorAll(".rgl-markdown li > a")).toHaveLength(2);
+    // jsdom lays nothing out, so the rule itself is the check: 24 px (WCAG 2.5.8) at the default text size.
+    const css = readFileSync(resolve("src/styles/display.css"), "utf8");
+    expect(/\.rgl-markdown li a \{\s*display: inline-block;\s*min-block-size: 1\.5rem;\s*\}/.test(css)).toBe(true);
   });
 
   it("renders tables with alignment and escaped pipes", () => {
