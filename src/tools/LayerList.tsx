@@ -21,6 +21,10 @@ export interface LayerListProps {
   removable?: boolean;
   /** Offer Symbology in each layer's ⋯ menu, which opens the Symbology panel in place. Default true. */
   symbology?: boolean;
+  /** Offer Rename in each layer's ⋯ menu. Default true. */
+  rename?: boolean;
+  /** Let people change the order: the drag handle on each row. Default true. */
+  reorder?: boolean;
   /**
    * Collection ids people can switch on and off here, for apps without a catalog browser. Each row gets a switch, and
    * switching a layer on or off keeps its place in the list.
@@ -65,6 +69,8 @@ interface RowProps {
   index: number;
   count: number;
   showOpacity: boolean;
+  renamable: boolean;
+  sortable: boolean;
   removable: boolean;
   onRemove?: () => void;
   onSymbology?: () => void;
@@ -83,6 +89,8 @@ function LayerRow({
   index,
   count,
   showOpacity,
+  renamable,
+  sortable,
   removable,
   onRemove,
   onSymbology,
@@ -116,7 +124,7 @@ function LayerRow({
 
   const items: MenuItem[] = [
     { label: t("ui.zoomTo"), onSelect: () => zoomToBBox(map, bbox, { padding: 40 }), disabled: !map || !bbox },
-    { label: t("layers.rename"), onSelect: () => setRenaming(true) },
+    ...(renamable ? [{ label: t("layers.rename"), onSelect: () => setRenaming(true) }] : []),
     ...(onSymbology ? [{ label: t("layers.symbology"), onSelect: onSymbology, disabled: !on }] : []),
     ...(showOpacity ? [{ label: showSlider ? t("layers.hideOpacity") : t("layers.opacity"), onSelect: () => setShowSlider(!showSlider), disabled: !on }] : []),
     ...(removable && (onRemove || !toggle) ? [{ label: t("layers.remove"), onSelect: onRemove ?? (() => setVisible(id, false)) }] : []),
@@ -130,7 +138,7 @@ function LayerRow({
       style={dragging ? { transform: `translateY(${drag.dy}px)` } : shift ? { transform: `translateY(${shift}px)` } : undefined}
     >
       <div className="rgl-layerrow__head">
-        {count > 1 ? (
+        {sortable && count > 1 ? (
           <IconButton
             label={t("layers.reorder", { name: title })}
             icon={<GripVertical size={16} aria-hidden="true" />}
@@ -231,7 +239,7 @@ function RenameField({ initial, onDone }: { initial: string; onDone: (name: stri
  * Opacity and Remove. With `choices`, every choice is listed with a switch, and a layer keeps its place in the list
  * when it is switched on or off.
  */
-export function LayerList({ opacity = true, removable = true, symbology = true, choices, onRemove, className }: LayerListProps) {
+export function LayerList({ opacity = true, removable = true, symbology = true, rename = true, reorder = true, choices, onRemove, className }: LayerListProps) {
   const [styling, setStyling] = useState<string | null>(null);
   const { visible, getCollection, setVisible, setVisibleOrder, layerOrder, setLayerOrder } = usePortolan();
   const t = useT();
@@ -343,6 +351,8 @@ export function LayerList({ opacity = true, removable = true, symbology = true, 
                 index={i}
                 count={order.length}
                 showOpacity={opacity}
+                renamable={rename}
+                sortable={reorder}
                 removable={removable}
                 onRemove={onRemove ? () => onRemove(id) : undefined}
                 onSymbology={symbology ? () => setStyling(id) : undefined}

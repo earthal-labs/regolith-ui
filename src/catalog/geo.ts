@@ -78,11 +78,15 @@ export function formatLngLat(lng: number, lat: number, digits = 4): string {
 
 /** Anything with MapLibre's fitBounds (kept structural so this module needs no map library). */
 export interface FitsBounds {
-  fitBounds: (bounds: [[number, number], [number, number]], options?: { padding?: number; maxZoom?: number }) => unknown;
+  fitBounds: (bounds: [[number, number], [number, number]], options?: { padding?: number; maxZoom?: number; animate?: boolean }) => unknown;
 }
 
-/** Fit a map to a [west, south, east, north] box. Does nothing without a map or a box. */
-export function zoomToBBox(map: FitsBounds | null | undefined, bbox: BBox | undefined, options: { padding?: number; maxZoom?: number } = {}): void {
+/** Fit a map to a [west, south, east, north] box. Does nothing without a map or a box. `animate: false` goes there at once. */
+export function zoomToBBox(
+  map: FitsBounds | null | undefined,
+  bbox: BBox | undefined,
+  options: { padding?: number; maxZoom?: number; animate?: boolean } = {},
+): void {
   if (!map || !bbox) return;
   map.fitBounds(
     [

@@ -378,7 +378,7 @@ export type { WebMapAdapter, HttpWebMapsOptions, MemoryWebMapsOptions } from "./
 export { WebMapSessionProvider, useWebMapSession } from "./webmap/session";
 export type { WebMapSession, WebMapSessionProviderProps, WebMapMeta } from "./webmap/session";
 export { SaveMapDialog, WebMapControls, WebMapSavePanel, WebMapTitle } from "./webmap/SaveMap";
-export type { SaveMapDialogProps } from "./webmap/SaveMap";
+export type { SaveMapDialogProps, WebMapSavePanelProps } from "./webmap/SaveMap";
 export { WebMapItem } from "./webmap/WebMapItem";
 export type { WebMapItemProps } from "./webmap/WebMapItem";
 export { AddDataDialog, MapLayersPanel } from "./webmap/AddData";

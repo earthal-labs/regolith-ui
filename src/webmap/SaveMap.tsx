@@ -108,8 +108,8 @@ export function SaveMapDialog({ open, onClose, mode }: SaveMapDialogProps): Reac
   );
 }
 
-/** Save, Save as, Map details and New map for the open map: the state and actions behind the Save panel. */
-function useSaving(newMapHref?: string) {
+/** Save, Save as, Map details, View map and New map for the open map: the state and actions behind the Save panel. */
+function useSaving(newMapHref?: string, viewHref?: string) {
   const session = useWebMapSession();
   const t = useT();
   const [dialog, setDialog] = useState<SaveMapDialogProps["mode"] | null>(null);
@@ -138,6 +138,8 @@ function useSaving(newMapHref?: string) {
   const more: MenuItem[] = [
     ...(canCreate ? [{ label: isNew ? t("webmap.saveAsNew") : t("webmap.saveAs"), onSelect: () => setDialog(isNew ? "save" : "copy") }] : []),
     ...(canSave && !isNew ? [{ label: t("webmap.mapDetails"), onSelect: () => setDialog("details") }] : []),
+    // The saved map as the people it is shared with see it.
+    ...(viewHref && !isNew ? [{ label: t("webmap.viewMap"), onSelect: () => window.location.assign(viewHref) }] : []),
     ...(newMapHref ? [{ label: t("webmap.newMap"), onSelect: () => window.location.assign(newMapHref) }] : []),
   ];
   const dialogs = (
@@ -168,13 +170,20 @@ export function WebMapTitle(): ReactElement | null {
   );
 }
 
+export interface WebMapSavePanelProps {
+  /** Where "New map" goes: the map page without a map open. Without it, there is no "New map". */
+  newMapHref?: string;
+  /** Where the saved map opens to look at, as the people it is shared with see it. Adds "View map" once the map is saved. */
+  viewHref?: string;
+}
+
 /**
- * The map viewer's Save panel, for the tool bar beside the map: Save, then Save as, Map details and New map. Without a
- * place to save maps it says so.
+ * The map viewer's Save panel, for the tool bar beside the map: Save, then Save as, Map details, View map and New map.
+ * Without a place to save maps it says so.
  */
-export function WebMapSavePanel({ newMapHref }: { newMapHref?: string }): ReactElement | null {
+export function WebMapSavePanel({ newMapHref, viewHref }: WebMapSavePanelProps): ReactElement | null {
   const t = useT();
-  const saving = useSaving(newMapHref);
+  const saving = useSaving(newMapHref, viewHref);
   const auth = useAuth();
   if (!saving) return null;
   const { session, isNew, quickSave, more, dialogs, canSave, canCreate } = saving;

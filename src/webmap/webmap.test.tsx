@@ -1,6 +1,7 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { useEffect } from "react";
-import { afterEach, describe, expect, it } from "vitest";
+import type { Map as MapLibreMap } from "maplibre-gl";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { BASE, fixtureFetch } from "../../test/fixtureFetch";
 import { catalogWebMaps, checkWebMap, isWebMap, parseWebMap, webMapCollection, type WebMap, type WebMapRecord } from "../catalog/webmap";
 import { datasetFacts } from "../catalog/discovery";
@@ -333,6 +334,110 @@ describe("WebMapSessionProvider", () => {
     fireEvent.click(screen.getByRole("menuitem", { name: "Remove from map" }));
     await waitFor(() => expect(session.layers).toEqual([COUNTRIES]));
     expect(screen.getAllByRole("switch").length).toBe(1);
+  });
+
+  it("opens a map to look at: what a visitor switches is not an unsaved change, and leaving never asks", async () => {
+    const adapter = createMemoryWebMaps({ owner: { id: "pat" }, maps: [{ id: "m1", map: saved, owner: { id: "pat" } }] });
+    const leave = () => {
+      const leaving = new Event("beforeunload", { cancelable: true });
+      window.dispatchEvent(leaving);
+      return leaving.defaultPrevented;
+    };
+    const { rerender } = render(
+      <PortolanProvider catalogUrl={`${BASE}catalog.json`} fetch={fixtureFetch} initialVisible={[]} webMaps={adapter}>
+        <WebMapSessionProvider id="m1" viewOnly>
+          <Probe />
+        </WebMapSessionProvider>
+      </PortolanProvider>,
+    );
+    await waitFor(() => expect(session.status).toBe("ready"));
+    expect(session.viewOnly).toBe(true);
+    act(() => ctx.setVisible(COUNTRIES, true));
+    await waitFor(() => expect(ctx.visible).toEqual([COUNTIES, COUNTRIES]));
+    expect(session.dirty).toBe(false);
+    expect(leave()).toBe(false);
+    // The same map, the same switches, in the workspace: now it is a change, and leaving asks.
+    rerender(
+      <PortolanProvider catalogUrl={`${BASE}catalog.json`} fetch={fixtureFetch} initialVisible={[]} webMaps={adapter}>
+        <WebMapSessionProvider id="m1">
+          <Probe />
+        </WebMapSessionProvider>
+      </PortolanProvider>,
+    );
+    await waitFor(() => expect(session.dirty).toBe(true));
+    expect(session.viewOnly).toBe(false);
+    expect(leave()).toBe(true);
+  });
+
+  it("opens a map given as a document, for a dataset on its own", async () => {
+    const counties: WebMap = { version: 1, title: "Counties alone", layers: [{ collection: COUNTIES }] };
+    const { rerender } = render(
+      <PortolanProvider catalogUrl={`${BASE}catalog.json`} fetch={fixtureFetch} initialVisible={[COUNTRIES]}>
+        <WebMapSessionProvider map={counties} viewOnly>
+          <Probe />
+        </WebMapSessionProvider>
+      </PortolanProvider>,
+    );
+    await waitFor(() => expect(session.status).toBe("ready"));
+    await waitFor(() => expect(ctx.visible).toEqual([COUNTIES]));
+    expect([session.id, session.saved.title, session.layers, session.viewOnly]).toEqual([null, "Counties alone", [COUNTIES], true]);
+    // The same document given again (an app renders often) doesn't open the map again over what the visitor did.
+    act(() => ctx.setVisible(COUNTIES, false));
+    rerender(
+      <PortolanProvider catalogUrl={`${BASE}catalog.json`} fetch={fixtureFetch} initialVisible={[COUNTRIES]}>
+        <WebMapSessionProvider map={{ ...counties }} viewOnly>
+          <Probe />
+        </WebMapSessionProvider>
+      </PortolanProvider>,
+    );
+    await new Promise((r) => setTimeout(r, 30));
+    expect(ctx.visible).toEqual([]);
+    // Another document opens.
+    rerender(
+      <PortolanProvider catalogUrl={`${BASE}catalog.json`} fetch={fixtureFetch} initialVisible={[COUNTRIES]}>
+        <WebMapSessionProvider map={{ version: 1, title: "Countries alone", layers: [{ collection: COUNTRIES }] }} viewOnly>
+          <Probe />
+        </WebMapSessionProvider>
+      </PortolanProvider>,
+    );
+    await waitFor(() => expect(ctx.visible).toEqual([COUNTRIES]));
+    expect(session.saved.title).toBe("Countries alone");
+  });
+
+  it("opens on the map's own view at once, also on a portal's map page (#map=<id>); a link's view (#map=zoom/lat/lng) wins", async () => {
+    const withView: WebMap = { version: 1, title: "Placed", layers: [{ collection: COUNTIES }], view: { center: [-98.5, 39.5], zoom: 3.4 } };
+    const open = async (hash: string, map: WebMap) => {
+      history.replaceState(null, "", hash);
+      const adapter = createMemoryWebMaps({ owner: { id: "pat" }, maps: [{ id: "m1", map, owner: { id: "pat" } }] });
+      render(
+        <PortolanProvider catalogUrl={`${BASE}catalog.json`} fetch={fixtureFetch} initialVisible={[]} webMaps={adapter}>
+          <WebMapSessionProvider id="m1" viewOnly>
+            <Probe />
+          </WebMapSessionProvider>
+        </PortolanProvider>,
+      );
+      await waitFor(() => expect(session.status).toBe("ready"));
+      const fake = { jumpTo: vi.fn(), fitBounds: vi.fn() };
+      act(() => ctx.setMap(fake as unknown as MapLibreMap));
+      await new Promise((r) => setTimeout(r, 30));
+      cleanup();
+      return fake;
+    };
+    try {
+      // The portal's own address for a map page is not a view.
+      const onPage = await open("#map=m1", withView);
+      expect(onPage.jumpTo).toHaveBeenCalledWith({ center: [-98.5, 39.5], zoom: 3.4, bearing: 0, pitch: 0 });
+      // Without a saved view the map fits its layers, without flying there.
+      const fitted = await open("#map=m1", { ...withView, view: undefined });
+      expect(fitted.fitBounds).toHaveBeenCalledTimes(1);
+      expect(fitted.fitBounds.mock.calls[0]![1]).toMatchObject({ animate: false });
+      // A shared link's view stays.
+      const linked = await open("#map=5.00/40.00000/-100.00000&layers=boundaries/us-counties", withView);
+      expect(linked.jumpTo).not.toHaveBeenCalled();
+      expect(linked.fitBounds).not.toHaveBeenCalled();
+    } finally {
+      history.replaceState(null, "", location.pathname);
+    }
   });
 });
 

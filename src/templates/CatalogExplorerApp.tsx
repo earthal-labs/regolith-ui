@@ -1,41 +1,17 @@
-import { useCallback, useMemo, type ReactElement, type ReactNode } from "react";
-import { viewerConfig, type ViewerTool } from "../catalog/viewer";
-import { Bookmark, Download, Filter, Info, Layers, LayoutList, ListTree, Map as MapIcon, Ruler, Save, Share2 } from "lucide-react";
-import { CatalogBrowser } from "../components/CatalogBrowser";
-import { DownloadPanel } from "../components/DownloadPanel";
-import { FeatureInfo } from "../components/FeatureInfo";
-import { CatalogLayers } from "../components/layers";
-import { Legend } from "../components/Legend";
-import { Map } from "../components/Map";
-import { usePortolan } from "../context/PortolanContext";
-import { CollectionInfo } from "../data/CollectionInfo";
-import { FeatureFilter } from "../data/FeatureFilter";
-import { ActionPanels, ActionPanelsPlaceholder, type ActionItem } from "../layout/ActionBar";
-import { MapOverlay } from "../layout/MapOverlay";
-import { Shell } from "../layout/Shell";
-import { CatalogTimeSlider } from "../components/TimeSlider";
-import { HoverInfo } from "../components/HoverInfo";
-import { MapLoading } from "../components/MapLoading";
-import { AppHeader, AppProviders, SiteBar, SiteBasemaps, type AppBaseProps, type SiteLink } from "./AppFrame";
-import { useSiteNav } from "./site";
-import { PortalProvider, useOptionalPortal } from "../portal/PortalContext";
-import type { PortalAdapter } from "../portal/types";
-import { BasemapGallery, type BasemapOption } from "../tools/BasemapGallery";
-import { useSiteFeatured } from "../portal/brand";
-import { Bookmarks, type Bookmark as BookmarkT } from "../tools/Bookmarks";
-import { Coordinates } from "../tools/Coordinates";
-import { LayerList } from "../tools/LayerList";
-import { Measure } from "../tools/Measure";
-import { SharePanel } from "../tools/SharePanel";
-import { UrlStateSync } from "../tools/ShareLink";
+import { useCallback, useMemo, useState, type ReactElement, type ReactNode } from "react";
+import type { ViewerTool } from "../catalog/viewer";
 import type { WebMapRecord } from "../catalog/webmap";
-import { Notice } from "../layout/feedback";
+import type { ActionItem } from "../layout/ActionBar";
+import { PortalProvider } from "../portal/PortalContext";
+import type { PortalAdapter } from "../portal/types";
+import type { BasemapOption } from "../tools/BasemapGallery";
+import type { Bookmark as BookmarkT } from "../tools/Bookmarks";
 import { ToastProvider } from "../ui/Toast";
-import { EmptyState } from "../ui/Skeleton";
-import { WebMapSavePanel, WebMapTitle } from "../webmap/SaveMap";
+import { WebMapTitle } from "../webmap/SaveMap";
 import { useWebMapSession, WebMapSessionProvider } from "../webmap/session";
-import { MapLayersPanel } from "../webmap/AddData";
-import { useT } from "../i18n/I18n";
+import { AppHeader, AppProviders, SiteBar, SiteBasemaps, type AppBaseProps, type SiteLink } from "./AppFrame";
+import { MapWorkbench, type MapWorkbenchProps } from "./MapWorkbench";
+import { useSiteNav } from "./site";
 
 export interface CatalogExplorerAppProps extends AppBaseProps {
   /** Collections shown at start, in draw order (bottom first). Default: the catalog's `"regolith:viewer".visible`. */
@@ -93,9 +69,15 @@ export interface CatalogExplorerAppProps extends AppBaseProps {
   mapViewer?: boolean;
   /**
    * The web map to open: a catalog map's id (`"regolith:webmaps"`) or a saved map's. Default: `?webmap=<id>` in the
-   * page URL, else a new map.
+   * page URL, else a new map. It opens view-only: its author's layers, styles, view and tools, with Edit (for people
+   * who may save it) or Open in Map (a copy to explore) leading to the workspace.
    */
   webMap?: string | null;
+  /**
+   * Open the web map in the workspace, to change it (Add data, rename, restyle, Save), instead of view-only. Default:
+   * `?edit` in the page URL. A new map is always in the workspace.
+   */
+  edit?: boolean;
   /**
    * The portal backend: the bar shows the same tabs and user menu as the portal for this person's role, and Save shows
    * only for people whose role has `content:create`.
@@ -106,29 +88,6 @@ export interface CatalogExplorerAppProps extends AppBaseProps {
   /** Called after a map is saved. By default the page URL gets the new map's `?webmap=<id>`. */
   onMapSaved?: (record: WebMapRecord, created: boolean) => void;
 }
-
-function LayerDetails() {
-  const t = useT();
-  const { visible, getCollection } = usePortolan();
-  if (visible.length === 0) return <EmptyState compact icon={<Info size={22} />} heading={t("legend.empty")} headingLevel={3} />;
-  return <div className="rgl-stack">{[...visible].reverse().map((id) => (getCollection(id) ? <CollectionInfo key={id} collectionId={id} /> : null))}</div>;
-}
-
-// The bar reads top to bottom: the map's own panels, then tools that work on it, then Download, Share and Save at the bottom.
-const VIEWER_TOOLS_DEFAULT: ViewerTool[] = ["layers", "basemap", "legend", "bookmarks", "filter", "measure", "details", "downloads"];
-const ALL_TOOLS: ViewerTool[] = ["catalog", "layers", "basemap", "legend", "bookmarks", "filter", "measure", "details", "downloads"];
-const TOOL_GROUP: Record<ViewerTool, "map" | "tools" | "end"> = {
-  catalog: "map",
-  layers: "map",
-  basemap: "map",
-  legend: "map",
-  bookmarks: "map",
-  filter: "tools",
-  measure: "tools",
-  details: "tools",
-  downloads: "end",
-};
-const GROUP_RANK = { map: 0, tools: 1, end: 2 };
 
 /**
  * A complete catalog explorer: an action bar of tools (catalog, layers, legend, filter, details, downloads,
@@ -157,6 +116,7 @@ export function CatalogExplorerApp({
   settingsHref,
   mapViewer,
   webMap,
+  edit,
   portal,
   newMapHref,
   onMapSaved,
@@ -167,7 +127,7 @@ export function CatalogExplorerApp({
   const explorer = (
     <AppProviders {...data} initialVisible={viewer ? (initialVisible ?? []) : initialVisible} publicBasemaps={basemaps} awaitSiteSettings={!!portal}>
       <SiteBasemaps />
-      <MaybeSession on={viewer} id={webMap} syncUrl={syncUrl} onSaved={onMapSaved}>
+      <MaybeSession on={viewer} id={webMap} edit={edit} syncUrl={syncUrl} onSaved={onMapSaved}>
         <Explorer
           title={title}
           subtitle={subtitle}
@@ -200,34 +160,52 @@ function urlMapId(): string | null {
   return new URLSearchParams(location.search).get("webmap") || null;
 }
 
-/** This page's URL with another `?webmap` (or none), keeping other parameters and the hash. */
-export function webMapPageUrl(id: string | null): string {
+/** The page URL asks for the workspace (`?edit`). */
+function urlEdit(): boolean {
+  if (typeof location === "undefined") return false;
+  const edit = new URLSearchParams(location.search).get("edit");
+  return edit !== null && edit !== "0" && edit !== "false";
+}
+
+/**
+ * This page's URL with another `?webmap` (or none), keeping other parameters and the hash. A map opens view-only;
+ * with `edit`, in the workspace.
+ */
+export function webMapPageUrl(id: string | null, edit = false): string {
   const url = new URL(location.href);
   if (id) url.searchParams.set("webmap", id);
   else url.searchParams.delete("webmap");
+  if (id && edit) url.searchParams.set("edit", "1");
+  else url.searchParams.delete("edit");
   return url.pathname + url.search + url.hash;
 }
 
 function MaybeSession({
   on,
   id,
+  edit,
   syncUrl,
   onSaved,
   children,
 }: {
   on: boolean;
   id: string | null | undefined;
+  edit: boolean | undefined;
   syncUrl: boolean;
   onSaved?: (record: WebMapRecord, created: boolean) => void;
   children: ReactNode;
 }) {
   const start = useMemo(() => (id === undefined ? urlMapId() : id), [id]);
+  const editing = useMemo(() => edit ?? urlEdit(), [edit]);
+  // A map saved from here stays in the workspace, also when the app then passes its id back as the map to open.
+  const [savedHere, setSavedHere] = useState<string | null>(null);
   const saved = useCallback(
     (record: WebMapRecord, created: boolean) => {
+      if (created) setSavedHere(record.id);
       if (onSaved) onSaved(record, created);
       else if (created && syncUrl) {
         try {
-          history.replaceState(history.state, "", webMapPageUrl(record.id));
+          history.replaceState(history.state, "", webMapPageUrl(record.id, true));
         } catch {
           // Not allowed here: the map is saved, only the address bar is behind.
         }
@@ -238,7 +216,7 @@ function MaybeSession({
   if (!on) return <>{children}</>;
   return (
     <ToastProvider>
-      <WebMapSessionProvider id={start} onSaved={saved}>
+      <WebMapSessionProvider id={start} viewOnly={!!start && !editing && savedHere !== start} onSaved={saved}>
         {children}
       </WebMapSessionProvider>
     </ToastProvider>
@@ -249,14 +227,6 @@ function Explorer({
   title,
   subtitle,
   logo,
-  bookmarks,
-  tools,
-  headerActions,
-  layerChoices,
-  syncUrl,
-  embedUrl,
-  hoverInfo,
-  extraTools,
   links,
   newMapHref,
   portalHref,
@@ -264,75 +234,15 @@ function Explorer({
   mapTab,
   notificationsHref,
   settingsHref,
-}: Omit<CatalogExplorerAppProps, "catalogUrl" | "initialVisible" | "extraTools"> & { syncUrl: boolean; hoverInfo: boolean; extraTools: ActionItem[] }) {
-  const t = useT();
-  const { catalog, status } = usePortolan();
+  syncUrl,
+  ...map
+}: Pick<
+  CatalogExplorerAppProps,
+  "title" | "subtitle" | "logo" | "links" | "newMapHref" | "portalHref" | "home" | "mapTab" | "notificationsHref" | "settingsHref"
+> &
+  Pick<MapWorkbenchProps, "bookmarks" | "tools" | "headerActions" | "layerChoices" | "syncUrl" | "embedUrl" | "hoverInfo" | "extraTools">) {
   const session = useWebMapSession();
-  const who = useOptionalPortal();
-  const siteMap = useSiteFeatured()?.map;
-  // In a map viewer the open map decides layers, tools and bookmarks; the catalog's "regolith:viewer" doesn't.
-  const config = session ? { header: viewerConfig(catalog).header, tools: session.saved.tools, bookmarks: session.saved.bookmarks } : viewerConfig(catalog);
-  const header = { export: true, share: true, ...config.header, ...headerActions };
-  const choices = session ? session.layers : (layerChoices ?? config.layers);
-  const panels: Record<ViewerTool, ActionItem> = {
-    catalog: { id: "catalog", label: t("item.data"), icon: ListTree, content: <CatalogBrowser showTitle={false} headingLevel={2} /> },
-    legend: { id: "legend", label: t("legend.label"), icon: LayoutList, content: <Legend /> },
-    layers: { id: "layers", label: t("layers.label"), icon: Layers, content: session ? <MapLayersPanel /> : <LayerList choices={choices} /> },
-    details: { id: "details", label: t("item.details"), icon: Info, content: <LayerDetails /> },
-    filter: { id: "filter", label: t("app.filter"), icon: Filter, content: <FeatureFilter /> },
-    downloads: { id: "downloads", label: t("app.downloads"), icon: Download, content: <DownloadPanel /> },
-    bookmarks: { id: "bookmarks", label: t("app.bookmarks"), icon: Bookmark, content: <Bookmarks bookmarks={config.bookmarks ?? bookmarks} /> },
-    basemap: { id: "basemap", label: t("basemap.label"), icon: MapIcon, content: <BasemapGallery /> },
-    measure: { id: "measure", label: t("measure.label"), icon: Ruler, content: <Measure key={siteMap?.units ?? "metric"} units={siteMap?.units} /> },
-  };
-  // A map's own tool list wins in a map viewer; elsewhere the app's props win over the catalog.
-  // A map viewer opens on the map's own layers, with "Add data" there; the whole catalog isn't on show.
-  const chosen = (session ? (config.tools ?? tools ?? VIEWER_TOOLS_DEFAULT) : (tools ?? config.tools)) ?? ALL_TOOLS;
   const mapHome = newMapHref ?? (typeof location === "undefined" ? undefined : webMapPageUrl(null).split("#")[0]);
-  // Grouped as the bar shows them (map panels, tools, then Download and Save pinned to the bottom); a catalog's own order
-  // is kept inside each group.
-  const grouped = [...chosen]
-    .sort((a, b) => GROUP_RANK[TOOL_GROUP[a]] - GROUP_RANK[TOOL_GROUP[b]])
-    .map((t): ActionItem => ({ ...panels[t], group: TOOL_GROUP[t], end: TOOL_GROUP[t] === "end" }));
-  // Share (a link to this view, the map as an image, embed code) is a tool like the others, so the header carries only
-  // what belongs to the site: its name, the language and the person.
-  const shareLink = syncUrl && header.share;
-  const share: ActionItem[] =
-    header.export || shareLink || embedUrl
-      ? [
-          {
-            id: "share",
-            label: t("app.share"),
-            icon: Share2,
-            content: <SharePanel link={shareLink} image={header.export} embedUrl={embedUrl} />,
-            group: "end",
-            end: true,
-          },
-        ]
-      : [];
-  // Save is for people who may save: a map of their own, or a new one. Nobody else is shown a tool they can't use.
-  const save: ActionItem[] =
-    session && (session.canSave || session.canCreate)
-      ? [{ id: "save", label: t("form.save"), icon: Save, content: <WebMapSavePanel newMapHref={mapHome} />, group: "end", end: true }]
-      : [];
-  const items = [...grouped.filter((i) => !i.end), ...extraTools, ...grouped.filter((i) => i.end), ...share, ...save];
-  // Five tabs fit a phone, so short sets skip the More menu.
-  // Wait for the catalog before drawing the bar, so a catalog that trims the tools never flashes the full set; the key
-  // re-opens the first panel if the set changes.
-  // Meanwhile a placeholder keeps the bar's (and the first panel's) place, so the map doesn't shift when it arrives.
-  // A map viewer also waits to know who is looking, since that decides whether Save is in the bar.
-  const bar =
-    (status === "loading" && !tools) || session?.status === "loading" || (session && who && who.self === undefined) ? (
-      <ActionPanelsPlaceholder />
-    ) : (
-      <ActionPanels
-        key={items.map((i) => i.id).join()}
-        items={items}
-        label={t("app.mapTools")}
-        primary={items.length <= 5 ? items.length : 3}
-        // Phones start with every panel closed (ActionPanels' own default); wide screens open the first panel, Layers.
-      />
-    );
   const here = typeof location === "undefined" ? "./" : location.pathname + location.search;
   // The Map tab is the open workspace. This page is it, unless a saved map is open: then the tab leads to a new map
   // and isn't marked, because a saved map is its author's, not the workspace.
@@ -347,10 +257,18 @@ function Explorer({
     current: savedMap ? null : "map",
     links,
   });
-  // URL state is restored after the map opens, so a shared link's view and layers win over the map's own.
-  const urlSync = syncUrl && (!session || session.status === "ready") ? <UrlStateSync /> : null;
+  const browser = typeof location !== "undefined";
+  // A link to a saved map opens it to look at, also when it is copied from the workspace.
+  const mapId = session?.id ?? null;
+  const viewOnly = !!session?.viewOnly;
   return (
-    <Shell
+    <MapWorkbench
+      {...map}
+      syncUrl={syncUrl}
+      newMapHref={mapHome}
+      viewHref={browser && mapId ? webMapPageUrl(mapId).split("#")[0] : undefined}
+      shareUrl={browser && mapId && !viewOnly ? () => new URL(webMapPageUrl(mapId), location.href).href : undefined}
+      workspaceHref={browser && mapId ? webMapPageUrl(mapId, true).split("#")[0] : undefined}
       header={
         links || portalHref !== undefined ? (
           <SiteBar
@@ -370,33 +288,6 @@ function Explorer({
           <AppHeader title={title} subtitle={subtitle} logo={logo} actions={session ? <WebMapTitle /> : undefined} />
         )
       }
-      start={bar}
-      bottom={<CatalogTimeSlider />}
-    >
-      {/* Outside the map, which renders its children only once the basemap has loaded: links restore layers at once. */}
-      {urlSync}
-      <Map label={t("app.catalogMap")}>
-        <CatalogLayers />
-        <FeatureInfo />
-        <MapLoading />
-        {hoverInfo ? <HoverInfo /> : null}
-        <MapOverlay position="bottom-right" card={false}>
-          <Coordinates />
-        </MapOverlay>
-        {session && (session.status === "missing" || session.status === "error") ? (
-          <MapOverlay position="top-left">
-            <Notice kind={session.status === "error" ? "error" : "warning"} title={session.status === "error" ? t("app.mapOpenFailed") : t("app.mapNotFound")}>
-              <p>{session.status === "error" ? session.error : t("app.mapNotFoundText")}</p>
-            </Notice>
-          </MapOverlay>
-        ) : session && session.missing.length && session.canSave ? (
-          <MapOverlay position="top-left">
-            <Notice kind="warning" title={t("app.layersMissing", { n: session.missing.length })}>
-              <p>{t("app.theCatalogNoLonger")}</p>
-            </Notice>
-          </MapOverlay>
-        ) : null}
-      </Map>
-    </Shell>
+    />
   );
 }

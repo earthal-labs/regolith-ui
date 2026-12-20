@@ -37,7 +37,7 @@ const viewports = [
 ];
 // Stories that are a whole app filling the screen: these must never scroll as a page.
 const fullScreen =
-  /^(templates-(catalogexplorerapp--catalog-explorer|dataviewerapp|timeviewerapp|dashboardapp)|map-time--(explorer|simple|catalog-chosen|days)|map-animated-and-wind-layers--(national|wind)|web-maps--(map-viewer|new-map)|portal-site-and-organization--map-with-site-bar|layout-shell)/;
+  /^(templates-(catalogexplorerapp--catalog-explorer|dataviewerapp|timeviewerapp|dashboardapp)|map-time--(explorer|simple|catalog-chosen|days)|map-animated-and-wind-layers--(national|wind)|web-maps--(map-viewer|new-map|view-only)|templates-catalogportalapp--portal-dataset-view|portal-site-and-organization--map-with-site-bar|layout-shell)/;
 
 /** Runs in the page; returns problems as strings. */
 function inspect({ full, touch }) {

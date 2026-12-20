@@ -6,6 +6,54 @@ All notable changes to this project are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.83.0] - 2026-12-20
+
+One view-only map for a saved web map and for a dataset on its own. A web map is its author's: people open it to look
+at, with the layers, styles, view and tools the author chose, and go to the Map workspace to change it or to explore a
+copy.
+
+### Changed
+
+- **A saved web map opens view-only.** `CatalogExplorerApp` with `?webmap=<id>` (or the `webMap` prop) shows the map as
+  its author left it: its layers, names, styles, basemap and view, the tools the map lists (`tools`; the legend first
+  when it lists none), and Share. Layers can be switched off, seen through and zoomed to; there is no Add data, rename,
+  restyle, remove or Save, switching a layer is never an "unsaved change", and leaving never asks. Until now the map
+  opened in the workspace for everyone, with every editing tool but Save.
+- **Edit and Open in Map lead to the workspace.** A view-only map ends its tool bar with Edit, for people who may save
+  the map, or Open in Map, for everyone else, who get a copy to explore. Both go to `?webmap=<id>&edit=1` (the new
+  `edit` prop does the same). A new map, and a map just saved from the workspace, are in the workspace as before.
+- In the workspace every tool is offered. A map's `tools` list is what its author chose for the people who look at it,
+  and no longer trims the workspace the map is made in.
+- **The portal's own map page is the same view-only map**, for a web map (without `mapViewerHref`) and for a dataset's
+  "View". It had no tools: layers, a legend and the time slider. It now has the legend, layers, basemap, bookmarks,
+  filter, measure, details, downloads and Share (or the tools the catalog's `"regolith:viewer".tools` lists), the
+  site's tabs in its bar, and, with `mapHref`, **Open in Map**: the site's map page with that dataset switched on, at
+  the view the visitor had.
+- A web map without a saved view fits its layers at once when it opens, instead of flying there.
+
+### Added
+
+- `WebMapSessionProvider` takes `viewOnly`, and `map`: a web map document to open as given, for a map that isn't saved
+  anywhere. `useWebMapSession().viewOnly` says which mode the map is in.
+- `LayerList` takes `rename={false}` and `reorder={false}`, for a list people only look through.
+- An `ActionBar` item can be a link (`href`) instead of a button.
+- `SharePanel` takes `linkUrl` and `ShareButton` takes `url`: the address to copy, when it isn't the page's own. The
+  workspace uses it so a copied link always opens the map view-only.
+- `WebMapSavePanel` takes `viewHref` and offers "View map", the saved map as the people it is shared with see it.
+- `webMapPageUrl(id, edit)` writes the workspace address with `edit`.
+- `zoomToBBox` takes `animate: false`.
+
+### Fixed
+
+- A web map opened on the portal's own map page ignored its saved view: the page's address (`#map=<id>`) was read as a
+  link's view. Only `#map=zoom/lat/lng` is one.
+
+### Updating
+
+- A link to a saved map (`?webmap=<id>`) now opens it view-only. Nothing needs changing; add `&edit=1` only where a
+  link should open the workspace.
+- An app that passes `webMap` and expects the workspace passes `edit` too.
+
 ## [0.82.0] - 2026-12-20
 
 ### Added

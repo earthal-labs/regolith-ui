@@ -14,6 +14,25 @@ const webMaps = useMemo(() => createHttpWebMaps({ baseUrl: "/api/maps", fetch: a
 <CatalogPortalApp catalogUrl={url} webMaps={webMaps} portal={portal} mapViewerHref={(id) => `./?webmap=${encodeURIComponent(id)}`} />;
 ```
 
+## Looking at a map, changing a map
+
+The map viewer has two modes, and the page address chooses:
+
+| Address                 | Mode      | What people get                                                                                                                                                                           |
+| ----------------------- | --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `?webmap=<id>`          | View-only | The map as its author left it: layers, names, styles, basemap, view and the `tools` the map lists. Layers can be switched off and seen through; nothing adds, removes or saves            |
+| `?webmap=<id>&edit=1`   | Workspace | Every tool, Add data, rename, restyle, remove, and Save for people who may save. Someone who may not save over the map works on a copy: Save as, where they may create maps, else nothing |
+| no `webmap` (a new map) | Workspace | An empty map to build                                                                                                                                                                     |
+
+A view-only map has one way into the workspace, at the end of its tool bar: **Edit** for people who may save the map
+(`canEdit`), **Open in Map** for everyone else. In the workspace, the Save panel's **View map** leads back, and Share's
+link is always the view-only address, so a link someone passes on opens the map as its author meant it.
+
+The props `webMap` and `edit` on `CatalogExplorerApp` do the same as the address. A new map saved from the workspace
+stays in the workspace.
+
+The portal's own map page (no `mapViewerHref`) shows a web map, and a dataset on its own, in the same view-only map.
+
 ## The document
 
 ```json
@@ -34,6 +53,9 @@ const webMaps = useMemo(() => createHttpWebMaps({ baseUrl: "/api/maps", fetch: a
 }
 ```
 
+- `tools` are the tool panels people get when they look at the map (view-only), in order: `legend`, `layers`,
+  `basemap`, `bookmarks`, `filter`, `measure`, `details`, `downloads`. Absent: all of them, the legend first. The
+  workspace always has every tool, since they are what a map is made with.
 - `layers` are bottom first. `visible` defaults to true, `opacity` to 1, `title` to the collection's title and
   `symbology` to the collection's own (the Symbology panel's JSON, see `regolith:symbology` in
   [catalog-conventions.md](catalog-conventions.md)).

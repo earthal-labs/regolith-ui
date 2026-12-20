@@ -9,6 +9,7 @@ import { catalogWebMaps, checkWebMap, isWebMap, newWebMap, type WebMap, type Web
 import { EXTERNAL_FIELD, isExternal, usePortolan, type PortolanContextValue } from "../context/PortolanContext";
 import { useOptionalPortal } from "../portal/PortalContext";
 import { reconcileOrder } from "../tools/layerOrder";
+import { parseHash } from "../tools/ShareLink";
 import { useT } from "../i18n/I18n";
 import { resolveBasemapStyle, useBasemaps } from "../basemaps/BasemapContext";
 
@@ -34,6 +35,8 @@ export interface WebMapSession {
   canSave: boolean;
   /** Saving a new map is allowed. */
   canCreate: boolean;
+  /** The map is open to look at, not to change: its author's layers, styles and view, and nothing to save. */
+  viewOnly: boolean;
   /** Take a layer out of the map. */
   remove: (collectionId: string) => void;
   /** The map as it is now, as a document. */
@@ -98,6 +101,13 @@ function unionBBox(boxes: BBox[]): BBox | undefined {
 export interface WebMapSessionProviderProps {
   /** The map to open. Without it, a new, empty map. */
   id?: string | null;
+  /** A map that isn't saved anywhere, opened as it is given instead of looking one up by `id`: a dataset on its own, say. */
+  map?: WebMap;
+  /**
+   * Open the map to look at, not to change: switching a layer off is not an unsaved change, and leaving never asks.
+   * The app leaves out what changes a map (Add data, remove, Save). Default false.
+   */
+  viewOnly?: boolean;
   /** Called after a save, with the saved record: e.g. put its id in the URL. */
   onSaved?: (record: WebMapRecord, created: boolean) => void;
   /** The map app; any part of it can then use the open web map. */
@@ -105,7 +115,7 @@ export interface WebMapSessionProviderProps {
 }
 
 /** Opens a web map into the provider's state and keeps track of it. Put it inside a PortolanProvider. */
-export function WebMapSessionProvider({ id = null, onSaved, children }: WebMapSessionProviderProps) {
+export function WebMapSessionProvider({ id = null, map: given, viewOnly = false, onSaved, children }: WebMapSessionProviderProps) {
   const ctx = usePortolan();
   const portal = useOptionalPortal();
   const t = useT();
@@ -116,6 +126,10 @@ export function WebMapSessionProvider({ id = null, onSaved, children }: WebMapSe
   basemapsRef.current = basemaps;
   ctxRef.current = ctx;
   const [openId, setOpenId] = useState<string | null>(id);
+  // A document given by the app is opened again only when what it says changes, not each time the app renders.
+  const givenKey = given ? JSON.stringify(given) : null;
+  const givenRef = useRef(given);
+  givenRef.current = given;
   const [record, setRecord] = useState<WebMapRecord | null>(null);
   const [saved, setSaved] = useState<WebMap>(() => newWebMap());
   const [layers, setLayers] = useState<string[]>([]);
@@ -164,8 +178,8 @@ export function WebMapSessionProvider({ id = null, onSaved, children }: WebMapSe
     else if (doc.basemap !== undefined) c.setBasemap(doc.basemap);
     setLayers(ids);
     const boxes = usable.map((l) => c.getCollection(l.collection)?.bbox).filter((b): b is BBox => !!b);
-    // A link with a view in its URL (#map=…) opens there instead.
-    const linked = typeof location !== "undefined" && /(^#|&)map=/.test(location.hash);
+    // A link with a view in its URL (#map=zoom/lat/lng) opens there instead. A portal's "#map=<id>" is a page, not a view.
+    const linked = typeof location !== "undefined" && parseHash(location.hash).zoom !== undefined;
     pendingView.current = linked ? null : doc.view ? { view: doc.view } : { bbox: unionBBox(boxes) };
     // The baseline is read once the provider has these values (next render), so "unsaved changes" starts clear.
     settle.current = true;
@@ -176,6 +190,14 @@ export function WebMapSessionProvider({ id = null, onSaved, children }: WebMapSe
   useEffect(() => {
     if (catalogStatus !== "ready") return;
     let live = true;
+    const own = givenKey ? (checkWebMap(givenRef.current) as { map?: WebMap }).map : undefined;
+    if (own) {
+      setRecord(null);
+      setSaved(own);
+      apply(own);
+      setStatus("ready");
+      return;
+    }
     if (!openId) {
       const blank = newWebMap();
       setRecord(null);
@@ -216,7 +238,7 @@ export function WebMapSessionProvider({ id = null, onSaved, children }: WebMapSe
     };
     // The catalog object changes on refresh; a refresh must not reopen the map over someone's edits.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [openId, catalogStatus, webMaps, apply]);
+  }, [openId, givenKey, catalogStatus, webMaps, apply]);
 
   useEffect(() => {
     if (!pending) return;
@@ -231,7 +253,7 @@ export function WebMapSessionProvider({ id = null, onSaved, children }: WebMapSe
     if (!map || !p || status !== "ready") return;
     pendingView.current = null;
     if (p.view) map.jumpTo({ center: p.view.center, zoom: p.view.zoom, bearing: p.view.bearing ?? 0, pitch: p.view.pitch ?? 0 });
-    else if (p.bbox) zoomToBBox(map, p.bbox, { padding: 40 });
+    else if (p.bbox) zoomToBBox(map, p.bbox, { padding: 40, animate: false });
   }, [map, status, saved]);
 
   // Layers switched on from the catalog join the map.
@@ -251,7 +273,8 @@ export function WebMapSessionProvider({ id = null, onSaved, children }: WebMapSe
     settle.current = false;
     setBaseline(key);
   }, [key, status, applied]);
-  const dirty = status === "ready" && baseline !== null && key !== baseline;
+  // A map open to look at has nothing to save, whatever the visitor switches on or off.
+  const dirty = !viewOnly && status === "ready" && baseline !== null && key !== baseline;
 
   // Leaving with unsaved changes asks first.
   useEffect(() => {
@@ -336,12 +359,13 @@ export function WebMapSessionProvider({ id = null, onSaved, children }: WebMapSe
       dirty,
       canSave,
       canCreate,
+      viewOnly,
       remove,
       snapshot,
       save,
       saveAs,
     }),
-    [record, saved, layers, status, error, missing, dirty, canSave, canCreate, remove, snapshot, save, saveAs],
+    [record, saved, layers, status, error, missing, dirty, canSave, canCreate, viewOnly, remove, snapshot, save, saveAs],
   );
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;
 }

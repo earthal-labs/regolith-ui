@@ -55,6 +55,28 @@ export const PortalItemPage: Story = {
 };
 
 /**
+ * A dataset's "View": the dataset on its own in the view-only map, with the tools to look at it. With a map page
+ * (`mapHref`), Open in Map takes it into the Map workspace as a layer.
+ */
+export const PortalDatasetView: Story = {
+  name: "Portal: a dataset's View",
+  // The portal's own address for a dataset's map page.
+  loaders: [
+    async () => {
+      history.replaceState(null, "", `${location.pathname}${location.search}#map=${encodeURIComponent("boundaries/boston-open-space")}`);
+      return {};
+    },
+  ],
+  render: () => (
+    <CatalogPortalApp
+      catalogUrl={CATALOG_URL}
+      subtitle="Open data portal"
+      mapHref="./iframe.html?id=templates-catalogexplorerapp--catalog-explorer&viewMode=story"
+    />
+  ),
+};
+
+/**
  * The portal with sign-in. Boston Open Space is restricted to "staff": signed out, it isn't listed, counted or
  * found at all; "Sign in" (a demo adapter here, Clerk or similar in an app) brings it in, marked "Restricted".
  * Real protection happens on the server, which should also leave it out of the catalog it sends.

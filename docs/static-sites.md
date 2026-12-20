@@ -60,8 +60,9 @@ be https, a path on the site, or a small `data:` image.
 
 ## A map page of its own
 
-The portal opens each dataset on its own map. For one map where people put any of the catalog's layers together, with
-the Data panel and the map tools, add a second page that renders `CatalogExplorerApp`. In the starter:
+The portal opens each dataset on its own map, view-only: the dataset with the tools to look at it (legend, layers,
+basemap, filter, measure, details, downloads, share). For one map where people put any of the catalog's layers
+together, with the Data panel and the map tools, add a second page that renders `CatalogExplorerApp`. In the starter:
 
 1. Copy `index.html` to `map.html`, and point its script at `/src/map.tsx`.
 2. Add `src/map.tsx`. `./setup` brings the stylesheet and MapLibre's worker, which every page needs once:
@@ -80,6 +81,9 @@ the Data panel and the map tools, add a second page that renders `CatalogExplore
 
 Both pages then share one bar: the site's name, Catalog, Map and your `links`. `mapTab={false}` on both leaves the
 Map tab out; the map page still works, reached by its address or a link of your own.
+
+With `mapHref`, a dataset's own map has **Open in Map**: the map page opens with that dataset switched on, where the
+visitor was looking.
 
 ## Hosting
 

@@ -108,7 +108,8 @@ Ids are collection ids. Unknown values are dropped, never thrown. The app's prop
 ## `regolith:webmaps`
 
 On the root catalog.json: a list of web map documents, each with an `id` that no collection uses. They are listed beside
-the datasets as items of kind "Map", and a map viewer opens one with `?webmap=<id>`. The document is described in
+the datasets as items of kind "Map", and a map viewer opens one to look at with `?webmap=<id>` (view-only, with Open
+in Map for a copy to explore). The document is described in
 [webmap-api.md](webmap-api.md). [`src/catalog/webmap.ts`] (`catalogWebMaps`)
 
 ```json
