@@ -7,7 +7,7 @@ that reads each field is named in brackets.
 
 | Field                                                   | Where                 | What it does                                                         |
 | ------------------------------------------------------- | --------------------- | -------------------------------------------------------------------- |
-| [`regolith:viewer`](#regolithviewer)                    | root `catalog.json`   | How the stock explorer opens: layers, tools, header, bookmarks       |
+| [`regolith:viewer`](#regolithviewer)                    | root `catalog.json`   | How the stock explorer opens: layers, tools, bookmarks, start view   |
 | [`regolith:webmaps`](#regolithwebmaps)                  | root `catalog.json`   | Web maps the catalog publishes: layers, styles, view, basemap        |
 | [`regolith:join`](#regolithjoin)                        | collection            | Colour fixed boundaries from a table that changes (forecasts, years) |
 | [`regolith:animate`](#regolithanimate-and-regolithzoom) | collection            | Play a series of small single-band COGs as a smooth loop             |
@@ -73,7 +73,8 @@ code. [`src/catalog/viewer.ts`]
   "layers": ["grid/temp_f-hourly", "forecast/counties", "forecast/tracts"],
   "tools": ["layers", "legend", "bookmarks"],
   "header": { "export": false, "share": false },
-  "bookmarks": [{ "name": "Austin", "bbox": [-97.94, 30.13, -97.56, 30.52] }]
+  "bookmarks": [{ "name": "Austin", "bbox": [-97.94, 30.13, -97.56, 30.52] }],
+  "view": { "bookmark": "Austin" }
 }
 ```
 
@@ -81,8 +82,12 @@ code. [`src/catalog/viewer.ts`]
 - `layers`: the collections people can switch on and off in the Layers panel, for apps without the Data panel.
 - `tools`: the action-bar panels, in order, from `catalog` (the Data panel), `legend`, `layers`, `details`, `filter`,
   `downloads`, `bookmarks`, `basemap` and `measure`.
-- `header`: set `export` or `share` to `false` to hide those buttons.
+- `header`: set `export` (download the map as an image) or `share` (copy a link to this view) to `false` to leave it
+  out of the Share tool.
 - `bookmarks`: fixed places in the Bookmarks panel, as `[west, south, east, north]`.
+- `view`: where maps open. One of `{ "bookmark": "Austin" }` (a bookmark above, by name), `{ "bbox": [...] }` (west,
+  south, east, north) or `{ "center": [longitude, latitude], "zoom": 7 }`. Without it maps open on North America.
+  Every map in the app reads it, unless it has its own place (a dataset's extent, a saved map's view, a link's view).
 - `basemaps`: for a site with no backend, the basemaps people can pick, the one maps open on, and whether public
   basemaps are offered at all. See [basemaps.md](basemaps.md).
 
@@ -98,7 +103,7 @@ code. [`src/catalog/viewer.ts`]
   defaults), the same JSON a Regolith deploy keeps on Organization > Site. See [static-sites.md](static-sites.md).
 
 Ids are collection ids. Unknown values are dropped, never thrown. The app's props win over the catalog (`initialVisible`,
-`tools`, `layerChoices`, `headerActions`, `bookmarks`, `basemapSettings`), and a shared link with layers in its URL wins over `visible`.
+`tools`, `layerChoices`, `headerActions`, `bookmarks`, `view`, `basemapSettings`), and a shared link with layers in its URL wins over `visible`.
 
 ## `regolith:webmaps`
 

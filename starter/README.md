@@ -12,7 +12,8 @@ charts, and a map, with no backend.
 
 Name, logo, Home, featured datasets, footer links, a banner and map defaults go in `SITE` in `src/config.ts`, or in
 the catalog's `"regolith:viewer".site`. The fields are in the library's
-[static sites guide](https://github.com/earthal-labs/regolith-ui/blob/main/docs/static-sites.md).
+[static sites guide](https://github.com/earthal-labs/regolith-ui/blob/main/docs/static-sites.md), which also shows
+how to add a map page with every layer.
 
 ## Publish on GitHub Pages
 

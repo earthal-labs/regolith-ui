@@ -19,6 +19,10 @@ export const BLANK_STYLE: StyleSpecification = {
   layers: [{ id: "background", type: "background", paint: { "background-color": "#eef1f5" } }],
 };
 
+/** Where a map opens when nothing says otherwise. */
+const FALLBACK_CENTER: [number, number] = [-98, 39];
+const FALLBACK_ZOOM = 3;
+
 export interface MapProps {
   /**
    * Basemap style URL or object; `null` for none. Default: the app's default basemap (`BasemapProvider`), else
@@ -27,11 +31,14 @@ export interface MapProps {
    * Changing it after mount is not supported in v0.
    */
   basemap?: string | StyleSpecification | null;
-  /** Where the map opens, as [longitude, latitude]. Default [-98, 39]. `bounds` wins when given. */
+  /**
+   * Where the map opens, as [longitude, latitude]. Default: the app's start view (the provider's `view`, the catalog's
+   * `"regolith:viewer".view` or the site's own area), else [-98, 39]. `bounds` wins when given.
+   */
   center?: LngLatLike;
-  /** The opening zoom. Default 3. */
+  /** The opening zoom. Default: the app's start view, else 3. */
   zoom?: number;
-  /** Fit to these bounds at start; takes precedence over center/zoom. */
+  /** Fit to these bounds at start; takes precedence over center/zoom and the app's start view. */
   bounds?: BBox;
   /** Accessible name for the map region. */
   label?: string;
@@ -62,21 +69,15 @@ function readBounds(map: maplibregl.Map): BBox {
 }
 
 /** A MapLibre map wired to the surrounding `<PortolanProvider>`. */
-export function Map({
-  basemap: basemapProp,
-  center = [-98, 39],
-  zoom = 3,
-  bounds,
-  label: labelGiven,
-  className,
-  style,
-  options,
-  controls = {},
-  onLoad,
-  children,
-}: MapProps) {
+export function Map({ basemap: basemapProp, center, zoom, bounds, label: labelGiven, className, style, options, controls = {}, onLoad, children }: MapProps) {
   const container = useRef<HTMLDivElement>(null);
-  const { setMap, setViewBBox, transformRequest: requestHook, basemap: chosenBasemap, setBasemap, map: liveMap, catalog } = usePortolan();
+  const { setMap, setViewBBox, transformRequest: requestHook, basemap: chosenBasemap, setBasemap, map: liveMap, catalog, startView } = usePortolan();
+  // The app's start view applies to a map that was given no place of its own.
+  const placed = bounds !== undefined || center !== undefined || zoom !== undefined;
+  const startViewRef = useRef(startView);
+  startViewRef.current = startView;
+  // Set while the map sits on the built-in fallback view, so a start view that arrives later can still move it.
+  const fallbackView = useRef<{ lng: number; lat: number; zoom: number } | null>(null);
   const setting = useBasemaps();
   const transformRequest = setting ? setting.guard(requestHook) : requestHook;
   const settingReady = setting?.ready ?? true;
@@ -102,17 +103,20 @@ export function Map({
         (e: unknown) => console.warn("[regolith-ui] basemap failed to load; using a blank background.", e),
       );
     }
+    const view = placed ? undefined : startViewRef.current;
+    const fit = bounds ?? view?.bbox;
     const map = new maplibregl.Map({
       container: container.current,
       style: start ?? BLANK_STYLE,
-      center,
-      zoom,
-      ...(bounds ? { bounds: bounds as [number, number, number, number], fitBoundsOptions: { padding: 24 } } : {}),
+      center: center ?? view?.center ?? FALLBACK_CENTER,
+      zoom: zoom ?? view?.zoom ?? FALLBACK_ZOOM,
+      ...(fit ? { bounds: fit as [number, number, number, number], fitBoundsOptions: { padding: 24 } } : {}),
       transformRequest,
       attributionControl: { compact: true },
       locale: mapLocale(t),
       ...options,
     });
+    fallbackView.current = placed || view ? null : { lng: map.getCenter().lng, lat: map.getCenter().lat, zoom: map.getZoom() };
     // Each style (the first, and every basemap swap) gets its place names in the reader's language.
     map.on("style.load", () => {
       forgetBasemapLabels(map);
@@ -172,6 +176,26 @@ export function Map({
     // The map is created once (when the basemap setting is known); later prop changes are applied by the effects below.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [settingReady]);
+
+  // A start view that arrives after the map (a catalog still loading when the map opened) moves it once, without
+  // animation, unless a link, a saved map or a person has already moved it.
+  useEffect(() => {
+    const was = fallbackView.current;
+    if (!liveMap || !startView || !was) return;
+    fallbackView.current = null;
+    const at = liveMap.getCenter();
+    if (Math.abs(at.lng - was.lng) > 1e-6 || Math.abs(at.lat - was.lat) > 1e-6 || Math.abs(liveMap.getZoom() - was.zoom) > 1e-6) return;
+    if (startView.bbox) {
+      const [w, s, e, n] = startView.bbox;
+      liveMap.fitBounds(
+        [
+          [w, s],
+          [e, n],
+        ],
+        { padding: 24, animate: false },
+      );
+    } else liveMap.jumpTo({ center: startView.center, zoom: startView.zoom });
+  }, [liveMap, startView]);
 
   // A language change relabels the open map: its buttons and its place names.
   useEffect(() => {

@@ -217,6 +217,8 @@ export { ShareButton, UrlStateSync, parseHash, formatHash } from "./tools/ShareL
 export type { ShareButtonProps } from "./tools/ShareLink";
 export { EmbedButton } from "./tools/EmbedButton";
 export type { EmbedButtonProps } from "./tools/EmbedButton";
+export { SharePanel } from "./tools/SharePanel";
+export type { SharePanelProps } from "./tools/SharePanel";
 export { embedUrl, embedSnippet, parseEmbedHash } from "./tools/embed";
 export type { EmbedState, EmbedSnippetOptions } from "./tools/embed";
 export { DownloadPanel } from "./components/DownloadPanel";

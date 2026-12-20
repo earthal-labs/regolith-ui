@@ -981,6 +981,7 @@ const messages: Messages = {
   "shell.panels": "Panneaux",
   "site.accountOf": "Compte\u00a0: {name}",
   "site.catalog": "Catalogue",
+  "site.menu": "Menu",
   "site.myContent": "Mes contenus",
   "site.notifications": "Notifications",
   "site.organization": "Organisation",

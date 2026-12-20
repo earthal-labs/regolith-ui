@@ -967,6 +967,7 @@ export const en = {
   "shell.panels": "Panels",
   "site.accountOf": "Account: {name}",
   "site.catalog": "Catalog",
+  "site.menu": "Menu",
   "site.myContent": "My content",
   "site.notifications": "Notifications",
   "site.organization": "Organization",

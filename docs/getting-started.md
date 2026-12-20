@@ -8,7 +8,7 @@ the package's `prepare` script, which builds it on install:
 ```json
 {
   "dependencies": {
-    "@earthal-labs/regolith-ui": "git+https://github.com/earthal-labs/regolith-ui.git#v0.80.1",
+    "@earthal-labs/regolith-ui": "git+https://github.com/earthal-labs/regolith-ui.git#v0.81.0",
     "maplibre-gl": "^6",
     "react": "^19",
     "react-dom": "^19"
@@ -33,6 +33,9 @@ import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
 
 setWorkerUrl(workerUrl);
 ```
+
+A site with more than one page needs this on each: keep it in one module that every page's entry imports first, as
+the starter's `src/setup.ts` does.
 
 The full-page templates fill the window: give the page no margin (`body { margin: 0 }`), or the browser's default
 8 px shows as a white edge around them.

@@ -6,6 +6,41 @@ All notable changes to this project are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.81.0] - 2026-12-20
+
+### Added
+
+- A start view, so maps no longer open on North America unless nothing says otherwise: `"regolith:viewer".view` on
+  the root catalog, or the templates' and `PortolanProvider`'s `view` prop, as `{ bookmark }` (one of the catalog's
+  bookmarks, by name), `{ bbox }` or `{ center, zoom }`. Every map in the app reads it. A map's own `bounds`,
+  `center` or `zoom`, a link's view and a saved map's view still win. `resolveStartView` and the `StartView` type
+  are exported.
+- `SharePanel`: copy a link to this view, download the map as an image, and embed code, as one panel.
+- [docs/static-sites.md](docs/static-sites.md) has a recipe for a map page of its own, and the starter keeps what
+  every page needs (the stylesheet, MapLibre's worker) in `src/setup.ts`.
+
+### Changed
+
+- The Map tab is back: a site with a map page (`mapHref`) has a Map tab after Catalog, on the portal, the map page
+  and pages of your own (`SitePage`, `useSiteNav`). It had been gone since v0.22.0. The map page (`CatalogExplorerApp`
+  with `portalHref`) now carries the same tabs as the portal, with Map marked; beside a saved map the tab leads to a
+  new map and isn't marked. `mapTab={false}` leaves the tab out, as before. If you added the map page to `links` to
+  get a tab, either keep that and set `mapTab={false}`, or drop it and set `mapHref`.
+- In a map viewer, Save is a tool only for people who may save (a map of their own, or a new one). A viewer or a
+  visitor no longer sees a Save tool that tells them to sign in or ask an administrator.
+- `CatalogExplorerApp`: export, share and embed moved out of the header into a Share tool in the action bar (inside
+  More on a phone), beside Downloads and Save. `headerActions` and `"regolith:viewer".header` now decide what that
+  tool offers; with nothing to offer it isn't drawn. The header keeps the site's name, the language and the person.
+- The site bar on a phone: a mark stands in for the site's name (the logo, or a home icon where the name is the link
+  Home), so the name is no longer cut off, and two or more tabs fold into a menu button at the start of the bar
+  instead of running off the screen. Screen readers still hear the name.
+- The area maps open on (Organization > Site > Maps, or a static site's `site.map.bbox`) now applies to every map in
+  the app, not only the explorer template, and without a visible jump when it is known before the map opens.
+
+### Fixed
+
+- A panel's title lines up with its close button: in the phone sheets (More, Basemap, Data) the title sat 6 px higher.
+
 ## [0.80.1] - 2026-12-18
 
 ### Fixed

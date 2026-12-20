@@ -48,8 +48,8 @@ export interface CatalogPortalAppProps extends AppBaseProps {
    */
   syncUrl?: boolean;
   /**
-   * More tabs in the portal's top bar, after "Catalog": other pages of your app, such as `{ label: "Map", href: "./" }`.
-   * Plain links, so they work without this app.
+   * More tabs in the portal's top bar, after Catalog and Map: other pages of your app, such as
+   * `{ label: "About", href: "./about.html" }`. Plain links, so they work without this app. For a map page, use `mapHref`.
    */
   links?: SiteLink[];
   /**
@@ -68,8 +68,13 @@ export interface CatalogPortalAppProps extends AppBaseProps {
    * in the page's More menu to people who may edit the dataset and add content.
    */
   updateHref?: (datasetId: string) => string;
-  /** Where the map (CatalogExplorerApp) is, e.g. "./". Not a tab any more: maps open from their item pages. */
+  /** Where the map (CatalogExplorerApp) is, e.g. "./map.html". The bar then has a Map tab that leads there. */
   mapHref?: string;
+  /**
+   * The Map tab, after Catalog, for a site with a map page (`mapHref`). Default true; `false` leaves it out (pass the
+   * same to the map and your own pages), for a site that lists the map page among its own `links`.
+   */
+  mapTab?: boolean;
   /**
    * Open on a Home page: a one-screen landing page an administrator designs (title, tagline, picture, featured
    * datasets), designed on the Organization page. The catalog moves to `#datasets`. Pass `home` to the map and your own pages too.
@@ -139,6 +144,7 @@ function Portal({
   addHref,
   updateHref,
   mapHref,
+  mapTab,
   home = false,
   homeDefaults: givenHomeDefaults,
   organizationSections,
@@ -159,6 +165,7 @@ function Portal({
   | "addHref"
   | "updateHref"
   | "mapHref"
+  | "mapTab"
   | "home"
   | "homeDefaults"
   | "organizationSections"
@@ -237,6 +244,7 @@ function Portal({
     portalHref: here,
     home,
     mapHref,
+    mapTab,
     notificationsHref,
     settingsHref,
     current: section,
@@ -434,6 +442,7 @@ export function CatalogPortalApp({
   addHref,
   updateHref,
   mapHref,
+  mapTab,
   home,
   homeDefaults,
   organizationSections,
@@ -457,6 +466,7 @@ export function CatalogPortalApp({
         addHref,
         updateHref,
         mapHref,
+        mapTab,
         home,
         homeDefaults,
         organizationSections,

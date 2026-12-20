@@ -976,6 +976,7 @@ const messages: Messages = {
   "shell.panels": "اللوحات",
   "site.accountOf": "الحساب: {name}",
   "site.catalog": "الكتالوج",
+  "site.menu": "القائمة",
   "site.myContent": "محتواي",
   "site.notifications": "الإشعارات",
   "site.organization": "المؤسسة",
