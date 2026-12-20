@@ -79,6 +79,63 @@ describe("site brand in the portal", () => {
     expect(document.documentElement.style.getPropertyValue("--rgl-accent")).toBe("#0f6f74");
   });
 
+  describe("the mark that stands in for the name on a phone", () => {
+    const LOGO = "data:image/svg+xml;base64,PHN2Zy8+";
+
+    /** A site bar whose portal answers only when `release` is called: a visit on a slow connection. */
+    async function heldBar(site: { name?: string; logo?: string }) {
+      const { SiteBar } = await import("../templates/AppFrame");
+      const { PortolanProvider } = await import("../context/PortolanContext");
+      const p = createMemoryPortal(seed("ada"));
+      await p.setFeatured({ items: [], groups: [], site });
+      p.signInAs(null);
+      let release: () => void = () => {};
+      const held = new Promise<void>((r) => (release = r));
+      const slow = {
+        ...p,
+        getFeatured: async () => {
+          await held;
+          return p.getFeatured();
+        },
+      };
+      render(
+        <PortolanProvider catalogUrl="https://x.test/catalog.json" fetch={fetchCatalog}>
+          <PortalProvider adapter={slow}>
+            <SiteBar title="Deploy name" links={[]} homeLink={{ href: "./" }} />
+          </PortalProvider>
+        </PortolanProvider>,
+      );
+      const bar = document.querySelector("header.rgl-portalbar")!;
+      return { bar, release: () => act(async () => release()) };
+    }
+
+    it("is never the Home icon first on a site with a logo: the icon waits for the portal's answer", async () => {
+      const { bar, release } = await heldBar({ name: "Our maps", logo: LOGO });
+      // A first visit: nothing says yet whether there is a logo. The icon's place is held, the icon isn't drawn.
+      expect(bar.querySelector(".rgl-portalbar__homeicon svg")).toBeNull();
+      expect(bar.querySelector(".rgl-portalbar__homeicon--pending")).not.toBeNull();
+      await release();
+      await waitFor(() => expect(bar.querySelector(".rgl-portalbar__logo img")?.getAttribute("src")).toBe(LOGO));
+      expect(bar.querySelector(".rgl-portalbar__homeicon")).toBeNull();
+    });
+
+    it("is the Home icon once the portal says the site has no logo", async () => {
+      const { bar, release } = await heldBar({ name: "Our maps" });
+      expect(bar.querySelector(".rgl-portalbar__homeicon svg")).toBeNull();
+      await release();
+      await waitFor(() => expect(bar.querySelector(".rgl-portalbar__homeicon svg")).not.toBeNull());
+      expect(bar.querySelector(".rgl-portalbar__homeicon--pending")).toBeNull();
+      expect(bar.querySelector(".rgl-portalbar__logo")).toBeNull();
+    });
+
+    it("is the logo at once on a later visit, before the portal answers", async () => {
+      localStorage.setItem("regolith:site-brand", JSON.stringify({ name: "Our maps", logo: LOGO }));
+      const { bar } = await heldBar({ name: "Our maps", logo: LOGO });
+      expect(bar.querySelector(".rgl-portalbar__logo img")?.getAttribute("src")).toBe(LOGO);
+      expect(bar.querySelector(".rgl-portalbar__homeicon")).toBeNull();
+    });
+  });
+
   it("Organization > Site saves the name and previews it on the page first", { timeout: 15_000 }, async () => {
     const { OrganizationPage } = await import("./organization");
     const { SiteBar } = await import("../templates/AppFrame");

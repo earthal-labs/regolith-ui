@@ -331,6 +331,14 @@
     inline-size: 2.5rem;
     block-size: 2.5rem;
   }
+  /* A first visit doesn't know yet whether the site has a logo: a quiet patch holds the mark's place until it does. */
+  .rgl-portalbar__homeicon--pending::before {
+    content: "";
+    inline-size: 1.75rem;
+    block-size: 1.75rem;
+    border-radius: var(--rgl-radius-sm);
+    background: var(--rgl-surface);
+  }
   .rgl-portalbar__brand--mark .rgl-portalbar__home {
     min-inline-size: 2.5rem;
     justify-content: center;
