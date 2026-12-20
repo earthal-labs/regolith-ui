@@ -18,10 +18,6 @@ concurrency:
   group: pages
   cancel-in-progress: true
 
-env:
-  # The Portolan reference catalog the map stories read, pinned so the gallery doesn't change under us.
-  PORTOLAN_SPEC_SHA: 8181e74b8810f73bc128107e600084326fce4bb4
-
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -33,15 +29,8 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - name: Fetch the Portolan reference catalog
-        run: |
-          git init -q "$RUNNER_TEMP/portolan-spec"
-          cd "$RUNNER_TEMP/portolan-spec"
-          git remote add origin https://github.com/portolan-sdi/portolan-spec.git
-          git sparse-checkout set examples/catalog/portolan-reference
-          git fetch -q --depth 1 --filter=blob:none origin "$PORTOLAN_SPEC_SHA"
-          git checkout -q FETCH_HEAD
-      - run: pnpm build-gallery "$RUNNER_TEMP/portolan-spec/examples/catalog/portolan-reference"
+      # Storybook with its demo catalogs, the same build the browser checks in CI run against.
+      - uses: ./.github/actions/gallery
       - run: pnpm --dir site install --frozen-lockfile
       - run: pnpm --dir site build
       - run: cp -r storybook-static site/dist/gallery

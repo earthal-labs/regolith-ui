@@ -92,8 +92,9 @@ pnpm check      # typecheck, lint, format, tests, build and size budget (what CI
 ```
 
 Browser checks (`pnpm smoke`, `pnpm layout`, `pnpm align`) run against a built gallery (`pnpm build-gallery`, then
-`node scripts/serve-static.mjs storybook-static 6006`) and need Playwright with Chromium. Every exported component and
-prop has a doc comment; after changing one, run `pnpm reference`.
+`node scripts/serve-static.mjs storybook-static 6006`) and need Playwright with Chromium. CI runs `smoke` and `layout`
+on the template stories (its `browser` jobs); run them on what you changed, in another language and theme too. Every
+exported component and prop has a doc comment; after changing one, run `pnpm reference`.
 
 ## Releasing
 

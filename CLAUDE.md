@@ -24,6 +24,8 @@ the tag. Never copy library code into another repository, and never put app-spec
 - Styles live in `src/styles/<area>.css` (tokens first), imported in order by `src/styles.css`. A component's rules go in
   its area's file, never in another component's.
 - `pnpm check` (typecheck, lint, format check, tests, build) is the single "is it OK?" command, and the CI job `check` runs it.
+  The CI jobs `browser` run `pnpm smoke` and `pnpm layout` on the template stories against the built gallery; they are
+  not required to merge, so look at them before you do.
 - Work on a branch and open a pull request; `main` is the only long-lived branch. Delete a branch once its PR has merged.
   `main` requires the `check` job; a thread may merge (or set auto-merge on) its own PR once that passes.
 - Releases: bump `version` and add its CHANGELOG section in the PR; after merge, the Release workflow tags the commit `vX.Y.Z` once
