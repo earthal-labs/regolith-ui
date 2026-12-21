@@ -717,6 +717,8 @@ const messages: Messages = {
   "portal.grade.partial": "قُيّم تلقائيًّا وفق خمسة جوانب من معايير تقييم كتالوج Portolan. أما الصدق والأمثلة والصياغة فتحتاج إلى مراجعة بشرية.",
   "portal.grade.partialWithChecks":
     "قُيّم وفق خمسة جوانب من معايير تقييم كتالوج Portolan، مع إدراج نتائج فحص الكتالوج تحت الجانب الذي تؤثر فيه كل نتيجة. أما الصدق والأمثلة والصياغة فتحتاج إلى مراجعة بشرية.",
+  "portal.grade.projectionUnlisted":
+    "{n, plural, one {ملف نقطي واحد لا يذكر إسقاطه} two {ملفان نقطيان لا يذكران إسقاطهما} few {# ملفات نقطية لا تذكر إسقاطها} many {# ملفًا نقطيًا لا يذكر إسقاطه} other {# ملف نقطي لا يذكر إسقاطه}}",
   "portal.grade.readmeMissing": "لا يوجد README في {n, plural, one {موضع واحد} two {موضعين} few {# مواضع} many {# موضعًا} other {# موضع}}",
   "portal.grade.rule": "القاعدة: {requirement}",
   "portal.grade.thumbnailMissing":
@@ -959,7 +961,8 @@ const messages: Messages = {
   "render.joinNoTiles": "يحتاج ربطها إلى PMTiles في {id}.",
   "render.noGeometry": "هي جدول بلا هندسة.",
   "render.nothing": "ليس فيها أصل PMTiles أو COG أو GeoParquet يمكن رسمه.",
-  "render.projection": "ملف COG الخاص بها بإسقاط {crs}، وهو إسقاط لا تعرفه الخريطة. أضف proj:projjson أو proj:wkt2 إلى الأصل لرسمه.",
+  "render.projection": "هذه البيانات النقطية بإسقاط {crs}، وهو إسقاط لا تعرفه الخريطة.",
+  "render.projectionMissing": "لا يذكر الكتالوج إسقاط هذه البيانات النقطية، لذا لا يمكن رسمها على الخريطة.",
   "render.tooLarge": "حجم ملف GeoParquet الخاص بها {size} MB، وهو أكبر من أن يُرسم في المتصفح. انشر معه PMTiles لعرضه على الخريطة.",
   "render.warpFailed": "تعذّرت إعادة إسقاط ملف COG الخاص بها إلى Web Mercator: {message}",
   "role.administrator": "مسؤول",

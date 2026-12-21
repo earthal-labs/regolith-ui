@@ -39,7 +39,7 @@ https://earthal-labs.github.io/regolith-ui/gallery/.
 - Change how data looks in the catalog, not in code: optional `regolith:` fields set time series, joins, animation,
   wind, default symbology and access (see the catalog conventions page).
 - Check a catalog with `npx regolith-check-catalog https://host/catalog.json`: the host must allow cross-origin reads
-  and byte ranges.
+  and byte ranges, and a raster outside Web Mercator must list its projection (`proj:code`) to be drawn.
 - Style with `--rgl-*` CSS custom properties or the ready-made themes, never by overriding internal class rules.
 - Sign-in components (`AuthAdapter`, `/oidc`) only decide what to show. They never protect data: the server that
   serves the catalog must check who is asking. Sign private requests with the `fetch` and `transformRequest` props.

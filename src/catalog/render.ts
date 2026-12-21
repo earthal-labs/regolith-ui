@@ -1,7 +1,7 @@
 import { joinFromCollection } from "./table";
 import type { BBox, PortolanAsset, PortolanCollection, RenderPath, RenderReason } from "./types";
 import { english } from "../i18n/core";
-import { assetCrs } from "./crs";
+import { assetCrs, listsProjection } from "./crs";
 
 export const isPMTiles = (a: PortolanAsset) => a.type === "application/vnd.pmtiles" || /\.pmtiles(\?|#|$)/i.test(a.href);
 
@@ -18,6 +18,14 @@ export const MAX_DRAW_BYTES = 25_000_000;
 
 /** COGs draw tile by tile when they are already Web Mercator; others are warped as one image (see `assetCrs`). */
 export const isWebMercator = (a: PortolanAsset) => !a.projCode || /^EPSG:(3857|900913|3785)$/i.test(a.projCode);
+
+/**
+ * The COG a path draws as Web Mercator only because the catalog lists no projection for it. Whether that is right is
+ * in the file itself: `readTiffProjection` reads it, and a file in another projection can't be drawn.
+ */
+export function unlistedRaster(path: RenderPath | null | undefined): PortolanAsset | undefined {
+  return path?.kind === "cog" && !path.crs && !listsProjection(path.asset) ? path.asset : undefined;
+}
 
 /** Whether the collection's table columns (STAC table extension) include geometry. */
 const collectionHasGeometry = (c: Pick<PortolanCollection, "columns" | "raw">) =>

@@ -1,8 +1,8 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
-import { assetCrs, crsConverter, epsgNumber, isLonLatCrs, knownCrs } from "./crs";
+import { assetCrs, crsConverter, epsgNumber, isLonLatCrs, knownCrs, listsProjection } from "./crs";
 import { parseItem } from "./load";
-import { renderPath } from "./render";
+import { renderPath, unlistedRaster } from "./render";
 import type { PortolanAsset, PortolanCollection } from "./types";
 
 const cog = (raw: Record<string, unknown>): PortolanAsset => ({
@@ -42,6 +42,21 @@ describe("CRS lookup", () => {
     expect(renderPath(collection(cog({ "proj:code": "EPSG:3857" })))).not.toHaveProperty("crs");
     expect(renderPath(collection(cog({ "proj:code": "EPSG:2056" })))).toMatchObject({ kind: "cog", crs: expect.stringContaining("somerc") as unknown });
     expect(renderPath(collection(cog({ "proj:code": "EPSG:9999" })))).toMatchObject({ kind: "none", code: "render.projection", values: { crs: "EPSG:9999" } });
+  });
+
+  it("knows a raster the catalog lists no projection for: drawn as Web Mercator, to be checked against the file", () => {
+    expect(listsProjection(cog({}))).toBe(false);
+    expect(listsProjection(cog({ "proj:code": "EPSG:3857" }))).toBe(true);
+    expect(listsProjection(cog({ "proj:projjson": { type: "ProjectedCRS" } }))).toBe(true);
+    expect(listsProjection(cog({ "proj:wkt2": 'PROJCRS["x"]' }))).toBe(true);
+    expect(listsProjection(cog({ "proj:wkt2": "  " }))).toBe(false);
+    const bare = cog({});
+    expect(renderPath(collection(bare))).toEqual({ kind: "cog", asset: bare });
+    expect(unlistedRaster(renderPath(collection(bare)))).toBe(bare);
+    // Listed, in Web Mercator or not, or not drawable at all: nothing to check.
+    expect(unlistedRaster(renderPath(collection(cog({ "proj:code": "EPSG:3857" }))))).toBeUndefined();
+    expect(unlistedRaster(renderPath(collection(cog({ "proj:code": "EPSG:32633" }))))).toBeUndefined();
+    expect(unlistedRaster(renderPath(collection(cog({ "proj:code": "EPSG:9999" }))))).toBeUndefined();
   });
 
   it("takes the projection from the item's properties, where Portolan writes it", () => {

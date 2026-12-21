@@ -213,7 +213,7 @@
   font-size: clamp(1.6rem, 3vw, 2.4rem);
   color: var(--rgl-hero-text);
 }
-.rgl-item__header.rgl-hero :is(.rgl-item__kind, .rgl-item__byline) {
+.rgl-item__header.rgl-hero :is(.rgl-item__kind, .rgl-item__byline, .rgl-item__nomap) {
   color: var(--rgl-hero-muted);
 }
 .rgl-item__header.rgl-hero .rgl-item__publisher {

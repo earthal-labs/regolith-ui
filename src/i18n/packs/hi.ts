@@ -708,6 +708,7 @@ const messages: Messages = {
   "portal.grade.partial": "Portolan कैटलॉग रूब्रिक के पाँच क्षेत्रों पर स्वचालित रूप से ग्रेड किया गया। ईमानदारी, उदाहरण और शब्दों की समीक्षा किसी व्यक्ति को करनी होगी।",
   "portal.grade.partialWithChecks":
     "Portolan कैटलॉग रूब्रिक के पाँच क्षेत्रों पर ग्रेड किया गया, और कैटलॉग जाँच के नतीजे उस क्षेत्र के नीचे दिए गए हैं जिस पर हर एक असर डालता है। ईमानदारी, उदाहरण और शब्दों की समीक्षा किसी व्यक्ति को करनी होगी।",
+  "portal.grade.projectionUnlisted": "{n, plural, one {# रास्टर में प्रोजेक्शन दर्ज नहीं है} other {# रास्टर में प्रोजेक्शन दर्ज नहीं है}}",
   "portal.grade.readmeMissing": "{n, plural, one {# जगह} other {# जगहों}} पर README नहीं है",
   "portal.grade.rule": "नियम: {requirement}",
   "portal.grade.thumbnailMissing": "{n, plural, one {# मानचित्र डेटासेट में थंबनेल नहीं है} other {# मानचित्र डेटासेट में थंबनेल नहीं है}}",
@@ -946,7 +947,8 @@ const messages: Messages = {
   "render.joinNoTiles": "इसके जॉइन को {id} में PMTiles चाहिए।",
   "render.noGeometry": "यह बिना ज्यामिति की तालिका है।",
   "render.nothing": "इसमें दिखाने के लिए कोई PMTiles, COG या GeoParquet एसेट नहीं है।",
-  "render.projection": "इसका COG {crs} में है, जो ऐसा प्रोजेक्शन है जिसे मानचित्र नहीं जानता। इसे दिखाने के लिए एसेट में proj:projjson या proj:wkt2 दें।",
+  "render.projection": "यह रास्टर {crs} में है, जो ऐसा प्रोजेक्शन है जिसे मानचित्र नहीं जानता।",
+  "render.projectionMissing": "कैटलॉग में इस रास्टर का प्रोजेक्शन दर्ज नहीं है, इसलिए इसे मानचित्र पर नहीं दिखाया जा सकता।",
   "render.tooLarge": "इसकी GeoParquet फ़ाइल {size} MB की है, जो ब्राउज़र में दिखाने के लिए बहुत बड़ी है। मानचित्र पर दिखाने के लिए इसके साथ PMTiles प्रकाशित करें।",
   "render.warpFailed": "इसके COG को Web Mercator में पुनः प्रोजेक्ट नहीं किया जा सका: {message}",
   "role.administrator": "व्यवस्थापक",

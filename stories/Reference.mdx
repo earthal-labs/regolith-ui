@@ -6,7 +6,7 @@ import { Meta } from "@storybook/addon-docs/blocks";
 
 # Reference
 
-Every component and hook the package exports (228 in all), in the groups of `src/index.ts`, with the first line of its documentation. Each component's own page has its props, what each one does, and live examples. Types and the headless helpers in `/core` are documented in their source.
+Every component and hook the package exports (229 in all), in the groups of `src/index.ts`, with the first line of its documentation. Each component's own page has its props, what each one does, and live examples. Types and the headless helpers in `/core` are documented in their source.
 
 ## Components
 
@@ -1231,7 +1231,7 @@ The provider every map and data component reads from.
       </td>
       <td>
         {
-          'The legend as a card over the map that folds to a small "Legend" button: folded on phones from the start, so it never covers the map, and hidden while no layer is on.'
+          'The legend as a card over the map that folds to a small "Legend" button: folded on phones from the start, so it never covers the map, and hidden while no layer is on or none could be drawn.'
         }
       </td>
       <td>
@@ -1272,6 +1272,21 @@ The provider every map and data component reads from.
         {" (animation frames, items)."}
       </td>
       <td></td>
+    </tr>
+    <tr>
+      <td>
+        <code>MapProblems</code>
+      </td>
+      <td>
+        {
+          "A small warning over the map for each layer that is on but not drawn, with the reason the layer gave (a projection the catalog doesn't list, a file that can't be read), so a layer never fails without a word."
+        }
+      </td>
+      <td>
+        <a href="./index.html?path=/story/map-layers--reference-catalog" target="_top">
+          Layers
+        </a>
+      </td>
     </tr>
     <tr>
       <td>

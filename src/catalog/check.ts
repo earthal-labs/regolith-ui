@@ -1,12 +1,12 @@
 import { fetchJson, flattenCollections, loadCatalog, parseItem, type FetchLike } from "./load";
-import { isCOG, isGeoParquet, isPMTiles } from "./render";
-import type { PortolanAsset, PortolanCollection } from "./types";
+import { isCOG, isGeoParquet, isPMTiles, renderPath, unlistedRaster } from "./render";
+import type { PortolanAsset, PortolanCollection, RenderPath } from "./types";
 
 export type CheckLevel = "pass" | "warn" | "fail";
 
 export interface CatalogCheckFinding {
   level: CheckLevel;
-  /** The Portolan requirement it tests, e.g. `PORTO-CORE-043`, or `load` for the catalog itself. */
+  /** The Portolan requirement it tests, e.g. `PORTO-CORE-043`, `load` for the catalog itself, or `projection` for a raster's. */
   rule: string;
   url: string;
   message: string;
@@ -27,6 +27,8 @@ export interface CatalogCheckOptions {
   origin?: string;
   /** Most partial-read files to probe. Default 6. */
   maxFiles?: number;
+  /** Most rasters to open when the catalog lists no projection for them. Default 20. */
+  maxRasters?: number;
   signal?: AbortSignal;
 }
 
@@ -34,6 +36,7 @@ const LOAD = "load";
 const RANGES = "PORTO-CORE-043";
 const CORS_HEADERS = "PORTO-CORE-045";
 const CORS = "PORTO-CORE-086";
+const PROJECTION = "projection";
 
 const COPC = (a: PortolanAsset) => a.type === "application/vnd.laszip+copc" || /\.copc\.laz(\?|#|$)/i.test(a.href);
 
@@ -56,6 +59,7 @@ const megabytes = (n: number) => `${(n / 1e6).toFixed(n < 1e7 ? 1 : 0)} MB`;
  * Checks that a server can host a Portolan catalog for the browser: the catalog loads, cross-origin reads are
  * allowed, and files read in parts (COG, GeoParquet, PMTiles, COPC) answer byte-range requests. It follows the
  * Data Storage rules of the Portolan spec (requirements PORTO-CORE-043, -045 and -086) and reports in plain words.
+ * It also warns about rasters the map can't draw for their projection (see docs/projections.md).
  *
  * In Node (or with `origin` set) it sends an `Origin` header and reads the CORS headers itself. In a browser it can't
  * set `Origin`, so a cross-origin read that fails is reported as a likely CORS problem.
@@ -105,7 +109,70 @@ export async function checkCatalog(url: string, options: CatalogCheckOptions = {
   const files = await sampleFiles(flattenCollections(catalog), options.maxFiles ?? 6, doFetch, options.signal);
   if (files.length === 0) add("pass", RANGES, url, "No files read in parts (COG, GeoParquet, PMTiles, COPC), so byte ranges aren't needed.");
   for (const href of files) await checkFile(href, doFetch, origin, options.signal, crossOrigin(href), add);
+  await checkProjections(url, flattenCollections(catalog), options.maxRasters ?? 20, doFetch, options.signal, add);
   return report(files.length);
+}
+
+const fileName = (href: string) => decodeURIComponent((href.split(/[?#]/)[0] ?? href).split("/").pop() || href);
+
+/**
+ * Rasters the map can't draw for their projection: one the library has no definition for, or none listed in the catalog
+ * for a file that isn't Web Mercator. The second kind is only known from the file, so its header is read.
+ */
+async function checkProjections(
+  catalogUrl: string,
+  collections: PortolanCollection[],
+  max: number,
+  doFetch: FetchLike,
+  signal: AbortSignal | undefined,
+  add: (l: CheckLevel, r: string, u: string, m: string) => void,
+): Promise<void> {
+  let opened = 0;
+  let unread = 0;
+  let series = 0;
+  for (const c of collections) {
+    let assets = c.assets;
+    let path: RenderPath = renderPath(c);
+    if (path.kind === "items" && c.itemLinks[0] && series < max) {
+      // A time series keeps its files on its items: the first one speaks for the rest.
+      series += 1;
+      try {
+        assets = parseItem(await fetchJson(c.itemLinks[0], { fetch: doFetch, signal }), c.itemLinks[0]).assets;
+        path = renderPath({ assets, columns: [], raw: {}, itemLinks: [] } as unknown as PortolanCollection);
+      } catch {
+        continue;
+      }
+    }
+    if (path.kind === "none" && path.code === "render.projection") {
+      const cog = assets.find((a) => (a.roles.includes("visual") || a.roles.includes("data")) && isCOG(a));
+      add(
+        "warn",
+        PROJECTION,
+        cog?.href ?? c.url,
+        `${cog ? fileName(cog.href) : c.id}: it is in ${path.values?.crs ?? "a projection"}, a projection the map doesn't know.`,
+      );
+      continue;
+    }
+    const raster = unlistedRaster(path);
+    if (!raster) continue;
+    if (opened >= max) {
+      unread += 1;
+      continue;
+    }
+    opened += 1;
+    // Loaded on first need, like the map does: a catalog that lists its projections never reads a header.
+    const { readTiffProjection } = await import("./tiffProjection");
+    const projection = await readTiffProjection(raster.href, { fetch: doFetch, signal });
+    if (projection && !projection.webMercator)
+      add("warn", PROJECTION, raster.href, `${fileName(raster.href)}: the catalog doesn't list its projection, so the map can't draw it.`);
+  }
+  if (unread > 0)
+    add(
+      "warn",
+      PROJECTION,
+      catalogUrl,
+      unread === 1 ? "1 more raster doesn't list its projection and wasn't opened." : `${unread} more rasters don't list their projection and weren't opened.`,
+    );
 }
 
 function checkAllowOrigin(response: Response, at: string, origin: string, add: (l: CheckLevel, r: string, u: string, m: string) => void): boolean {
@@ -152,7 +219,7 @@ async function checkFile(
   crossOrigin: boolean,
   add: (l: CheckLevel, r: string, u: string, m: string) => void,
 ): Promise<void> {
-  const name = decodeURIComponent((href.split(/[?#]/)[0] ?? href).split("/").pop() || href);
+  const name = fileName(href);
   let failed = false;
   const fail = (rule: string, message: string) => {
     failed = true;

@@ -1,7 +1,7 @@
 import type { FilterSpecification, StyleSpecification } from "maplibre-gl";
 import { useEffect, useMemo, useRef, useState, type ReactElement } from "react";
 import { readGeoParquetCached } from "../catalog/geoparquet";
-import { renderPath } from "../catalog/render";
+import { renderPath, unlistedRaster } from "../catalog/render";
 import { fallbackVectorLayers, namespaceFor, prepareStyle } from "../catalog/style";
 import { autoJoinColor, joinFromCollection, type TableJoin } from "../catalog/table";
 import type { PortolanCollection, TableColumn } from "../catalog/types";
@@ -23,6 +23,7 @@ import { useJson } from "./useJson";
 import { ErrorBoundary } from "../ui/ErrorBoundary";
 import { firstBasemapSymbol, useMapLayers, type LayerSet } from "./useMapLayers";
 import { useT } from "../i18n/I18n";
+import { useProjectionMissing } from "./useProjectionMissing";
 
 interface CommonLayerProps {
   /** Collection this layer belongs to; used for ids, legend and feature info. Defaults to the URL. */
@@ -306,6 +307,8 @@ export function StaticCollectionLayer({ collectionId, styleKey, opacity: opacity
   join ??= catalogJoin?.join;
   const collection = catalogJoin && catalogJoin.tilesFrom !== collectionId ? getCollection(catalogJoin.tilesFrom) : own;
   const path = useMemo(() => (collection ? renderPath(collection) : null), [collection]);
+  // A raster with no projection in the catalog is drawn as Web Mercator, unless its own header says otherwise.
+  const projectionMissing = useProjectionMissing(unlistedRaster(path));
   const problem = !own
     ? null
     : !collection
@@ -314,10 +317,12 @@ export function StaticCollectionLayer({ collectionId, styleKey, opacity: opacity
         ? path.code
           ? t(path.code, path.values)
           : path.reason
-        : null;
+        : projectionMissing
+          ? t("render.projectionMissing")
+          : null;
   useReportProblem(collectionId, problem);
 
-  if (!collection || !path || path.kind === "none") return null;
+  if (!collection || !path || path.kind === "none" || projectionMissing) return null;
   const key = styleKey ?? (collection === own ? styleKeys[collectionId] : undefined);
   const style = chooseStyle(collection, key);
 

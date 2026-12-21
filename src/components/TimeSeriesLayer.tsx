@@ -2,7 +2,7 @@ import type { FilterSpecification, LayerSpecification, Map as MapLibreMap, Sourc
 import { useEffect, useMemo, useRef, type ReactElement, type ReactNode } from "react";
 import { prefersReducedMotion } from "../ui/media";
 import { readGeoParquetCached } from "../catalog/geoparquet";
-import { isGeoParquet, renderPath } from "../catalog/render";
+import { isGeoParquet, renderPath, unlistedRaster } from "../catalog/render";
 import { fallbackVectorLayers, namespaceFor, prepareStyle } from "../catalog/style";
 import { itemsAt, itemTimes, stepIndexAt, stepItems, summaryItemAt } from "../catalog/time";
 import type { PortolanCollection, PortolanItem } from "../catalog/types";
@@ -17,6 +17,7 @@ import { useRasterSymbologyTarget } from "./useSymbology";
 import { useJson } from "./useJson";
 import { firstBasemapSymbol, type LayerSet } from "./useMapLayers";
 import { useT } from "../i18n/I18n";
+import { useProjectionMissing } from "./useProjectionMissing";
 
 export interface TimeSeriesLayerProps {
   /** A collection whose items each hold one time step : a PMTiles archive, a Web Mercator COG or a small GeoParquet file. */
@@ -219,6 +220,21 @@ export function TimeSeriesLayer({
     return undefined;
   }, [step, steps, items]);
   useRasterSymbologyTarget(collectionId, base, stepCog?.asset.href, stepCog?.crs);
+  // Steps with no projection in the catalog are drawn as Web Mercator, unless the file's own header says otherwise:
+  // then nothing is drawn and the layer says why. One file speaks for the series, whose steps share a projection.
+  const firstCog = useMemo(() => {
+    for (const item of items) {
+      const p = renderPath({ assets: item.assets, columns: [], raw: {} } as unknown as PortolanCollection);
+      if (p.kind === "cog") return p;
+    }
+    return undefined;
+  }, [items]);
+  const projectionMissing = useProjectionMissing(unlistedRaster(firstCog));
+  useEffect(() => {
+    if (!projectionMissing) return;
+    setProblem(collectionId, translate("render.projectionMissing"));
+    return () => setProblem(collectionId, null);
+  }, [projectionMissing, collectionId, setProblem, translate]);
   const summaryItem = step && timeSummary ? summaryItemAt(items, step, timeSummary.period, timeSummary.timeZone) : undefined;
   // Frames are keyed by time, or "summary:<item id>" for a whole-period summary.
   const current = summaryItem ? `summary:${summaryItem.id}` : step;
@@ -232,10 +248,10 @@ export function TimeSeriesLayer({
       shown.current = null;
       setRenderedLayers(collectionId, null);
     };
-  }, [map, items, style.data, collectionId, setRenderedLayers, ramp]);
+  }, [map, items, style.data, collectionId, setRenderedLayers, ramp, projectionMissing]);
 
   useEffect(() => {
-    if (!map || !current || !styleReady) return;
+    if (!map || !current || !styleReady || projectionMissing) return;
     let live = true;
     const index = times.indexOf(step!);
     const wanted = [current];
@@ -319,6 +335,7 @@ export function TimeSeriesLayer({
     collectionId,
     setRenderedLayers,
     setProblem,
+    projectionMissing,
   ]);
 
   // Follow opacity and filter changes on the shown step.

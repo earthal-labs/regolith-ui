@@ -6,6 +6,7 @@ import { UserMenu } from "../auth/components";
 import type { FetchLike } from "../catalog/load";
 import { CatalogUpdateNotice } from "../components/CatalogUpdateNotice";
 import { Map, type MapProps } from "../components/Map";
+import { MapProblems } from "../components/MapProblems";
 import { PortolanProvider, useCollection, usePortolan, type CatalogRefreshOptions } from "../context/PortolanContext";
 import { HeaderBar } from "../layout/Shell";
 import { Notice } from "../layout/feedback";
@@ -240,11 +241,16 @@ export function AppProviders(props: AppBaseProps & AppProviderExtras & { childre
 
 /**
  * The map of a template about one dataset: it opens on the dataset's extent, unless the app says where (`bounds`).
- * The extent is known once the catalog has loaded; the map fits it then.
+ * The extent is known once the catalog has loaded; the map fits it then. A dataset that can't be drawn says why.
  */
-export function DatasetMap({ collectionId, bounds, ...map }: MapProps & { collectionId: string }): ReactElement {
+export function DatasetMap({ collectionId, bounds, children, ...map }: MapProps & { collectionId: string }): ReactElement {
   const extent = useCollection(collectionId)?.bbox;
-  return <Map {...map} bounds={bounds ?? extent} />;
+  return (
+    <Map {...map} bounds={bounds ?? extent}>
+      {children}
+      <MapProblems />
+    </Map>
+  );
 }
 
 /** Applies the site's language settings (Organization > Site, or the `site` prop): its default language and the ones its menu offers. */

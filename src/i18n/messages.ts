@@ -710,6 +710,7 @@ export const en = {
   "portal.grade.partial": "Graded automatically on five areas of the Portolan catalog rubric. Honesty, examples and wording need a person to review.",
   "portal.grade.partialWithChecks":
     "Graded on five areas of the Portolan catalog rubric, with the catalog check's findings under the area each counts against. Honesty, examples and wording need a person to review.",
+  "portal.grade.projectionUnlisted": "{n, plural, one {# raster doesn't list its projection} other {# rasters don't list their projection}}",
   "portal.grade.readmeMissing": "No README in {n, plural, one {# place} other {# places}}",
   "portal.grade.rule": "Rule: {requirement}",
   "portal.grade.thumbnailMissing": "{n, plural, one {# map dataset has no thumbnail} other {# map datasets have no thumbnail}}",
@@ -950,7 +951,8 @@ export const en = {
   "render.joinNoTiles": "Its join needs PMTiles in {id}.",
   "render.noGeometry": "It is a table without geometry.",
   "render.nothing": "It has no PMTiles, COG or GeoParquet asset to draw.",
-  "render.projection": "Its COG is in {crs}, a projection the map doesn't know. Give the asset proj:projjson or proj:wkt2 to draw it.",
+  "render.projection": "This raster is in {crs}, a projection the map doesn't know.",
+  "render.projectionMissing": "The catalog doesn't list this raster's projection, so it can't be drawn on the map.",
   "render.tooLarge": "Its GeoParquet file is {size} MB, too large to draw in the browser. Publish PMTiles with it to show it on the map.",
   "render.warpFailed": "Could not reproject its COG to Web Mercator: {message}",
   "role.administrator": "Administrator",

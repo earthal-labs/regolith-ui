@@ -3,6 +3,7 @@ import type { BBox } from "../catalog/types";
 import { CatalogLayers } from "../components/layers";
 import { MapLegend } from "../components/Legend";
 import { Map } from "../components/Map";
+import { MapProblems } from "../components/MapProblems";
 import { usePortolan } from "../context/PortolanContext";
 import { prefersReducedMotion } from "../ui/media";
 import { AppHeader, AppProviders, type AppBaseProps } from "./AppFrame";
@@ -154,6 +155,7 @@ function Story({ chapters, intro, outro, legend }: Pick<StoryMapAppProps, "chapt
       <div className="rgl-story__map">
         <Map label={t("app.storyMap")} bounds={first?.bounds} center={first?.center} zoom={first?.zoom}>
           <CatalogLayers />
+          <MapProblems />
           {legend ? <MapLegend /> : null}
         </Map>
       </div>
