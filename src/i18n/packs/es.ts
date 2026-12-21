@@ -1060,6 +1060,7 @@ const messages: Messages = {
   "table.noData": "No hay datos de tabla.",
   "table.paged": "Archivo grande: se lee página a página. Descárguelo para buscar u ordenar.",
   "table.pages": "Páginas de la tabla",
+  "table.readsFirst": "Buscar u ordenar lee primero {size}.",
   "table.region": "Tabla de {name}",
   "table.rows": "Filas {from}–{to} de {total}",
   "table.search": "Buscar filas",

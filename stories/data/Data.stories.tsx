@@ -66,6 +66,27 @@ export const AttributeTableStory: Story = {
   ),
 };
 
+/**
+ * A file too large to read whole (here, anything over 2 MB) is read a page at a time. Searching, sorting or filtering
+ * reads its values once, in the background and never its geometry: 118 KB of this 7 MB file.
+ */
+export const AttributeTableLargeStory: Story = {
+  name: "AttributeTable, large file",
+  render: () => (
+    <WithMap
+      label="Filter"
+      visible={["boundaries/us-counties"]}
+      side={
+        <Panel heading="Filter">
+          <FeatureFilter />
+        </Panel>
+      }
+      bottomLabel="Table"
+      bottom={<AttributeTable collectionId="boundaries/us-counties" pageSize={10} maxBytes={2_000_000} />}
+    />
+  ),
+};
+
 /** Headline figures that follow the filter and the map view. Pan the map to watch them change. */
 export const SummaryStatsStory: Story = {
   name: "SummaryStats",

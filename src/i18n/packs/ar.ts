@@ -1063,6 +1063,7 @@ const messages: Messages = {
   "table.noData": "لا توجد بيانات جدولية.",
   "table.paged": "ملف كبير: يُقرأ صفحة صفحة. نزّله للبحث فيه أو فرزه.",
   "table.pages": "صفحات الجدول",
+  "table.readsFirst": "البحث أو الفرز يقرأ {size} أولًا.",
   "table.region": "جدول {name}",
   "table.rows": "الصفوف {from}–{to} من {total}",
   "table.search": "ابحث في الصفوف",

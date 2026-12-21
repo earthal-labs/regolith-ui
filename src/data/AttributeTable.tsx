@@ -1,16 +1,18 @@
 import { PanelBox } from "../layout/Panel";
 import { ArrowDown, ArrowUp, Crosshair } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
-import { isGeoParquet } from "../catalog/render";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { formatBytes, isGeoParquet } from "../catalog/render";
 import { formatValue } from "../catalog/legend";
 import { usePortolan } from "../context/PortolanContext";
 import { Loader, Notice } from "../layout/feedback";
 import { guessLabelColumn, useFeatureRows, zoomToRow, type FeatureRow } from "./useFeatureRows";
 import { openParquetPager, type ParquetPager } from "../catalog/parquetPages";
+import type { ParquetQuery, ParquetQueryPage } from "../catalog/parquetValues";
 import type { FitsBounds } from "../catalog/geo";
-import { IconButton } from "../ui/Button";
+import { Button, IconButton } from "../ui/Button";
 import { Checkbox } from "../ui/Choice";
 import { Pagination } from "../ui/Pagination";
+import { ProgressBar } from "../ui/ProgressBar";
 import { SearchBox } from "../ui/SearchBox";
 import { useT } from "../i18n/I18n";
 
@@ -25,7 +27,8 @@ export interface AttributeTableProps {
   defaultInView?: boolean;
   /**
    * Largest file (bytes) to read whole in the browser. Default 25 MB. A larger GeoParquet file is read a page at a time
-   * (only the rows shown, without geometry), as long as one page fetches no more than this.
+   * (only the rows shown, without geometry), as long as one page fetches no more than this. Searching or sorting such
+   * a file reads its values whole, still without geometry, when they come to no more than this.
    */
   maxBytes?: number;
   /** Extra class names on the outer element, for your own styles. */
@@ -42,7 +45,8 @@ function long(value: unknown, column?: string): string | undefined {
 
 /**
  * The rows of a collection's GeoParquet data as a sortable, searchable, paged table, filtered like the map.
- * Zoom to any row. A small or medium file is read whole in the browser; a larger one a page at a time.
+ * Zoom to any row. A small or medium file is read whole in the browser; a larger one a page at a time, and its values
+ * (never its geometry) once someone searches or sorts.
  */
 export function AttributeTable({ collectionId, pageSize = 25, columns: only, defaultInView = false, maxBytes = 25_000_000, className }: AttributeTableProps) {
   const t = useT();
@@ -101,6 +105,7 @@ export function AttributeTable({ collectionId, pageSize = 25, columns: only, def
   if (status === "too-big")
     return (
       <PagedRows
+        key={asset.href}
         className={classes}
         title={collection.title}
         href={asset.href}
@@ -109,6 +114,7 @@ export function AttributeTable({ collectionId, pageSize = 25, columns: only, def
         columns={only ?? (collection.columns.length ? columns : undefined)}
         describe={describe}
         maxBytes={maxBytes}
+        filter={filter}
       />
     );
   if (error)
@@ -143,14 +149,19 @@ export function AttributeTable({ collectionId, pageSize = 25, columns: only, def
         labelColumn={labelColumn}
         map={map}
         sort={sort}
-        onSort={(column) => {
-          const dir = sort?.column === column ? sort.dir : 0;
-          setSort(dir === 1 ? { column, dir: -1 } : dir === -1 ? null : { column, dir: 1 });
-        }}
+        onSort={(column) => setSort(nextSort(sort, column))}
       />
       <Pagination className="rgl-attrtable__pages" label={t("table.pages")} page={page} pages={pages} onPage={setPage} />
     </PanelBox>
   );
+}
+
+type Sort = { column: string; dir: 1 | -1 };
+
+/** A click on a column's header: ascending, then descending, then as the file has it. */
+function nextSort(sort: Sort | null, column: string): Sort | null {
+  const dir = sort?.column === column ? sort.dir : 0;
+  return dir === 1 ? { column, dir: -1 } : dir === -1 ? null : { column, dir: 1 };
 }
 
 interface RowsTableProps {
@@ -161,13 +172,15 @@ interface RowsTableProps {
   labelColumn: string | undefined;
   map: FitsBounds | null;
   /** The sorted column; with `onSort`, the headers sort. */
-  sort?: { column: string; dir: 1 | -1 } | null;
+  sort?: Sort | null;
   onSort?: (column: string) => void;
+  /** Zooms to a row that came without its bounds: they are read when someone asks. */
+  zoom?: (row: FeatureRow) => void;
   busy?: boolean;
 }
 
 /** The scrolling table itself: a zoom button and one line per row. */
-function RowsTable({ title, columns, rows, describe, labelColumn, map, sort, onSort, busy }: RowsTableProps) {
+function RowsTable({ title, columns, rows, describe, labelColumn, map, sort, onSort, zoom, busy }: RowsTableProps) {
   const t = useT();
   return (
     <div className="rgl-attrtable__scroll" tabIndex={0} role="region" aria-label={t("table.region", { name: title })} aria-busy={busy || undefined}>
@@ -207,8 +220,8 @@ function RowsTable({ title, columns, rows, describe, labelColumn, map, sort, onS
                 <IconButton
                   label={labelColumn ? t("table.zoomTo", { name: cell(r.props[labelColumn], labelColumn) }) : t("table.zoomToRow", { row: r.id + 1 })}
                   icon={<Crosshair size={16} aria-hidden="true" />}
-                  disabled={!map || !r.bbox}
-                  onClick={() => zoomToRow(map, r)}
+                  disabled={!map || !(r.bbox || zoom)}
+                  onClick={() => (zoom && !r.bbox ? zoom(r) : zoomToRow(map, r))}
                 />
               </td>
               {columns.map((c) => (
@@ -246,27 +259,39 @@ interface PagedRowsProps {
   columns?: string[];
   describe: Map<string, string | undefined>;
   maxBytes: number;
+  /** The map's filter for the collection. */
+  filter: unknown;
 }
 
 /**
  * A file too large to read whole, read a page at a time: the footer first, then only the byte ranges of the rows on
- * the page (geometry left out). Search, sorting and the map's filters need every row, so they are not offered here.
+ * the page (geometry left out). A search, a sort or the map's filter needs every row's values, so the first one reads
+ * the plain columns whole, in the background and still without geometry, when they come to no more than `maxBytes`;
+ * past that the table stays a plain paged view. "Only rows in the map view" needs every row's bounds and is not offered.
  * When a page would still mean fetching more than `maxBytes` (a file written as one huge row group), or the server
  * can't serve ranges, it falls back to the download notice.
  */
-function PagedRows({ className, title, href, size, pageSize, columns: only, describe, maxBytes }: PagedRowsProps) {
+function PagedRows({ className, title, href, size, pageSize, columns: only, describe, maxBytes, filter }: PagedRowsProps) {
   const t = useT();
   const { map } = usePortolan();
   const [pager, setPager] = useState<ParquetPager | null>(null);
   const [failed, setFailed] = useState(false);
-  const [page, setPage] = useState(0);
   const [rows, setRows] = useState<FeatureRow[] | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  const [text, setText] = useState("");
+  const [search, setSearch] = useState("");
+  const [sort, setSort] = useState<Sort | null>(null);
+  // A filter whose read was cancelled: the table shows every row until the map's filter changes.
+  const [skipped, setSkipped] = useState<unknown>(undefined);
+  const [found, setFound] = useState<{ key: string; page: ParquetQueryPage } | null>(null);
+  const [reading, setReading] = useState<{ read: number; total: number } | null>(null);
+  // Whether the values are in memory: until then the tool bar says what a search or sort will read.
+  const [held, setHeld] = useState(false);
+  const stop = useRef<AbortController | null>(null);
+
   useEffect(() => {
     let live = true;
-    setPager(null);
-    setFailed(false);
     openParquetPager(href)
       .then((p) => live && setPager(p))
       .catch(() => live && setFailed(true));
@@ -275,21 +300,74 @@ function PagedRows({ className, title, href, size, pageSize, columns: only, desc
     };
   }, [href]);
 
+  // A search waits for a pause in typing: each one looks through every row.
+  useEffect(() => {
+    const timer = setTimeout(() => setSearch(text.trim()), 300);
+    return () => clearTimeout(timer);
+  }, [text]);
+
+  const columns = only ?? pager?.columns;
+  const applied = filter !== undefined && filter !== skipped ? filter : undefined;
+  const query: ParquetQuery = { columns: columns ?? [], search, sort, filter: applied };
+  const key = JSON.stringify(query);
+  const cost = pager ? pager.queryBytes(query) : Infinity;
+  const offered = cost <= maxBytes;
+  const active = offered && (search !== "" || sort !== null || applied !== undefined);
+
+  // The page belongs to what is being shown: another search or order starts from the first one.
+  const [at, setAt] = useState({ key, page: 0 });
+  const page = at.key === key ? at.page : 0;
   const start = page * pageSize;
   const end = pager ? Math.min(start + pageSize, pager.numRows) : start;
-  const fits = !!pager && pager.bytesFor(start, end) <= maxBytes;
+  const fits = !!pager && (active || pager.bytesFor(start, end) <= maxBytes);
+
+  // The plain page the table holds, by its first row.
+  const holds = rows?.[0]?.id;
   useEffect(() => {
-    if (!pager || !fits) return;
+    // While a search or sort is on, the rows come from it: the plain page is only read if the table has nothing yet.
+    const from = active ? 0 : start;
+    if (!pager || !fits || holds === from || (active && holds !== undefined)) return;
     let live = true;
     setError(null);
     pager
-      .read(start, end)
-      .then((page) => live && setRows(page.map((r, i) => ({ id: start + i, props: r.props, bbox: r.bbox }))))
+      .read(from, active ? pageSize : end)
+      .then((page) => live && setRows(page.map((r, i) => ({ id: from + i, props: r.props, bbox: r.bbox }))))
       .catch((e: unknown) => live && setError(e instanceof Error ? e.message : String(e)));
     return () => {
       live = false;
     };
-  }, [pager, fits, start, end]);
+  }, [pager, fits, active, holds, start, end, pageSize]);
+
+  const latest = useRef(query);
+  latest.current = query;
+  useEffect(() => {
+    if (!pager || !active) {
+      setFound(null);
+      return;
+    }
+    let live = true;
+    // One controller for every query that waits on the same read, so Cancel stops them all.
+    const controller = (stop.current ??= new AbortController());
+    pager
+      .query(latest.current, start, start + pageSize, {
+        signal: controller.signal,
+        onProgress: (read, total) => stop.current === controller && setReading({ read, total }),
+      })
+      .then((result) => {
+        if (!live) return;
+        setFound({ key: `${key}@${start}`, page: result });
+        setReading(null);
+        setHeld(true);
+      })
+      .catch((e: unknown) => {
+        if (!live || controller.signal.aborted) return;
+        setReading(null);
+        setError(e instanceof Error ? e.message : String(e));
+      });
+    return () => {
+      live = false;
+    };
+  }, [pager, active, key, start, pageSize]);
 
   if (failed || (pager && !fits)) return <TooBig className={className} bytes={size} />;
   if (error)
@@ -300,24 +378,81 @@ function PagedRows({ className, title, href, size, pageSize, columns: only, desc
         </Notice>
       </PanelBox>
     );
-  if (!pager || !rows)
+  if (!pager || !columns || (!rows && !found))
     return (
       <PanelBox className={className}>
         <Loader label={t("data.reading", { name: title })} />
       </PanelBox>
     );
-  const columns = only ?? pager.columns;
-  const loading = rows[0]?.id !== start;
+
+  const cancel = () => {
+    stop.current?.abort();
+    stop.current = null;
+    setReading(null);
+    setText("");
+    setSearch("");
+    setSort(null);
+    setSkipped(filter);
+  };
+  const result = active ? found : null;
+  const shown: FeatureRow[] = result ? result.page.rows.map((r) => ({ id: r.row, props: r.props })) : (rows ?? []);
+  const total = result ? result.page.total : pager.numRows;
+  const loading = active ? result?.key !== `${key}@${start}` : rows?.[0]?.id !== start;
+  const narrowed = !!result && (search !== "" || applied !== undefined);
   return (
     <PanelBox className={`${className} rgl-attrtable--paged`}>
       <div className="rgl-attrtable__toolbar">
+        {offered ? <SearchBox label={t("table.search")} placeholder={t("table.search")} value={text} onChange={setText} /> : null}
         <span className="rgl-muted" role="status">
-          {t("table.rows", { from: start + 1, to: end, total: pager.numRows })}
+          {narrowed
+            ? t(applied !== undefined ? "table.countFiltered" : "table.count", { shown: total, total: pager.numRows })
+            : t("table.rows", { from: start + 1, to: Math.min(start + pageSize, total), total })}
         </span>
-        <span className="rgl-muted">{t("table.paged")}</span>
+        {reading ? (
+          <div className="rgl-attrtable__reading">
+            <ProgressBar
+              size="sm"
+              label={t("data.readingData")}
+              text={formatBytes(reading.total)}
+              value={reading.total ? reading.read / reading.total : undefined}
+            />
+            <Button variant="quiet" size="sm" onClick={cancel}>
+              {t("ui.cancel")}
+            </Button>
+          </div>
+        ) : !offered ? (
+          <span className="rgl-muted">{t("table.paged")}</span>
+        ) : !held ? (
+          <span className="rgl-muted">{t("table.readsFirst", { size: formatBytes(cost) ?? "" })}</span>
+        ) : null}
       </div>
-      <RowsTable title={title} columns={columns} rows={rows} describe={describe} labelColumn={guessLabelColumn(columns)} map={map} busy={loading} />
-      <Pagination className="rgl-attrtable__pages" label={t("table.pages")} page={page} pages={Math.ceil(pager.numRows / pageSize)} onPage={setPage} />
+      <RowsTable
+        title={title}
+        columns={columns}
+        rows={shown}
+        describe={describe}
+        labelColumn={guessLabelColumn(columns)}
+        map={map}
+        sort={offered ? sort : undefined}
+        onSort={offered ? (column) => setSort(nextSort(sort, column)) : undefined}
+        zoom={
+          pager.hasBounds
+            ? (row) =>
+                void pager
+                  .bounds(row.id)
+                  .then((bbox) => zoomToRow(map, { ...row, bbox }))
+                  .catch(() => undefined)
+            : undefined
+        }
+        busy={loading}
+      />
+      <Pagination
+        className="rgl-attrtable__pages"
+        label={t("table.pages")}
+        page={page}
+        pages={Math.max(1, Math.ceil(total / pageSize))}
+        onPage={(page) => setAt({ key, page })}
+      />
     </PanelBox>
   );
 }

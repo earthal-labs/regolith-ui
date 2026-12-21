@@ -5,6 +5,18 @@
   gap: 0.5rem 1rem;
   margin-bottom: 0.5rem;
 }
+/* A large table reading its values for a search or sort: how far it has got, and a way out. */
+.rgl-attrtable__reading {
+  display: flex;
+  flex: 1 1 14rem;
+  align-items: center;
+  gap: 0.5rem;
+  min-inline-size: 0;
+}
+.rgl-attrtable__reading .rgl-progress {
+  flex: 1;
+  min-inline-size: 0;
+}
 .rgl-attrtable__scroll {
   overflow: auto;
   max-height: 360px;

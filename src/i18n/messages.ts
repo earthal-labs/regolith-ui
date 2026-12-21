@@ -1054,6 +1054,7 @@ export const en = {
   "table.noData": "No table data.",
   "table.paged": "Large file: read one page at a time. Download it to search or sort.",
   "table.pages": "Table pages",
+  "table.readsFirst": "Searching or sorting reads {size} first.",
   "table.region": "{name} table",
   "table.rows": "Rows {from}–{to} of {total}",
   "table.search": "Search rows",

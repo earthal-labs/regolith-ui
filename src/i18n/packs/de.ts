@@ -1061,6 +1061,7 @@ const messages: Messages = {
   "table.noData": "Keine Tabellendaten.",
   "table.paged": "Große Datei: wird seitenweise gelesen. Zum Suchen oder Sortieren herunterladen.",
   "table.pages": "Tabellenseiten",
+  "table.readsFirst": "Suchen oder Sortieren liest zuerst {size}.",
   "table.region": "Tabelle {name}",
   "table.rows": "Zeilen {from}–{to} von {total}",
   "table.search": "Zeilen durchsuchen",

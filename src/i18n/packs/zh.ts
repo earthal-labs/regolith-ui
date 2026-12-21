@@ -1045,6 +1045,7 @@ const messages: Messages = {
   "table.noData": "没有表格数据。",
   "table.paged": "文件较大：每次读取一页。如需搜索或排序，请下载该文件。",
   "table.pages": "表格分页",
+  "table.readsFirst": "搜索或排序时会先读取 {size}。",
   "table.region": "{name} 表格",
   "table.rows": "第 {from}–{to} 行，共 {total} 行",
   "table.search": "搜索行",

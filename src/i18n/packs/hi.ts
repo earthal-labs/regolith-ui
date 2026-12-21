@@ -1049,6 +1049,7 @@ const messages: Messages = {
   "table.noData": "कोई तालिका डेटा नहीं।",
   "table.paged": "बड़ी फ़ाइल: एक बार में एक पृष्ठ पढ़ा जाता है। खोजने या क्रम लगाने के लिए इसे डाउनलोड करें।",
   "table.pages": "तालिका के पृष्ठ",
+  "table.readsFirst": "खोजने या क्रम लगाने पर पहले {size} पढ़ा जाता है।",
   "table.region": "{name} तालिका",
   "table.rows": "{total} में से पंक्तियाँ {from}–{to}",
   "table.search": "पंक्तियाँ खोजें",

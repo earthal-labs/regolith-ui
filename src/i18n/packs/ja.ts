@@ -1055,6 +1055,7 @@ const messages: Messages = {
   "table.noData": "テーブルデータがありません。",
   "table.paged": "大きなファイルのため、1 ページずつ読み込みます。検索や並べ替えを行うにはダウンロードしてください。",
   "table.pages": "テーブルのページ",
+  "table.readsFirst": "検索や並べ替えを行うと、まず {size} を読み込みます。",
   "table.region": "{name} のテーブル",
   "table.rows": "{total} 行中 {from}～{to} 行目",
   "table.search": "行を検索",

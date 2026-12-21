@@ -1068,6 +1068,7 @@ const messages: Messages = {
   "table.noData": "Aucune donnée tabulaire.",
   "table.paged": "Fichier volumineux\u00a0: lu page par page. Téléchargez-le pour chercher ou trier.",
   "table.pages": "Pages du tableau",
+  "table.readsFirst": "La recherche ou le tri lit d’abord {size}.",
   "table.region": "Tableau {name}",
   "table.rows": "Lignes {from} à {to} sur {total}",
   "table.search": "Rechercher des lignes",
