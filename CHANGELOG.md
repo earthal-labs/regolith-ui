@@ -37,6 +37,11 @@ A raster the map can't draw says why: on the dataset page, on the map and in the
 - Messages about a raster's projection state what is wrong in one sentence, in all nine languages. The how-to that
   "a projection the map doesn't know" carried has moved to the docs.
 
+### Fixed
+
+- The share dialog keeps a choice made in the instant its form appears. The form copied the item's sharing a moment
+  after showing it, which could undo a click that landed in between.
+
 ### Updating
 
 - A dataset whose raster lists no projection and isn't in Web Mercator loses its View button and shows the note

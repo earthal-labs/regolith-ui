@@ -1,6 +1,6 @@
 import { Checkbox, RadioGroup } from "../ui/Choice";
 import { Building2, Globe2, Lock, Users } from "lucide-react";
-import { useEffect, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Dialog } from "../ui/Dialog";
 import { FormActions } from "../ui/FormActions";
 import { Notice } from "../layout/feedback";
@@ -47,14 +47,17 @@ export function ShareDialog({ open, onClose, itemId, itemTitle, onSaved }: Share
   // A web map can't be shared wider than its layers: the server names the narrower ones, and the person may share them too.
   const [narrower, setNarrower] = useState<NarrowerLayer[] | null>(null);
 
-  useEffect(() => {
-    if (!sharing.data) return;
+  // The form starts from the item's sharing each time it is read. It is set while rendering, not in an effect: an
+  // effect runs a moment after the form shows, and overwrote a choice made in that moment.
+  const [shown, setShown] = useState<typeof sharing.data>(undefined);
+  if (sharing.data && sharing.data !== shown) {
+    setShown(sharing.data);
     setAccess(sharing.data.access);
     setPicked(sharing.data.groups);
     setProtect(!!sharing.data.protectFiles);
     setError(null);
     setNarrower(null);
-  }, [sharing.data]);
+  }
 
   const allowed = shareLevels(self);
   const editable = canEditItem(self, sharing.data);
