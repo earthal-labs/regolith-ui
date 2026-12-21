@@ -86,8 +86,10 @@ code. [`src/catalog/viewer.ts`]
   out of the Share tool.
 - `bookmarks`: fixed places in the Bookmarks panel, as `[west, south, east, north]`.
 - `view`: where maps open. One of `{ "bookmark": "Austin" }` (a bookmark above, by name), `{ "bbox": [...] }` (west,
-  south, east, north) or `{ "center": [longitude, latitude], "zoom": 7 }`. Without it maps open on North America.
-  Every map in the app reads it, unless it has its own place (a dataset's extent, a saved map's view, a link's view).
+  south, east, north) or `{ "center": [longitude, latitude], "zoom": 7 }`. Without it maps open on the area of the
+  catalog's data: the box around its collections' extents, leaving out any that reach halfway round the world or more
+  unless none is smaller. Every map in the app reads it, unless it has its own place (a dataset's extent, a saved
+  map's view, a link's view).
 - `basemaps`: for a site with no backend, the basemaps people can pick, the one maps open on, and whether public
   basemaps are offered at all. See [basemaps.md](basemaps.md).
 

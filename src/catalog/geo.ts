@@ -71,6 +71,27 @@ export function geometryBBox(geometry: GeoJSON.Geometry): BBox | undefined {
   return Number.isFinite(w) ? [w, s, e, n] : undefined;
 }
 
+/**
+ * The box around several [west, south, east, north] boxes. A box written across the antimeridian (its west is east of
+ * its east) counts as the whole way round; boxes that aren't four finite numbers, or whose south is north of their
+ * north, are left out. Undefined when nothing usable is given.
+ */
+export function unionBBox(boxes: readonly (BBox | undefined)[]): BBox | undefined {
+  let w = Infinity,
+    s = Infinity,
+    e = -Infinity,
+    n = -Infinity;
+  for (const box of boxes) {
+    if (!box || box.length < 4 || !box.every((v) => Number.isFinite(v)) || box[1] > box[3]) continue;
+    const [west, east] = box[0] <= box[2] ? [box[0], box[2]] : [-180, 180];
+    if (west < w) w = west;
+    if (east > e) e = east;
+    if (box[1] < s) s = box[1];
+    if (box[3] > n) n = box[3];
+  }
+  return Number.isFinite(w) ? [w, s, e, n] : undefined;
+}
+
 /** Format a coordinate as decimal degrees with hemisphere letters, e.g. "47.0379° N, 122.9007° W". */
 export function formatLngLat(lng: number, lat: number, digits = 4): string {
   return `${Math.abs(lat).toFixed(digits)}° ${lat >= 0 ? "N" : "S"}, ${Math.abs(lng).toFixed(digits)}° ${lng >= 0 ? "E" : "W"}`;

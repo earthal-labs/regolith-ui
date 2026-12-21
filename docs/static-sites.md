@@ -43,7 +43,8 @@ The prop wins, key by key. Every field is optional.
 | `banner` | A notice under the header of every template; on unless `"enabled": false`, inside `starts` and `ends` when given             |
 | `map`    | Where maps open (`bbox`), units, and basemaps (or use `"regolith:viewer".basemaps`, see [basemaps.md](basemaps.md))          |
 
-Maps open on North America until you say where. `site.map.bbox` is one way; the templates' `view` prop and the
+Maps open on the area of your data until you say where: the box around your datasets, leaving out any that reach
+round the world unless that is all there is. `site.map.bbox` is one way to say; the templates' `view` prop and the
 catalog's `"regolith:viewer".view` also take a centre and zoom, or the name of one of the catalog's bookmarks:
 
 ```json

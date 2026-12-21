@@ -1,4 +1,6 @@
 import { cleanBasemapSettings, type BasemapSettings } from "./basemaps";
+import { unionBBox } from "./geo";
+import { flattenCollections } from "./load";
 import { cleanSiteContent, type SiteContent } from "./siteContent";
 import type { BBox, PortolanCatalog } from "./types";
 
@@ -26,8 +28,12 @@ export interface StartView {
   bookmark?: string;
 }
 
-/** A start view worked out: a box to fit, or a centre and zoom. */
-export type ResolvedStartView = { bbox: BBox; center?: undefined; zoom?: undefined } | { center: [number, number]; zoom: number; bbox?: undefined };
+/**
+ * A start view worked out: a box to fit, or a centre and zoom. `maxZoom` is the closest the fit may come, set for a box
+ * that may be as small as one point (the area of the catalog's own data).
+ */
+export type ResolvedStartView =
+  { bbox: BBox; maxZoom?: number; center?: undefined; zoom?: undefined } | { center: [number, number]; zoom: number; bbox?: undefined; maxZoom?: undefined };
 
 /**
  * How a catalog asks to be opened, from `"regolith:viewer"` on its root catalog.json. Every field is optional; a
@@ -44,7 +50,7 @@ export interface ViewerConfig {
   header?: { export?: boolean; share?: boolean };
   /** Fixed places in the Bookmarks panel. */
   bookmarks?: ViewerBookmark[];
-  /** Where maps open. Default: North America, or the area set on Organization > Site. */
+  /** Where maps open. Default: the area of the catalog's data (`catalogStartView`). The area set on Organization > Site wins. */
   view?: StartView;
   /** Basemaps for a site with no backend: its own, the default, and whether public ones are allowed. */
   basemaps?: BasemapSettings;
@@ -87,6 +93,24 @@ export function resolveStartView(view: StartView | undefined, bookmarks: ViewerB
   if (marked) return { bbox: marked.bbox };
   if (view.bbox) return { bbox: view.bbox };
   return view.center ? { center: view.center, zoom: view.zoom ?? 3 } : undefined;
+}
+
+/** Degrees of longitude from which a dataset reaches at least halfway round the world. */
+const WORLD_WIDE = 180;
+/** The closest a map comes when it opens on the catalog's own data: a catalog of one point opens on its surroundings. */
+const DATA_MAX_ZOOM = 14;
+
+/**
+ * Where maps open on a catalog when nothing says where: the box around its datasets' extents, at any depth. A dataset
+ * that reaches halfway round the world or more only counts when no dataset is smaller: it is in view wherever a map
+ * opens, and would pull every catalog that holds one out to the whole world. Undefined for a catalog with no dataset
+ * that says where it is.
+ */
+export function catalogStartView(catalog: PortolanCatalog): ResolvedStartView | undefined {
+  const boxes = flattenCollections(catalog).map((c) => c.bbox);
+  const regional = boxes.filter((b) => b && b[0] <= b[2] && b[2] - b[0] < WORLD_WIDE);
+  const bbox = unionBBox(regional) ?? unionBBox(boxes);
+  return bbox ? { bbox, maxZoom: DATA_MAX_ZOOM } : undefined;
 }
 
 /** Read and clean `"regolith:viewer"` from a catalog (or any STAC JSON object). Returns {} when it's absent. */

@@ -3,6 +3,7 @@
 // A catalog can publish web maps itself (`"regolith:webmaps"` on its root catalog.json), and an app can save them
 // through a WebMapAdapter. Either way they show in the portal as items of kind "Map", next to the datasets.
 import { english, type Translate } from "../i18n/core";
+import { unionBBox } from "./geo";
 import { parseSymbology, type Symbology } from "./symbology";
 import type { BBox, PortolanCatalog, PortolanCollection } from "./types";
 import { VIEWER_TOOLS, viewerConfig, type ViewerBookmark, type ViewerTool } from "./viewer";
@@ -240,10 +241,7 @@ export function webMapOf(collection: { raw: Record<string, unknown> } | null | u
  */
 export function webMapCollection(record: WebMapRecord, lookup: (id: string) => PortolanCollection | undefined, baseUrl: string): PortolanCollection {
   const { map } = record;
-  const boxes = map.layers.map((l) => lookup(l.collection)?.bbox).filter((b): b is BBox => !!b);
-  const bbox: BBox | undefined = boxes.length
-    ? [Math.min(...boxes.map((b) => b[0])), Math.min(...boxes.map((b) => b[1])), Math.max(...boxes.map((b) => b[2])), Math.max(...boxes.map((b) => b[3]))]
-    : undefined;
+  const bbox = unionBBox(map.layers.map((l) => lookup(l.collection)?.bbox));
   // The picture of the map's base layer: the lowest one shown. Overlays drawn over it (wind streaks, outlines,
   // labels) make poor pictures on their own.
   const thumbnail = map.layers.find((l) => l.visible !== false && lookup(l.collection)?.thumbnail);

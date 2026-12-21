@@ -237,7 +237,7 @@ export interface MapDefaults {
   basemaps?: BasemapSpec[];
   /** Offer the public basemaps and let maps reach outside basemap services. Default true. */
   allowOnlineBasemaps?: boolean;
-  /** The area maps open on, west, south, east, north. Default: the catalog's extent. */
+  /** The area maps open on, west, south, east, north. Default: the area of the catalog's data. */
   bbox?: [number, number, number, number];
   /** Measurements and scales. Default "metric". */
   units?: "metric" | "imperial";

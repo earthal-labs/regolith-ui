@@ -6,6 +6,34 @@ All notable changes to this project are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.84.0] - 2026-12-20
+
+Maps open on the catalog's own data instead of North America.
+
+### Changed
+
+- **A map with nowhere to open on opens on the area of the catalog's data**: the box around its datasets' extents,
+  counting only the datasets the visitor may open. Until now it opened on North America. Everything that already said
+  where a map opens still wins, in the same order: a map's own `bounds`, `center` or `zoom`, a link's view, a saved
+  map's view, the site's area (Organization > Site > Maps, or `site.map.bbox`), the `view` prop and the catalog's
+  `"regolith:viewer".view`. "Opens on: All the data" on Organization > Site now means what it says.
+- A dataset that reaches halfway round the world or more (a world layer, or national boundaries with islands on both
+  sides of the antimeridian) only counts when no dataset is smaller. It is in view wherever a map opens, and would
+  otherwise pull every catalog that holds one out to the whole world.
+- The fit comes no closer than zoom 14, so a catalog of one point opens on its surroundings.
+- A catalog with no dataset that says where it is opens on the built-in view, as before. A map that opened before
+  its catalog was read moves to the data once, without animation, unless a link or a person has moved it by then.
+
+### Added
+
+- `catalogStartView(catalog)`: where maps open on a catalog that doesn't say, worked out as above. `unionBBox(boxes)`:
+  the box around several boxes. A `ResolvedStartView` box can carry `maxZoom`, the closest its fit may come.
+
+### Updating
+
+- A site that never said where its maps open now opens them on its data. To open somewhere else, choose a dataset
+  under Organization > Site > Maps > Opens on, or set `view` (or `"regolith:viewer".view`, or `site.map.bbox`).
+
 ## [0.83.1] - 2026-12-20
 
 ### Fixed

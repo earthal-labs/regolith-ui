@@ -77,8 +77,8 @@ export interface AppBaseProps {
   basemapSettings?: BasemapSettings;
   /**
    * Where maps open: `{ center: [lon, lat], zoom }`, `{ bbox }` or `{ bookmark: "name" }` (one of the catalog's
-   * bookmarks). Default: the catalog's `"regolith:viewer".view`. The area set on Organization > Site (or `site.map.bbox`)
-   * wins over it; a link's own view and a saved map's view win over both.
+   * bookmarks). Default: the catalog's `"regolith:viewer".view`, else the area of its data. The area set on
+   * Organization > Site (or `site.map.bbox`) wins over it; a link's own view and a saved map's view win over both.
    */
   view?: StartView;
   /**
