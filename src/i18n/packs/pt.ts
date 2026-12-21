@@ -714,6 +714,7 @@ const messages: Messages = {
     "Avaliado automaticamente em cinco áreas da rubrica de catálogos do Portolan. Honestidade, exemplos e redação precisam da revisão de uma pessoa.",
   "portal.grade.partialWithChecks":
     "Avaliado em cinco áreas da rubrica de catálogos do Portolan, com os resultados da verificação do catálogo na área em que cada um pesa. Honestidade, exemplos e redação precisam da revisão de uma pessoa.",
+  "portal.grade.projectionUnlisted": "{n, plural, one {# raster não informa sua projeção} other {# rasters não informam sua projeção}}",
   "portal.grade.readmeMissing": "Sem README em {n, plural, one {# lugar} other {# lugares}}",
   "portal.grade.rule": "Regra: {requirement}",
   "portal.grade.thumbnailMissing": "{n, plural, one {# conjunto de dados de mapa não tem miniatura} other {# conjuntos de dados de mapa não têm miniatura}}",
@@ -957,7 +958,8 @@ const messages: Messages = {
   "render.joinNoTiles": "A união dele precisa de PMTiles em {id}.",
   "render.noGeometry": "É uma tabela sem geometria.",
   "render.nothing": "Não tem um ativo PMTiles, COG ou GeoParquet para desenhar.",
-  "render.projection": "O COG dele está em {crs}, uma projeção que o mapa não conhece. Dê ao ativo proj:projjson ou proj:wkt2 para desenhá-lo.",
+  "render.projection": "Este raster está em {crs}, uma projeção que o mapa não conhece.",
+  "render.projectionMissing": "O catálogo não informa a projeção deste raster, por isso ele não pode ser desenhado no mapa.",
   "render.tooLarge": "O arquivo GeoParquet dele tem {size} MB, grande demais para desenhar no navegador. Publique PMTiles junto para mostrá-lo no mapa.",
   "render.warpFailed": "Não foi possível reprojetar o COG para Web Mercator: {message}",
   "role.administrator": "Administrador",

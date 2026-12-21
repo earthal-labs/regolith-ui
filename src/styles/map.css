@@ -436,6 +436,15 @@
   font-size: var(--rgl-font-sm);
   color: var(--rgl-text);
 }
+/* Layers that can't be drawn: the card is the notice itself, wide enough for the reason to read in a line or two and
+   never wider than a phone's map beside its buttons. */
+.rgl-overlay.rgl-mapproblems {
+  padding: 0;
+  max-width: min(26rem, calc(100vw - 4.5rem));
+}
+.rgl-mapproblems .rgl-notice + .rgl-notice {
+  margin-block-start: 0.25rem;
+}
 
 .rgl-basemappreview {
   position: relative;

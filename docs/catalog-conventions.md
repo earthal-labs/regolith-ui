@@ -43,9 +43,11 @@ These need no `regolith:` field. They are listed so you know what to publish.
 - **Projections.** A COG in Web Mercator draws tile by tile. A COG in another projection is warped to Web Mercator in
   the browser from an overview about a screen wide, so zooming far in shows less detail than the file has. Its
   projection comes from the asset's `proj:projjson`, else a built-in definition for `proj:code` (UTM, national grids,
-  common equal-area systems), else `proj:wkt2`. GeoParquet geometry in another CRS (the file's `geo` metadata) is
-  projected back to longitude and latitude. Details: [projections.md](projections.md). [`src/catalog/crs.ts`,
-  `src/catalog/reproject.ts`]
+  common equal-area systems), else `proj:wkt2`. A COG that lists none of them is taken for Web Mercator; when its own
+  header says otherwise it is left off the map, and the dataset page, the map and the catalog check say that the
+  catalog doesn't list its projection. GeoParquet geometry in another CRS (the file's `geo` metadata) is projected
+  back to longitude and latitude. Details and the fix: [projections.md](projections.md). [`src/catalog/crs.ts`,
+  `src/catalog/reproject.ts`, `src/catalog/tiffProjection.ts`]
 - **Thumbnails.** A `thumbnail` asset is used when there is one. Without it, a thumbnail is drawn from the data when its
   card or row scrolls into view. [`src/catalog/thumbnails.ts`]
 - **Animated thumbnails.** An asset with roles `["thumbnail", "animated"]` (a GIF, animated WebP or APNG, e.g. a

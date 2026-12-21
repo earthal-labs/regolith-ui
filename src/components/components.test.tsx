@@ -133,9 +133,11 @@ describe("Legend", () => {
     await waitFor(() => expect(value!.status).toBe("ready"));
     expect(container.querySelector(".rgl-legend .rgl-loader")).not.toBeNull();
     expect(screen.queryByText("No layers on")).toBeNull();
-    // A layer that can't be drawn is not on its way.
+    // A layer that can't be drawn is not on its way: its place in the legend says why.
     act(() => value!.setProblem("boundaries/us-counties", "No drawable asset"));
-    expect(await screen.findByText("No layers on")).toBeTruthy();
+    const block = (await screen.findByRole("heading", { name: "United States Counties (2023, 1:500k)" })).closest("section")!;
+    expect(within(block).getByText("No drawable asset")).toBeTruthy();
+    expect(screen.queryByText("No layers on")).toBeNull();
     expect(container.querySelector(".rgl-legend .rgl-loader")).toBeNull();
   });
 

@@ -720,6 +720,7 @@ const messages: Messages = {
     "Noté automatiquement sur cinq domaines de la grille des catalogues Portolan. L’honnêteté, les exemples et la rédaction doivent être revus par une personne.",
   "portal.grade.partialWithChecks":
     "Noté sur cinq domaines de la grille des catalogues Portolan, avec les constats de la vérification sous le domaine où chacun compte. L’honnêteté, les exemples et la rédaction doivent être revus par une personne.",
+  "portal.grade.projectionUnlisted": "{n, plural, one {# raster sans projection indiquée} other {# rasters sans projection indiquée}}",
   "portal.grade.readmeMissing": "Pas de README à {n, plural, one {# endroit} other {# endroits}}",
   "portal.grade.rule": "Règle\u00a0: {requirement}",
   "portal.grade.thumbnailMissing": "{n, plural, one {# jeu de données cartographique sans vignette} other {# jeux de données cartographiques sans vignette}}",
@@ -963,7 +964,8 @@ const messages: Messages = {
   "render.joinNoTiles": "Sa jointure a besoin de PMTiles dans {id}.",
   "render.noGeometry": "C’est une table sans géométrie.",
   "render.nothing": "Elle n’a aucun fichier PMTiles, COG ou GeoParquet à afficher.",
-  "render.projection": "Son COG est en {crs}, une projection que la carte ne connaît pas. Ajoutez proj:projjson ou proj:wkt2 à l’asset pour l’afficher.",
+  "render.projection": "Ce raster est en {crs}, une projection que la carte ne connaît pas.",
+  "render.projectionMissing": "Le catalogue n’indique pas la projection de ce raster, qui ne peut donc pas être affiché sur la carte.",
   "render.tooLarge":
     "Son fichier GeoParquet fait {size}\u00a0Mo, trop pour être affiché dans le navigateur. Publiez des PMTiles avec lui pour l’afficher sur la carte.",
   "render.warpFailed": "Impossible de reprojeter son COG en Web Mercator\u00a0: {message}",

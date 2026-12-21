@@ -6,6 +6,7 @@ import { FeatureInfo } from "../components/FeatureInfo";
 import { CatalogLayers } from "../components/layers";
 import { MapLegend } from "../components/Legend";
 import { Map } from "../components/Map";
+import { MapProblems } from "../components/MapProblems";
 import { usePortolan } from "../context/PortolanContext";
 import { MapOverlay } from "../layout/MapOverlay";
 import { parseEmbedHash } from "../tools/embed";
@@ -46,6 +47,7 @@ function Inner({ bounds, legend, openUrl, featureInfo, title }: Pick<EmbedMapApp
         options={{ cooperativeGestures: true }}
       >
         <CatalogLayers />
+        <MapProblems />
         {featureInfo !== false ? <FeatureInfo /> : null}
         {showLegend ? <MapLegend /> : null}
         {href ? (

@@ -1,6 +1,7 @@
 // An automatic catalog grade, after the Portolan catalog-grader rubric: the parts a program can check without reading
 // the prose. Five of the rubric's eight areas are graded from the catalog's JSON and the validator's findings; honesty,
 // access and concision need a person, so they are left out and the grade says so.
+import { renderPath, unlistedRaster } from "./render";
 import type { PortolanCatalog, PortolanCollection } from "./types";
 
 export type CatalogGradeLetter = "A" | "B" | "C" | "D" | "F";
@@ -10,6 +11,7 @@ export type GradeNote =
   | "validatorWarnings"
   | "validatorWarningsMost"
   | "columnsUndescribed"
+  | "projectionUnlisted"
   | "readmeMissing"
   | "agentsMissing"
   | "thumbnailMissing"
@@ -118,9 +120,13 @@ export function gradeCatalog(root: PortolanCatalog, findings: readonly GradeFind
   };
   const worst = (s: Set<GradeNote>) => s.has("validatorWarningsMost");
 
-  // 1. Machine contract: the validator's warnings, and every table column described.
+  // 1. Machine contract: the validator's warnings, every table column described, and a projection listed for every
+  // raster the map draws (without one it is taken for Web Mercator, and a file in another projection can't be drawn).
   const undescribed = all.filter((c) => c.columns.some((col) => !col.description?.trim())).map((c) => c.id);
-  const machine = area("machine", [...warnings("machine"), ...note("columnsUndescribed", undescribed)], (s) => (worst(s) ? "D" : s.size ? "B" : "A"));
+  const unprojected = all.filter((c) => unlistedRaster(renderPath(c))).map((c) => c.id);
+  const machine = area("machine", [...warnings("machine"), ...note("columnsUndescribed", undescribed), ...note("projectionUnlisted", unprojected)], (s) =>
+    worst(s) ? "D" : s.size ? "B" : "A",
+  );
 
   // 3. Documentation: a README and an AGENTS.md at every level. Their wording is for a person to judge.
   const levels = [{ id: "", raw: rootRaw(root) }, ...all.map((c) => ({ id: c.id, raw: c.raw }))];

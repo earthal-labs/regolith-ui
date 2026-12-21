@@ -1,4 +1,4 @@
-import { Database, Files, Grid3x3, LineChart, Map as MapIcon, Shapes, Table2 } from "lucide-react";
+import { Database, Files, Grid3x3, Info, LineChart, Map as MapIcon, Shapes, Table2 } from "lucide-react";
 import { datasetFacts, freshnessLabel, kindLabel } from "../catalog/discovery";
 import { english, type Translate } from "../i18n/core";
 import type { MessageKey } from "../i18n/messages";
@@ -7,7 +7,7 @@ import { Skeleton } from "../ui/Skeleton";
 import { HeroBackdrop } from "../discovery/HeroParts";
 import { Expandable } from "../ui/Expandable";
 import { firstSentence, ItemFacts, ItemOverview, ItemTags, ItemTerms, itemSideColumn, textField } from "./itemSections";
-import { downloadableAssets, formatBytes, formatLabel, isGeoParquet, renderPath } from "../catalog/render";
+import { downloadableAssets, formatBytes, formatLabel, isGeoParquet, renderPath, unlistedRaster } from "../catalog/render";
 import type { StacLink } from "../catalog/types";
 import { resolveHref } from "../catalog/url";
 import { DownloadPanel } from "../components/DownloadPanel";
@@ -25,13 +25,17 @@ import { ItemHistory, useItemVersions } from "./ItemHistory";
 import { useReadme } from "./readme";
 import { Button } from "../ui/Button";
 import { useT } from "../i18n/I18n";
+import { useProjectionMissing } from "../components/useProjectionMissing";
 
 export interface ItemDetailsProps {
   /** The id of the catalog collection to use. */
   collectionId: string;
   /** Heading level of the title. Use 1 when this is the page. Default 2. */
   headingLevel?: 1 | 2 | 3;
-  /** Shows a "View" button that opens it in the map (only for collections that can be drawn). */
+  /**
+   * Shows a "View" button that opens it in the map (only for collections that can be drawn). A raster the map can't
+   * draw for its projection says so in the button's place.
+   */
   onOpenInMap?: () => void;
   /** More buttons beside "View" (share, edit, request access…). */
   actions?: ReactNode;
@@ -102,9 +106,19 @@ export function ItemDetails({ collectionId, headingLevel = 2, onOpenInMap, actio
   const readme = useReadme(c);
   // The owner as a member of the site knows them, before the catalog's publisher.
   const byline = useItemByline(c?.id);
+  const path = c ? renderPath(c) : null;
+  // A raster with no projection in the catalog is drawn as Web Mercator, unless its own header says otherwise. Only a
+  // page that offers the map needs to know.
+  const projectionMissing = useProjectionMissing(onOpenInMap ? unlistedRaster(path) : undefined);
   // Collections the user can't open never reach here: the provider leaves them out, so this is null for them.
-  if (!c) return null;
-  const mappable = renderPath(c).kind !== "none";
+  if (!c || !path) return null;
+  const mappable = path.kind !== "none" && !projectionMissing;
+  // Why a raster has no View: its projection, when that is what keeps it off the map.
+  const noMap = projectionMissing
+    ? t("render.projectionMissing")
+    : path.kind === "none" && path.code === "render.projection"
+      ? t(path.code, path.values)
+      : undefined;
   const Heading = `h${headingLevel}` as ElementType;
   const providers = (Array.isArray(c.raw.providers) ? c.raw.providers : []) as Provider[];
   const links = ((Array.isArray(c.raw.links) ? c.raw.links : []) as StacLink[]).filter((l) => LINK_LABELS[l.rel]);
@@ -230,6 +244,12 @@ export function ItemDetails({ collectionId, headingLevel = 2, onOpenInMap, actio
                 </span>
               ) : null}
               {freshness ? <span className="rgl-trim">{freshness}</span> : null}
+            </p>
+          ) : null}
+          {onOpenInMap && noMap ? (
+            <p className="rgl-item__nomap">
+              <Info size={16} aria-hidden="true" />
+              <span>{noMap}</span>
             </p>
           ) : null}
           {(onOpenInMap && mappable) || actions ? (

@@ -715,6 +715,7 @@ const messages: Messages = {
     "Automatisch in fünf Bereichen des Portolan-Katalograsters bewertet. Ehrlichkeit, Beispiele und Formulierungen muss ein Mensch prüfen.",
   "portal.grade.partialWithChecks":
     "Bewertet in fünf Bereichen des Portolan-Katalograsters, mit den Befunden der Katalogprüfung unter dem Bereich, in dem sie zählen. Ehrlichkeit, Beispiele und Formulierungen muss ein Mensch prüfen.",
+  "portal.grade.projectionUnlisted": "{n, plural, one {# Raster nennt seine Projektion nicht} other {# Raster nennen ihre Projektion nicht}}",
   "portal.grade.readmeMissing": "Kein README an {n, plural, one {# Stelle} other {# Stellen}}",
   "portal.grade.rule": "Regel: {requirement}",
   "portal.grade.thumbnailMissing": "{n, plural, one {# Kartendatensatz hat kein Vorschaubild} other {# Kartendatensätze haben kein Vorschaubild}}",
@@ -955,8 +956,8 @@ const messages: Messages = {
   "render.joinNoTiles": "Seine Verknüpfung braucht PMTiles in {id}.",
   "render.noGeometry": "Es ist eine Tabelle ohne Geometrie.",
   "render.nothing": "Es hat keine PMTiles-, COG- oder GeoParquet-Datei zum Darstellen.",
-  "render.projection":
-    "Sein COG liegt in {crs} vor, einer Projektion, die die Karte nicht kennt. Geben Sie dem Asset proj:projjson oder proj:wkt2, um es darzustellen.",
+  "render.projection": "Dieses Raster liegt in {crs} vor, einer Projektion, die die Karte nicht kennt.",
+  "render.projectionMissing": "Der Katalog nennt die Projektion dieses Rasters nicht, daher kann es nicht auf der Karte dargestellt werden.",
   "render.tooLarge":
     "Seine GeoParquet-Datei ist {size} MB groß, zu groß für die Darstellung im Browser. Veröffentlichen Sie PMTiles dazu, um es auf der Karte zu zeigen.",
   "render.warpFailed": "Sein COG ließ sich nicht nach Web Mercator umprojizieren: {message}",

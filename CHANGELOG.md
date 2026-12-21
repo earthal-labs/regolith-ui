@@ -6,6 +6,45 @@ All notable changes to this project are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.85.0] - 2026-12-21
+
+A raster the map can't draw says why: on the dataset page, on the map and in the catalog check.
+
+### Added
+
+- **A raster whose projection the catalog doesn't list is checked before it is drawn.** Such a COG was taken for Web
+  Mercator, and when it wasn't, the map stayed blank without a word. The library now reads the start of the file (one
+  small range request) and, when the file's own header names another projection, leaves the raster off the map and
+  says "The catalog doesn't list this raster's projection, so it can't be drawn on the map." A file in Web Mercator, a
+  file that records no projection and a file the browser can't read that way all draw as before.
+- **The dataset page says it** where the View button would be. A raster with a `proj:code` the library has no
+  definition for gets its own sentence there ("This raster is in EPSG:2263, a projection the map doesn't know.");
+  until now the button was missing with no reason given.
+- **`MapProblems`**: a notice over the map for each layer that is on but not drawn, with the layer's reason and a
+  Dismiss button. Every map template has it; an app with its own `<Map>` adds `<MapProblems />` beside its layers.
+  The legend panel lists such a layer with its reason, where it used to say "No layers on"; the legend card over the
+  map (`MapLegend`) leaves it to the notice, so it is said once (`showProblems` changes either).
+- **The catalog check warns about both cases** and names the file: `regolith-check-catalog` (`checkCatalog`) opens up
+  to 20 rasters that list no projection (`maxRasters`) and counts the rest. They are warnings, so a catalog still
+  passes. The catalog grade notes how many rasters list no projection, under machine-readable metadata.
+- `listsProjection(asset)` in `/core`: whether a catalog asset lists a projection.
+- The header reader is a piece of its own that loads the first time a raster with no listed projection is shown or
+  checked, so a catalog that lists its projections never downloads it.
+- The fix, with examples, is in [docs/projections.md](docs/projections.md) under "When a raster can't be drawn".
+
+### Changed
+
+- Messages about a raster's projection state what is wrong in one sentence, in all nine languages. The how-to that
+  "a projection the map doesn't know" carried has moved to the docs.
+
+### Updating
+
+- A dataset whose raster lists no projection and isn't in Web Mercator loses its View button and shows the note
+  instead; its map showed nothing before. To draw it, add `proj:code` to the asset
+  ([docs/projections.md](docs/projections.md)).
+- A catalog with rasters that list no projection gets one more note in its grade, which takes machine-readable
+  metadata from A to B when nothing else was noted there.
+
 ## [0.84.0] - 2026-12-20
 
 Maps open on the catalog's own data instead of North America.
