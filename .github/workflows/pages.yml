@@ -38,7 +38,7 @@ jobs:
       - run: node scripts/check-starter.mjs site/dist/demo
         env:
           VITE_CATALOG_URL: ../gallery/demo/ref/catalog.json
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v4
         with:
           path: site/dist
 
