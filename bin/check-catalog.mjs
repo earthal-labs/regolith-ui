@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// Checks that a server can host a Portolan catalog for the browser (CORS and byte ranges).
+// Checks that a server can host a Portolan catalog for the browser (CORS and byte ranges), and that its rasters list a
+// projection the map can draw.
 // Usage: regolith-check-catalog <catalog.json URL> [--origin https://your.site] [--json]
 import { checkCatalog, formatCatalogCheck } from "../dist/core.js";
 

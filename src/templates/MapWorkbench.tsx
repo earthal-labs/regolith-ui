@@ -13,6 +13,7 @@ import { CatalogLayers } from "../components/layers";
 import { Legend } from "../components/Legend";
 import { Map } from "../components/Map";
 import { MapLoading } from "../components/MapLoading";
+import { MapProblems } from "../components/MapProblems";
 import { CatalogTimeSlider } from "../components/TimeSlider";
 import { usePortolan } from "../context/PortolanContext";
 import { CollectionInfo } from "../data/CollectionInfo";
@@ -222,6 +223,7 @@ export function MapWorkbench({
         <CatalogLayers />
         <FeatureInfo />
         <MapLoading />
+        <MapProblems />
         {hoverInfo ? <HoverInfo /> : null}
         <MapOverlay position="bottom-right" card={false}>
           <Coordinates />

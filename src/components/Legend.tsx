@@ -21,6 +21,11 @@ export interface LegendProps {
   headingLevel?: 2 | 3 | 4 | 5;
   /** What shows when no layer is on: a short empty state by default; `null` shows nothing (a legend over the map). */
   empty?: ReactNode;
+  /**
+   * List a layer that is on but not drawn, with its reason, where its symbols would be. Default true. `MapLegend`
+   * leaves it to `MapProblems`, which says it over the same map.
+   */
+  showProblems?: boolean;
   /** Extra class names on the outer element, for your own styles. */
   className?: string;
 }
@@ -80,8 +85,17 @@ function rasterSection(ramp: RasterRamp, t: Translate, title?: string): LegendSe
   return { title: heading, kind: "ramp", symbol: "raster", entries: rampLegend(ramp).map((s) => ({ label: formatNumber(s.value), color: s.color })), more: 0 };
 }
 
+interface LegendBlock {
+  id: string;
+  title: string;
+  styleTitle?: string;
+  sections: LegendSection[];
+  /** Why a layer that is on isn't drawn; shown in place of its symbols. */
+  problem?: string;
+}
+
 /** A legend for the collections on the map, built from the styles actually drawn and the catalog's metadata. */
-export function Legend({ collectionIds, maxEntries, headingLevel = 3, empty, className }: LegendProps) {
+export function Legend({ collectionIds, maxEntries, headingLevel = 3, empty, showProblems = true, className }: LegendProps) {
   const { visible, getCollection, renderedLayers, styleKeys, titleOf, status, problems } = usePortolan();
   const t = useT();
   const ids = collectionIds ?? visible;
@@ -91,10 +105,12 @@ export function Legend({ collectionIds, maxEntries, headingLevel = 3, empty, cla
 
   const blocks = useMemo(
     () =>
-      ids.flatMap((id) => {
+      ids.flatMap((id): LegendBlock[] => {
         const collection = getCollection(id);
         const layers = renderedLayers[id];
-        if (!collection || !layers) return [];
+        if (!collection) return [];
+        // On but not drawn: its place in the legend says why.
+        if (!layers) return showProblems && visible.includes(id) && problems[id] ? [{ id, title: titleOf(id), sections: [], problem: problems[id] }] : [];
         const path = renderPath(collection);
         const styleKey = styleKeys[id] ?? collection.styles[0]?.key;
         const styleTitle = collection.styles.find((s) => s.key === styleKey)?.title;
@@ -123,7 +139,7 @@ export function Legend({ collectionIds, maxEntries, headingLevel = 3, empty, cla
         }
         return [{ id, title: titleOf(id), styleTitle, sections }];
       }),
-    [ids, getCollection, renderedLayers, styleKeys, maxEntries, titleOf, t],
+    [ids, getCollection, renderedLayers, styleKeys, maxEntries, titleOf, t, visible, problems, showProblems],
   );
 
   if (blocks.length === 0) {
@@ -146,7 +162,7 @@ export function Legend({ collectionIds, maxEntries, headingLevel = 3, empty, cla
         <section key={b.id} className="rgl-legend__block">
           <Heading className="rgl-legend__title">{b.title}</Heading>
           {b.styleTitle && b.sections.length > 0 ? <p className="rgl-muted">{b.styleTitle}</p> : null}
-          {b.sections.length === 0 ? <p className="rgl-muted">{t("legend.ownColours")}</p> : null}
+          {b.problem ? <p className="rgl-muted">{b.problem}</p> : b.sections.length === 0 ? <p className="rgl-muted">{t("legend.ownColours")}</p> : null}
           {b.sections.map((s, i) => (
             <Section key={i} section={s} />
           ))}
@@ -167,16 +183,19 @@ export interface MapLegendProps extends Omit<LegendProps, "empty"> {
 
 /**
  * The legend as a card over the map that folds to a small "Legend" button: folded on phones from the start, so it
- * never covers the map, and hidden while no layer is on. Put it inside a `<Map>`.
+ * never covers the map, and hidden while no layer is on or none could be drawn. Put it inside a `<Map>`. A layer
+ * that can't be drawn is left to `MapProblems`.
  */
 export function MapLegend({ position = "top-left", label: labelGiven, defaultOpen, headingLevel = 2, ...rest }: MapLegendProps): ReactElement | null {
-  const { visible } = usePortolan();
+  const { visible, problems, renderedLayers } = usePortolan();
   const t = useT();
   const label = labelGiven ?? t("legend.label");
-  if ((rest.collectionIds ?? visible).length === 0) return null;
+  const ids = rest.collectionIds ?? visible;
+  // Nothing to explain while no layer is on, or when none of them could be drawn: `MapProblems` says why.
+  if (ids.length === 0 || (!rest.showProblems && ids.every((id) => problems[id] && !renderedLayers[id]))) return null;
   return (
     <MapOverlay position={position} label={label} icon={<LayoutList size={16} aria-hidden="true" />} defaultOpen={defaultOpen} className="rgl-maplegend">
-      <Legend headingLevel={headingLevel} empty={null} {...rest} />
+      <Legend headingLevel={headingLevel} empty={null} showProblems={false} {...rest} />
     </MapOverlay>
   );
 }

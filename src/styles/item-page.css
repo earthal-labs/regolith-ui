@@ -162,6 +162,20 @@ span.rgl-item__thumb {
 .rgl-item__actions {
   margin-top: 0.4rem;
 }
+/* Where View would be: why the map can't draw it. */
+.rgl-item__nomap {
+  margin: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.4rem;
+  max-inline-size: 44rem;
+  color: var(--rgl-muted);
+  font-size: var(--rgl-font-md);
+}
+.rgl-item__nomap > svg {
+  flex: none;
+  margin-block-start: 0.2em;
+}
 .rgl-item__thumb {
   inline-size: 100%;
   aspect-ratio: 16 / 9;

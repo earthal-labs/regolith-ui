@@ -211,6 +211,31 @@ describe("portal components", () => {
     ]);
   });
 
+  it("ShareDialog keeps a choice made the moment the form appears", async () => {
+    const portal = createMemoryPortal(seed("cora"));
+    // Click as the loaded form is first drawn, before anything scheduled after that draw has run. The form once copied
+    // the item's sharing in an effect, which then overwrote the click: Save stayed off and a test here failed under load.
+    const clicked = new Promise<void>((resolve) => {
+      const observer = new MutationObserver(() => {
+        const own = screen.queryByRole<HTMLInputElement>("radio", { name: /^Owner only/ });
+        if (!own?.checked) return;
+        observer.disconnect();
+        fireEvent.click(screen.getByRole("radio", { name: /^Organization/ }));
+        resolve();
+      });
+      observer.observe(document.body, { subtree: true, childList: true, attributes: true });
+    });
+    render(
+      <PortalProvider adapter={portal}>
+        <ShareDialog open onClose={() => {}} itemId="parcels" itemTitle="Parcels map" />
+      </PortalProvider>,
+    );
+    await clicked;
+    await act(() => new Promise((r) => setTimeout(r, 50)));
+    expect(screen.getByRole("radio", { name: /^Organization/ })).toHaveProperty("checked", true);
+    expect(screen.getByRole("button", { name: "Save" })).toHaveProperty("disabled", false);
+  });
+
   it("ShareDialog keeps its size while the sharing loads: the same form, switched off, nothing picked", async () => {
     const portal = createMemoryPortal(seed("cora"));
     let release: () => void = () => {};

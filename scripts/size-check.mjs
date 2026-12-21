@@ -34,6 +34,9 @@ const external = /^(react|react-dom|maplibre-gl|pmtiles|hyparquet|hyparquet-comp
 // bar folds its tabs into a menu on phones and gained the Share tool and the Map tab (0.6 kB more).
 // v0.83.0 raised the explorer's by 1 kB: a saved web map opens view-only, so the explorer carries the second mode
 // (links in the tool bar, the address that opens the workspace, three more messages; 0.7 kB).
+// v0.85.0 raised the explorer's by 1 kB: a layer that can't be drawn says why over the map and on its dataset page
+// (the notice, the page's note, the legend's line and two messages; 0.5 kB where 0.2 kB was left). The TIFF header
+// reader behind it (0.8 kB) is a chunk of its own, loaded only for a raster whose projection the catalog doesn't list.
 const apps = [
   { name: "one button", code: `import { Button } from "@earthal-labs/regolith-ui"; export const x = Button;`, budget: 2 },
   {
@@ -45,8 +48,8 @@ const apps = [
     name: "catalog explorer template",
     code: `import { CatalogExplorerApp } from "@earthal-labs/regolith-ui"; export const x = CatalogExplorerApp;`,
     // 143 since v0.78.0: reading a listed style's hosts for the online-basemaps guard, and per-language tab labels.
-    // 144 since v0.79.0, 145 since v0.81.0, 146 since v0.83.0: see above.
-    budget: 146,
+    // 144 since v0.79.0, 145 since v0.81.0, 146 since v0.83.0, 147 since v0.85.0: see above.
+    budget: 147,
   },
   { name: "headless core", code: `import { loadCatalog } from "@earthal-labs/regolith-ui/core"; export const x = loadCatalog;`, budget: 5 },
 ];
@@ -75,9 +78,11 @@ try {
       },
     });
     const chunks = (Array.isArray(out) ? out : [out]).flatMap((o) => o.output).filter((f) => f.type === "chunk");
-    // The GeoTIFF worker loads only when a COG is drawn, and an interface language pack only when that language is
-    // shown (one at a time): neither is part of the first download.
-    const first = chunks.filter((c) => !c.fileName.includes("tiffWorker") && !(c.isDynamicEntry && packs.has(c.name.split("-")[0])));
+    // The GeoTIFF worker loads only when a COG is drawn, an interface language pack only when that language is shown
+    // (one at a time), and the TIFF header reader only when a raster lists no projection: none is part of the first
+    // download.
+    const onDemand = (c) => c.isDynamicEntry && (packs.has(c.name.split("-")[0]) || c.name.startsWith("tiffProjection"));
+    const first = chunks.filter((c) => !c.fileName.includes("tiffWorker") && !onDemand(c));
     const kb = first.reduce((sum, c) => sum + gzipSync(c.code).length, 0) / 1024;
     const ok = kb <= app.budget;
     if (!ok) failed = true;

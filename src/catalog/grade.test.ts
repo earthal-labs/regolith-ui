@@ -60,6 +60,35 @@ describe("gradeCatalog", () => {
     expect(g.grade).toBe("A");
   });
 
+  it("notes rasters that list no projection, and not those that do or that draw from tiles", () => {
+    const cog = (fields: Record<string, unknown> = {}) => ({
+      key: "data",
+      href: "https://x.example/a.tif",
+      type: "image/tiff; application=geotiff; profile=cloud-optimized",
+      roles: ["data"],
+      projCode: typeof fields["proj:code"] === "string" ? fields["proj:code"] : undefined,
+      raw: { href: "https://x.example/a.tif", ...fields },
+    });
+    const tiles = {
+      key: "tiles",
+      href: "https://x.example/a.pmtiles",
+      type: "application/vnd.pmtiles",
+      roles: ["visual"],
+      raw: { href: "https://x.example/a.pmtiles" },
+    };
+    const g = gradeCatalog(
+      catalog([
+        collection("bare", { assets: [cog()], columns: [] }),
+        collection("listed", { assets: [cog({ "proj:code": "EPSG:32633" })], columns: [] }),
+        collection("defined", { assets: [cog({ "proj:wkt2": 'PROJCRS["x"]' })], columns: [] }),
+        collection("tiled", { assets: [tiles, cog()], columns: [] }),
+      ]),
+      [],
+    );
+    const machine = g.areas.find((a) => a.area === "machine")!;
+    expect(machine).toMatchObject({ grade: "B", notes: [{ note: "projectionUnlisted", datasets: ["bare"] }] });
+  });
+
   it("caps the grade at the validator's limit: D with errors, C never checked, F unreadable", () => {
     const good = catalog([collection("a")]);
     expect(gradeCatalog(good, [{ severity: "error", rule: "PTL-LIC-001" }])).toMatchObject({ grade: "D", ceiling: "D" });

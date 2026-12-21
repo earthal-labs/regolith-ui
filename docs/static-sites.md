@@ -89,4 +89,6 @@ visitor was looking.
 ## Hosting
 
 The host must follow Portolan's server rules for range reads (byte ranges, CORS for the site's origin): see the
-Portolan spec's Data Storage section. `regolith-check-catalog <catalog URL>` tests a published catalog against them.
+Portolan spec's Data Storage section. `regolith-check-catalog <catalog URL>` tests a published catalog against them,
+and warns about a raster the map can't draw because the catalog doesn't list its projection
+([projections](projections.md)).

@@ -164,6 +164,8 @@ export { HoverInfo } from "./components/HoverInfo";
 export type { HoverInfoProps } from "./components/HoverInfo";
 export { MapLoading } from "./components/MapLoading";
 export type { MapLoadingProps } from "./components/MapLoading";
+export { MapProblems } from "./components/MapProblems";
+export type { MapProblemsProps } from "./components/MapProblems";
 export { CompareMaps } from "./components/CompareMaps";
 export type { CompareMapsProps, CompareMode, CompareSide, CompareSideOptions } from "./components/CompareMaps";
 export { PointForecast } from "./components/PointForecast";

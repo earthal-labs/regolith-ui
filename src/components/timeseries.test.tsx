@@ -97,7 +97,8 @@ describe("TimeSeriesLayer through CollectionLayer", () => {
     await waitFor(() => expect(shownHref(map)).toEqual([`cog://${BASE}forecast/h0.tif`]));
     // The current step and two ahead are on the map; only the current one is visible.
     expect(map.layers.size).toBe(3);
-    expect(ctx.renderedLayers.forecast).toHaveLength(1);
+    // The layer reports what it drew in a state update of its own, which lands a moment after the map changes.
+    await waitFor(() => expect(ctx.renderedLayers.forecast).toHaveLength(1));
 
     act(() => ctx.setTime(TIMES[1]!));
     await waitFor(() => expect(shownHref(map)).toEqual([`cog://${BASE}forecast/h1.tif`]));

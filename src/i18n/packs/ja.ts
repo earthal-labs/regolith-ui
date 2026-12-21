@@ -711,6 +711,7 @@ const messages: Messages = {
   "portal.grade.partial": "Portolan カタログ評価基準の 5 つの分野について自動で評価しています。正直さ、例、表現は人による確認が必要です。",
   "portal.grade.partialWithChecks":
     "Portolan カタログ評価基準の 5 つの分野について評価し、カタログチェックの結果をそれぞれが影響する分野の下に表示しています。正直さ、例、表現は人による確認が必要です。",
+  "portal.grade.projectionUnlisted": "{n, plural, other {# 件のラスターに投影法が記載されていません}}",
   "portal.grade.readmeMissing": "{n, plural, other {# か所}}に README がありません",
   "portal.grade.rule": "ルール：{requirement}",
   "portal.grade.thumbnailMissing": "{n, plural, other {# 件のマップ用データセットにサムネイルがありません}}",
@@ -951,7 +952,8 @@ const messages: Messages = {
   "render.joinNoTiles": "結合には {id} の PMTiles が必要です。",
   "render.noGeometry": "ジオメトリのないテーブルです。",
   "render.nothing": "描画できる PMTiles、COG、GeoParquet のアセットがありません。",
-  "render.projection": "COG の投影法 {crs} はマップで認識できません。描画するには、アセットに proj:projjson または proj:wkt2 を指定してください。",
+  "render.projection": "このラスターの投影法 {crs} はマップで認識できません。",
+  "render.projectionMissing": "カタログにこのラスターの投影法が記載されていないため、マップに描画できません。",
   "render.tooLarge": "GeoParquet ファイルは {size} MB あり、ブラウザーで描画するには大きすぎます。マップに表示するには、PMTiles も一緒に公開してください。",
   "render.warpFailed": "COG を Web メルカトルに再投影できませんでした：{message}",
   "role.administrator": "管理者",

@@ -84,6 +84,18 @@ export function assetCrs(asset: PortolanAsset): CrsDefinition | undefined {
   return typeof wkt === "string" && wkt.trim() ? wkt : undefined;
 }
 
+/**
+ * Whether the catalog lists a projection for an asset: any of the STAC projection fields the library reads
+ * (`proj:code`, `proj:epsg`, `proj:projjson`, `proj:wkt2`). A raster without one is drawn as Web Mercator.
+ */
+export function listsProjection(asset: PortolanAsset): boolean {
+  if (asset.projCode) return true;
+  const raw = asset.raw as Record<string, unknown>;
+  const projjson = raw["proj:projjson"];
+  const wkt = raw["proj:wkt2"];
+  return (!!projjson && typeof projjson === "object") || (typeof wkt === "string" && !!wkt.trim());
+}
+
 /** Whether a GeoParquet column's `crs` (PROJJSON, or absent for lon/lat) is longitude/latitude already. */
 export function isLonLatCrs(crs: unknown): boolean {
   if (crs === undefined) return true; // GeoParquet: absent means OGC:CRS84.

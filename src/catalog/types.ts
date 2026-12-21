@@ -152,8 +152,12 @@ export type RenderPath =
       values?: Record<string, string | number>;
     };
 
-/** Message keys for why a collection can't be drawn. */
-export type RenderReason = "render.tooLarge" | "render.joinMissing" | "render.joinNoTiles" | "render.projection" | "render.noGeometry" | "render.nothing";
+/**
+ * Message keys for why a collection can't be drawn. `render.projectionMissing` is never in a `RenderPath`: it is known
+ * only once the file has been read (see `unlistedRaster`).
+ */
+export type RenderReason =
+  "render.tooLarge" | "render.joinMissing" | "render.joinNoTiles" | "render.projection" | "render.projectionMissing" | "render.noGeometry" | "render.nothing";
 
 /** A column's label for people: its `title`, else its name. */
 export function columnLabel(column: Pick<TableColumn, "name" | "title"> | undefined, fallback = ""): string {

@@ -28,7 +28,7 @@ export {
 } from "./catalog/render";
 export { cleanSiteContent, siteFeatured } from "./catalog/siteContent";
 export type { SiteContent } from "./catalog/siteContent";
-export { assetCrs, knownCrs, epsgNumber, isLonLatCrs, crsConverter, WEB_MERCATOR_CODES } from "./catalog/crs";
+export { assetCrs, knownCrs, epsgNumber, isLonLatCrs, crsConverter, listsProjection, WEB_MERCATOR_CODES } from "./catalog/crs";
 export type { CrsDefinition, CrsConverter } from "./catalog/crs";
 export { warpCog, warpGrid, warpIndices, colorWarped, MAX_WARP_SIZE, WARP_READ_WIDTH } from "./catalog/reproject";
 export type { SourceRaster, WarpGrid, WarpedRaster } from "./catalog/reproject";
