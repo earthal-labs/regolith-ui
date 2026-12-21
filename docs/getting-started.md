@@ -8,7 +8,7 @@ the package's `prepare` script, which builds it on install:
 ```json
 {
   "dependencies": {
-    "@earthal-labs/regolith-ui": "git+https://github.com/earthal-labs/regolith-ui.git#v0.84.0",
+    "@earthal-labs/regolith-ui": "git+https://github.com/earthal-labs/regolith-ui.git#v0.85.0",
     "maplibre-gl": "^6",
     "react": "^19",
     "react-dom": "^19"
@@ -132,9 +132,10 @@ page's props table says what every prop does and its default.
 
 - COGs in another projection than Web Mercator draw from one overview, warped in the browser ([projections](projections.md)). A
   single-band COG needs band `statistics` or `render:rescale` to be coloured.
-- GeoParquet is read whole in the browser, which suits files of a few MB (charts, search and the map stop at 25 MB by
-  default). Past that, `AttributeTable` reads a page of rows at a time over ranged requests, without search or sorting,
-  and the map needs PMTiles. Ship large vector data as PMTiles.
+- GeoParquet is read whole in the browser, which suits files of a few MB (charts, filters and the map stop at 25 MB by
+  default). Past that, `AttributeTable` reads the file in parts over ranged requests: a page of rows at a time, and
+  for a search or a sort only the columns it needs, up to 100 MB a search or sort (`maxQueryBytes`). It doesn't follow
+  the map's filters or view there, and the map needs PMTiles. Ship large vector data as PMTiles.
 - A joined table is read once per page; a few hundred thousand rows is fine, tens of millions is not.
 - `Measure` is pointer-only, and the `basemap` prop is read once (switch at run time with `BasemapGallery`).
 - The default basemap and `PlaceSearch` are outside services that see visitors' IP addresses;

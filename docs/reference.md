@@ -2,7 +2,7 @@
 
 # Component reference
 
-Every component and hook the package exports (227 in all), in the groups of `src/index.ts`, with the first line of its documentation. Each component's own page has its props, what each one does, and live examples. Types and the headless helpers in `/core` are documented in their source.
+Every component and hook the package exports (228 in all), in the groups of `src/index.ts`, with the first line of its documentation. Each component's own page has its props, what each one does, and live examples. Types and the headless helpers in `/core` are documented in their source.
 
 ## Components
 
@@ -339,7 +339,8 @@ Whole apps from a catalog URL, and the site bar they share.
 
 ## Headless core (also "@earthal-labs/regolith-ui/core"), plus the readers that load on first use
 
-| Export               | What it is                                                                                                                  | In the gallery                                                                                                          |
-| -------------------- | --------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `StaticSiteProvider` | Site settings for an app without a portal backend: the catalog's `"regolith:viewer".site`, overridden key by key by `site`. | [CatalogExplorerApp](https://earthal-labs.github.io/regolith-ui/gallery/?path=/docs/templates-catalogexplorerapp--docs) |
-| `useStaticSite`      | The site settings from props or the catalog, as the portal's featured record; null when there are none.                     | [DataCatalog](https://earthal-labs.github.io/regolith-ui/gallery/?path=/story/catalog-datacatalog--marketplace)         |
+| Export                 | What it is                                                                                                                  | In the gallery                                                                                                          |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `StaticSiteProvider`   | Site settings for an app without a portal backend: the catalog's `"regolith:viewer".site`, overridden key by key by `site`. | [CatalogExplorerApp](https://earthal-labs.github.io/regolith-ui/gallery/?path=/docs/templates-catalogexplorerapp--docs) |
+| `useStaticSite`        | The site settings from props or the catalog, as the portal's featured record; null when there are none.                     | [DataCatalog](https://earthal-labs.github.io/regolith-ui/gallery/?path=/story/catalog-datacatalog--marketplace)         |
+| `ParquetTooLargeError` | A search, a sort or a read that would fetch more than its `maxBytes`.                                                       |                                                                                                                         |

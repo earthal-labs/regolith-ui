@@ -58,7 +58,8 @@ export function Pagination({ page, pages, onPage, label: labelGiven, className }
                 aria-label={t("page.number", { page: p + 1 })}
                 onClick={() => onPage(p)}
               >
-                <span className="rgl-trim">{p + 1}</span>
+                {/* Written as its name says it ("Page 48,000"), or speech input can't find the button. */}
+                <span className="rgl-trim">{(p + 1).toLocaleString(t.locale)}</span>
               </button>
             </li>
           ),
