@@ -42,6 +42,12 @@ describe("usePaged", () => {
     expect(screen.getByRole("button", { name: "Page 1" }).getAttribute("aria-current")).toBe("page");
   });
 
+  it("writes a page number as its name says it, past a thousand too", () => {
+    render(<List n={48_000} size={1} />);
+    const last = screen.getByRole("button", { name: "Page 48,000" });
+    expect(last.textContent).toBe("48,000");
+  });
+
   it("draws no control when everything fits", () => {
     render(<List n={5} size={10} />);
     expect(screen.queryByRole("navigation")).toBeNull();

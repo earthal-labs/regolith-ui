@@ -66,6 +66,27 @@ export const AttributeTableStory: Story = {
   ),
 };
 
+/**
+ * A file too large to read whole (here, anything over 2 MB) is read in parts: a page of rows at a time, the columns a
+ * search could match, the one column a sort orders by. Never its geometry, which is most of this 7 MB file.
+ */
+export const AttributeTableLargeStory: Story = {
+  name: "AttributeTable, large file",
+  render: () => (
+    <WithMap
+      label="Legend"
+      visible={["boundaries/us-counties"]}
+      side={
+        <Panel heading="Legend">
+          <Legend />
+        </Panel>
+      }
+      bottomLabel="Table"
+      bottom={<AttributeTable collectionId="boundaries/us-counties" pageSize={10} maxBytes={2_000_000} />}
+    />
+  ),
+};
+
 /** Headline figures that follow the filter and the map view. Pan the map to watch them change. */
 export const SummaryStatsStory: Story = {
   name: "SummaryStats",

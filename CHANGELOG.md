@@ -6,6 +6,38 @@ All notable changes to this project are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.86.0] - 2026-12-21
+
+The table searches and sorts files too large to read whole.
+
+### Added
+
+- **`AttributeTable` searches and sorts a file over its read-whole limit** (25 MB by default), with the same search
+  box and column headers as a small one and the same answers: text anywhere in a row, numbers by size, text by the
+  alphabet, blanks last, ties in the file's order. Until now such a file only paged in file order. Nothing new is
+  installed and no server is involved: the table reads the file in parts over ranged requests.
+  - A search reads only the columns that could hold the text (a word skips number, date and yes/no columns), never
+    the geometry, and keeps the rows it found. A sort reads its one column. The page then reads the parts of the file
+    that hold its rows, and the next pages with them.
+  - While a read takes more than a moment, the table shows how far it has got and a Cancel button, and stays where
+    it is. Cancel stops the requests and puts the table back as it was.
+  - `maxQueryBytes` (default 100 MB) is the most one search or sort may read. Past it the table says "Too large to
+    search" or "Too large to sort" before fetching anything, and stays as it is. `maxBytes` is unchanged: it still
+    decides when a file is read whole and how much a page in file order may fetch.
+- `ParquetPager` gains `search(text, columns)`, `rank(column)` and `readRows(rows)`, each with `maxBytes`, `signal` and
+  `onProgress`; `ParquetTooLargeError` is what they throw past the limit. `orderRows(numRows, matches, sort)` turns a
+  search's rows and a column's ranks into the order to show.
+
+### Fixed
+
+- A page number past 999 is written as its name says it ("48,000"), so speech input finds the button.
+
+### Updating
+
+- A table of a large file now has a search box and sortable headers. It still doesn't follow the map's filters or
+  "only rows in the map view"; those need the file read whole.
+- The note on a large table reads "Large file: read in parts."
+
 ## [0.85.0] - 2026-12-21
 
 A raster the map can't draw says why: on the dataset page, on the map and in the catalog check.
