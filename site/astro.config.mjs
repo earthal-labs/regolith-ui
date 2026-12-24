@@ -28,7 +28,13 @@ export default defineConfig({
       sidebar: [
         {
           label: "Start here",
-          items: ["getting-started", { label: "Gallery", link: "/gallery/" }, { label: "Live demo", link: "/demo/" }, "ai"],
+          items: [
+            "getting-started",
+            { label: "Gallery", link: "/gallery/" },
+            { label: "Live demo", link: "/demo/" },
+            { label: "Hosted plans", link: "https://www.earthallabs.com/pricing#regolith" },
+            "ai",
+          ],
         },
         { label: "Guides", items: ["static-sites", "catalog-conventions", "projections", "basemaps", "translations"] },
         { label: "Backends", items: ["portal-api", "webmap-api"] },
