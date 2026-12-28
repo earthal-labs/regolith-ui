@@ -60,7 +60,7 @@ jobs:
           SMOKE_ONLY: templates-
           LAYOUT_ONLY: templates-
       # The screenshots of a failed run, to see what the browser saw.
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: failure() && matrix.run == 'smoke'
         with:
           name: smoke-screens
